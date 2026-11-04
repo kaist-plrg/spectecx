@@ -33,7 +33,8 @@ val contains : spec_directory -> file:string -> bool
 val load : buffers:Spectec.spec_source list -> string -> t
 
 (** [io_diagnostics sources] returns diagnostics for [sources.io_errors] with
-    canonical paths in their locations. *)
+    canonical paths in their locations. Messages for read errors use the file's
+    basename. *)
 val io_diagnostics : t -> Spectec.Diagnostic.t list
 
 val equal : t -> t -> bool
