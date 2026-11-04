@@ -32,6 +32,10 @@ val contains : spec_directory -> file:string -> bool
     {!contains} it, even when the file does not exist on disk. *)
 val load : buffers:Spectec.spec_source list -> string -> t
 
+(** [io_diagnostics sources] returns diagnostics for [sources.io_errors] with
+    canonical paths in their locations. *)
+val io_diagnostics : t -> Spectec.Diagnostic.t list
+
 val equal : t -> t -> bool
 
 (** [find_text_opt contents ~file] is the text of the source in [contents] whose
