@@ -34,6 +34,13 @@ file: absent.spectec
 file: only.spectec
 {"message":"cannot list absent: No such file or directory","range":{"end":{"character":0,"line":0},"start":{"character":0,"line":0}},"severity":1,"source":"io"}
 
+## broken link
+file: 2-broken.spectec
+{"message":"cannot read 2-broken.spectec: No such file or directory","range":{"end":{"character":0,"line":0},"start":{"character":0,"line":0}},"severity":1,"source":"io"}
+
+## broken link in a marked spec
+(no diagnostics)
+
 ## typed imp: valid
 (no diagnostics)
 

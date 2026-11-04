@@ -42,7 +42,10 @@ val spec_root_of_file : string -> string option
 
 (** [collect_spec_files dir] is the [.spectec] files under [dir], gathered
     recursively; digit runs in names compare as numbers ([5.9-] before [5.11-]),
-    so section numbers order without zero-padding. *)
+    so section numbers order without zero-padding.
+
+    - fact: An entry with a [.spectec] name is listed even when it cannot be
+      read, such as a broken symbolic link. *)
 val collect_spec_files : string -> string list
 
 (** Collect only the [.spectec] files directly inside [dir], in the same natural

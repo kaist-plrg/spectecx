@@ -30,7 +30,26 @@ let case ?path ?(buffers = []) name text =
 
 let read_error_cases () =
   report "missing file" (Sources.load ~buffers:[] "multifile/absent.spectec");
-  case ~path:"absent/only.spectec" "missing directory" "syntax only = nat\n"
+  case ~path:"absent/only.spectec" "missing directory" "syntax only = nat\n";
+  let directory = Filename.temp_dir "broken-link" "" in
+  let link = Filename.concat directory "2-broken.spectec" in
+  Unix.symlink "absent.spectec" link;
+  case
+    ~path:(Filename.concat directory "1-only.spectec")
+    "broken link" "syntax only = nat\n";
+  Sys.remove link;
+  Sys.rmdir directory;
+  let marked = Filename.temp_dir "broken-link-marked" "" in
+  let marker = Filename.concat marked "marked.spec" in
+  let dangling = Filename.concat marked "dangling" in
+  Out_channel.with_open_bin marker ignore;
+  Unix.symlink "absent" dangling;
+  case
+    ~path:(Filename.concat marked "1-only.spectec")
+    "broken link in a marked spec" "syntax only = nat\n";
+  Sys.remove dangling;
+  Sys.remove marker;
+  Sys.rmdir marked
 
 let project_cases () =
   let path = "multifile/2-use.spectec" in
