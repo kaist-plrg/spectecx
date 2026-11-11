@@ -24,7 +24,7 @@ val render_references :
       source text of each run of [spec] named by one of [names], under its file
       and line range, in the order of [names].
     - fact: A relation's declaration is followed by the number of its rules and
-      one line for each rule, in the layout of an outline.
+      one line for each rule, in the layout of {!render_outline}.
     - fact: [text_of_file file] is the text of [file], or [None] when it is
       unknown.
     - fact: A run whose file text is unknown gets its file and line range alone.
@@ -35,3 +35,11 @@ val render_definitions :
   Lang.El.spec ->
   names:string list ->
   string
+
+(** - fact: [render_outline ~ansi spec ~files] lists the runs of [spec] in
+      [files] by file, one per line with its line range, keyword and name.
+    - fact: A run of a function with several clauses counts its clauses, as in
+      [(3 clauses)], or as in [(2 of 3 clauses)] when the function has clauses
+      outside the run. *)
+val render_outline :
+  ansi:Diag.Ansi.t -> Lang.El.spec -> files:string list -> string

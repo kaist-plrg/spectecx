@@ -497,3 +497,133 @@ fact: show prints the definitions it finds before it reports the names it does n
   
     note: to list the definitions of the spec, run `spectecx query outline imp`.
   [1]
+
+fact: outline lists the definitions in a file, one per line with its line range, and the clauses of one function share a line.
+
+  $ spectec query outline p4/5-typing/5.00.1-flow.spectec
+  p4/5-typing/5.00.1-flow.spectec
+    5 syntax flow
+    7 var f
+    9-10 dec $join_flow
+    11-13 def $join_flow (2 clauses)
+
+fact: A run that holds only some of a function's clauses says how many of them it holds.
+
+  $ spectec query outline step
+  step/1-syntax.spectec
+    1 syntax exp
+    2 syntax val
+    4-5 relation Step
+    7 dec $size
+  step/2-arith.spectec
+    1 syntax exp
+    3-5 rule Step/add-left
+    7-8 def $size (2 of 3 clauses)
+  step/3-cond.spectec
+    1 var e
+    2 var n
+    4-6 rule Step/cond
+    8 def $size (1 of 3 clauses)
+
+fact: With color, file lines are blue, line ranges and clause counts are dim, and the name a definition introduces is yellow.
+
+  $ spectec query outline step --color always | cat -v
+  ^[[34mstep/1-syntax.spectec^[[0m
+    ^[[2m1^[[0m syntax ^[[33mexp^[[0m
+    ^[[2m2^[[0m syntax ^[[33mval^[[0m
+    ^[[2m4-5^[[0m relation ^[[33mStep^[[0m
+    ^[[2m7^[[0m dec ^[[33m$size^[[0m
+  ^[[34mstep/2-arith.spectec^[[0m
+    ^[[2m1^[[0m syntax ^[[33mexp^[[0m
+    ^[[2m3-5^[[0m rule ^[[33mStep/add-left^[[0m
+    ^[[2m7-8^[[0m def ^[[33m$size^[[0m^[[2m (2 of 3 clauses)^[[0m
+  ^[[34mstep/3-cond.spectec^[[0m
+    ^[[2m1^[[0m var ^[[33me^[[0m
+    ^[[2m2^[[0m var ^[[33mn^[[0m
+    ^[[2m4-6^[[0m rule ^[[33mStep/cond^[[0m
+    ^[[2m8^[[0m def ^[[33m$size^[[0m^[[2m (1 of 3 clauses)^[[0m
+
+fact: With --spec, outline lists the definitions of PATH in that spec.
+
+  $ spectec query outline step/2-arith.spectec --spec step
+  step/2-arith.spectec
+    1 syntax exp
+    3-5 rule Step/add-left
+    7-8 def $size (2 of 3 clauses)
+
+fact: Without --spec, outline searches the spec around the file that a linked PATH points to.
+
+  $ mkdir m u && touch m/m.spec
+  $ printf 'dec $f(nat) : nat\ndef $f(0) = 0\n' > m/a.spectec
+  $ echo 'def $f(1) = 1' > m/b.spectec
+  $ ln -s ../m/b.spectec u/b.spectec
+  $ spectec query outline u/b.spectec
+  m/b.spectec
+    1 def $f (1 of 2 clauses)
+
+fact: outline names a builtin declaration by both of its keywords.
+
+  $ spectec query outline p4/2-static-runtime/2.0-domain.spectec | grep builtin
+    49-50 builtin dec $fresh_typeId
+
+fact: A file outside the working directory is shown by a relative path that starts with ..
+
+  $ (cd imp && spectec query outline ../p4/5-typing/5.00.1-flow.spectec | head -1)
+  ../p4/5-typing/5.00.1-flow.spectec
+
+fact: For a directory, outline lists the files under it in spec order.
+
+  $ spectec query outline p4/0-aux | grep -v '^ '
+  p4/0-aux/0.0-stdlib.spectec
+  p4/0-aux/0.2-example.spectec
+
+fact: For a directory without a marker, outline lists only the files directly inside it, because the spec holds only those.
+
+  $ mkdir -p nested/inner
+  $ echo 'syntax top = nat' > nested/a.spectec
+  $ echo 'syntax deep = nat' > nested/inner/b.spectec
+  $ spectec query outline nested
+  nested/a.spectec
+    1 syntax top
+
+fact: With a marker, the spec also holds the files in nested directories.
+
+  $ touch nested/nested.spec
+  $ spectec query outline nested
+  nested/a.spectec
+    1 syntax top
+  nested/inner/b.spectec
+    1 syntax deep
+
+fact: outline prints no file line for a file without definitions.
+
+  $ mkdir empty && touch empty/a.spectec
+  $ spectec query outline empty
+
+fact: A linked file is outlined under the path of the file it links to.
+
+  $ mkdir linked && cp imp/spec.spectec real.spectec
+  $ ln -s ../real.spectec linked/spec.spectec
+  $ spectec query outline linked | head -3
+  real.spectec
+    4 syntax pair
+    5 syntax map
+
+fact: outline of a path that does not exist gets one error.
+
+  $ spectec query outline nope --color never
+  error: `nope` does not exist
+  
+    source: io
+  [1]
+
+fact: outline fails when it cannot list a directory under PATH.
+
+  $ chmod 000 locked/inner/sub
+  $ spectec query outline locked --spec imp --color never
+  error: cannot list locked/inner/sub: Permission denied
+    --> locked
+    |
+    | source: io
+  [1]
+  $ chmod 755 locked/inner/sub

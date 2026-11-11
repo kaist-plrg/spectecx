@@ -60,6 +60,15 @@ let split_sys_error message =
         String.sub message (i + 2) (String.length message - i - 2) )
   | None -> (None, message)
 
+let unlistable_directory ~loaded ~listed message =
+  let directory, reason = split_sys_error message in
+  UnlistableDirectory
+    {
+      loaded;
+      directory = Option.fold directory ~none:listed ~some:canonical_path;
+      reason;
+    }
+
 let find_text_opt contents ~file =
   List.find_map
     (fun (source : Spectec.spec_source) ->
@@ -92,17 +101,9 @@ let load ~buffers path =
           spec_directory.path,
         [] )
     with Sys_error message ->
-      let directory, reason = split_sys_error message in
       ( [],
         [
-          UnlistableDirectory
-            {
-              loaded = path;
-              directory =
-                Option.fold directory ~none:spec_directory.path
-                  ~some:canonical_path;
-              reason;
-            };
+          unlistable_directory ~loaded:path ~listed:spec_directory.path message;
         ] )
   in
   let open_files =
@@ -159,6 +160,27 @@ let absolute_path path ~relative_to =
 let missing_path_diagnostic path =
   Spectec.Diagnostic.error ~source:"io" Common.Location.Unknown
     (Printf.sprintf "`%s` does not exist" path)
+
+let relative_files_at path ~relative_to =
+  let relative_to = canonical_path relative_to in
+  let given = path in
+  let path = absolute_path path ~relative_to in
+  if not (Sys.file_exists path) then Error (missing_path_diagnostic given)
+  else if is_directory path then
+    match
+      collect_canonical_files ~recursive:(spec_directory_of path).recursive path
+    with
+    | files ->
+        Ok
+          (List.map
+             (fun file -> Core.Filename.of_absolute_exn file ~relative_to)
+             files)
+    | exception Sys_error message ->
+        let path = canonical_path path in
+        Error
+          (relative_diagnostic_of_io_error ~relative_to
+             (unlistable_directory ~loaded:path ~listed:path message))
+  else Ok [ Core.Filename.of_absolute_exn (canonical_path path) ~relative_to ]
 
 let load_named_spec paths ~relative_to =
   let relative_to = canonical_path relative_to in

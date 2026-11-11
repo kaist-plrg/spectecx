@@ -67,6 +67,13 @@ let runs_of definitions =
          definition.location))
   |> List.rev
 
+let clause_count definitions ~name =
+  List.length
+    (List.filter
+       (fun (definition : Definitions.definition) ->
+         definition.kind = Def && String.equal definition.name name)
+       definitions)
+
 let render_rows ~ansi runs ~row_of =
   List.map (fun run -> (run.line_range.file, run)) runs
   |> Group.in_order
@@ -78,6 +85,14 @@ let render_outline_row ~ansi run =
   Printf.sprintf "  %s %s"
     (Ansi.style ansi label_style (string_of_line_range run.line_range))
     (label_of_definition ~ansi run.head)
+
+let clause_count_suffix ~ansi ~clause_total run =
+  if run.head.kind <> Def || clause_total = 1 then ""
+  else if run.size = clause_total then
+    Ansi.style ansi label_style (Printf.sprintf " (%d clauses)" clause_total)
+  else
+    Ansi.style ansi label_style
+      (Printf.sprintf " (%d of %d clauses)" run.size clause_total)
 
 let render_references ~ansi ~(declaration : Definitions.definition) references =
   let reference_lines =
@@ -175,3 +190,13 @@ let render_definitions ~ansi ~text_of_file spec ~names =
              else [ source ]))
     names
   |> String.concat "\n"
+
+let render_outline ~ansi spec ~files =
+  let definitions = Definitions.of_spec spec in
+  runs_of definitions
+  |> List.filter (fun run -> List.mem run.line_range.file files)
+  |> render_rows ~ansi ~row_of:(fun run ->
+         render_outline_row ~ansi run
+         ^ clause_count_suffix ~ansi
+             ~clause_total:(clause_count definitions ~name:run.head.name)
+             run)

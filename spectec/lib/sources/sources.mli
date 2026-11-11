@@ -37,6 +37,21 @@ val spec_directory_of : string -> spec_directory
     [.spectec] extension. *)
 val contains : spec_directory -> file:string -> bool
 
+(** [relative_files_at path ~relative_to] lists [path] when it names a file, or
+    the [.spectec] files in [path] when it names a directory. It includes files
+    in nested directories when [spec_directory_of path] returns
+    [recursive = true]. The returned paths are canonical paths made relative to
+    the canonical path of [relative_to].
+
+    - fact: A relative [path] is resolved against [relative_to].
+    - fact: When [path] does not exist, the result is the diagnostic that
+      {!load_named_spec} gives a missing path.
+    - fact: When [path] or a directory under it cannot be listed, the result is
+      the diagnostic that {!load_named_spec} gives a directory it cannot list.
+*)
+val relative_files_at :
+  string -> relative_to:string -> (string list, Spectec.Diagnostic.t) result
+
 (** [load ~buffers path] loads the spec containing the file or directory [path].
     A file's text comes from [buffers] when [buffers] holds it, and from disk
     otherwise. The loader also includes [.spectec] files from [buffers] that

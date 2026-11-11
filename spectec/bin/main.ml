@@ -247,6 +247,18 @@ let show_readme =
      fact: Each block starts with the file and line range of a run, followed \
      by its source text, and a blank line separates blocks."
 
+let outline_readme =
+  spec_readme
+  ^ "\n\
+     fact: PATH is a .spectec file or a directory, and outline lists the \
+     definitions in its files.\n\
+     fact: Without --spec, outline searches the spec around PATH.\n\
+     fact: A run is one definition, or the clauses of one function that follow \
+     each other directly in one file.\n\
+     fact: Each file line is followed by one indented line for each run, with \
+     its line range, keyword and name, and with a clause count for a function \
+     with several clauses."
+
 let exit_with_query_diagnostics ~color diagnostics =
   Cli.Error_handling.exit_with_diagnostics ~color
     (Diagnostic.Bag.of_list diagnostics)
@@ -356,10 +368,38 @@ let query_show_command =
                  (diagnostic_of_unknown_name ~spec_paths spec_el)
                  missing))
 
+let query_outline_command =
+  Core.Command.basic ~summary:"list the definitions in a spec file or directory"
+    ~readme:(fun () -> outline_readme)
+  @@
+  let open Core.Command.Let_syntax in
+  let open Core.Command.Param in
+  let%map path = anon ("path" %: string)
+  and spec_paths = spec_flag
+  and color = Cli.Cli_args.Output.answer_color_flag in
+  fun () ->
+    let files =
+      match Sources.relative_files_at path ~relative_to:(Sys.getcwd ()) with
+      | Ok files -> files
+      | Error diagnostic -> exit_with_query_diagnostics ~color [ diagnostic ]
+    in
+    let spec_paths =
+      match spec_paths with
+      | _ :: _ -> spec_paths
+      | [] -> [ (Sources.spec_directory_of path).path ]
+    in
+    guard_parsed_spec ~color spec_paths ~on_ok:(fun ~contents:_ spec_el ->
+        Query.Render.render_outline ~ansi:(stdout_ansi color) spec_el ~files
+        |> print_string)
+
 let query_command =
   Core.Command.group ~summary:"look up names and definitions in a spec"
     ~readme:(fun () -> spec_readme)
-    [ ("refs", query_refs_command); ("show", query_show_command) ]
+    [
+      ("refs", query_refs_command);
+      ("show", query_show_command);
+      ("outline", query_outline_command);
+    ]
 
 let command =
   Core.Command.group ~summary:"SpecTec command line tools"

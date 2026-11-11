@@ -86,6 +86,8 @@ The target-specific examples require the corresponding target package.
 ./spectecx query refs '$lookup' --spec spectec/specs/impty/base
 # print the source of a definition in a spec
 ./spectecx query show Expr_ok/this --spec spectec/specs/p4
+# list the definitions in a spec file
+./spectecx query outline spectec/specs/p4/5-typing/5.00.1-flow.spectec
 
 ## P4-specific commands
 
