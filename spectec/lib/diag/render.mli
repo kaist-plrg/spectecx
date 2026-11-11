@@ -5,7 +5,10 @@
     diagnostic representation. The same layout is produced whether color is on
     or off; only the styling differs. *)
 
-(** Render a single diagnostic. *)
+(** Render a single diagnostic.
+
+    - fact: Each line break in a note's text starts a new line, which begins
+      under the note's text, as a wrapped line of the note does. *)
 val render :
   ?show_trace:bool -> ansi:Ansi.t -> cache:Source_cache.t -> Record.t -> string
 

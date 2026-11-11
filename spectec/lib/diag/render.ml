@@ -211,9 +211,12 @@ let render_detail ~ansi (d : Record.t) : string option =
       let label = "note: " in
       let tail_prefix = prefix ^ String.make (String.length label) ' ' in
       let wrapped =
-        wrap_prose ~ansi ~max_width:80
-          ~head_width:(String.length tail_prefix)
-          ~tail_prefix s
+        String.split_on_char '\n' s
+        |> List.map
+             (wrap_prose ~ansi ~max_width:80
+                ~head_width:(String.length tail_prefix)
+                ~tail_prefix)
+        |> String.concat ("\n" ^ tail_prefix)
       in
       Some (prefix ^ Ansi.style ansi [ Bold; Cyan ] label ^ wrapped)
 
