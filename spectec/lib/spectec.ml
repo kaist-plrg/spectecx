@@ -34,6 +34,7 @@ let with_diagnostics f =
 
 let find_spec_root_opt directory = Spec_files.find_root_opt directory
 let collect_spec_files = Spec_files.collect
+let is_spec_marker = Spec_files.is_marker
 let compare_spec_files = Spec_files.compare_paths
 
 (* --- Pipeline transformations --- *)

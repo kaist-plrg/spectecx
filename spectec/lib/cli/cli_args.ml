@@ -15,11 +15,14 @@ let color_arg : color Core.Command.Arg_type.t =
 
 (** Output presentation. *)
 module Output = struct
-  let color_flag : color Core.Command.Param.t =
+  let color_flag_for ~colorized : color Core.Command.Param.t =
     let open Core.Command.Param in
     flag "--color"
       (optional_with_default Auto color_arg)
-      ~doc:"WHEN colorize diagnostics: auto|always|never (default: auto)"
+      ~doc:("WHEN colorize " ^ colorized ^ ": auto|always|never (default: auto)")
+
+  let color_flag = color_flag_for ~colorized:"diagnostics"
+  let answer_color_flag = color_flag_for ~colorized:"answers and diagnostics"
 end
 
 (** Spec source override — an explicit list of files or a directory (mutually

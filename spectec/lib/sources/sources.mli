@@ -50,6 +50,31 @@ val load : buffers:Spectec.spec_source list -> string -> t
     parent of [sources.spec_directory.path]. *)
 val io_diagnostics : t -> Spectec.Diagnostic.t list
 
+(** - fact: [load_named_spec paths ~relative_to] loads the spec that [paths]
+      name on a command line.
+    - fact: Relative [paths] are resolved against [relative_to].
+    - fact: A directory names the spec around it, as [load] finds it.
+    - fact: A file names only itself.
+    - fact: Contents keep the order of [paths], with each file once, and
+      directories contribute their files in parser order.
+    - fact: Filenames and diagnostic locations are relative to the canonical
+      path of [relative_to].
+    - fact: A path that does not exist gets one diagnostic that names the path
+      as given. *)
+val load_named_spec :
+  string list ->
+  relative_to:string ->
+  Spectec.spec_source list * Spectec.Diagnostic.t list
+
+(** - fact: [spec_roots_below directory] lists the directories below [directory]
+      that hold a [*.spec] marker, relative to [directory].
+    - fact: A directory comes before the directories nested in it, and siblings
+      follow {!Spectec.compare_spec_files}.
+    - fact: The search skips directories named [_build], hidden directories and
+      symbolic links.
+    - fact: The search also skips a directory it cannot read. *)
+val spec_roots_below : string -> string list
+
 val equal : t -> t -> bool
 
 (** [find_text_opt contents ~file] is the text of the source in [contents] whose

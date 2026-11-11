@@ -82,6 +82,8 @@ The target-specific examples require the corresponding target package.
 ./spectecx algo spectec/specs/impty/base/spec.spectec
 # print the SL representation of a SpecTec spec
 ./spectecx struct spectec/specs/impty/base/spec.spectec
+# list the references to a name in a spec
+./spectecx query refs '$lookup' --spec spectec/specs/impty/base
 
 ## P4-specific commands
 

@@ -58,14 +58,13 @@ let collect ?(recursive = true) root =
   in
   gather root
 
+let is_marker entry = Filename.check_suffix entry root_marker_suffix
+
 let find_root_opt directory =
   let holds_marker dir =
     match Sys.readdir dir with
     | exception Sys_error _ -> false
-    | entries ->
-        Array.exists
-          (fun entry -> Filename.check_suffix entry root_marker_suffix)
-          entries
+    | entries -> Array.exists is_marker entries
   in
   let rec search dir =
     if holds_marker dir then Some dir

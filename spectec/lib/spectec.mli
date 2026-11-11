@@ -50,6 +50,10 @@ val find_spec_root_opt : string -> string option
       read, such as a broken symbolic link. *)
 val collect_spec_files : ?recursive:bool -> string -> string list
 
+(** - fact: [is_spec_marker filename] tests whether [filename] names a [*.spec]
+      marker file. *)
+val is_spec_marker : string -> bool
+
 (** Compare file paths in natural order, component by component. *)
 val compare_spec_files : string -> string -> int
 
