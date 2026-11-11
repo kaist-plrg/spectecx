@@ -32,6 +32,12 @@ val of_spec : Lang.El.spec -> t
       the order of [definitions]. *)
 val find_all : t -> name:string -> t
 
+(** - fact: [missing_names definitions ~names] lists the names among [names]
+      that no definition has, in the order of [names]. *)
+val missing_names : t -> names:string list -> string list
+
+val is_rule_of : definition -> relation:string -> bool
+
 (** - fact: [is_function kind] holds for the kinds that a function's declaration
       and clauses have. *)
 val is_function : kind -> bool

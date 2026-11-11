@@ -84,6 +84,8 @@ The target-specific examples require the corresponding target package.
 ./spectecx struct spectec/specs/impty/base/spec.spectec
 # list the references to a name in a spec
 ./spectecx query refs '$lookup' --spec spectec/specs/impty/base
+# print the source of a definition in a spec
+./spectecx query show Expr_ok/this --spec spectec/specs/p4
 
 ## P4-specific commands
 

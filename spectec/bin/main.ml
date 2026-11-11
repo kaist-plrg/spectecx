@@ -237,6 +237,16 @@ let refs_readme =
      fact: A query for a metavariable or a syntax type also finds the \
      variables named after it with a suffix, such as c_1 and c'."
 
+let show_readme =
+  name_readme
+  ^ "\n\
+     fact: A relation is shown with the number of its rules and one line for \
+     each rule.\n\
+     fact: A run is one definition, or the clauses of one function that follow \
+     each other directly in one file.\n\
+     fact: Each block starts with the file and line range of a run, followed \
+     by its source text, and a blank line separates blocks."
+
 let exit_with_query_diagnostics ~color diagnostics =
   Cli.Error_handling.exit_with_diagnostics ~color
     (Diagnostic.Bag.of_list diagnostics)
@@ -315,10 +325,41 @@ let query_refs_command =
             exit_with_query_diagnostics ~color
               [ diagnostic_of_unknown_name ~spec_paths spec_el name ])
 
+let query_show_command =
+  Core.Command.basic
+    ~summary:"print the source of each definition with one of the given names"
+    ~readme:(fun () -> show_readme)
+  @@
+  let open Core.Command.Let_syntax in
+  let open Core.Command.Param in
+  let%map names = anon (sequence ("name" %: string))
+  and spec_paths = spec_flag
+  and color = Cli.Cli_args.Output.answer_color_flag in
+  fun () ->
+    if names = [] || List.mem "" names then exit_with_no_name_given ~color;
+    let spec_paths = spec_paths_or_exit ~color ~names spec_paths in
+    guard_parsed_spec ~color spec_paths ~on_ok:(fun ~contents spec_el ->
+        print_string
+          (Query.Render.render_definitions ~ansi:(stdout_ansi color)
+             ~text_of_file:(fun file -> Sources.find_text_opt contents ~file)
+             spec_el ~names);
+        match
+          Query.Definitions.missing_names
+            (Query.Definitions.of_spec spec_el)
+            ~names
+        with
+        | [] -> ()
+        | missing ->
+            Out_channel.flush stdout;
+            exit_with_query_diagnostics ~color
+              (List.map
+                 (diagnostic_of_unknown_name ~spec_paths spec_el)
+                 missing))
+
 let query_command =
   Core.Command.group ~summary:"look up names and definitions in a spec"
     ~readme:(fun () -> spec_readme)
-    [ ("refs", query_refs_command) ]
+    [ ("refs", query_refs_command); ("show", query_show_command) ]
 
 let command =
   Core.Command.group ~summary:"SpecTec command line tools"

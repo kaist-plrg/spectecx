@@ -1,6 +1,8 @@
 (** - fact: A text answer names each file by the filename recorded in the
       locations of the references or definitions.
     - fact: A reference or definition whose location is not a span is left out.
+    - fact: A run is one definition, or the clauses of one function that follow
+      each other directly in one file.
     - fact: With color, locations are blue, line numbers, counts and summary
       lines are dim, and the name a definition introduces is yellow. *)
 
@@ -16,4 +18,20 @@ val render_references :
   ansi:Diag.Ansi.t ->
   declaration:Definitions.definition ->
   References.reference list ->
+  string
+
+(** - fact: [render_definitions ~ansi ~text_of_file spec ~names] returns the
+      source text of each run of [spec] named by one of [names], under its file
+      and line range, in the order of [names].
+    - fact: A relation's declaration is followed by the number of its rules and
+      one line for each rule, in the layout of an outline.
+    - fact: [text_of_file file] is the text of [file], or [None] when it is
+      unknown.
+    - fact: A run whose file text is unknown gets its file and line range alone.
+*)
+val render_definitions :
+  ansi:Diag.Ansi.t ->
+  text_of_file:(string -> string option) ->
+  Lang.El.spec ->
+  names:string list ->
   string

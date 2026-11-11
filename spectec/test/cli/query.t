@@ -355,3 +355,145 @@ fact: Run from inside the spec, the message names the directory relative to the 
     | source: io
   [1]
   $ chmod 755 locked/inner/sub
+
+fact: show prints a rule by its name.
+
+  $ spectec query show Expr_ok/this --spec p4
+  p4/5-typing/5.06.1-typing-expression.spectec:51-55
+  rule Expr_ok/this:
+    p TC |- THIS : prefixedNameIR '#' expressionNoteIR
+    -- if prefixedNameIR = _BARE "this"
+    -- if _ typeIR ctk _ = $find_var_t(prefixedNameIR, p, TC)
+    -- if expressionNoteIR = `( typeIR ctk `)
+
+fact: show prints a relation's declaration, then the number of its rules and one line for each rule.
+
+  $ spectec query show Expr_ok --spec p4 | head -10
+  p4/5-typing/5.04-typing-relation.spectec:92-96
+  relation Expr_ok:
+    cursor typingContext |- expression : typedExpressionIR
+    hint(input %0 %1 %2)
+    hint(prose_in "typing" %2#", under context" %1 "at" %0)
+    hint(prose_out %3)
+  
+  58 rules of Expr_ok
+  p4/5-typing/5.06.1-typing-expression.spectec
+    14-16 rule Expr_ok/booleanLiteral
+
+fact: show prints its names in the order given.
+
+  $ spectec query show Expr_ok Expr_ok/this --spec p4 | grep -v '^  [0-9]'
+  p4/5-typing/5.04-typing-relation.spectec:92-96
+  relation Expr_ok:
+    cursor typingContext |- expression : typedExpressionIR
+    hint(input %0 %1 %2)
+    hint(prose_in "typing" %2#", under context" %1 "at" %0)
+    hint(prose_out %3)
+  
+  58 rules of Expr_ok
+  p4/5-typing/5.06.1-typing-expression.spectec
+  
+  p4/5-typing/5.06.1-typing-expression.spectec:51-55
+  rule Expr_ok/this:
+    p TC |- THIS : prefixedNameIR '#' expressionNoteIR
+    -- if prefixedNameIR = _BARE "this"
+    -- if _ typeIR ctk _ = $find_var_t(prefixedNameIR, p, TC)
+    -- if expressionNoteIR = `( typeIR ctk `)
+
+fact: A relation whose rules lie in several files lists them under each file.
+
+  $ spectec query show Step --spec step
+  step/1-syntax.spectec:4-5
+  relation Step: exp ~> exp
+    hint(input %0)
+  
+  2 rules of Step
+  step/2-arith.spectec
+    3-5 rule Step/add-left
+  step/3-cond.spectec
+    4-6 rule Step/cond
+
+fact: A rule without a name takes its relation's name, so show prints the relation and the rule together.
+
+  $ spectec query show Check_prog --spec imp
+  imp/spec.spectec:135-138
+  relation Check_prog:
+    |- prog
+    hint(input %0)
+    hint(prose_true "program" %0 "is well-typed")
+  
+  1 rule of Check_prog
+  imp/spec.spectec
+    140-142 rule Check_prog
+  
+  imp/spec.spectec:140-142
+  rule Check_prog:
+    |- command
+    -- Check_command: eps |- command -| tenv
+
+fact: A function prints one block for each run of its declaration and clauses.
+
+  $ spectec query show '$size' --spec step
+  step/1-syntax.spectec:7
+  dec $size(exp) : nat
+  
+  step/2-arith.spectec:7-8
+  def $size(NUM n) = 1
+  def $size(ADD e_1 e_2) = $size(e_1)
+  
+  step/3-cond.spectec:8
+  def $size(IF e_1 e_2 e_3) = $size(e_2)
+  $ spectec query show '$lookup' --spec imp
+  imp/spec.spectec:7-8
+  dec $lookup<K, V>(map<K, V>, K) : V?
+    hint(prose_in "lookup of" %1 "in" %0)
+  
+  imp/spec.spectec:9-14
+  def $lookup<K, V>(eps, K_query) = eps
+  def $lookup<K, V>((K_h -> V_h)::(K_t -> V_t)*, K_query) = V_h
+    -- if K_h = K_query
+  def $lookup<K, V>((K_h -> V_h):: (K_t -> V_t)*, K_query)
+    = $lookup<K, V>((K_t -> V_t)*, K_query)
+    -- otherwise
+
+fact: A syntax declaration that names several types counts as a definition of each of them.
+
+  $ spectec query show initializerOpt --spec p4
+  p4/1-p4-surface/1-syntax.spectec:209
+  syntax annotationList, initializerOpt
+  
+  p4/1-p4-surface/1-syntax.spectec:926-928
+  syntax initializerOpt =
+    | _EMPTY
+    | initializer
+
+fact: show without a name, or with an empty name, gets the error for a missing name.
+
+  $ spectec query show --spec imp --color never
+  error: no name given
+  
+    source: query
+  
+    note: the shell replaces an unquoted name that starts with `$` by nothing. Put
+          the name in single quotes, as in `'$lookup'`.
+  [1]
+  $ spectec query show tenv '' --spec imp --color never
+  error: no name given
+  
+    source: query
+  
+    note: the shell replaces an unquoted name that starts with `$` by nothing. Put
+          the name in single quotes, as in `'$lookup'`.
+  [1]
+
+fact: show prints the definitions it finds before it reports the names it does not find.
+
+  $ spectec query show tenv nothere --spec imp --color never
+  imp/spec.spectec:59
+  syntax tenv = map<id, type>
+  error: no definition named `nothere`
+  
+    source: query
+  
+    note: to list the definitions of the spec, run `spectecx query outline imp`.
+  [1]

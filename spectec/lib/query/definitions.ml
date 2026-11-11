@@ -41,6 +41,14 @@ let of_spec spec = List.concat_map of_def spec
 let find_all definitions ~name =
   List.filter (fun definition -> String.equal definition.name name) definitions
 
+let missing_names definitions ~names =
+  List.filter (fun name -> find_all definitions ~name = []) names
+
+let is_rule_of definition ~relation =
+  match definition.kind with
+  | Rule rule -> String.equal rule.relation relation
+  | Syntax | Var | Relation | Dec | BuiltinDec | Def -> false
+
 let is_function kind =
   match kind with
   | Dec | BuiltinDec | Def -> true
