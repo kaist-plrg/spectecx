@@ -24,8 +24,8 @@ type frame = {
   inputs : Il.Value.t list;
   mutable rule_id : string option;
   mutable clause_idx : int option;
-  (* A rule breakpoint waiting for its rule's guards, listed here, to pass. *)
-  mutable pending : (breakpoint * Al.instr list) option;
+  (* A breakpoint on the current rule that has not fired in this attempt. *)
+  mutable pending_breakpoint : breakpoint option;
   (* The bindings in scope, as of the last event in this call. *)
   mutable env : VEnv.t;
   (* The written premise this call is at. *)
@@ -432,67 +432,31 @@ let stop_if_breakpoint target =
 
 (* Rule breakpoints. A rule is tried before it is known to apply: its
    conclusion's input patterns are checked by instructions that the algo pass
-   puts first, with origin [Input_sidecondition]. A rule breakpoint stops once
-   those pass. *)
+   puts first, with origin [Input_sidecondition]. Every instruction after them
+   starts with a written premise, so a rule breakpoint is pending when the rule is
+   entered and fires at its first written premise, or when the rule succeeds if
+   it has none. *)
 
-let find_rule id rule_id =
-  List.find_map
-    (fun (def : Al.def) ->
-      match def.it with
-      | Al.RelD { relid; rules; _ } when relid.it = id ->
-          List.find_opt
-            (fun (rule : Al.rule) -> rule.it.ruleid.it = rule_id)
-            rules
-      | _ -> None)
-    !State.spec
+let arm_rule id rule_id =
+  match (State.breakpoint_for (Rule (id, rule_id)), !State.frames) with
+  | Some breakpoint, frame :: _ -> frame.pending_breakpoint <- Some breakpoint
+  | _ -> ()
 
-(* The premises checking the rule's input patterns, with the premises iterated
-   inside them, which report their own events. *)
-let guard_prems (rule : Al.rule) =
-  let rec with_inner (instr : Al.instr) =
-    match instr.it with
-    | Al.IterI (inner, _) -> instr :: with_inner inner
-    | _ -> [ instr ]
-  in
-  let rec leading = function
-    | (({ note = Al.Input_sidecondition; _ } : Al.instr) as instr) :: instrs ->
-        with_inner instr @ leading instrs
-    | _ -> []
-  in
-  leading rule.it.instrs
-
-let enter_rule id rule_id =
-  match State.breakpoint_for (Rule (id, rule_id)) with
-  | None -> ()
-  | Some breakpoint -> (
-      let guards =
-        match find_rule id rule_id with
-        | Some rule -> guard_prems rule
-        | None -> []
-      in
-      match (guards, !State.frames) with
-      | [], _ | _, [] -> stop_at breakpoint
-      | guards, frame :: _ -> frame.pending <- Some (breakpoint, guards))
-
-(* Stops a pending rule breakpoint, when [applied] given the guards, and says
-   whether it stopped. *)
-let resolve_pending applied =
+(* Stops at the pending breakpoint, if any, and says whether it stopped. *)
+let fire_pending_breakpoint () =
   match !State.frames with
-  | ({ pending = Some (breakpoint, guards); _ } as frame) :: _
-    when applied guards ->
-      frame.pending <- None;
+  | ({ pending_breakpoint = Some breakpoint; _ } as frame) :: _ ->
+      frame.pending_breakpoint <- None;
       stop_at breakpoint;
       true
   | _ -> false
 
-(* The rule applies once it reaches a premise past its guards. *)
-let enter_prem prem =
-  resolve_pending (fun guards -> not (List.memq prem guards))
-
-(* A rule whose premises are all guards applies when it succeeds. *)
+(* A rule failing a guard never reached a written premise, so does not stop. *)
 let exit_rule success =
-  ignore (resolve_pending (fun _ -> success));
-  match !State.frames with frame :: _ -> frame.pending <- None | [] -> ()
+  if success then ignore (fire_pending_breakpoint ());
+  match !State.frames with
+  | frame :: _ -> frame.pending_breakpoint <- None
+  | [] -> ()
 
 let push_frame kind id at inputs =
   State.frames :=
@@ -503,7 +467,7 @@ let push_frame kind id at inputs =
       inputs;
       rule_id = None;
       clause_idx = None;
-      pending = None;
+      pending_breakpoint = None;
       env = VEnv.empty;
       prem_at = None;
     }
@@ -562,16 +526,17 @@ module M : Instrumentation_api.Handler.S = struct
     | Rule_enter { id; rule_id; at = _; env } ->
         set_rule_id (Some rule_id);
         set_env env;
-        enter_rule id rule_id
+        arm_rule id rule_id
     | Rule_exit { success; _ } ->
         exit_rule success;
         set_rule_id None;
         leave_scope ()
     | Instr_enter { instr = AlInstr instr; at; env } ->
         set_env env;
-        if is_written instr then set_prem_at at;
-        (* No rule breakpoint stopped on this written premise. *)
-        if (not (enter_prem instr)) && is_written instr then step_at at
+        if is_written instr then (
+          set_prem_at at;
+          (* One stop per event: a rule breakpoint firing here ends any step. *)
+          if not (fire_pending_breakpoint ()) then step_at at)
     | Instr_exit { instr = AlInstr _; env; _ } -> set_env env
     | Func_enter { id; at; inputs } -> push_frame `Func id at inputs
     | Clause_enter { clause_idx; env; _ } ->
