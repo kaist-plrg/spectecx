@@ -338,6 +338,8 @@ module Frontend = struct
   let stopped stop =
     print_stop stop;
     prompt ~running:true
+
+  let after_run () = ()
 end
 
 module Handler = Engine.Make (Frontend)
