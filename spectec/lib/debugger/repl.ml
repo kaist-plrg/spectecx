@@ -1,11 +1,3 @@
-(** Debugger CLI: a gdb-style prompt on stdin, driving the engine.
-
-    The prompt opens before the run starts, so breakpoints can be set and the
-    run started with [run]. Breakpoints are written [Rel], [Rel/rule], or
-    [FILE:LINE] for a written premise ([LINE] alone: in the current call's
-    file). Enabled by the [debug] subcommand, which also restricts it to single
-    IL runs. *)
-
 module Il = Lang.Il
 module Location = Common.Location
 module VEnv = Envs_interp.VEnv
@@ -127,10 +119,8 @@ let print_local name =
 
 (* Source *)
 
-let lines_of_file file =
-  match In_channel.with_open_text file In_channel.input_all with
-  | text -> Some (String.split_on_char '\n' text |> Array.of_list)
-  | exception Sys_error _ -> None
+let source_cache = Diag.Source_cache.create ()
+let lines_of_file file = Diag.Source_cache.get_lines source_cache file
 
 (* Lines shown around a span, and the most of a long span shown. *)
 let context_lines = 2
@@ -138,11 +128,6 @@ let max_span_lines = 20
 
 (* Marks [at]'s lines with [>], and [current]'s with [=>]. *)
 let print_source ?current at =
-  let within line = function
-    | Location.Span { left; right; _ } ->
-        line >= left.line && line <= right.line
-    | Location.Unknown | Location.File _ -> false
-  in
   match at with
   | Location.Unknown -> print_line "No source location."
   | Location.File file -> print_line "No line information in %s." file
@@ -162,9 +147,9 @@ let print_source ?current at =
           |> Array.iteri (fun offset text ->
                  let line = first + offset in
                  let marker =
-                   if Option.fold ~none:false ~some:(within line) current then
-                     "=>"
-                   else if within line at then " >"
+                   if Option.fold ~none:false ~some:(Sites.covers line) current
+                   then "=>"
+                   else if Sites.covers line at then " >"
                    else "  "
                  in
                  print_line "%s%5d  %s" marker line text);

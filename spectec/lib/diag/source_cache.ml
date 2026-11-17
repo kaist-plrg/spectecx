@@ -28,6 +28,8 @@ let load cache file =
       Hashtbl.add cache file entry;
       entry
 
+let get_lines = load
+
 let get_line cache file lineno =
   if file = "" || lineno < 1 then None
   else
