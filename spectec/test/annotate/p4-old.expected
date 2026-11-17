@@ -5119,8 +5119,8 @@ xref:Eval_static[Eval_static: ``p TC ⊢ expressionIR +#+ +(+++_++ ++_+++)+ ↝ 
      ...... Check that ``nameIR`` is in ``+[+ "minSizeInBits", "minSizeInBytes", "maxSizeInBits", "maxSizeInBytes" +]+``.
 
      ...... Result in ``xref:sizeof[$sizeof(typeIR~base~, nameIR)]``.
-   .... Else if let ``+(+routineTargetIR+)+`` be ``routineTargetIR``:
-    ..... Let xref:Eval_static[``p TC ⊢ routineTargetIR +<+typeArgumentIR^{asterisk}^+>+ +(+argumentIR^{asterisk}^+)+ +#+ +(+++_++ ++_+++)+ ↝ value``].
+   .... Else if let ``+(+routineTargetIR''+)+`` be ``routineTargetIR``:
+    ..... Let xref:Eval_static[``p TC ⊢ routineTargetIR'' +<+typeArgumentIR^{asterisk}^+>+ +(+argumentIR^{asterisk}^+)+ +#+ +(+++_++ ++_+++)+ ↝ value``].
     ..... Result in ``value``.
   ... Else:
    .... Let xref:Eval_static[``p TC ⊢ typedExpressionIR ↝ value``].
@@ -6074,7 +6074,7 @@ xref:Expr_ok[Expr_ok: ``p TC ⊢ expression''' +:+ %``]
 
      ...... Let ``expressionNoteIR`` be ``+(+typeIR~e~^{asterisk}^[n~index~] +DYN++)+``.
      ...... Result in ``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+ +#+ expressionNoteIR``.
-    ..... Else if let ``typeIR +[+n~size~+]+`` be ``typeIR``:
+    ..... Else if let ``typeIR'' +[+n~size~+]+`` be ``typeIR``:
      ...... If ``ctk~index~`` matches pattern ``+LCTK+``:
       ....... Let xref:Eval_static[``p TC ⊢ typedExpressionIR~index_reduced~ ↝ value~index~``].
       ....... Let ``int`` be ``xref:to_number[$to_number(value~index~)]``.
@@ -6082,10 +6082,10 @@ xref:Expr_ok[Expr_ok: ``p TC ⊢ expression''' +:+ %``]
 
       ....... Check that ``n~index~`` is less than ``n~size~``.
 
-      ....... Let ``expressionNoteIR`` be ``+(+typeIR +DYN++)+``.
+      ....... Let ``expressionNoteIR`` be ``+(+typeIR'' +DYN++)+``.
       ....... Result in ``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+ +#+ expressionNoteIR``.
      ...... Else:
-      ....... Let ``expressionNoteIR`` be ``+(+typeIR +DYN++)+``.
+      ....... Let ``expressionNoteIR`` be ``+(+typeIR'' +DYN++)+``.
       ....... Result in ``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+ +#+ expressionNoteIR``.
    .... Else:
     ..... Let xref:Expr_ok[``p TC ⊢ expression~base~ +:+ typedExpressionIR~base~``].

@@ -4121,9 +4121,9 @@ dec $write_value_from_bits'(value'', n_var', bool'*)
 
             2. (Let b_t* be bool'*[n_var' : n_t])
 
-            3. (Let i be $int_to_bitstr((n_var' as int), $bits_to_int_signed(b_h*)))
+            3. (Let i' be $int_to_bitstr((n_var' as int), $bits_to_int_signed(b_h*)))
 
-            4. Return (((n_max . n_var' v i) as value), b_t*)
+            4. Return (((n_max . n_var' v i') as value), b_t*)
 
           3. Else Phantom#91
 
@@ -14923,11 +14923,11 @@ dec $lift_callableTargetIR_as_expression(callableTargetIR'')
 
       1. Case (% matches pattern `_BARE %`)
 
-        1. (Let (nameIR) be prefixedNameIR)
+        1. (Let (nameIR') be prefixedNameIR)
 
-        2. If ((nameIR =/= "this")), then
+        2. If ((nameIR' =/= "this")), then
 
-          1. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR))
+          1. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR'))
 
           2. If ((nonTypeName'? matches pattern (_))), then
 
@@ -14949,9 +14949,9 @@ dec $lift_callableTargetIR_as_expression(callableTargetIR'')
 
       2. Case (% matches pattern `. %`)
 
-        1. (Let (. nameIR) be prefixedNameIR)
+        1. (Let (. nameIR') be prefixedNameIR)
 
-        2. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR))
+        2. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR'))
 
         3. If ((nonTypeName'? matches pattern (_))), then
 
@@ -16001,11 +16001,11 @@ dec $lift_callableTargetIR_as_lvalue(callableTargetIR'')
 
       1. Case (% matches pattern `_BARE %`)
 
-        1. (Let (nameIR) be prefixedNameIR)
+        1. (Let (nameIR') be prefixedNameIR)
 
-        2. If ((nameIR =/= "this")), then
+        2. If ((nameIR' =/= "this")), then
 
-          1. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR))
+          1. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR'))
 
           2. If ((nonTypeName'? matches pattern (_))), then
 
@@ -16027,9 +16027,9 @@ dec $lift_callableTargetIR_as_lvalue(callableTargetIR'')
 
       2. Case (% matches pattern `. %`)
 
-        1. (Let (. nameIR) be prefixedNameIR)
+        1. (Let (. nameIR') be prefixedNameIR)
 
-        2. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR))
+        2. (Let nonTypeName'? be $lift_nameIR_as_nonTypeName(nameIR'))
 
         3. If ((nonTypeName'? matches pattern (_))), then
 
@@ -22651,7 +22651,7 @@ relation Expr_eval_lctk: p, TC, (expressionIR # _expressionNoteIR')
 
             2. Case (% has type serializableEnumTypeIR)
 
-              1. (Let (enum typeId < typeIR > { (nameIR_field = value_field ;)* }) be (typeIR as serializableEnumTypeIR))
+              1. (Let (enum typeId < typeIR'' > { (nameIR_field = value_field ;)* }) be (typeIR as serializableEnumTypeIR))
 
               2. (Let value'? be $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*))
 
@@ -25655,7 +25655,7 @@ relation Expr_ok: p, TC, expression'''
 
         2. Case (% has type arrayTypeIR)
 
-          1. (Let (array typeIR [ n_size ]) be (typeIR as arrayTypeIR))
+          1. (Let (array typeIR'' [ n_size ]) be (typeIR as arrayTypeIR))
 
           2. Case analysis on (ctk_index matches pattern `LCTK`)
 
@@ -25675,7 +25675,7 @@ relation Expr_ok: p, TC, expression'''
 
                   2. If ((n_index < n_size)), then
 
-                    1. (Let expressionNoteIR be (( typeIR ctk_base )))
+                    1. (Let expressionNoteIR be (( typeIR'' ctk_base )))
 
                     2. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
@@ -25689,13 +25689,13 @@ relation Expr_ok: p, TC, expression'''
 
               1. (Let ctk be $join_ctk(ctk_base, ctk_index))
 
-              2. (Let expressionNoteIR be (( typeIR ctk )))
+              2. (Let expressionNoteIR be (( typeIR'' ctk )))
 
               3. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
         3. Case (% has type headerStackTypeIR)
 
-          1. (Let (header_stack typeIR [ n_size ]) be (typeIR as headerStackTypeIR))
+          1. (Let (header_stack typeIR'' [ n_size ]) be (typeIR as headerStackTypeIR))
 
           2. Case analysis on (ctk_index matches pattern `LCTK`)
 
@@ -25715,7 +25715,7 @@ relation Expr_ok: p, TC, expression'''
 
                   2. If ((n_index < n_size)), then
 
-                    1. (Let expressionNoteIR be (( typeIR ctk_base )))
+                    1. (Let expressionNoteIR be (( typeIR'' ctk_base )))
 
                     2. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
@@ -25729,7 +25729,7 @@ relation Expr_ok: p, TC, expression'''
 
               1. (Let ctk be $join_ctk(ctk_base, ctk_index))
 
-              2. (Let expressionNoteIR be (( typeIR ctk )))
+              2. (Let expressionNoteIR be (( typeIR'' ctk )))
 
               3. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
@@ -30889,7 +30889,7 @@ dec $reduce_serenum_binary(typedExpressionIR_l, typedExpressionIR_r, $check)
 
       1. (Let (enum _typeId < typeIR_l_underlying > { _valueFieldIR* }) be (typeIR as serializableEnumTypeIR))
 
-      2. (Let typedExpressionIR_l_cast be (((( typeIR_l_underlying ) typedExpressionIR_l) as expressionIR) # (( typeIR_l_underlying _ctk' ))))
+      2. (Let typedExpressionIR_l_cast be (((( typeIR_l_underlying ) typedExpressionIR_l) as expressionIR) # (( typeIR_l_underlying _ctk ))))
 
       3. Return $reduce_serenum_binary(typedExpressionIR_l_cast, typedExpressionIR_r, $check)
 
@@ -36388,9 +36388,9 @@ relation Expr_inst: p, IC, STO', (expressionIR # _expressionNoteIR')
 
           3. Case (% matches pattern `(%)`)
 
-            1. (Let (( callableTargetIR )) be callableTargetIR)
+            1. (Let (( callableTargetIR'' )) be callableTargetIR)
 
-            2. (Expr_inst: p IC STO' |- (((callableTargetIR < _typeArgumentListIR > ( _argumentListIR )) as expressionIR) # _expressionNoteIR') : STO_1 value)
+            2. (Expr_inst: p IC STO' |- (((callableTargetIR'' < _typeArgumentListIR > ( _argumentListIR )) as expressionIR) # _expressionNoteIR') : STO_1 value)
 
             3. Result in STO_1, value
 
@@ -41696,9 +41696,9 @@ relation ParserSelect_eval: EC_0, ARCH_0, selectExpressionIR
 
         3. If ((nameIR_state? matches pattern (_))), then
 
-          1. (Let ?(nameIR_state) be nameIR_state?)
+          1. (Let ?(nameIR_state') be nameIR_state?)
 
-          2. (ParserTransition_eval: EC_2 ARCH_2 |- (transition (nameIR_state ;)) : EC_3 ARCH_3 transitionResult)
+          2. (ParserTransition_eval: EC_2 ARCH_2 |- (transition (nameIR_state' ;)) : EC_3 ARCH_3 transitionResult)
 
           3. Result in EC_3, ARCH_3, transitionResult
 
@@ -43999,9 +43999,9 @@ relation Eval_keyset_simple: EC_0', ARCH_0', simpleKeysetExpressionIR
 
             2. If ((object has type valueSetObject)), then
 
-              1. (Let (value_set { value* ( n_size ) }) be (object as valueSetObject))
+              1. (Let (value_set { value''* ( n_size ) }) be (object as valueSetObject))
 
-              2. (Let setValue be (set { value* ( n_size ) }))
+              2. (Let setValue be (set { value''* ( n_size ) }))
 
               3. Result in EC_1, ARCH_1, ((setValue) as simpleKeysetExpressionResult)
 

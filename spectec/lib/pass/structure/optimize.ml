@@ -7,16 +7,12 @@ open Ol.Ast
 module RTEnv = Envs.RTEnv
 module SEnv = Envs.Il.SEnv
 
-(* The algo pass ensures that each variable is bound at most once per rule.
-   Before [optimize_loop] combines rules, the renamer can therefore replace
-   [y] with [x] throughout [let y = x]'s block without checking for a nested
-   binding. *)
-let remove_let_alias (instrs : instr list) : instr list =
+let remove_let_alias (rtenv : RTEnv.t) (instrs : instr list) : instr list =
   Ol.Traverse.rewrite_siblings_preorder instrs ~f:(fun instr_h instrs_t ->
       match instr_h.it with
       | LetI ({ it = VarE id_l; _ }, { it = VarE id_r; _ }, _, block) ->
           let rename = Renamer.Rename.singleton id_l id_r in
-          Some (Renamer.rename_instrs rename block @ instrs_t)
+          Some (Renamer.rename_instrs ~rtenv rename block @ instrs_t)
       | _ -> None)
 
 (* Matchify equals terminal *)
@@ -241,7 +237,7 @@ let merge_binding (rtenv : RTEnv.t) (instrs : instr list) : instr list =
           | Some rename ->
               Take
                 (merge_into_block instr_earlier
-                   ~later:(Renamer.rename_instrs rename block_later))
+                   ~later:(Renamer.rename_instrs ~rtenv rename block_later))
           | None -> Stop)
       | _ -> Stop)
 
@@ -611,8 +607,8 @@ let totalize_case_analysis (senv : SEnv.t) (instrs : instr list) : instr list =
 
 (* Apply optimizations until it reaches a fixed point *)
 
-let optimize_pre (instrs : instr list) : instr list =
-  instrs |> remove_let_alias |> matchify_if_eq_terminals
+let optimize_pre (rtenv : RTEnv.t) (instrs : instr list) : instr list =
+  instrs |> remove_let_alias rtenv |> matchify_if_eq_terminals
 
 let rec optimize_loop (rtenv : RTEnv.t) (senv : SEnv.t) (instrs : instr list) :
     instr list =
@@ -628,4 +624,4 @@ let optimize_post (senv : SEnv.t) (instrs : instr list) : instr list =
 
 let optimize (rtenv : RTEnv.t) (senv : SEnv.t) (instrs : instr list) :
     instr list =
-  instrs |> optimize_pre |> optimize_loop rtenv senv |> optimize_post senv
+  instrs |> optimize_pre rtenv |> optimize_loop rtenv senv |> optimize_post senv

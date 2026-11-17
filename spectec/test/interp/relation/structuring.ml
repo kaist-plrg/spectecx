@@ -1,9 +1,14 @@
+module Location = Common.Location
 module H = Harness
 module V = Lang.Il.Value
+module Typ = Lang.Il.Typ
 module Case = Lang.Il.Case
 
+let ( $ ) = Common.Annotated.( $ )
 let spec = H.compile_file "structuring.spectec"
+let nat_type = Typ.nat $ Location.Unknown
 let nat n = V.nat (Bigint.of_int n)
+let nats ns = V.list nat_type (List.map nat ns)
 let letter name = Case.case_v ~var:"letter" [ Case.kw name ]
 let check_text_results = H.check_text_results spec
 
@@ -61,4 +66,17 @@ let run () =
     [
       ("2", (fun () -> [ nat 2 ]), "second");
       ("3", (fun () -> [ nat 3 ]), "third");
-    ]
+    ];
+  H.check spec ~name:"later iterated let does not capture a merged let"
+    ~relation:"Rebound_iterated_let"
+    ~args:(fun () -> [ nats [ 3 ] ])
+    (H.returns (fun () -> [ nats [ 6; 9 ] ]));
+  H.check spec
+    ~name:"later iterated relation call does not capture a merged let"
+    ~relation:"Rebound_iterated_call"
+    ~args:(fun () -> [ nats [ 3 ] ])
+    (H.returns (fun () -> [ nats [ 6; 9 ] ]));
+  H.check spec ~name:"fresh binder name avoids names the merged block uses"
+    ~relation:"Rebound_primed"
+    ~args:(fun () -> [ nat 3 ])
+    (H.returns (fun () -> [ nat 16 ]))

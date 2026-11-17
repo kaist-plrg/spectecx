@@ -14403,9 +14403,9 @@ relation Eval_static: p, TC, (expressionIR # (( _typeIR' _ctk'' )))
 
         3. Case (% matches pattern `(%)`)
 
-          1. (Let (( routineTargetIR )) be routineTargetIR)
+          1. (Let (( routineTargetIR'' )) be routineTargetIR)
 
-          2. (Eval_static: p TC |- (((routineTargetIR < typeArgumentIR* > ( argumentIR* )) as expressionIR) # (( _typeIR' _ctk'' ))) ~> value)
+          2. (Eval_static: p TC |- (((routineTargetIR'' < typeArgumentIR* > ( argumentIR* )) as expressionIR) # (( _typeIR' _ctk'' ))) ~> value)
 
           3. Result in value
 
@@ -16943,7 +16943,7 @@ relation Expr_ok: p, TC, expression'''
 
             2. Case (% has type headerStackTypeIR)
 
-              1. (Let (typeIR [ n_size ]) be (typeIR as headerStackTypeIR))
+              1. (Let (typeIR'' [ n_size ]) be (typeIR as headerStackTypeIR))
 
               2. Case analysis on (ctk_index matches pattern `LCTK`)
 
@@ -16959,7 +16959,7 @@ relation Expr_ok: p, TC, expression'''
 
                     2. If ((n_index < n_size)), then
 
-                      1. (Let expressionNoteIR be (( typeIR (dyn) )))
+                      1. (Let expressionNoteIR be (( typeIR'' (dyn) )))
 
                       2. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
@@ -16969,7 +16969,7 @@ relation Expr_ok: p, TC, expression'''
 
                 2. Case false
 
-                  1. (Let expressionNoteIR be (( typeIR (dyn) )))
+                  1. (Let expressionNoteIR be (( typeIR'' (dyn) )))
 
                   2. Result in (((typedExpressionIR_base [ typedExpressionIR_index_reduced ]) as expressionIR) # expressionNoteIR)
 
@@ -22118,7 +22118,7 @@ dec $reduce_serenum_binary(typedExpressionIR_l, typedExpressionIR_r, $check)
 
         1. (Let (enum _tid # typeIR_l_underlying { _valueFieldIR* }) be enumTypeIR)
 
-        2. (Let typedExpressionIR_l_cast be (((( typeIR_l_underlying ) typedExpressionIR_l) as expressionIR) # (( typeIR_l_underlying _ctk' ))))
+        2. (Let typedExpressionIR_l_cast be (((( typeIR_l_underlying ) typedExpressionIR_l) as expressionIR) # (( typeIR_l_underlying _ctk ))))
 
         3. Return $reduce_serenum_binary(typedExpressionIR_l_cast, typedExpressionIR_r, $check)
 
@@ -22176,7 +22176,7 @@ dec $coerce_binary(typedExpressionIR_l, typedExpressionIR_r)
 
   1. If (Cast_impl: typeIR_l -> typeIR_r holds), then
 
-    1. (Let typedExpressionIR_l_cast be (((( typeIR_r ) typedExpressionIR_l) as expressionIR) # (( typeIR_r _ctk' ))))
+    1. (Let typedExpressionIR_l_cast be (((( typeIR_r ) typedExpressionIR_l) as expressionIR) # (( typeIR_r _ctk ))))
 
     2. Return ?((typedExpressionIR_l_cast, typedExpressionIR_r))
 

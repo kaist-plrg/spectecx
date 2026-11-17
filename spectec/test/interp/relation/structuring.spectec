@@ -306,8 +306,6 @@ rule Fuzzy_if/third:
 
 ;; Structuring must rename j to k when it merges the second let into the first.
 ;; Shared_let on 3 fails if structuring merges lets with different right sides.
-;; Structuring can confuse repeated bindings of a name (#141), so the merged
-;; rules bind k and j only once.
 relation Shared_let: nat ==> text
   hint(input %0)
 
@@ -378,3 +376,53 @@ rule Shared_call/third:
   n ==> "third"
   -- Thrice: n ==> k
   -- if k = 9
+
+;; For the tested inputs, the first rule of each Rebound relation fails.
+;; Merging the rules renames j to k. A later premise of the second rule
+;; binds k again.
+;; On [3], Rebound_iterated_let returns [6, 9]. The later let's iteration
+;; must use the fresh name of its binder.
+relation Rebound_iterated_let: nat* ==> nat*
+  hint(input %0)
+
+rule Rebound_iterated_let/first:
+  n* ==> k*
+  -- (if k = $(n + n))*
+  -- if k* = []
+
+rule Rebound_iterated_let/second:
+  n* ==> j* ++ k*
+  -- (if j = $(n + n))*
+  -- (if k = $(n + n + n))*
+
+;; On [3], Rebound_iterated_call returns [6, 9]. The Thrice call's iteration
+;; must use the fresh name of its output binder.
+relation Rebound_iterated_call: nat* ==> nat*
+  hint(input %0)
+
+rule Rebound_iterated_call/first:
+  n* ==> k*
+  -- (if k = $(n + n))*
+  -- if k* = []
+
+rule Rebound_iterated_call/second:
+  n* ==> j* ++ k*
+  -- (if j = $(n + n))*
+  -- (Thrice: n ==> k)*
+
+;; Rebound_primed on 3 returns 16. The result would be 24 if the Thrice
+;; call used k', which the second rule already binds.
+relation Rebound_primed: nat ==> nat
+  hint(input %0)
+
+rule Rebound_primed/first:
+  n ==> k
+  -- if k' = 1
+  -- if k = $(n + n)
+  -- if $(k > 100)
+
+rule Rebound_primed/second:
+  n ==> $(j + k + k')
+  -- if k' = 1
+  -- if j = $(n + n)
+  -- Thrice: n ==> k

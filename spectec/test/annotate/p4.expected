@@ -1080,8 +1080,8 @@ xref:write_value_from_bits'[$write_value_from_bits'(value'', n~var'~, bool'^{ast
 
    .... Let ``b~t~^{asterisk}^`` be ``bool'^{asterisk}^[n~var'~ : n~t~]``.
    .... Let ``int'''`` be ``xref:bits_to_int_signed[$bits_to_int_signed(b~h~^{asterisk}^)]``.
-   .... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``n~var'~`` representing the integer ``int'''``].
-   .... Return ( ``n~max~ +.+ n~var'~ +V+ i``, ``b~t~^{asterisk}^`` ).
+   .... Let ``i'`` be xref:int_to_bitstr[the bitstring of width ``n~var'~`` representing the integer ``int'''``].
+   .... Return ( ``n~max~ +.+ n~var'~ +V+ i'``, ``b~t~^{asterisk}^`` ).
 
 xref:write_values_from_bits'[$write_values_from_bits'(value^{asterisk}^, n~var~, b^{asterisk}^)]
 
@@ -5266,14 +5266,14 @@ xref:lift_callableTargetIR_as_expression[$lift_callableTargetIR_as_expression(ca
      ...... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
      ...... Return ``+THIS+ +.+ member``.
     ..... {empty}
-     ...... If let ``nameIR`` be ``prefixedNameIR``:
-      ....... Check that ``nameIR`` is not equal to ``"this"``.
+     ...... If let ``nameIR'`` be ``prefixedNameIR``:
+      ....... Check that ``nameIR'`` is not equal to ``"this"``.
 
-      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR)]``.
+      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR')]``.
       ....... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
       ....... Return ``nonTypeName +.+ member``.
      ...... Else:
-      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR)]``.
+      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR')]``.
       ....... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
       ....... Return ``+.+ nonTypeName +.+ member``.
   ... Else if let ``+(+callableTargetIR+)+`` be ``callableTargetIR''``:
@@ -5669,14 +5669,14 @@ xref:lift_callableTargetIR_as_lvalue[$lift_callableTargetIR_as_lvalue(callableTa
      ...... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
      ...... Return ``+THIS+ +.+ member``.
     ..... {empty}
-     ...... If let ``nameIR`` be ``prefixedNameIR``:
-      ....... Check that ``nameIR`` is not equal to ``"this"``.
+     ...... If let ``nameIR'`` be ``prefixedNameIR``:
+      ....... Check that ``nameIR'`` is not equal to ``"this"``.
 
-      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR)]``.
+      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR')]``.
       ....... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
       ....... Return ``nonTypeName +.+ member``.
      ...... Else:
-      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR)]``.
+      ....... Let ``nonTypeName`` be xref:option_get[*!*] ``xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(nameIR')]``.
       ....... Let ``member`` be xref:option_get[*!*] ``xref:lift_nameIR_as_member[$lift_nameIR_as_member(nameIR)]``.
       ....... Return ``+.+ nonTypeName +.+ member``.
   ... Else if let ``+(+callableTargetIR+)+`` be ``callableTargetIR''``:
@@ -8307,7 +8307,7 @@ xref:Expr_eval_lctk[Expr_eval_lctk]:
       ....... Check that ``nameIR`` is in ``nameIR~field~^{asterisk}^``.
 
       ....... Result in ``typeId +.+ nameIR``.
-     ...... Else if let ``+ENUM+ typeId +<+typeIR+>+ +{+( nameIR~field~ +=+ value~field~ +;+ )^{asterisk}^+}+`` be ``typeIR``:
+     ...... Else if let ``+ENUM+ typeId +<+typeIR''+>+ +{+( nameIR~field~ +=+ value~field~ +;+ )^{asterisk}^+}+`` be ``typeIR``:
       ....... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
       ....... Result in ``typeId +.+ nameIR +.+ value``.
     ..... {empty}
@@ -9652,7 +9652,7 @@ xref:Expr_ok[Expr_ok]:
 
     ..... Let ``expressionNoteIR`` be <<expressionNoteIR,a pair of type ``typeIR~e~^{asterisk}^[n~index~]`` and compile-time known-ness ``ctk~base~``>>.
     ..... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+`` annotated with ``expressionNoteIR``>>.
-   .... Else if let ``+ARRAY+ typeIR +[+n~size~+]+`` be ``typeIR``:
+   .... Else if let ``+ARRAY+ typeIR'' +[+n~size~+]+`` be ``typeIR``:
     ..... If ``ctk~index~`` matches pattern ``+LCTK+``:
      ...... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~index_reduced~``, under context ``TC`` at ``p``].
      ...... Let!~type~ ``integerValue~index~`` be ``value``.
@@ -9660,13 +9660,13 @@ xref:Expr_ok[Expr_ok]:
      ...... Let ``n~index~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~index~``].
      ...... Check that ``n~index~`` is less than ``n~size~``.
 
-     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR`` and compile-time known-ness ``ctk~base~``].
+     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR''`` and compile-time known-ness ``ctk~base~``].
      ...... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+`` annotated with ``expressionNoteIR``>>.
     ..... Else:
      ...... Let ``ctk`` be xref:join_ctk[the join of ``ctk~base~`` and ``ctk~index~``].
-     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR`` and compile-time known-ness ``ctk``].
+     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR''`` and compile-time known-ness ``ctk``].
      ...... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+`` annotated with ``expressionNoteIR``>>.
-   .... Else if let ``+HEADER_STACK+ typeIR +[+n~size~+]+`` be ``typeIR``:
+   .... Else if let ``+HEADER_STACK+ typeIR'' +[+n~size~+]+`` be ``typeIR``:
     ..... If ``ctk~index~`` matches pattern ``+LCTK+``:
      ...... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~index_reduced~``, under context ``TC`` at ``p``].
      ...... Let!~type~ ``integerValue~index~`` be ``value``.
@@ -9674,11 +9674,11 @@ xref:Expr_ok[Expr_ok]:
      ...... Let ``n~index~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~index~``].
      ...... Check that ``n~index~`` is less than ``n~size~``.
 
-     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR`` and compile-time known-ness ``ctk~base~``].
+     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR''`` and compile-time known-ness ``ctk~base~``].
      ...... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+`` annotated with ``expressionNoteIR``>>.
     ..... Else:
      ...... Let ``ctk`` be xref:join_ctk[the join of ``ctk~base~`` and ``ctk~index~``].
-     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR`` and compile-time known-ness ``ctk``].
+     ...... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR''`` and compile-time known-ness ``ctk``].
      ...... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~index_reduced~+]+`` annotated with ``expressionNoteIR``>>.
   ... Else if let ``expression~base~ +[+expression~hi~ sliceop expression~lo~+]+`` be ``expression'''``:
    .... If ``sliceop`` matches pattern ``+:+``:
@@ -14562,8 +14562,8 @@ xref:Expr_inst[Expr_inst]:
     ..... Check that ``nameIR`` is in ``+[+ "minSizeInBits", "minSizeInBytes", "maxSizeInBits", "maxSizeInBytes" +]+``.
 
     ..... Result in store ``STO'`` and ``xref:sizeof[$sizeof(typeIR~base~, nameIR)]``.
-  ... Else if let ``+(+callableTargetIR+)+`` be ``callableTargetIR``:
-   .... Let store ``STO~1~`` and ``value`` be the result of xref:Expr_inst[compile-time evaluation of ``callableTargetIR +<+++_+++>+ +(+++_+++)+`` annotated with ``++_++``, under context ``IC`` and store ``STO'`` at ``p``].
+  ... Else if let ``+(+callableTargetIR''+)+`` be ``callableTargetIR``:
+   .... Let store ``STO~1~`` and ``value`` be the result of xref:Expr_inst[compile-time evaluation of ``callableTargetIR'' +<+++_+++>+ +(+++_+++)+`` annotated with ``++_++``, under context ``IC`` and store ``STO'`` at ``p``].
    .... Result in store ``STO~1~`` and ``value``.
 . Else:
  .. Let store ``STO~1~`` and ``value`` be the result of xref:Expr_inst[compile-time evaluation of ``typedExpressionIR``, under context ``IC`` and store ``STO'`` at ``p``].
@@ -16938,9 +16938,9 @@ xref:ParserSelect_eval[ParserSelect_eval]:
     ..... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "NoMatch"``.
     ..... Result in context ``EC~2~``, state ``ARCH~2~``, and ``rejectTransitionResult``.
    .... {empty}
-    ..... Let!~type~ ``nameIR~state~`` be ``nameIR~state~^?^``.
+    ..... Let!~type~ ``nameIR~state'~`` be ``nameIR~state~^?^``.
 
-    ..... Let context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserTransition_eval[runtime evaluation of ``+TRANSITION+ nameIR~state~ +;+``, under context ``EC~2~`` and state ``ARCH~2~``].
+    ..... Let context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserTransition_eval[runtime evaluation of ``+TRANSITION+ nameIR~state'~ +;+``, under context ``EC~2~`` and state ``ARCH~2~``].
     ..... Result in context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult``.
 
 xref:ParserTransition_eval[ParserTransition_eval]:
@@ -17973,9 +17973,9 @@ xref:Eval_keyset_simple[Eval_keyset_simple]:
     ..... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``setValue``.
    .... Else if let ``+REF+ objectId`` be ``value``:
     ..... Let ``object`` be xref:option_get[*!*] xref:find_object_e[the object ``objectId`` in ``ARCH~1~``].
-    ..... Let!~type~ ``+VALUE_SET+ +{+value^{asterisk}^ +(+n~size~+)++}+`` be ``object``.
+    ..... Let!~type~ ``+VALUE_SET+ +{+value''^{asterisk}^ +(+n~size~+)++}+`` be ``object``.
 
-    ..... Let ``setValue`` be ``+SET+ +{+value^{asterisk}^ +(+n~size~+)++}+``.
+    ..... Let ``setValue`` be ``+SET+ +{+value''^{asterisk}^ +(+n~size~+)++}+``.
     ..... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``setValue``.
  .. {empty}
   ... If let ``typedExpressionIR~l~ +&&&+ typedExpressionIR~r~`` be ``simpleKeysetExpressionIR``:
