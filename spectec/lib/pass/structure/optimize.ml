@@ -59,8 +59,8 @@ module Bind = struct
   (* Binding *)
 
   type t =
-    | LetBind of expunit * expunit
-    | RelBind of id * expunit list * expunit list
+    | LetBind of { input : expunit; output : expunit }
+    | RelBind of { relid : id; inputs : expunit list; outputs : expunit list }
 
   (* Constructors *)
 
@@ -83,24 +83,22 @@ module Bind = struct
 
   let init_let_bind (exp_l : exp) (exp_r : exp) (iterinstrs : iterinstr list) :
       t =
-    let expunit_l = init_expunit exp_l iterinstrs in
-    let expunit_r = init_expunit exp_r iterinstrs in
-    LetBind (expunit_l, expunit_r)
+    let input = init_expunit exp_r iterinstrs in
+    let output = init_expunit exp_l iterinstrs in
+    LetBind { input; output }
 
-  let init_rel_bind (rtenv : RTEnv.t) (id : id) (notexp : notexp)
+  let init_rel_bind (rtenv : RTEnv.t) (relid : id) (notexp : notexp)
       (iterinstrs : iterinstr list) : t =
-    let exps_l, exps_r =
+    let exps_input, exps_output =
       let exps = Il.Mixfix.args notexp in
-      let reltyp = RTEnv.find id rtenv in
+      let reltyp = RTEnv.find relid rtenv in
       Il.Mode.partition reltyp.it exps
     in
-    let expunits_l =
-      List.map (fun exp_l -> init_expunit exp_l iterinstrs) exps_l
+    let inputs = List.map (fun exp -> init_expunit exp iterinstrs) exps_input in
+    let outputs =
+      List.map (fun exp -> init_expunit exp iterinstrs) exps_output
     in
-    let expunits_r =
-      List.map (fun exp_r -> init_expunit exp_r iterinstrs) exps_r
-    in
-    RelBind (id, expunits_l, expunits_r)
+    RelBind { relid; inputs; outputs }
 
   (* Collapsing two bindings,
      if two bindings have syntactically equal right-hand sides,
@@ -183,15 +181,20 @@ module Bind = struct
 
   let collapse_bind (bind : t) (bind_target : t) : Renamer.t option =
     match (bind, bind_target) with
-    | ( LetBind (expunit_l, expunit_r),
-        LetBind (expunit_target_l, expunit_target_r) )
-      when eq_expunit expunit_r expunit_target_r ->
-        collapse_expunit Renamer.Rename.empty expunit_l expunit_target_l
-    | ( RelBind (id, expunits_l, expunits_r),
-        RelBind (id_target, expunits_target_l, expunits_target_r) )
-      when Sl.Eq.eq_id id id_target && eq_expunits expunits_r expunits_target_r
+    | ( LetBind { input; output },
+        LetBind { input = input_target; output = output_target } )
+      when eq_expunit input input_target ->
+        collapse_expunit Renamer.Rename.empty output output_target
+    | ( RelBind { relid; inputs; outputs },
+        RelBind
+          {
+            relid = relid_target;
+            inputs = inputs_target;
+            outputs = outputs_target;
+          } )
+      when Sl.Eq.eq_id relid relid_target && eq_expunits outputs outputs_target
       ->
-        collapse_expunits Renamer.Rename.empty expunits_l expunits_target_l
+        collapse_expunits Renamer.Rename.empty inputs inputs_target
     | _ -> None
 end
 
