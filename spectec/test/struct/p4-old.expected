@@ -7953,7 +7953,7 @@ dec $default'(typeIR'')
 
         4. Else Phantom#336
 
-        5. If ((?() = $assoc_<value, id>(value_zero, (value_f, id_f)*))), then
+        5. If (($assoc_<value, id>(value_zero, (value_f, id_f)*) matches pattern ())), then
 
           1. (Let id_zero be "__UNSPECIFIED")
 
@@ -9557,7 +9557,7 @@ dec $find_match_named_default<V>(rid, V, id_arg*, pid'*)
 
 2. (Let id_default* be $get_missing_parameters(id_param*, id_arg*))
 
-3. If (($find_match_named<V>(rid, V, id_arg* ++ id_default*, (id_param # bool_param)*) =/= ?())), then
+3. If (($find_match_named<V>(rid, V, id_arg* ++ id_default*, (id_param # bool_param)*) matches pattern (_))), then
 
   1. Return ?((rid, V, id_default*))
 
@@ -9660,7 +9660,7 @@ dec $find_matchings<V>(id_r, id_arg?*, id_arg'*, rid''*, V''*)
 
       1. (Let V_h :: V_t* be V''*)
 
-      2. If (($find_matching<V>(id_r, id_arg?*, id_arg'*, rid_h, V_h) = ?())), then
+      2. If (($find_matching<V>(id_r, id_arg?*, id_arg'*, rid_h, V_h) matches pattern ())), then
 
         1. Return $find_matchings<V>(id_r, id_arg?*, id_arg'*, rid_t*, V_t*)
 
@@ -9689,7 +9689,7 @@ dec $find_overloaded<V>(({ (rid : V)* }), id_r, id_arg?*)
 
     1. (Let ?(id_arg') be id?)*
 
-    2. If (($find_matchings<V>(id_r, id_arg?*, id_arg'*, rid*, V*) = [])), then
+    2. If (($find_matchings<V>(id_r, id_arg?*, id_arg'*, rid*, V*) matches pattern [])), then
 
       1. Return ?()
 
@@ -9709,9 +9709,9 @@ dec $find_overloaded<V>(({ (rid : V)* }), id_r, id_arg?*)
 
 1. Else Phantom#401
 
-2. If ((id_arg? = ?()))*, then
+2. If ((id_arg? matches pattern ()))*, then
 
-  1. If (($find_matchings<V>(id_r, id_arg?*, [], rid*, V*) = [])), then
+  1. If (($find_matchings<V>(id_r, id_arg?*, [], rid*, V*) matches pattern [])), then
 
     1. Return ?()
 
@@ -10379,7 +10379,7 @@ dec $find_var(p', TC, prefixedNameIR)
 
       4. Else Phantom#433
 
-      5. If ((?() = $find_map<id, varTypeIR>(frame, id))), then
+      5. If (($find_map<id, varTypeIR>(frame, id) matches pattern ())), then
 
         1. Return $find_var((global), TC, (id))
 
@@ -10405,7 +10405,7 @@ dec $find_var(p', TC, prefixedNameIR)
 
       4. Else Phantom#436
 
-      5. If ((?() = $find_maps<id, varTypeIR>(frame*, id))), then
+      5. If (($find_maps<id, varTypeIR>(frame*, id) matches pattern ())), then
 
         1. Return $find_var((block), TC, (id))
 
@@ -10492,7 +10492,7 @@ dec $find_value(p', TC, prefixedNameIR)
 
       4. Else Phantom#446
 
-      5. If ((?() = $find_map<id, varTypeIR>(frame, id))), then
+      5. If (($find_map<id, varTypeIR>(frame, id) matches pattern ())), then
 
         1. Return $find_value((global), TC, (id))
 
@@ -10524,7 +10524,7 @@ dec $find_value(p', TC, prefixedNameIR)
 
       4. Else Phantom#450
 
-      5. If ((?() = $find_maps<id, varTypeIR>(frame*, id))), then
+      5. If (($find_maps<id, varTypeIR>(frame*, id) matches pattern ())), then
 
         1. Return $find_value((block), TC, (id))
 
@@ -10577,7 +10577,7 @@ dec $find_type(p', TC, prefixedNameIR)
 
       4. Else Phantom#455
 
-      5. If ((?() = $find_map<tid, typeDefIR>(tdenv, tid))), then
+      5. If (($find_map<tid, typeDefIR>(tdenv, tid) matches pattern ())), then
 
         1. Return $find_type((global), TC, (tid))
 
@@ -10603,7 +10603,7 @@ dec $find_type(p', TC, prefixedNameIR)
 
       4. Else Phantom#458
 
-      5. If ((?() = $find_maps<tid, typeDefIR>(tdenv*, tid))), then
+      5. If (($find_maps<tid, typeDefIR>(tdenv*, tid) matches pattern ())), then
 
         1. Return $find_type((block), TC, (tid))
 
@@ -10692,7 +10692,7 @@ dec $find_routine_overloaded(cursor, TC, prefixedNameIR, argumentIR*)
 
       5. Else Phantom#461
 
-      6. If ((?() = $find_overloaded<routineTypeDefIR>(rdenv, id, id_arg?*))), then
+      6. If (($find_overloaded<routineTypeDefIR>(rdenv, id, id_arg?*) matches pattern ())), then
 
         1. Return $find_routine_overloaded((global), TC, (id), argumentIR*)
 
@@ -10749,7 +10749,7 @@ dec $find_routine_non_overloaded(p', TC, prefixedNameIR)
 
       3. Else Phantom#467
 
-      4. If ((?() = $find_non_overloaded<routineTypeDefIR>(TC.block.rdenv, id))), then
+      4. If (($find_non_overloaded<routineTypeDefIR>(TC.block.rdenv, id) matches pattern ())), then
 
         1. Return $find_routine_non_overloaded((global), TC, (id))
 
@@ -10811,7 +10811,7 @@ dec $find_return_type(TC)
 
     2. Return ?(typeIR_ret)
 
-3. If (((action) = TC.local.kind)), then
+3. If ((TC.local.kind matches pattern `ACTION`)), then
 
   1. Return ?(((void) as typeIR))
 
@@ -10831,7 +10831,7 @@ dec $find_return_type(TC)
 
     2. Return ?(typeIR_ret)
 
-6. If (((control_apply_method) = TC.local.kind)), then
+6. If ((TC.local.kind matches pattern `CONTROL_APPLY_METHOD`)), then
 
   1. Return ?(((void) as typeIR))
 
@@ -19269,7 +19269,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
       1. Case analysis on TBLC'.priorities.values
 
-        1. Case (% = [])
+        1. Case (% matches pattern [])
 
           1. Case analysis on TBLC'.priorities.largest_wins
 
@@ -19297,7 +19297,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
               2. Result in TBLC_1, ?((priority = (d (1 as int)) :))
 
-        2. Case (% =/= [])
+        2. Case (% matches pattern _ :: _)
 
           1. Case analysis on TBLC'.priorities.largest_wins
 
@@ -19349,7 +19349,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
             1. Case analysis on TBLC'.priorities.values
 
-              1. Case (% = [])
+              1. Case (% matches pattern [])
 
                 1. (Let int be $to_number((number as value)))
 
@@ -19365,7 +19365,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
                 2. Else Phantom#1034
 
-              2. Case (% =/= [])
+              2. Case (% matches pattern _ :: _)
 
                 1. If (TBLC'.priorities.init), then
 
@@ -19397,7 +19397,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
             1. Case analysis on TBLC'.priorities.values
 
-              1. Case (% = [])
+              1. Case (% matches pattern [])
 
                 1. (Expr_ok: (local) TC |- expression : typedExpressionIR)
 
@@ -19423,7 +19423,7 @@ relation TableEntry_priority_ok: TC, TBLC', TBLS, tableEntryPriority''?
 
                 3. Else Phantom#1040
 
-              2. Case (% =/= [])
+              2. Case (% matches pattern _ :: _)
 
                 1. If (TBLC'.priorities.init), then
 
@@ -25847,7 +25847,7 @@ dec $find_value_inst(p', Ci, prefixedNameIR)
 
       3. Else Phantom#1397
 
-      4. If (($find_map<id, value>(Ci.block.venv, id) = ?())), then
+      4. If (($find_map<id, value>(Ci.block.venv, id) matches pattern ())), then
 
         1. Return $find_value_inst((global), Ci, (id))
 
@@ -25873,7 +25873,7 @@ dec $find_value_inst(p', Ci, prefixedNameIR)
 
       4. Else Phantom#1400
 
-      5. If (($find_maps<id, value>(Ci.local.venvs, id) = ?())), then
+      5. If (($find_maps<id, value>(Ci.local.venvs, id) matches pattern ())), then
 
         1. Return $find_value_inst((block), Ci, (id))
 

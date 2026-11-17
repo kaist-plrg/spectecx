@@ -12,6 +12,7 @@ let nats ns = V.list nat_type (List.map nat ns)
 let letter name = Case.case_v ~var:"letter" [ Case.kw name ]
 let int n = V.int (Bigint.of_int n)
 let wrap n = Case.case_v ~var:"wrap" [ Case.kw "P"; Case.arg (nat n) ]
+let opt n_opt = V.opt nat_type (Option.map nat n_opt)
 
 let shared_tuple () =
   V.tuple [ nat 1; V.text "a"; V.bool true; letter "A"; nats [ 1 ] ]
@@ -126,6 +127,25 @@ let run () =
     [
       ("A and 0", (fun () -> [ letter "A"; nat 0 ]), "first");
       ("A and 1", (fun () -> [ letter "A"; nat 1 ]), "second");
+      ("C and 0", (fun () -> [ letter "C"; nat 0 ]), "other");
+    ];
+  check_text_results ~relation:"Empty_option_left"
+    [
+      ("?() and 0", (fun () -> [ opt None; nat 0 ]), "first");
+      ("?() and 1", (fun () -> [ opt None; nat 1 ]), "other");
+      ("?(1) and 0", (fun () -> [ opt (Some 1); nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Empty_list_right"
+    [
+      ("[] and 0", (fun () -> [ nats []; nat 0 ]), "first");
+      ("[] and 1", (fun () -> [ nats []; nat 1 ]), "other");
+      ("[1] and 0", (fun () -> [ nats [ 1 ]; nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Constructor_left"
+    [
+      ("A and 0", (fun () -> [ letter "A"; nat 0 ]), "first");
+      ("A and 1", (fun () -> [ letter "A"; nat 1 ]), "third");
+      ("B and 0", (fun () -> [ letter "B"; nat 0 ]), "second");
       ("C and 0", (fun () -> [ letter "C"; nat 0 ]), "other");
     ];
   check_text_results ~relation:"Earlier_negation_on_two_values"

@@ -2481,7 +2481,7 @@ xref:default'[$default'(typeIR'')]
     ..... Let ``id~zero~`` be xref:option_get[*!*] ``xref:assoc_[$assoc_<value, id>(value~zero~, ( value~f~, id~f~ )^{asterisk}^)]``.
     ..... Return ``tid +.+ id~zero~ +#+ value~zero~``.
    .... {empty}
-    ..... Check that ``·`` is equal to ``xref:assoc_[$assoc_<value, id>(value~zero~, ( value~f~, id~f~ )^{asterisk}^)]``.
+    ..... Check that ``xref:assoc_[$assoc_<value, id>(value~zero~, ( value~f~, id~f~ )^{asterisk}^)]`` is none.
 
     ..... Let ``id~zero~`` be ``"__UNSPECIFIED"``.
     ..... Return ``tid +.+ id~zero~ +#+ value~zero~``.
@@ -2941,7 +2941,7 @@ xref:find_match_named_default[$find_match_named_default<V>(rid, V, id~arg~^{aste
 
 . Let ``id~param~ +#+ bool~param~`` be ``pid'``, for all ``pid'`` in ``pid'^{asterisk}^``, ``bool~param~`` in ``bool~param~^{asterisk}^``, and ``id~param~`` in ``id~param~^{asterisk}^``.
 . Let ``id~default~^{asterisk}^`` be ``xref:get_missing_parameters[$get_missing_parameters(id~param~^{asterisk}^, id~arg~^{asterisk}^)]``.
-. Check that ``xref:find_match_named[$find_match_named<V>(rid, V, id~arg~^{asterisk}^ {pp} id~default~^{asterisk}^, ( id~param~ +#+ bool~param~ )^{asterisk}^)]`` is not equal to ``·``.
+. Check that ``xref:find_match_named[$find_match_named<V>(rid, V, id~arg~^{asterisk}^ {pp} id~default~^{asterisk}^, ( id~param~ +#+ bool~param~ )^{asterisk}^)]`` is defined.
 
 . Return ( ``rid``, ``V``, ``id~default~^{asterisk}^`` ).
 
@@ -3016,7 +3016,7 @@ xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{
 
  .. Try:
   ... {empty}
-   .... Check that ``xref:find_matching[$find_matching<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid~h~, V~h~)]`` is equal to ``·``.
+   .... Check that ``xref:find_matching[$find_matching<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid~h~, V~h~)]`` is none.
 
    .... Return ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid~t~^{asterisk}^, V~t~^{asterisk}^)]``.
   ... {empty}
@@ -3036,7 +3036,7 @@ xref:find_overloaded[$find_overloaded<V>(+{+( rid +:+ V )^{asterisk}^+}+, id~r~,
   ... Let ``id~arg'~`` be ``id^?^``, for all ``id^?^`` in ``id^?^^{asterisk}^`` and ``id~arg'~`` in ``id~arg'~^{asterisk}^``.
   ... Try:
    .... {empty}
-    ..... Check that ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid^{asterisk}^, V^{asterisk}^)]`` is equal to ``·``.
+    ..... Check that ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid^{asterisk}^, V^{asterisk}^)]`` is an empty list.
 
     ..... Return ``·``.
    .... {empty}
@@ -3045,11 +3045,11 @@ xref:find_overloaded[$find_overloaded<V>(+{+( rid +:+ V )^{asterisk}^+}+, id~r~,
 
     ..... Return ( ``rid'``, ``V'``, ``id~default~^{asterisk}^`` ).
  .. {empty}
-  ... Check that ``id~arg~^?^`` is equal to ``·``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
+  ... Check that ``id~arg~^?^`` is none, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
 
   ... Try:
    .... {empty}
-    ..... Check that ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, ·, rid^{asterisk}^, V^{asterisk}^)]`` is equal to ``·``.
+    ..... Check that ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, ·, rid^{asterisk}^, V^{asterisk}^)]`` is an empty list.
 
     ..... Return ``·``.
    .... {empty}
@@ -3405,7 +3405,7 @@ xref:find_var[$find_var(p', TC, prefixedNameIR)]
      ...... Let ``varTypeIR`` be xref:option_get[*!*] ``xref:find_map[$find_map<id, varTypeIR>(frame, id)]``.
      ...... Return ``varTypeIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_map[$find_map<id, varTypeIR>(frame, id)]``.
+     ...... Check that ``xref:find_map[$find_map<id, varTypeIR>(frame, id)]`` is none.
 
      ...... Return ``xref:find_var[$find_var(+GLOBAL+, TC, id)]``.
   ... Else:
@@ -3417,7 +3417,7 @@ xref:find_var[$find_var(p', TC, prefixedNameIR)]
      ...... Let ``varTypeIR`` be xref:option_get[*!*] ``xref:find_maps[$find_maps<id, varTypeIR>(frame^{asterisk}^, id)]``.
      ...... Return ``varTypeIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_maps[$find_maps<id, varTypeIR>(frame^{asterisk}^, id)]``.
+     ...... Check that ``xref:find_maps[$find_maps<id, varTypeIR>(frame^{asterisk}^, id)]`` is none.
 
      ...... Return ``xref:find_var[$find_var(+BLOCK+, TC, id)]``.
 
@@ -3452,7 +3452,7 @@ xref:find_value[$find_value(p', TC, prefixedNameIR)]
 
      ...... Return ``value``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_map[$find_map<id, varTypeIR>(frame, id)]``.
+     ...... Check that ``xref:find_map[$find_map<id, varTypeIR>(frame, id)]`` is none.
 
      ...... Return ``xref:find_value[$find_value(+GLOBAL+, TC, id)]``.
   ... Else:
@@ -3466,7 +3466,7 @@ xref:find_value[$find_value(p', TC, prefixedNameIR)]
 
      ...... Return ``value``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_maps[$find_maps<id, varTypeIR>(frame^{asterisk}^, id)]``.
+     ...... Check that ``xref:find_maps[$find_maps<id, varTypeIR>(frame^{asterisk}^, id)]`` is none.
 
      ...... Return ``xref:find_value[$find_value(+BLOCK+, TC, id)]``.
 
@@ -3493,7 +3493,7 @@ xref:find_type[$find_type(p', TC, prefixedNameIR)]
      ...... Let ``typeDefIR`` be xref:option_get[*!*] ``xref:find_map[$find_map<tid, typeDefIR>(tdenv, tid)]``.
      ...... Return ``typeDefIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_map[$find_map<tid, typeDefIR>(tdenv, tid)]``.
+     ...... Check that ``xref:find_map[$find_map<tid, typeDefIR>(tdenv, tid)]`` is none.
 
      ...... Return ``xref:find_type[$find_type(+GLOBAL+, TC, tid)]``.
   ... Else:
@@ -3505,7 +3505,7 @@ xref:find_type[$find_type(p', TC, prefixedNameIR)]
      ...... Let ``typeDefIR`` be xref:option_get[*!*] ``xref:find_maps[$find_maps<tid, typeDefIR>(tdenv^{asterisk}^, tid)]``.
      ...... Return ``typeDefIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_maps[$find_maps<tid, typeDefIR>(tdenv^{asterisk}^, tid)]``.
+     ...... Check that ``xref:find_maps[$find_maps<tid, typeDefIR>(tdenv^{asterisk}^, tid)]`` is none.
 
      ...... Return ``xref:find_type[$find_type(+BLOCK+, TC, tid)]``.
 
@@ -3545,7 +3545,7 @@ xref:find_routine_overloaded[$find_routine_overloaded(cursor, TC, prefixedNameIR
    .... Let ``( rid, routineTypeDefIR, id~default~^{asterisk}^ )`` be xref:option_get[*!*] ``xref:find_overloaded[$find_overloaded<routineTypeDefIR>(rdenv, id, id~arg~^?^^{asterisk}^)]``.
    .... Return ( ``rid``, ``routineTypeDefIR``, ``id~default~^{asterisk}^`` ).
   ... {empty}
-   .... Check that ``·`` is equal to ``xref:find_overloaded[$find_overloaded<routineTypeDefIR>(rdenv, id, id~arg~^?^^{asterisk}^)]``.
+   .... Check that ``xref:find_overloaded[$find_overloaded<routineTypeDefIR>(rdenv, id, id~arg~^?^^{asterisk}^)]`` is none.
 
    .... Return ``xref:find_routine_overloaded[$find_routine_overloaded(+GLOBAL+, TC, id, argumentIR^{asterisk}^)]``.
 . Else:
@@ -3573,7 +3573,7 @@ xref:find_routine_non_overloaded[$find_routine_non_overloaded(p', TC, prefixedNa
      ...... Let ``routineTypeDefIR`` be xref:option_get[*!*] ``xref:find_non_overloaded[$find_non_overloaded<routineTypeDefIR>(TC.+BLOCK+.+RDENV+, id)]``.
      ...... Return ``routineTypeDefIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_non_overloaded[$find_non_overloaded<routineTypeDefIR>(TC.+BLOCK+.+RDENV+, id)]``.
+     ...... Check that ``xref:find_non_overloaded[$find_non_overloaded<routineTypeDefIR>(TC.+BLOCK+.+RDENV+, id)]`` is none.
 
      ...... Return ``xref:find_routine_non_overloaded[$find_routine_non_overloaded(+GLOBAL+, TC, id)]``.
   ... Else:
@@ -3602,7 +3602,7 @@ xref:find_return_type[$find_return_type(TC)]
   ... Else:
    .... Return ``typeIR~ret~``.
  .. {empty}
-  ... Check that ``+ACTION+`` is equal to ``TC.+LOCAL+.+KIND+``.
+  ... Check that ``TC.+LOCAL+.+KIND+`` matches pattern ``+ACTION+``.
 
   ... Return ``+VOID+``.
  .. {empty}
@@ -3612,7 +3612,7 @@ xref:find_return_type[$find_return_type(TC)]
   ... Else:
    .... Return ``typeIR~ret~``.
  .. {empty}
-  ... Check that ``+CONTROL_APPLY_METHOD+`` is equal to ``TC.+LOCAL+.+KIND+``.
+  ... Check that ``TC.+LOCAL+.+KIND+`` matches pattern ``+CONTROL_APPLY_METHOD+``.
 
   ... Return ``+VOID+``.
 
@@ -7001,7 +7001,7 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok: ``TC TBLC' TBLS ⊢ tableEnt
   ... {empty}
    .... Check that ``TBLC'.+MODE+`` is equal to ``+PRI+`` or ``TBLC'.+MODE+`` is equal to ``+PRILPM+``.
 
-   .... If ``TBLC'.+PRIORITIES+.+VALUES+`` is equal to ``·``:
+   .... If ``TBLC'.+PRIORITIES+.+VALUES+`` matches pattern ``[]``:
     ..... If ``TBLC'.+PRIORITIES+.+LARGEST_WINS+``:
      ...... Let ``n~size~`` be ``TBLC'.+ENTRIES+.+SIZE+``.
      ...... Let ``n~delta~`` be ``TBLC'.+PRIORITIES+.+DELTA+``.
@@ -7034,7 +7034,7 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok: ``TC TBLC' TBLS ⊢ tableEnt
 
   ... Check that not ``TBLC'.+ENTRIES+.+CONST+``.
 
-  ... If ``TBLC'.+PRIORITIES+.+VALUES+`` is equal to ``·``:
+  ... If ``TBLC'.+PRIORITIES+.+VALUES+`` matches pattern ``[]``:
    .... Let ``int`` be ``xref:to_number[$to_number(number)]``.
    .... Let!~type~ ``n`` be ``int``.
 
@@ -7054,7 +7054,7 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok: ``TC TBLC' TBLS ⊢ tableEnt
 
   ... Check that not ``TBLC'.+ENTRIES+.+CONST+``.
 
-  ... If ``TBLC'.+PRIORITIES+.+VALUES+`` is equal to ``·``:
+  ... If ``TBLC'.+PRIORITIES+.+VALUES+`` matches pattern ``[]``:
    .... Let xref:Expr_ok[``+LOCAL+ TC ⊢ expression +:+ typedExpressionIR``].
    .... Let ``++_++ +#+ +(+++_++ ctk+)+`` be ``typedExpressionIR``.
    .... Check that ``ctk`` matches pattern ``+LCTK+``.
@@ -10058,7 +10058,7 @@ xref:find_value_inst[$find_value_inst(p', Ci, prefixedNameIR)]
      ...... Let ``value`` be xref:option_get[*!*] ``xref:find_map[$find_map<id, value>(Ci.+BLOCK+.+VENV+, id)]``.
      ...... Return ``value``.
     ..... {empty}
-     ...... Check that ``xref:find_map[$find_map<id, value>(Ci.+BLOCK+.+VENV+, id)]`` is equal to ``·``.
+     ...... Check that ``xref:find_map[$find_map<id, value>(Ci.+BLOCK+.+VENV+, id)]`` is none.
 
      ...... Return ``xref:find_value_inst[$find_value_inst(+GLOBAL+, Ci, id)]``.
   ... Else:
@@ -10070,7 +10070,7 @@ xref:find_value_inst[$find_value_inst(p', Ci, prefixedNameIR)]
      ...... Let ``value`` be xref:option_get[*!*] ``xref:find_maps[$find_maps<id, value>(venv^{asterisk}^, id)]``.
      ...... Return ``value``.
     ..... {empty}
-     ...... Check that ``xref:find_maps[$find_maps<id, value>(Ci.+LOCAL+.+VENVS+, id)]`` is equal to ``·``.
+     ...... Check that ``xref:find_maps[$find_maps<id, value>(Ci.+LOCAL+.+VENVS+, id)]`` is none.
 
      ...... Return ``xref:find_value_inst[$find_value_inst(+BLOCK+, Ci, id)]``.
 

@@ -1740,7 +1740,7 @@ xref:subst_typeIR'[``typeIR'''`` substituted by a non-empty ``theta``]
    .... Let ``typeIR`` be xref:option_get[*!*] xref:find_map[the value of ``typeId`` in map ``theta``].
    .... Return ``typeIR``.
   ... {empty}
-   .... Check that ``·`` is equal to xref:find_map[the value of ``typeId`` in map ``theta``].
+   .... Check that xref:find_map[the value of ``typeId`` in map ``theta``] is none.
 
    .... Return ``typeId``.
 . Else if let ``+TYPEDEF+ typeId typeIR`` be ``typeIR'''``:
@@ -2301,7 +2301,7 @@ xref:joins_ctk[The join of ``ctk''^{asterisk}^``]
    .... {empty}
     ..... Let!~type~ ``ctk~b~ {two-colons} ctk~c~^{asterisk}^`` be ``ctk^{asterisk}^``.
 
-    ..... Check that ``ctk~c~^{asterisk}^`` is not equal to ``·``.
+    ..... Check that ``ctk~c~^{asterisk}^`` is a non-empty list.
 
     ..... Let ``ctk~d~`` be xref:join_ctk[the join of ``ctk~a~`` and ``ctk~b~``].
     ..... Return xref:joins_ctk[the join of ``ctk~d~ {two-colons} ctk~c~^{asterisk}^``].
@@ -3331,7 +3331,7 @@ xref:default[The default value for type ``typeIR''``]
    .... Let ``id~zero~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``value~zero~`` in ``( value~field~, nameIR~field~ )^{asterisk}^``].
    .... Return ``typeId +.+ id~zero~ +.+ value~zero~``.
   ... {empty}
-   .... Check that ``·`` is equal to xref:assoc_[the value associated to ``value~zero~`` in ``( value~field~, nameIR~field~ )^{asterisk}^``].
+   .... Check that xref:assoc_[the value associated to ``value~zero~`` in ``( value~field~, nameIR~field~ )^{asterisk}^``] is none.
 
    .... Let ``id~zero~`` be ``"__UNSPECIFIED"``.
    .... Return ``typeId +.+ id~zero~ +.+ value~zero~``.
@@ -3700,7 +3700,7 @@ xref:cast_record_field[$cast_record_field(typeIR, id, +{+( id~field~ +:+ value~f
   ... Let ``value~found~`` be xref:option_get[*!*] xref:find_map[the value of ``id`` in map ``+{+( id~field~ +:+ value~field~ )^{asterisk}^+}+``].
   ... Return xref:cast_op[``value~found~`` casted to type ``typeIR``].
  .. {empty}
-  ... Check that ``·`` is equal to xref:find_map[the value of ``id`` in map ``+{+( id~field~ +:+ value~field~ )^{asterisk}^+}+``].
+  ... Check that xref:find_map[the value of ``id`` in map ``+{+( id~field~ +:+ value~field~ )^{asterisk}^+}+``] is none.
 
   ... Return xref:default[the default value for type ``typeIR``].
 
@@ -3889,7 +3889,7 @@ xref:sizeof_minSizeInBits'[$sizeof_minSizeInBits'(typeIR'')]
    .... Return ``0``.
   ... {empty}
    .... Let ``+HEADER_UNION+ ++_++ +<+++_++^{asterisk}^+>+ +{+( ++_++ typeIR ++_++ +;+ )^{asterisk}^+}+`` be ``typeIR''``.
-   .... Check that ``typeIR^{asterisk}^`` is not equal to ``·``.
+   .... Check that ``typeIR^{asterisk}^`` is a non-empty list.
 
    .... Let ``nat'''''`` be ``xref:sizeof_minSizeInBits'[$sizeof_minSizeInBits'(typeIR)]``, for all ``typeIR`` in ``typeIR^{asterisk}^`` and ``nat'''''`` in ``nat'''''^{asterisk}^``.
    .... Return xref:max_nat[max``+(+`` ``nat'''''^{asterisk}^`` ``+)+``].
@@ -3946,7 +3946,7 @@ xref:sizeof_maxSizeInBits'[$sizeof_maxSizeInBits'(typeIR'')]
    .... Return ``0``.
   ... {empty}
    .... Let ``+HEADER_UNION+ ++_++ +<+++_++^{asterisk}^+>+ +{+( ++_++ typeIR ++_++ +;+ )^{asterisk}^+}+`` be ``typeIR''``.
-   .... Check that ``typeIR^{asterisk}^`` is not equal to ``·``.
+   .... Check that ``typeIR^{asterisk}^`` is a non-empty list.
 
    .... Let ``nat'''''`` be ``xref:sizeof_maxSizeInBits'[$sizeof_maxSizeInBits'(typeIR)]``, for all ``typeIR`` in ``typeIR^{asterisk}^`` and ``nat'''''`` in ``nat'''''^{asterisk}^``.
    .... Return xref:max_nat[max``+(+`` ``nat'''''^{asterisk}^`` ``+)+``].
@@ -4222,7 +4222,7 @@ xref:find_overloadeds_named[Finding all items in ``set<pair<callableId, V>>'`` m
 
   ... Try:
    .... {empty}
-    ..... Check that ``+NOMATCH+`` is equal to xref:match_overloaded_named[matching ``callTargetId~h~ +:+ V~h~`` against named key ``nameIR~f~ +(+id~arg~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``].
+    ..... Check that xref:match_overloaded_named[matching ``callTargetId~h~ +:+ V~h~`` against named key ``nameIR~f~ +(+id~arg~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``] matches pattern ``+NOMATCH+``.
 
     ..... Return xref:find_overloadeds_named[finding all items in ``+{+( callTargetId~t~ +:+ V~t~ )^{asterisk}^+}+`` matching named key ``nameIR~f~ +(+id~arg~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``].
    .... {empty}
@@ -4245,7 +4245,7 @@ xref:find_overloadeds_unnamed[Finding all items in ``set<pair<callableId, V>>'``
 
   ... Try:
    .... {empty}
-    ..... Check that ``+NOMATCH+`` is equal to xref:match_overloaded_unnamed[matching ``callTargetId~h~ +:+ V~h~`` against unnamed key ``nameIR~f~ +(+nat'+)+`` using parameter getter ``$get_parameterListIR``].
+    ..... Check that xref:match_overloaded_unnamed[matching ``callTargetId~h~ +:+ V~h~`` against unnamed key ``nameIR~f~ +(+nat'+)+`` using parameter getter ``$get_parameterListIR``] matches pattern ``+NOMATCH+``.
 
     ..... Return xref:find_overloadeds_unnamed[finding all items in ``+{+( callTargetId~t~ +:+ V~t~ )^{asterisk}^+}+`` matching unnamed key ``nameIR~f~ +(+nat'+)+`` using parameter getter ``$get_parameterListIR``].
    .... {empty}
@@ -4267,7 +4267,7 @@ xref:find_overloaded[Finding the item in ``+{+( callableId +:+ V )^{asterisk}^+}
   ... Let ``id~arg_inner~`` be ``id^?^``, for all ``id^?^`` in ``id^?^^{asterisk}^`` and ``id~arg_inner~`` in ``id~arg_inner~^{asterisk}^``.
   ... Try:
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloadeds_named[finding all items in ``+{+( callableId +:+ V )^{asterisk}^+}+`` matching named key ``nameIR~f~ +(+id~arg_inner~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``].
+    ..... Check that xref:find_overloadeds_named[finding all items in ``+{+( callableId +:+ V )^{asterisk}^+}+`` matching named key ``nameIR~f~ +(+id~arg_inner~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``] is an empty list.
 
     ..... Return ``·``.
    .... {empty}
@@ -4276,11 +4276,11 @@ xref:find_overloaded[Finding the item in ``+{+( callableId +:+ V )^{asterisk}^+}
 
     ..... Return ``callableId~found~ +:+ V~found~ +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^``.
  .. {empty}
-  ... Check that ``id~arg~^?^`` is equal to ``·``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
+  ... Check that ``id~arg~^?^`` is none, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
 
   ... Try:
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloadeds_unnamed[finding all items in ``+{+( callableId +:+ V )^{asterisk}^+}+`` matching unnamed key ``nameIR~f~ +(+the length of id~arg~^?^^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``].
+    ..... Check that xref:find_overloadeds_unnamed[finding all items in ``+{+( callableId +:+ V )^{asterisk}^+}+`` matching unnamed key ``nameIR~f~ +(+the length of id~arg~^?^^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``] is an empty list.
 
     ..... Return ``·``.
    .... {empty}
@@ -4353,7 +4353,7 @@ xref:name_annotation_default[$name_annotation_default(annotationList, nameIR)]
 
   ... Return ``nameIR~found~``.
  .. {empty}
-  ... Check that ``·`` is equal to ``xref:name_annotation[$name_annotation(annotationList)]``.
+  ... Check that ``xref:name_annotation[$name_annotation(annotationList)]`` is an empty list.
 
   ... Return ``nameIR``.
 
@@ -4382,7 +4382,7 @@ xref:find_name_annotation_opt[$find_name_annotation_opt(annotationList')]
 
   ... Try:
    .... {empty}
-    ..... Check that ``·`` is equal to ``xref:find_name_annotation_opt[$find_name_annotation_opt(annotation)]``.
+    ..... Check that ``xref:find_name_annotation_opt[$find_name_annotation_opt(annotation)]`` is none.
 
     ..... Return ``xref:find_name_annotation_opt[$find_name_annotation_opt(annotationListNonEmpty)]``.
    .... {empty}
@@ -4853,16 +4853,11 @@ xref:lift_constructorParameterListIR[$lift_constructorParameterListIR(constructo
 
 xref:unflatten_constructorParameterList[$unflatten_constructorParameterList(constructorParameter^{asterisk}^)]
 
-. Try:
- .. {empty}
-  ... Check that ``constructorParameter^{asterisk}^`` is an empty list.
-
-  ... Return ````.
- .. {empty}
-  ... Check that ``constructorParameter^{asterisk}^`` is not equal to ``·``.
-
-  ... Let ``parameterList`` be ``xref:unflatten_parameterList[$unflatten_parameterList(constructorParameter^{asterisk}^)]``.
-  ... Return ``+(+parameterList+)+``.
+. If ``constructorParameter^{asterisk}^`` matches pattern ``[]``:
+ .. Return ````.
+. Else:
+ .. Let ``parameterList`` be ``xref:unflatten_parameterList[$unflatten_parameterList(constructorParameter^{asterisk}^)]``.
+ .. Return ``+(+parameterList+)+``.
 
 xref:lift_typedExpressionIR[$lift_typedExpressionIR(expressionIR +#+ ++_++)]
 
@@ -5001,7 +4996,7 @@ xref:unflatten_recordElementExpression[$unflatten_recordElementExpression(namedE
  .. {empty}
   ... Let!~type~ ``namedExpression~h~ {two-colons} namedExpression~t~^{asterisk}^`` be ``namedExpression^{asterisk}^``.
 
-  ... Check that ``namedExpression~t~^{asterisk}^`` is not equal to ``·``.
+  ... Check that ``namedExpression~t~^{asterisk}^`` is a non-empty list.
 
   ... Let ``name~h~ +=+ expression~h~`` be ``namedExpression~h~``.
   ... Let ``namedExpressionList`` be ``xref:unflatten_namedExpressionList[$unflatten_namedExpressionList(namedExpression~t~^{asterisk}^)]``.
@@ -5018,7 +5013,7 @@ xref:unflatten_recordElementExpression_with_default[$unflatten_recordElementExpr
  .. {empty}
   ... Let!~type~ ``namedExpression~h~ {two-colons} namedExpression~t~^{asterisk}^`` be ``namedExpression^{asterisk}^``.
 
-  ... Check that ``namedExpression~t~^{asterisk}^`` is not equal to ``·``.
+  ... Check that ``namedExpression~t~^{asterisk}^`` is a non-empty list.
 
   ... Let ``name~h~ +=+ expression~h~`` be ``namedExpression~h~``.
   ... Let ``namedExpressionList`` be ``xref:unflatten_namedExpressionList[$unflatten_namedExpressionList(namedExpression~t~^{asterisk}^)]``.
@@ -5173,22 +5168,17 @@ xref:lift_callExpressionIR[$lift_callExpressionIR(callExpressionIR)]
 
 . If let ``constructorTargetIR +(+argumentIR^{asterisk}^+)+`` be ``callExpressionIR``:
  .. Let ``prefixedNameIR +<+typeArgumentIR^{asterisk}^+>+`` be ``constructorTargetIR``.
- .. Try:
-  ... {empty}
-   .... Check that ``typeArgumentIR^{asterisk}^`` is an empty list.
-
-   .... Let ``prefixedTypeName`` be xref:option_get[*!*] ``xref:lift_prefixedNameIR_as_prefixedTypeName[$lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)]``.
-   .... Let ``namedType`` be ``prefixedTypeName``.
-   .... Let ``argumentList`` be xref:option_get[*!*] ``xref:lift_argumentListIR[$lift_argumentListIR(argumentIR^{asterisk}^)]``.
-   .... Return ``namedType +(+argumentList+)+``.
-  ... {empty}
-   .... Check that ``typeArgumentIR^{asterisk}^`` is not equal to ``·``.
-
-   .... Let ``prefixedTypeName`` be xref:option_get[*!*] ``xref:lift_prefixedNameIR_as_prefixedTypeName[$lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)]``.
-   .... Let ``typeArgumentList`` be xref:option_get[*!*] ``xref:lift_typeArgumentListIR[$lift_typeArgumentListIR(typeArgumentIR^{asterisk}^)]``.
-   .... Let ``namedType`` be ``prefixedTypeName +<+typeArgumentList+>+``.
-   .... Let ``argumentList`` be xref:option_get[*!*] ``xref:lift_argumentListIR[$lift_argumentListIR(argumentIR^{asterisk}^)]``.
-   .... Return ``namedType +(+argumentList+)+``.
+ .. If ``typeArgumentIR^{asterisk}^`` matches pattern ``[]``:
+  ... Let ``prefixedTypeName`` be xref:option_get[*!*] ``xref:lift_prefixedNameIR_as_prefixedTypeName[$lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)]``.
+  ... Let ``namedType`` be ``prefixedTypeName``.
+  ... Let ``argumentList`` be xref:option_get[*!*] ``xref:lift_argumentListIR[$lift_argumentListIR(argumentIR^{asterisk}^)]``.
+  ... Return ``namedType +(+argumentList+)+``.
+ .. Else:
+  ... Let ``prefixedTypeName`` be xref:option_get[*!*] ``xref:lift_prefixedNameIR_as_prefixedTypeName[$lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)]``.
+  ... Let ``typeArgumentList`` be xref:option_get[*!*] ``xref:lift_typeArgumentListIR[$lift_typeArgumentListIR(typeArgumentIR^{asterisk}^)]``.
+  ... Let ``namedType`` be ``prefixedTypeName +<+typeArgumentList+>+``.
+  ... Let ``argumentList`` be xref:option_get[*!*] ``xref:lift_argumentListIR[$lift_argumentListIR(argumentIR^{asterisk}^)]``.
+  ... Return ``namedType +(+argumentList+)+``.
 . Else:
  .. Try:
   ... {empty}
@@ -5199,7 +5189,7 @@ xref:lift_callExpressionIR[$lift_callExpressionIR(callExpressionIR)]
    .... Return ``expression +(+argumentList+)+``.
   ... {empty}
    .... Let ``expression`` be xref:option_get[*!*] ``xref:lift_callableTargetIR_as_expression[$lift_callableTargetIR_as_expression(callableTargetIR)]``.
-   .... Check that ``typeArgumentIR^{asterisk}^`` is not equal to ``·``.
+   .... Check that ``typeArgumentIR^{asterisk}^`` is a non-empty list.
 
    .... Let ``realTypeArgumentList`` be xref:option_get[*!*] ``xref:lift_typeArgumentListIR_as_realTypeArgumentList[$lift_typeArgumentListIR_as_realTypeArgumentList(typeArgumentIR^{asterisk}^)]``.
    .... Let ``argumentList`` be xref:option_get[*!*] ``xref:lift_argumentListIR[$lift_argumentListIR(argumentIR^{asterisk}^)]``.
@@ -5805,7 +5795,7 @@ xref:lift_instantiationIR[$lift_instantiationIR(annotationList typeIR constructo
     ..... Check that the length of ``typeArgumentIR^{asterisk}^`` is greater than ``0``.
 
     ..... Let ``prefixedTypeName`` be xref:option_get[*!*] ``xref:lift_prefixedNameIR_as_prefixedTypeName[$lift_prefixedNameIR_as_prefixedTypeName(prefixedNameIR)]``.
-    ..... Check that ``typeArgumentIR^{asterisk}^`` is not equal to ``·``.
+    ..... Check that ``typeArgumentIR^{asterisk}^`` is a non-empty list.
 
     ..... Let ``typeArgumentList`` be xref:option_get[*!*] ``xref:lift_typeArgumentListIR[$lift_typeArgumentListIR(typeArgumentIR^{asterisk}^)]``.
     ..... Let ``type`` be ``prefixedTypeName +<+typeArgumentList+>+``.
@@ -6828,7 +6818,7 @@ xref:find_var_t[The type of variable ``prefixedNameIR`` from the ``p'`` layer of
     ..... Let ``varTypeIR`` be xref:option_get[*!*] xref:find_map[the value of ``id`` in map ``typeFrame``].
     ..... Return ``varTypeIR``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_map[the value of ``id`` in map ``typeFrame``].
+    ..... Check that xref:find_map[the value of ``id`` in map ``typeFrame``] is none.
 
     ..... Return xref:find_var_t[the type of variable ``id`` from the ``+GLOBAL+`` layer of ``TC``].
  .. Else:
@@ -6838,7 +6828,7 @@ xref:find_var_t[The type of variable ``prefixedNameIR`` from the ``p'`` layer of
     ..... Let ``varTypeIR`` be xref:option_get[*!*] xref:find_maps[the value of ``id`` in maps ``typeFrame^{asterisk}^``].
     ..... Return ``varTypeIR``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_maps[the value of ``id`` in maps ``typeFrame^{asterisk}^``].
+    ..... Check that xref:find_maps[the value of ``id`` in maps ``typeFrame^{asterisk}^``] is none.
 
     ..... Return xref:find_var_t[the type of variable ``id`` from the ``+BLOCK+`` layer of ``TC``].
 
@@ -6872,7 +6862,7 @@ xref:find_typeDef_t[The type definition of ``prefixedNameIR`` from the ``p'`` la
      ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_map[the value of ``typeId`` in map ``typeDefEnv``].
      ...... Return ``typeDefIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to xref:find_map[the value of ``typeId`` in map ``typeDefEnv``].
+     ...... Check that xref:find_map[the value of ``typeId`` in map ``typeDefEnv``] is none.
 
      ...... Return xref:find_typeDef_t[the type definition of ``typeId`` from the ``+GLOBAL+`` layer of ``TC``].
   ... Else:
@@ -6884,7 +6874,7 @@ xref:find_typeDef_t[The type definition of ``prefixedNameIR`` from the ``p'`` la
      ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_maps[the value of ``typeId`` in maps ``typeDefEnv^{asterisk}^``].
      ...... Return ``typeDefIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to xref:find_maps[the value of ``typeId`` in maps ``typeDefEnv^{asterisk}^``].
+     ...... Check that xref:find_maps[the value of ``typeId`` in maps ``typeDefEnv^{asterisk}^``] is none.
 
      ...... Return xref:find_typeDef_t[the type definition of ``typeId`` from the ``+BLOCK+`` layer of ``TC``].
 
@@ -6908,7 +6898,7 @@ xref:find_callableDef_overloaded_t[The overloaded callable definition of ``prefi
     ..... Let ``callableId +:+ callableTypeDefIR +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_overloaded[finding the item in ``callableTypeDefEnv`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableTypeDefIR``].
     ..... Return ``callableId +:+ callableTypeDefIR +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloaded[finding the item in ``callableTypeDefEnv`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableTypeDefIR``].
+    ..... Check that xref:find_overloaded[finding the item in ``callableTypeDefEnv`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableTypeDefIR``] is none.
 
     ..... Return xref:find_callableDef_overloaded_t[the overloaded callable definition of ``nameIR`` ``+(+`` ``argumentIR^{asterisk}^`` ``+)+`` from the ``+GLOBAL+`` layer of ``TC``].
  .. Else:
@@ -6939,7 +6929,7 @@ xref:find_callableDef_non_overloaded_t[The non-overloaded callable definition of
      ...... Let ``( callableId, callableTypeDefIR )`` be xref:option_get[*!*] ``xref:find_non_overloaded[$find_non_overloaded<callableTypeDefIR>(TC.+BLOCK+.+CALLABLE+, nameIR)]``.
      ...... Return ( ``callableId``, ``callableTypeDefIR`` ).
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_non_overloaded[$find_non_overloaded<callableTypeDefIR>(TC.+BLOCK+.+CALLABLE+, nameIR)]``.
+     ...... Check that ``xref:find_non_overloaded[$find_non_overloaded<callableTypeDefIR>(TC.+BLOCK+.+CALLABLE+, nameIR)]`` is none.
 
      ...... Return xref:find_callableDef_non_overloaded_t[the non-overloaded callable definition of ``nameIR`` from the ``+GLOBAL+`` layer of ``TC``].
   ... Else:
@@ -7076,7 +7066,7 @@ xref:set_priorities_of_tableEntryListIR[``tableEntryIR^{asterisk}^`` with priori
  .. {empty}
   ... Check that ``TBLC.+MODE+`` matches pattern ``+NONE+``.
 
-  ... Check that ``·`` is equal to xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR``], for all ``tableEntryIR`` in ``tableEntryIR^{asterisk}^``.
+  ... Check that xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR``] is none, for all ``tableEntryIR`` in ``tableEntryIR^{asterisk}^``.
 
   ... Return ``tableEntryIR^{asterisk}^``.
  .. {empty}
@@ -7086,7 +7076,7 @@ xref:set_priorities_of_tableEntryListIR[``tableEntryIR^{asterisk}^`` with priori
   ... Check that ``TBLS`` matches pattern ``+LPM+ %``, for all ``TBLS`` in ``TBLS^{asterisk}^``.
 
   ... Let ``+LPM+ n~prefix~`` be ``TBLS``, for all ``TBLS`` in ``TBLS^{asterisk}^`` and ``n~prefix~`` in ``n~prefix~^{asterisk}^``.
-  ... Check that ``·`` is equal to xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR``], for all ``tableEntryIR`` in ``tableEntryIR^{asterisk}^``.
+  ... Check that xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR``] is none, for all ``tableEntryIR`` in ``tableEntryIR^{asterisk}^``.
 
   ... Let ``tableEntryIR~updated~`` be ``xref:set_priority_of_tableEntryIR[$set_priority_of_tableEntryIR(tableEntryIR, n~prefix~)]``, for all ``n~prefix~`` in ``n~prefix~^{asterisk}^``, ``tableEntryIR`` in ``tableEntryIR^{asterisk}^``, and ``tableEntryIR~updated~`` in ``tableEntryIR~updated~^{asterisk}^``.
   ... Return ``tableEntryIR~updated~^{asterisk}^``.
@@ -7100,9 +7090,9 @@ xref:set_priorities_of_tableEntryListIR[``tableEntryIR^{asterisk}^`` with priori
 
    .... Try:
     ..... {empty}
-     ...... Check that ``·`` is equal to xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~h~``].
+     ...... Check that xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~h~``] is none.
 
-     ...... Check that ``·`` is equal to xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~t~``], for all ``tableEntryIR~t~`` in ``tableEntryIR~t~^{asterisk}^``.
+     ...... Check that xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~t~``] is none, for all ``tableEntryIR~t~`` in ``tableEntryIR~t~^{asterisk}^``.
 
      ...... Let ``b~lw~`` be ``TBLC.+PRIORITIES+.+LARGEST_WINS+``.
      ...... Let ``n~size~`` be ``TBLC.+ENTRIES+.+SIZE+``.
@@ -7129,7 +7119,7 @@ xref:set_priorities_of_tableEntryListIR'[$set_priorities_of_tableEntryListIR'(TB
 . Else:
  .. Try:
   ... {empty}
-   .... Check that ``·`` is equal to xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~h~``].
+   .... Check that xref:tableEntryPriorityOptIR_of_tableEntryIR[the priority of ``tableEntryIR~h~``] is none.
 
    .... Let ``b~lw~`` be ``TBLC.+PRIORITIES+.+LARGEST_WINS+``.
    .... Let ``n~delta~`` be ``TBLC.+PRIORITIES+.+DELTA+``.
@@ -8311,7 +8301,7 @@ xref:Type_ok[Type_ok]:
   ... Result in ``+INT+ +<+n+>+`` and fresh type variables ``·``.
  .. Else if let ``+INT+ +<++(+expression+)++>+`` be ``baseType``:
   ... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``p``].
-  ... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
   ... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR``, under context ``TC`` at ``p``].
   ... Let!~type~ ``integerValue`` be ``value``.
@@ -8328,7 +8318,7 @@ xref:Type_ok[Type_ok]:
   ... Result in ``+BIT+ +<+n+>+`` and fresh type variables ``·``.
  .. Else if let ``+BIT+ +<++(+expression+)++>+`` be ``baseType``:
   ... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``p``].
-  ... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
   ... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR``, under context ``TC`` at ``p``].
   ... Let!~type~ ``integerValue`` be ``value``.
@@ -8341,7 +8331,7 @@ xref:Type_ok[Type_ok]:
   ... Result in ``+VARBIT+ +<+n+>+`` and fresh type variables ``·``.
  .. Else:
   ... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``p``].
-  ... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
   ... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR``, under context ``TC`` at ``p``].
   ... Let!~type~ ``integerValue`` be ``value``.
@@ -8373,7 +8363,7 @@ xref:Type_ok[Type_ok]:
  .. Let ``typeIR~base'~`` be xref:unroll_typeIR[``typeIR~base~`` with typedefs unrolled].
  .. If ``typeIR~base'~`` has type ``headerTypeIR`` or ``typeIR~base'~`` has type ``headerUnionTypeIR``:
   ... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
-  ... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``] matches pattern ``+LCTK+``.
 
   ... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
   ... Let!~type~ ``integerValue~size~`` be ``value``.
@@ -8384,7 +8374,7 @@ xref:Type_ok[Type_ok]:
   ... Result in ``+HEADER_STACK+ typeIR~base~ +[+n~size~+]+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
  .. Else:
   ... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
-  ... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``] matches pattern ``+LCTK+``.
 
   ... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
   ... Let!~type~ ``integerValue~size~`` be ``value``.
@@ -10082,24 +10072,19 @@ xref:Parameter_ok[Parameter_ok]:
  .. If xref:Type_wf[``typeIR`` is a well-formed type, with bound type variables ``B``]:
   ... Let ``typedExpressionIR~init~`` be the result of xref:Expr_ok[typing ``expression~init~``, under context ``TC`` at ``p``].
   ... Let ``typeIR~init~`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR~init~``].
-  ... Try:
-   .... {empty}
-    ..... Check that ``+CTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``].
-
-    ..... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
-    ..... Let ``nameIR`` be xref:name[the name of ``name``].
-    ..... Let ``parameterInitializerIR`` be ``+=+ typedExpressionIR~init_cast~``.
-    ..... Let ``parameterIR`` be ``annotationList direction typeIR nameIR parameterInitializerIR``.
-    ..... Result in parameter ``parameterIR``, and fresh type variables ``typeId~fresh~^{asterisk}^``.
-   .... {empty}
-    ..... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``].
-
-    ..... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
-    ..... Let ``nameIR`` be xref:name[the name of ``name``].
-    ..... Let ``value~init~`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~init_cast~``, under context ``TC`` at ``p``].
-    ..... Let ``parameterInitializerIR`` be ``+=+ value~init~``.
-    ..... Let ``parameterIR`` be ``annotationList direction typeIR nameIR parameterInitializerIR``.
-    ..... Result in parameter ``parameterIR``, and fresh type variables ``typeId~fresh~^{asterisk}^``.
+  ... If xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``] matches pattern ``+CTK+``:
+   .... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
+   .... Let ``nameIR`` be xref:name[the name of ``name``].
+   .... Let ``parameterInitializerIR`` be ``+=+ typedExpressionIR~init_cast~``.
+   .... Let ``parameterIR`` be ``annotationList direction typeIR nameIR parameterInitializerIR``.
+   .... Result in parameter ``parameterIR``, and fresh type variables ``typeId~fresh~^{asterisk}^``.
+  ... Else if xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``] matches pattern ``+LCTK+``:
+   .... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
+   .... Let ``nameIR`` be xref:name[the name of ``name``].
+   .... Let ``value~init~`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~init_cast~``, under context ``TC`` at ``p``].
+   .... Let ``parameterInitializerIR`` be ``+=+ value~init~``.
+   .... Let ``parameterIR`` be ``annotationList direction typeIR nameIR parameterInitializerIR``.
+   .... Result in parameter ``parameterIR``, and fresh type variables ``typeId~fresh~^{asterisk}^``.
 
 xref:ParameterList_ok[ParameterList_ok]:
 
@@ -10357,7 +10342,7 @@ xref:ParserLocalDecl_ok[ParserLocalDecl_ok]:
  .. Let ``bound`` be xref:bound[bound type variables from the ``+BLOCK+`` layer of ``TC~0~``].
  .. If xref:Type_wf[``+SET+ +<+typeIR+>+`` is a well-formed type, with bound type variables ``bound``]:
   ... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC~0~`` at ``+BLOCK+``].
-  ... Check that ``+DYN+`` is not equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+  ... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] does not match pattern ``+DYN+``.
 
   ... Let ``nameIR`` be xref:name[the name of ``name``].
   ... Let ``varTypeIR`` be ``+SET+ +<+typeIR+>+ +CTK+ ·``.
@@ -10626,7 +10611,7 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok]:
  .. Result in ``+PRIORITY+ +=+ integerLiteral +:+``.
 . Else:
  .. Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``+LOCAL+``].
- .. Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+ .. Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
  .. Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR``, under context ``TC`` at ``+LOCAL+``].
  .. Let!~type~ ``integerValue`` be ``value``.
@@ -10694,7 +10679,7 @@ xref:TableProperty_ok[TableProperty_ok]:
 
      ...... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``+LOCAL+``].
      ...... Let ``typeIR`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR``].
-     ...... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+     ...... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
      ...... Check that ``+BOOL+`` is equal to xref:unroll_typeIR[``typeIR`` with typedefs unrolled].
 
@@ -10710,7 +10695,7 @@ xref:TableProperty_ok[TableProperty_ok]:
 
      ...... Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC`` at ``+LOCAL+``].
      ...... Let ``typeIR`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR``].
-     ...... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+     ...... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] matches pattern ``+LCTK+``.
 
      ...... Let ``typeIR~unroll~`` be xref:unroll_typeIR[``typeIR`` with typedefs unrolled].
      ...... Check that ``typeIR~unroll~`` has type ``integerTypeIR`` and ``typeIR~unroll~`` does not have type ``varBitTypeIR``.
@@ -10733,7 +10718,7 @@ xref:TableProperty_ok[TableProperty_ok]:
      ...... Let ``typeIR~unroll~`` be xref:unroll_typeIR[``typeIR`` with typedefs unrolled].
      ...... Check that ``typeIR~unroll~`` has type ``integerTypeIR`` and ``typeIR~unroll~`` does not have type ``varBitTypeIR``.
 
-     ...... Check that ``+DYN+`` is not equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``].
+     ...... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR``] does not match pattern ``+DYN+``.
 
      ...... Let ``constOptIR`` be xref:flatten_constOpt[the optional const qualifier in ``constOpt``].
      ...... Let ``tablePropertyIR`` be ``annotationList constOptIR +CUSTOM+ "size" +=+ typedExpressionIR +;+``.
@@ -10881,7 +10866,7 @@ xref:ConstDecl_ok[ConstDecl_ok]:
 . Let ``bound`` be xref:bound[bound type variables from the ``p`` layer of ``TC~0~``].
 . If xref:Type_wf[``typeIR`` is a well-formed type, with bound type variables ``bound``]:
  .. Let ``typedExpressionIR~value~`` be the result of xref:Expr_ok[typing ``expression~value~``, under context ``TC~0~`` at ``p``].
- .. Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~value~``].
+ .. Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~value~``] matches pattern ``+LCTK+``.
 
  .. Let ``typedExpressionIR~value_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~value~`` implicitly cast to ``typeIR``].
  .. Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~value_cast~``, under context ``TC~0~`` at ``p``].
@@ -11297,7 +11282,7 @@ xref:Call_convention_expr_ok[Call_convention_expr_ok]:
    .... Check that ``direction`` matches pattern ````.
 
    .... Let ``typedExpressionIR~arg_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~arg~`` implicitly cast to ``typeIR~param~``].
-   .... Check that ``+DYN+`` is not equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~arg~``].
+   .... Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~arg~``] does not match pattern ``+DYN+``.
 
    .... Result in casted ``typedExpressionIR~arg_cast~``.
 
@@ -11670,7 +11655,7 @@ xref:ConstructorType_ok[ConstructorType_ok]:
 
 . Try:
  .. {empty}
-  ... Check that ``·`` is equal to xref:find_typeDef_t[the type definition of ``prefixedNameIR`` from the ``p`` layer of ``TC``].
+  ... Check that xref:find_typeDef_t[the type definition of ``prefixedNameIR`` from the ``p`` layer of ``TC``] is none.
 
   ... Let ``callableId +:+ constructorTypeDefIR +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_constructorDef_overloaded_t[the overloaded constructor definition of ``prefixedNameIR`` ``+(+`` ``argumentIR^{asterisk}^`` ``+)+`` in ``TC``].
   ... Let ``( constructorTypeIR, typeId~impl~^{asterisk}^ )`` be xref:specialize_constructorTypeDefIR[``constructorTypeDefIR`` specialized by ``typeArgumentIR''^{asterisk}^``].
@@ -11720,7 +11705,7 @@ xref:Inst_ok[Inst_ok]:
 
 xref:chain_casts[$chain_casts(typeIR~cur~^{asterisk}^, typeIR~chain~^{asterisk}^^{asterisk}^)]
 
-. If ``·`` is equal to ``xref:concat_[$concat_<typeIR>(typeIR~chain~^{asterisk}^^{asterisk}^)]``:
+. If ``xref:concat_[$concat_<typeIR>(typeIR~chain~^{asterisk}^^{asterisk}^)]`` matches pattern ``[]``:
  .. Return ``·``.
 . Else:
  .. Let ``( typeIR~next~, typeIR~chain_rest~^{asterisk}^ )`` be ``xref:chain_casts'[$chain_casts'(typeIR~cur~, typeIR~chain~^{asterisk}^)]``, for all ``typeIR~chain~^{asterisk}^`` in ``typeIR~chain~^{asterisk}^^{asterisk}^``, ``typeIR~cur~`` in ``typeIR~cur~^{asterisk}^``, ``typeIR~chain_rest~^{asterisk}^`` in ``typeIR~chain_rest~^{asterisk}^^{asterisk}^``, and ``typeIR~next~`` in ``typeIR~next~^{asterisk}^``.
@@ -12753,7 +12738,7 @@ xref:Enum_serializable_field_ok[Enum_serializable_field_ok]:
 
 . Let ``typedExpressionIR`` be the result of xref:Expr_ok[typing ``expression``, under context ``TC~0~`` at ``+BLOCK+``].
 . Let ``typedExpressionIR~cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR`` implicitly cast to ``typeIR``].
-. Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~cast~``].
+. Check that xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~cast~``] matches pattern ``+LCTK+``.
 
 . Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~cast~``, under context ``TC~0~`` at ``+BLOCK+``].
 . Let ``nameIR`` be xref:name[the name of ``name``].
@@ -13356,26 +13341,21 @@ xref:empty_constraint[$empty_constraint(typeId^{asterisk}^)]
 
 xref:infer[$infer(typeId'^{asterisk}^, parameterIR^{asterisk}^, parameterIR~optional~^{asterisk}^, argumentIR^{asterisk}^)]
 
-. Try:
- .. {empty}
-  ... Check that ``typeId'^{asterisk}^`` is an empty list.
-
-  ... Return xref:empty_map[an empty map].
- .. {empty}
-  ... Check that ``typeId'^{asterisk}^`` is not equal to ``·``.
-
-  ... Let ``strictness~init~`` be ``xref:empty_strictness[$empty_strictness(typeId'^{asterisk}^)]``.
-  ... Let ``B`` be xref:free_parameterIRs[free type identifiers in ``parameterIR^{asterisk}^``].
-  ... Let ``B~optional~`` be xref:free_parameterIRs[free type identifiers in ``parameterIR~optional~^{asterisk}^``].
-  ... Let ``+{+typeId~free~^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``B~optional~`` and ``B``].
-  ... Let ``strict^{asterisk}^`` be xref:repeat_[a list of the length of ``typeId~free~^{asterisk}^`` copies of ``+LAX+``].
-  ... Let ``strictness`` be xref:adds_map[``strictness~init~`` where each of ``typeId~free~^{asterisk}^`` to ``strict^{asterisk}^`` are added].
-  ... Let ``constraint~init~`` be ``xref:empty_constraint[$empty_constraint(typeId'^{asterisk}^)]``.
-  ... Let ``constraint~pair~`` be ``xref:infer_pair[$infer_pair(constraint~init~, parameterIR, argumentIR)]``, for all ``argumentIR`` in ``argumentIR^{asterisk}^``, ``parameterIR`` in ``parameterIR^{asterisk}^``, and ``constraint~pair~`` in ``constraint~pair~^{asterisk}^``.
-  ... Let ``constraint~inferred~`` be ``xref:merge_constraints[$merge_constraints(constraint~init~, constraint~pair~^{asterisk}^)]``.
-  ... Let ``inference`` be ``xref:resolve_constraint[$resolve_constraint(strictness, constraint~inferred~)]``.
-  ... Let ``inference~resolved~`` be ``xref:resolve_inference[$resolve_inference(inference)]``.
-  ... Return ``inference~resolved~``.
+. If ``typeId'^{asterisk}^`` matches pattern ``[]``:
+ .. Return xref:empty_map[an empty map].
+. Else:
+ .. Let ``strictness~init~`` be ``xref:empty_strictness[$empty_strictness(typeId'^{asterisk}^)]``.
+ .. Let ``B`` be xref:free_parameterIRs[free type identifiers in ``parameterIR^{asterisk}^``].
+ .. Let ``B~optional~`` be xref:free_parameterIRs[free type identifiers in ``parameterIR~optional~^{asterisk}^``].
+ .. Let ``+{+typeId~free~^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``B~optional~`` and ``B``].
+ .. Let ``strict^{asterisk}^`` be xref:repeat_[a list of the length of ``typeId~free~^{asterisk}^`` copies of ``+LAX+``].
+ .. Let ``strictness`` be xref:adds_map[``strictness~init~`` where each of ``typeId~free~^{asterisk}^`` to ``strict^{asterisk}^`` are added].
+ .. Let ``constraint~init~`` be ``xref:empty_constraint[$empty_constraint(typeId'^{asterisk}^)]``.
+ .. Let ``constraint~pair~`` be ``xref:infer_pair[$infer_pair(constraint~init~, parameterIR, argumentIR)]``, for all ``argumentIR`` in ``argumentIR^{asterisk}^``, ``parameterIR`` in ``parameterIR^{asterisk}^``, and ``constraint~pair~`` in ``constraint~pair~^{asterisk}^``.
+ .. Let ``constraint~inferred~`` be ``xref:merge_constraints[$merge_constraints(constraint~init~, constraint~pair~^{asterisk}^)]``.
+ .. Let ``inference`` be ``xref:resolve_constraint[$resolve_constraint(strictness, constraint~inferred~)]``.
+ .. Let ``inference~resolved~`` be ``xref:resolve_inference[$resolve_inference(inference)]``.
+ .. Return ``inference~resolved~``.
 
 xref:infer_pair[$infer_pair(constraint, parameterIR, argumentIR)]
 
@@ -13583,23 +13563,18 @@ xref:resolve_constraint[$resolve_constraint(strictness, set<pair<typeId, infer>>
   ... Let ``+{+pair<typeId, infer>^{asterisk}^+}+`` be ``set<pair<typeId, infer>>'``.
   ... Let!~type~ ``typeId~h~ +:+ infer~h~ {two-colons} ( typeId~t~ +:+ infer~t~ )^{asterisk}^`` be ``pair<typeId, infer>^{asterisk}^``.
 
-  ... Try:
-   .... {empty}
-    ..... Let!~type~ ``+KNOWN+ +AS+ typeIR~h~`` be ``infer~h~``.
+  ... If let ``+KNOWN+ +AS+ typeIR~h~`` be ``infer~h~``:
+   .... Let ``+{+( typeId +:+ typeIR~t~ )^{asterisk}^+}+`` be ``xref:resolve_constraint[$resolve_constraint(strictness, +{+( typeId~t~ +:+ infer~t~ )^{asterisk}^+}+)]``.
+   .... Check that ``typeId`` is equal to ``typeId~t~``, for all ``typeId`` in ``typeId^{asterisk}^`` and ``typeId~t~`` in ``typeId~t~^{asterisk}^``.
 
-    ..... Let ``+{+( typeId +:+ typeIR~t~ )^{asterisk}^+}+`` be ``xref:resolve_constraint[$resolve_constraint(strictness, +{+( typeId~t~ +:+ infer~t~ )^{asterisk}^+}+)]``.
-    ..... Check that ``typeId`` is equal to ``typeId~t~``, for all ``typeId`` in ``typeId^{asterisk}^`` and ``typeId~t~`` in ``typeId~t~^{asterisk}^``.
+   .... Return ``+{+typeId~h~ +:+ typeIR~h~ {two-colons} ( typeId~t~ +:+ typeIR~t~ )^{asterisk}^+}+``.
+  ... Else:
+   .... Check that xref:find_map[the value of ``typeId~h~`` in map ``strictness``] is equal to ``+LAX+``.
 
-    ..... Return ``+{+typeId~h~ +:+ typeIR~h~ {two-colons} ( typeId~t~ +:+ typeIR~t~ )^{asterisk}^+}+``.
-   .... {empty}
-    ..... Check that ``+UNKNOWN+`` is equal to ``infer~h~``.
+   .... Let ``+{+( typeId +:+ typeIR~t~ )^{asterisk}^+}+`` be ``xref:resolve_constraint[$resolve_constraint(strictness, +{+( typeId~t~ +:+ infer~t~ )^{asterisk}^+}+)]``.
+   .... Check that ``typeId`` is equal to ``typeId~t~``, for all ``typeId`` in ``typeId^{asterisk}^`` and ``typeId~t~`` in ``typeId~t~^{asterisk}^``.
 
-    ..... Check that xref:find_map[the value of ``typeId~h~`` in map ``strictness``] is equal to ``+LAX+``.
-
-    ..... Let ``+{+( typeId +:+ typeIR~t~ )^{asterisk}^+}+`` be ``xref:resolve_constraint[$resolve_constraint(strictness, +{+( typeId~t~ +:+ infer~t~ )^{asterisk}^+}+)]``.
-    ..... Check that ``typeId`` is equal to ``typeId~t~``, for all ``typeId`` in ``typeId^{asterisk}^`` and ``typeId~t~`` in ``typeId~t~^{asterisk}^``.
-
-    ..... Return ``+{+typeId~h~ +:+ +BOOL+ {two-colons} ( typeId~t~ +:+ typeIR~t~ )^{asterisk}^+}+``.
+   .... Return ``+{+typeId~h~ +:+ +BOOL+ {two-colons} ( typeId~t~ +:+ typeIR~t~ )^{asterisk}^+}+``.
 
 xref:resolve_type_alias[Type alias in ``typeIR`` resolved to aliased name and type arguments]
 
@@ -13984,7 +13959,7 @@ xref:find_callableDef_non_overload_i[The non-overloaded callable definition of `
 
   ... Try:
    .... {empty}
-    ..... Check that ``·`` is equal to ``xref:find_non_overloaded[$find_non_overloaded<callableDef>(IC.+GLOBAL+.+CALLABLE+, nameIR)]``.
+    ..... Check that ``xref:find_non_overloaded[$find_non_overloaded<callableDef>(IC.+GLOBAL+.+CALLABLE+, nameIR)]`` is none.
 
     ..... Return ``·``.
    .... {empty}
@@ -14003,7 +13978,7 @@ xref:find_callableDef_non_overload_i[The non-overloaded callable definition of `
      ...... Let ``( callableId, callableDef )`` be xref:option_get[*!*] ``xref:find_non_overloaded[$find_non_overloaded<callableDef>(IC.+BLOCK+.+CALLABLE+, nameIR)]``.
      ...... Return ( ``+BLOCK+``, ``callableId``, ``callableDef`` ).
     ..... {empty}
-     ...... Check that ``·`` is equal to ``xref:find_non_overloaded[$find_non_overloaded<callableDef>(IC.+BLOCK+.+CALLABLE+, nameIR)]``.
+     ...... Check that ``xref:find_non_overloaded[$find_non_overloaded<callableDef>(IC.+BLOCK+.+CALLABLE+, nameIR)]`` is none.
 
      ...... Return xref:find_callableDef_non_overload_i[the non-overloaded callable definition of ``nameIR`` from the ``+GLOBAL+`` layer of ``IC``].
   ... Else:
@@ -14044,7 +14019,7 @@ xref:find_var_i[The value of ``prefixedNameIR`` from the ``p'`` layer of ``IC``]
     ..... Let ``value`` be xref:option_get[*!*] xref:find_map[the value of ``id`` in map ``IC.+BLOCK+.+FRAME+``].
     ..... Return ``value``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_map[the value of ``id`` in map ``IC.+BLOCK+.+FRAME+``].
+    ..... Check that xref:find_map[the value of ``id`` in map ``IC.+BLOCK+.+FRAME+``] is none.
 
     ..... Return xref:find_var_i[the value of ``id`` from the ``+GLOBAL+`` layer of ``IC``].
  .. Else:
@@ -14053,7 +14028,7 @@ xref:find_var_i[The value of ``prefixedNameIR`` from the ``p'`` layer of ``IC``]
     ..... Let ``value`` be xref:option_get[*!*] xref:find_maps[the value of ``id`` in maps ``IC.+LOCAL+.+FRAMES+``].
     ..... Return ``value``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_maps[the value of ``id`` in maps ``IC.+LOCAL+.+FRAMES+``].
+    ..... Check that xref:find_maps[the value of ``id`` in maps ``IC.+LOCAL+.+FRAMES+``] is none.
 
     ..... Return xref:find_var_i[the value of ``id`` from the ``+BLOCK+`` layer of ``IC``].
 
@@ -14578,7 +14553,7 @@ xref:TableAction_inst[TableAction_inst]:
    .... Let ``tableActionIR`` be ``annotationList tableActionReferenceIR' +#+ +(+parameterListIR +,+ parameterListIR~control~+)+ +;+``.
    .... Result in store ``STO`` and ``tableActionIR``.
  .. {empty}
-  ... Check that ``·`` is equal to ``xref:name_annotation[$name_annotation(annotationList~actionDef~)]``.
+  ... Check that ``xref:name_annotation[$name_annotation(annotationList~actionDef~)]`` is an empty list.
 
   ... Let ``text''`` be xref:join_text[the result of joining ``IC.+PATH+`` concatenated with ``nameIR`` with separator ``"."``].
   ... Let ``controlPlaneNameIR`` be xref:ite[``nameIR`` if ``cursor`` is equal to ``+GLOBAL+`` otherwise ``text''``].
@@ -14661,7 +14636,7 @@ xref:ControlLocalDecl_inst[ControlLocalDecl_inst]:
  .. Let ``STO~2~`` be xref:add_store[``STO~1~`` where ``objectId`` to ``object~table~`` is added].
  .. Try:
   ... {empty}
-   .... Check that ``·`` is equal to ``xref:name_annotation[$name_annotation(annotationList)]``.
+   .... Check that ``xref:name_annotation[$name_annotation(annotationList)]`` is an empty list.
 
    .... Let ``IC~1~`` be xref:add_var_i[``IC~0'~`` where ``nameIR`` to ``+REF+ objectId`` is added to the ``+BLOCK+`` layer].
    .... Let ``constantDeclarationIR`` be ``+CONST+ typeIR nameIR +=+ +REF+ objectId +;+``.
@@ -14784,31 +14759,26 @@ xref:Decl_inst[Decl_inst]:
  .. Let ``IC~1~`` be xref:add_callableDef_overload_i[``IC~0~`` where ``callableId`` to ``externFunctionDef`` is added as an overloaded callable to the ``+GLOBAL+`` layer].
  .. Result in context ``IC~1~`` and store ``STO'``.
 . Else if let ``annotationList +EXTERN+ nameIR +<+typeParameterListIR +,++>+ +{+externConstructorPrototypeIR^{asterisk}^ externMethodPrototypeIR^{asterisk}^+}+`` be ``declarationIR``:
- .. Try:
-  ... {empty}
-   .... Check that ``externConstructorPrototypeIR^{asterisk}^`` is an empty list.
-
-   .... Let ``callableId~method~`` be xref:callableId_of_externMethodPrototypeIR[the callable id of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``callableId~method~`` in ``callableId~method~^{asterisk}^``.
-   .... Let ``externMethodTypeDefIR`` be xref:type_of_externMethodPrototypeIR[callable type definition of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``externMethodTypeDefIR`` in ``externMethodTypeDefIR^{asterisk}^``.
-   .... Let ``externMethodTypeDefEnv`` be ``+{+( callableId~method~ +:+ externMethodTypeDefIR )^{asterisk}^+}+``.
-   .... Let ``externObjectTypeDefIR`` be ``+EXTERN+ nameIR +<+typeParameterListIR +,+ ·+>+ externMethodTypeDefEnv``.
-   .... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``externObjectTypeDefIR`` is added to the ``+GLOBAL+`` layer].
-   .... Let ``callableId~constructor~`` be xref:callableId_IR[the callable identifier for ``nameIR`` ``+(+`` ``·`` ``+)+``].
-   .... Let ``constructorDef`` be ``+EXTERN+ nameIR +<+typeParameterListIR+>+ +(+·+)+ +{+externMethodPrototypeIR^{asterisk}^+}+``.
-   .... Let ``IC~2~`` be xref:add_constructorDef_i[where ``callableId~constructor~`` to ``constructorDef`` is added to ``IC~1~``].
-   .... Result in context ``IC~2~`` and store ``STO'``.
-  ... {empty}
-   .... Check that ``externConstructorPrototypeIR^{asterisk}^`` is not equal to ``·``.
-
-   .... Let ``callableId~method~`` be xref:callableId_of_externMethodPrototypeIR[the callable id of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``callableId~method~`` in ``callableId~method~^{asterisk}^``.
-   .... Let ``externMethodTypeDefIR`` be xref:type_of_externMethodPrototypeIR[callable type definition of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``externMethodTypeDefIR`` in ``externMethodTypeDefIR^{asterisk}^``.
-   .... Let ``externMethodTypeDefEnv`` be ``+{+( callableId~method~ +:+ externMethodTypeDefIR )^{asterisk}^+}+``.
-   .... Let ``externObjectTypeDefIR`` be ``+EXTERN+ nameIR +<+typeParameterListIR +,+ ·+>+ externMethodTypeDefEnv``.
-   .... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``externObjectTypeDefIR`` is added to the ``+GLOBAL+`` layer].
-   .... Let ``callableId~constructor~`` be xref:callableId_of_externConstructorPrototypeIR[the constructor id of  ``externConstructorPrototypeIR``], for all ``externConstructorPrototypeIR`` in ``externConstructorPrototypeIR^{asterisk}^`` and ``callableId~constructor~`` in ``callableId~constructor~^{asterisk}^``.
-   .... Let ``constructorDef`` be xref:constructor_of_externConstructorPrototypeIR[the constructor definition of  ``externConstructorPrototypeIR`` with type parameters  ``typeParameterListIR``  and methods  ``externMethodPrototypeIR^{asterisk}^``], for all ``externConstructorPrototypeIR`` in ``externConstructorPrototypeIR^{asterisk}^`` and ``constructorDef`` in ``constructorDef^{asterisk}^``.
-   .... Let ``IC~2~`` be xref:add_constructorDefs_i[where each of ``callableId~constructor~^{asterisk}^`` to each of ``constructorDef^{asterisk}^`` are added to ``IC~1~``].
-   .... Result in context ``IC~2~`` and store ``STO'``.
+ .. If ``externConstructorPrototypeIR^{asterisk}^`` matches pattern ``[]``:
+  ... Let ``callableId~method~`` be xref:callableId_of_externMethodPrototypeIR[the callable id of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``callableId~method~`` in ``callableId~method~^{asterisk}^``.
+  ... Let ``externMethodTypeDefIR`` be xref:type_of_externMethodPrototypeIR[callable type definition of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``externMethodTypeDefIR`` in ``externMethodTypeDefIR^{asterisk}^``.
+  ... Let ``externMethodTypeDefEnv`` be ``+{+( callableId~method~ +:+ externMethodTypeDefIR )^{asterisk}^+}+``.
+  ... Let ``externObjectTypeDefIR`` be ``+EXTERN+ nameIR +<+typeParameterListIR +,+ ·+>+ externMethodTypeDefEnv``.
+  ... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``externObjectTypeDefIR`` is added to the ``+GLOBAL+`` layer].
+  ... Let ``callableId~constructor~`` be xref:callableId_IR[the callable identifier for ``nameIR`` ``+(+`` ``·`` ``+)+``].
+  ... Let ``constructorDef`` be ``+EXTERN+ nameIR +<+typeParameterListIR+>+ +(+·+)+ +{+externMethodPrototypeIR^{asterisk}^+}+``.
+  ... Let ``IC~2~`` be xref:add_constructorDef_i[where ``callableId~constructor~`` to ``constructorDef`` is added to ``IC~1~``].
+  ... Result in context ``IC~2~`` and store ``STO'``.
+ .. Else:
+  ... Let ``callableId~method~`` be xref:callableId_of_externMethodPrototypeIR[the callable id of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``callableId~method~`` in ``callableId~method~^{asterisk}^``.
+  ... Let ``externMethodTypeDefIR`` be xref:type_of_externMethodPrototypeIR[callable type definition of  ``externMethodPrototypeIR``], for all ``externMethodPrototypeIR`` in ``externMethodPrototypeIR^{asterisk}^`` and ``externMethodTypeDefIR`` in ``externMethodTypeDefIR^{asterisk}^``.
+  ... Let ``externMethodTypeDefEnv`` be ``+{+( callableId~method~ +:+ externMethodTypeDefIR )^{asterisk}^+}+``.
+  ... Let ``externObjectTypeDefIR`` be ``+EXTERN+ nameIR +<+typeParameterListIR +,+ ·+>+ externMethodTypeDefEnv``.
+  ... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``externObjectTypeDefIR`` is added to the ``+GLOBAL+`` layer].
+  ... Let ``callableId~constructor~`` be xref:callableId_of_externConstructorPrototypeIR[the constructor id of  ``externConstructorPrototypeIR``], for all ``externConstructorPrototypeIR`` in ``externConstructorPrototypeIR^{asterisk}^`` and ``callableId~constructor~`` in ``callableId~constructor~^{asterisk}^``.
+  ... Let ``constructorDef`` be xref:constructor_of_externConstructorPrototypeIR[the constructor definition of  ``externConstructorPrototypeIR`` with type parameters  ``typeParameterListIR``  and methods  ``externMethodPrototypeIR^{asterisk}^``], for all ``externConstructorPrototypeIR`` in ``externConstructorPrototypeIR^{asterisk}^`` and ``constructorDef`` in ``constructorDef^{asterisk}^``.
+  ... Let ``IC~2~`` be xref:add_constructorDefs_i[where each of ``callableId~constructor~^{asterisk}^`` to each of ``constructorDef^{asterisk}^`` are added to ``IC~1~``].
+  ... Result in context ``IC~2~`` and store ``STO'``.
 . Else if let ``annotationList +PARSER+ nameIR +<+typeParameterListIR~expl~ +,+ typeParameterListIR~impl~+>+ +(+parameterListIR+)+ +(+constructorParameterListIR+)+ +{+parserLocalDeclarationListIR parserStateListIR+}+`` be ``declarationIR``:
  .. Let ``callableId`` be xref:callableId_IR[the callable identifier for ``nameIR`` ``+(+`` ``constructorParameterListIR`` ``+)+``].
  .. Let ``typeParameterListIR`` be ``typeParameterListIR~expl~`` concatenated with ``typeParameterListIR~impl~``.
@@ -14976,7 +14946,7 @@ xref:Constructor_inst[Constructor_inst]:
 
 . Try:
  .. {empty}
-  ... Check that ``·`` is equal to xref:find_typeDef_i[the type definition of ``prefixedNameIR`` from the ``p`` layer of ``IC``].
+  ... Check that xref:find_typeDef_i[the type definition of ``prefixedNameIR`` from the ``p`` layer of ``IC``] is none.
 
   ... Let ``++_++ +:+ constructorDef +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_constructorDef_i[the overloaded constructor definition of ``prefixedNameIR`` ``+(+`` ``argumentIR^{asterisk}^`` ``+)+`` in ``IC``].
   ... Result in constructor ``constructorDef`` ``+<+`` ``typeArgumentIR''^{asterisk}^`` ``+>+`` with defaults ``id~default~^{asterisk}^`` and optionals ``id~optional~^{asterisk}^``.
@@ -15191,7 +15161,7 @@ xref:init_tableKeys[$init_tableKeys(tablePropertyIR^{asterisk}^)]
 
   ... Return ``tableKeysPropertyIR``.
  .. {empty}
-  ... Check that ``·`` is equal to xref:filter_[``tablePropertyIR^{asterisk}^`` filtered by ``( tablePropertyIR has type tableKeysPropertyIR )^{asterisk}^``].
+  ... Check that xref:filter_[``tablePropertyIR^{asterisk}^`` filtered by ``( tablePropertyIR has type tableKeysPropertyIR )^{asterisk}^``] is an empty list.
 
   ... Return ``+KEY+ +=+ +{+·+}+``.
 
@@ -15206,7 +15176,7 @@ xref:init_tableEntries[$init_tableEntries(tablePropertyIR^{asterisk}^)]
 
   ... Return ``tableEntriesPropertyIR``.
  .. {empty}
-  ... Check that ``·`` is equal to xref:filter_[``tablePropertyIR^{asterisk}^`` filtered by ``( tablePropertyIR has type tableEntriesPropertyIR )^{asterisk}^``].
+  ... Check that xref:filter_[``tablePropertyIR^{asterisk}^`` filtered by ``( tablePropertyIR has type tableEntriesPropertyIR )^{asterisk}^``] is an empty list.
 
   ... Return ``· +ENTRIES+ +=+ +{+·+}+``.
 
@@ -15309,7 +15279,7 @@ xref:update_var_e[``EC`` where ``prefixedNameIR`` is updated to ``value`` from t
 
    .... Try:
     ..... {empty}
-     ...... Check that ``·`` is equal to ``EC.+LOCAL+.+FRAMES+``.
+     ...... Check that ``EC.+LOCAL+.+FRAMES+`` is an empty list.
 
      ...... Return xref:update_var_e[``EC`` where ``id`` is updated to ``value`` from the ``+BLOCK+`` layer].
     ..... {empty}
@@ -15339,7 +15309,7 @@ xref:find_var_e[The value of ``prefixedNameIR`` from the ``p'`` layer of ``EC``]
     ..... Let ``value`` be xref:option_get[*!*] xref:find_map[the value of ``id`` in map ``EC.+BLOCK+.+FRAME+``].
     ..... Return ``value``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_map[the value of ``id`` in map ``EC.+BLOCK+.+FRAME+``].
+    ..... Check that xref:find_map[the value of ``id`` in map ``EC.+BLOCK+.+FRAME+``] is none.
 
     ..... Return xref:find_var_e[the value of ``id`` from the ``+GLOBAL+`` layer of ``EC``].
  .. Else:
@@ -15348,7 +15318,7 @@ xref:find_var_e[The value of ``prefixedNameIR`` from the ``p'`` layer of ``EC``]
     ..... Let ``value`` be xref:option_get[*!*] xref:find_maps[the value of ``id`` in maps ``EC.+LOCAL+.+FRAMES+``].
     ..... Return ``value``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_maps[the value of ``id`` in maps ``EC.+LOCAL+.+FRAMES+``].
+    ..... Check that xref:find_maps[the value of ``id`` in maps ``EC.+LOCAL+.+FRAMES+``] is none.
 
     ..... Return xref:find_var_e[the value of ``id`` from the ``+BLOCK+`` layer of ``EC``].
 
@@ -15369,7 +15339,7 @@ xref:find_type_e[$find_type_e(cursor, EC, nameIR)]
    .... Let ``typeIR`` be xref:option_get[*!*] xref:find_map[the value of ``nameIR`` in map ``EC.+LOCAL+.+TYPE+``].
    .... Return ``typeIR``.
   ... {empty}
-   .... Check that ``·`` is equal to xref:find_map[the value of ``nameIR`` in map ``EC.+LOCAL+.+TYPE+``].
+   .... Check that xref:find_map[the value of ``nameIR`` in map ``EC.+LOCAL+.+TYPE+``] is none.
 
    .... Return ``xref:find_type_e[$find_type_e(+BLOCK+, EC, nameIR)]``.
 
@@ -15383,7 +15353,7 @@ xref:find_callableDef_overloaded_e[The overloaded callable definition of ``prefi
     ..... Let ``callableId +:+ callableDef +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
     ..... Return ``callableId +:+ ( +GLOBAL+, callableDef ) +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
+    ..... Check that xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``] is none.
 
     ..... Return ``·``.
  .. Else:
@@ -15393,7 +15363,7 @@ xref:find_callableDef_overloaded_e[The overloaded callable definition of ``prefi
     ..... Let ``callableId +:+ callableDef +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
     ..... Return ``callableId +:+ ( +GLOBAL+, callableDef ) +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
+    ..... Check that xref:find_overloaded[finding the item in ``EC.+GLOBAL+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``] is none.
 
     ..... Return ``·``.
 . Else if ``cursor`` matches pattern ``+BLOCK+``:
@@ -15404,7 +15374,7 @@ xref:find_callableDef_overloaded_e[The overloaded callable definition of ``prefi
     ..... Let ``callableId +:+ callableDef +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^`` be xref:option_get[*!*] xref:find_overloaded[finding the item in ``EC.+BLOCK+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
     ..... Return ``callableId +:+ ( +BLOCK+, callableDef ) +#+ id~default~^{asterisk}^ +#+ id~optional~^{asterisk}^``.
    .... {empty}
-    ..... Check that ``·`` is equal to xref:find_overloaded[finding the item in ``EC.+BLOCK+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``].
+    ..... Check that xref:find_overloaded[finding the item in ``EC.+BLOCK+.+CALLABLE+`` matching ``callTargetKey`` using parameter getter ``$parameterListIR_of_callableDef``] is none.
 
     ..... Return xref:find_callableDef_overloaded_e[the overloaded callable definition of ``nameIR``( ``argumentIR^{asterisk}^`` ) in the ``+GLOBAL+`` layer of ``EC``].
  .. Else:
@@ -15495,7 +15465,7 @@ xref:update_archState_e[$update_archState_e(ARCH, archState)]
 
 xref:update_object_qualified_e[$update_object_qualified_e(ARCH~0~, objectId, object)]
 
-. Check that ``·`` is not equal to ``xref:find_object_qualified_e[$find_object_qualified_e(ARCH~0~, objectId)]``.
+. Check that ``xref:find_object_qualified_e[$find_object_qualified_e(ARCH~0~, objectId)]`` is defined.
 
 . Let ``ARCH~1~`` be ``xref:add_object_e[$add_object_e(ARCH~0~, objectId, object)]``.
 . Return ``ARCH~1~``.
@@ -16460,17 +16430,12 @@ xref:ParserSelect_eval[ParserSelect_eval]:
  .. If let ``rejectTransitionResult`` be ``selectCaseMatchResult``:
   ... Result in context ``EC~2~``, state ``ARCH~2~``, and ``rejectTransitionResult``.
  .. Else:
-  ... Try:
-   .... {empty}
-    ..... Check that ``·`` is equal to ``nameIR~state~^?^``.
-
-    ..... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "NoMatch"``.
-    ..... Result in context ``EC~2~``, state ``ARCH~2~``, and ``rejectTransitionResult``.
-   .... {empty}
-    ..... Let!~type~ ``nameIR~state'~`` be ``nameIR~state~^?^``.
-
-    ..... Let context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserTransition_eval[runtime evaluation of ``+TRANSITION+ nameIR~state'~ +;+``, under context ``EC~2~`` and state ``ARCH~2~``].
-    ..... Result in context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult``.
+  ... If ``nameIR~state~^?^`` matches pattern ``()``:
+   .... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "NoMatch"``.
+   .... Result in context ``EC~2~``, state ``ARCH~2~``, and ``rejectTransitionResult``.
+  ... Else:
+   .... Let context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserTransition_eval[runtime evaluation of ``+TRANSITION+ nameIR~state'~ +;+``, under context ``EC~2~`` and state ``ARCH~2~``].
+   .... Result in context ``EC~3~``, state ``ARCH~3~``, and ``transitionResult``.
 
 xref:ParserTransition_eval[ParserTransition_eval]:
 
@@ -17430,9 +17395,9 @@ xref:match_keysets[``value'^{asterisk}^`` matches ``setValue''^{asterisk}^``]
 
   ... Let!~type~ ``value~key_h~ {two-colons} value~key_t~^{asterisk}^`` be ``value'^{asterisk}^``.
 
-  ... Check that ``setValue~t~^{asterisk}^`` is not equal to ``·``.
+  ... Check that ``setValue~t~^{asterisk}^`` is a non-empty list.
 
-  ... Check that ``value~key_t~^{asterisk}^`` is not equal to ``·``.
+  ... Check that ``value~key_t~^{asterisk}^`` is a non-empty list.
 
   ... If ``xref:match_keyset[$match_keyset(setValue~h~, value~key_h~)]``:
    .... Return xref:match_keysets[``value~key_t~^{asterisk}^`` matches ``setValue~t~^{asterisk}^``].
@@ -17787,7 +17752,7 @@ xref:SwitchCases_table_eval[SwitchCases_table_eval]:
 
      ...... Result in the matched block ``blockStatementIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to xref:filter_[``switchCaseIR~t~^{asterisk}^`` filtered by ``$is_non_fallthrough_switchCaseIR(switchCaseIR~t~)^{asterisk}^``].
+     ...... Check that xref:filter_[``switchCaseIR~t~^{asterisk}^`` filtered by ``$is_non_fallthrough_switchCaseIR(switchCaseIR~t~)^{asterisk}^``] is an empty list.
 
      ...... Result in the matched block ``·``.
   ... Else:
@@ -17872,7 +17837,7 @@ xref:SwitchCases_general_eval[SwitchCases_general_eval]:
      ...... Result in 
 * the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``blockStatementIR``.
     ..... {empty}
-     ...... Check that ``·`` is equal to xref:filter_[``switchCaseIR~t~^{asterisk}^`` filtered by ``$is_non_fallthrough_switchCaseIR(switchCaseIR~t~)^{asterisk}^``].
+     ...... Check that xref:filter_[``switchCaseIR~t~^{asterisk}^`` filtered by ``$is_non_fallthrough_switchCaseIR(switchCaseIR~t~)^{asterisk}^``] is an empty list.
 
      ...... Result in 
 * the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``·``.
@@ -18016,7 +17981,7 @@ xref:largest_priority_wins[``TBL`` has largest_priority_wins property]
 
   ... Return ``b``.
  .. {empty}
-  ... Check that ``·`` is equal to xref:filter_[``tableCustomPropertyIR^{asterisk}^`` filtered by ``$is_largest_priority_wins(tableCustomPropertyIR)^{asterisk}^``].
+  ... Check that xref:filter_[``tableCustomPropertyIR^{asterisk}^`` filtered by ``$is_largest_priority_wins(tableCustomPropertyIR)^{asterisk}^``] is an empty list.
  return ``true``.
 
 xref:is_largest_priority_wins[$is_largest_priority_wins(tableCustomPropertyIR')]
@@ -18158,7 +18123,7 @@ xref:cast_control_plane[``typedExpressionIR`` from control plane cast to ``typeI
   ... Let ``typedExpressionIR~cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR`` implicitly cast to ``typeIR~to~``].
   ... Return ``typedExpressionIR~cast~``.
  .. {empty}
-  ... Check that ``·`` is equal to xref:cast_unary[``typedExpressionIR`` implicitly cast to ``typeIR~to~``].
+  ... Check that xref:cast_unary[``typedExpressionIR`` implicitly cast to ``typeIR~to~``] is none.
 
   ... Try:
    .... {empty}
@@ -18450,7 +18415,7 @@ xref:align_tableActionArgumentInterfaces'[$align_tableActionArgumentInterfaces'(
   ... Let ``i`` be xref:option_get[*!*] xref:find_map[the value of ``nameIR~param~`` in map ``+{+( id~arg~ +:+ i~arg~ )^{asterisk}^+}+``].
   ... Return ``i``.
  .. {empty}
-  ... Check that ``·`` is equal to xref:find_map[the value of ``nameIR~param~`` in map ``+{+( id~arg~ +:+ i~arg~ )^{asterisk}^+}+``].
+  ... Check that xref:find_map[the value of ``nameIR~param~`` in map ``+{+( id~arg~ +:+ i~arg~ )^{asterisk}^+}+``] is none.
 
   ... Return ``0``.
 
@@ -18519,7 +18484,7 @@ xref:TableObject_create_entry_action[TableObject_create_entry_action: ``EC ⊢ +
   ... Let ``argumentIR^{asterisk}^`` be ``argumentIR~data~^{asterisk}^`` concatenated with ``typedExpressionIR~arg_cast~^{asterisk}^``.
   ... Result in ``nameIR~found~ controlPlaneNameIR +(+argumentIR^{asterisk}^+)+``.
  .. {empty}
-  ... Check that ``·`` is equal to ``xref:find_tableActionIR_qualified[$find_tableActionIR_qualified(tableActionIR^{asterisk}^, nameIR~action_update~)]``.
+  ... Check that ``xref:find_tableActionIR_qualified[$find_tableActionIR_qualified(tableActionIR^{asterisk}^, nameIR~action_update~)]`` is none.
 
   ... Let ``( nameIR~found~, tableActionIR~found~ )`` be xref:option_get[*!*] ``xref:find_tableActionIR_unqualified[$find_tableActionIR_unqualified(tableActionIR^{asterisk}^, nameIR~action_update~)]``.
   ... Let ``annotationList prefixedNameIR controlPlaneNameIR +(+argumentIR~data~^{asterisk}^+)+ +#+ +(+++_++ +,+ parameterIR~control~^{asterisk}^+)+ +;+`` be ``tableActionIR~found~``.

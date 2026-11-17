@@ -17,18 +17,43 @@ let remove_let_alias (rtenv : RTEnv.t) (instrs : instr list) : instr list =
 
 (* Matchify equals terminal *)
 
+let as_equal_pattern_opt (exp : exp) : pattern option =
+  match exp.it with
+  | OptE None -> Some (OptP `None)
+  | ListE [] -> Some (ListP `Nil)
+  | CaseE notexp when Il.Mixfix.args notexp = [] ->
+      Some (CaseP (Il.Mixfix.to_mixop notexp))
+  | _ -> None
+
+let as_unequal_pattern_opt (exp : exp) : pattern option =
+  match exp.it with
+  | OptE None -> Some (OptP `Some)
+  | ListE [] -> Some (ListP `Cons)
+  | _ -> None
+
 let matchify_exp_eq_terminal (exp : exp) : exp =
   let at, note = (exp.at, exp.note) in
+  let match_exp exp_tested pattern =
+    MatchE (exp_tested, pattern) $$ (at, note)
+  in
+  let matchify_opt cmpop exp_tested exp_terminal =
+    match
+      ( cmpop,
+        as_equal_pattern_opt exp_terminal,
+        as_unequal_pattern_opt exp_terminal )
+    with
+    | `EqOp, Some pattern, _ -> Some (match_exp exp_tested pattern)
+    | `NeOp, _, Some pattern_unequal ->
+        Some (match_exp exp_tested pattern_unequal)
+    | `NeOp, Some pattern, None ->
+        Some (UnE (`NotOp, `BoolT, match_exp exp_tested pattern) $$ (at, note))
+    | _ -> None
+  in
   match exp.it with
-  | CmpE (`EqOp, _, exp_l, { it = CaseE notexp; _ })
-    when Il.Mixfix.args notexp = [] ->
-      MatchE (exp_l, CaseP (Il.Mixfix.to_mixop notexp)) $$ (at, note)
-  | CmpE (`NeOp, _, exp_l, { it = CaseE notexp; _ })
-    when Il.Mixfix.args notexp = [] ->
-      let exp =
-        MatchE (exp_l, CaseP (Il.Mixfix.to_mixop notexp)) $$ (at, note)
-      in
-      UnE (`NotOp, `BoolT, exp) $$ (at, note)
+  | CmpE (((`EqOp | `NeOp) as cmpop), _, exp_l, exp_r) -> (
+      match matchify_opt cmpop exp_l exp_r with
+      | Some exp -> exp
+      | None -> matchify_opt cmpop exp_r exp_l |> Option.value ~default:exp)
   | _ -> exp
 
 let matchify_if_eq_terminals (instrs : instr list) : instr list =

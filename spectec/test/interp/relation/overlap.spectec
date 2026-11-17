@@ -16,6 +16,7 @@ var b : bool
 var x : letter
 var y : letter
 var w : wrap
+var o : nat?
 var q : (nat, text, bool, letter, nat*)
 
 ;; Several relations end with a rule disjoint from all earlier rules. A false
@@ -399,6 +400,62 @@ rule Overlapping_subtype_and_case/second:
   -- if x = A
 
 rule Overlapping_subtype_and_case/other:
+  x; n ==> "other"
+  -- otherwise
+
+;; Empty_option_left checks that equality to eps matches an empty option
+;; and inequality to eps matches a present one.
+relation Empty_option_left: nat?; nat ==> text
+  hint(input %0 %1)
+
+rule Empty_option_left/first:
+  o; n ==> "first"
+  -- if eps = o
+  -- if n = 0
+
+rule Empty_option_left/second:
+  o; n ==> "second"
+  -- if o =/= eps
+
+rule Empty_option_left/other:
+  o; n ==> "other"
+  -- otherwise
+
+;; Empty_list_right checks that eps =/= m* matches a non-empty list.
+relation Empty_list_right: nat*; nat ==> text
+  hint(input %0 %1)
+
+rule Empty_list_right/first:
+  m*; n ==> "first"
+  -- if m* = eps
+  -- if n = 0
+
+rule Empty_list_right/second:
+  m*; n ==> "second"
+  -- if eps =/= m*
+
+rule Empty_list_right/other:
+  m*; n ==> "other"
+  -- otherwise
+
+;; Constructor_left checks that C =/= x negates the match on C.
+relation Constructor_left: letter; nat ==> text
+  hint(input %0 %1)
+
+rule Constructor_left/first:
+  x; n ==> "first"
+  -- if A = x
+  -- if n = 0
+
+rule Constructor_left/second:
+  x; n ==> "second"
+  -- if x = B
+
+rule Constructor_left/third:
+  x; n ==> "third"
+  -- if C =/= x
+
+rule Constructor_left/other:
   x; n ==> "other"
   -- otherwise
 
