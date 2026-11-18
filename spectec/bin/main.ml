@@ -17,7 +17,7 @@ let elab_command =
         Format.printf "%s\n" (Lang.Il.Print.string_of_spec spec_il))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* spec_il = elaborate spec in
+    let* _, spec_il = elaborate spec in
     Ok spec_il
 
 let algo_command =
@@ -32,7 +32,7 @@ let algo_command =
         Format.printf "%s\n" (Lang.Al.Print.string_of_spec spec_al))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* _spec_il, spec_al = elaborate_and_algorithmize spec in
+    let* _, _spec_il, spec_al = elaborate_and_algorithmize spec in
     Ok spec_al
 
 let unparse_roundtrip filenames =
@@ -87,7 +87,8 @@ let grammar_command =
           (Grammar.string_of_t (Grammar.extract ~start spec_il)))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    elaborate spec
+    let* _, spec_il = elaborate spec in
+    Ok spec_il
 
 let structure_command =
   Core.Command.basic ~summary:"structure a spec"
@@ -101,7 +102,7 @@ let structure_command =
         Format.printf "%s\n" (Lang.Sl.Print.string_of_spec spec_sl))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* _spec_il, spec_al = elaborate_and_algorithmize spec in
+    let* _, _spec_il, spec_al = elaborate_and_algorithmize spec in
     let spec_sl = structure spec_al in
     Ok spec_sl
 
@@ -117,7 +118,7 @@ let annotate_command =
         Format.printf "%s\n" (Pl.Print.string_of_spec spec_pl))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* spec_il, spec_al = elaborate_and_algorithmize spec in
+    let* _, spec_il, spec_al = elaborate_and_algorithmize spec in
     let spec_sl = structure spec_al in
     let henv = henv_of_el_spec spec in
     let henv = henv_load_il_spec henv ~spec:spec_il in
@@ -171,7 +172,7 @@ let splice_command =
         | None -> ())
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* spec_il, spec_al = elaborate_and_algorithmize spec in
+    let* _, spec_il, spec_al = elaborate_and_algorithmize spec in
     let spec_sl = structure spec_al in
     let henv = henv_of_el_spec spec in
     let henv = henv_load_il_spec henv ~spec:spec_il in

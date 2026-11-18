@@ -8,7 +8,7 @@ let run specdir =
   let spec_il =
     let spec_files = Files.collect ~suffix:".spectec" specdir in
     let%bind spec = Spectec.parse_spec_files spec_files in
-    let%bind spec_il = Spectec.elaborate spec in
+    let%bind _, spec_il = Spectec.elaborate spec in
     Ok spec_il
   in
   match spec_il with

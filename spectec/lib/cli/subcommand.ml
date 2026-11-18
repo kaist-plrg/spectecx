@@ -5,7 +5,7 @@ open Error_handling
 let load_al_spec source =
   let* filenames = Spec_source.files source in
   let* spec = Spectec.parse_spec_files filenames in
-  let* spec_il, spec_al = Spectec.elaborate_and_algorithmize spec in
+  let* _, spec_il, spec_al = Spectec.elaborate_and_algorithmize spec in
   let henv = Spectec.henv_of_el_spec spec in
   let henv = Spectec.henv_load_il_spec henv ~spec:spec_il in
   Ok (filenames, spec_al, henv)
@@ -13,7 +13,8 @@ let load_al_spec source =
 let load_il_spec source =
   let* filenames = Spec_source.files source in
   let* spec = Spectec.parse_spec_files filenames in
-  Spectec.elaborate spec
+  let* _, spec_il = Spectec.elaborate spec in
+  Ok spec_il
 
 let make_task (module Tgt : Spectec.Target.S) ~name ~summary
     (module TC : Task_cli.S) =
