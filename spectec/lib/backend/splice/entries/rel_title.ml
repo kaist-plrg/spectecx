@@ -21,6 +21,7 @@ let source : El.spec Anchor.entry =
         name = "rel-title-source";
         prefix = Anchor.prefix_source;
         suffix = Anchor.suffix_source;
+        separator = "\n\n";
         header = false;
       };
     extract = source_extract;
@@ -44,6 +45,7 @@ let prose : Pl.spec Anchor.entry =
         name = "rel-title-prose";
         prefix = "[.sidebar-title]\n" ^ Anchor.prefix_prose;
         suffix = Anchor.suffix_prose;
+        separator = "\n\n";
         header = true;
       };
     extract = prose_extract;

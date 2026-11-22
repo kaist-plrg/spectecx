@@ -1,6 +1,12 @@
 (** Splice anchors. *)
 
-type frame = { name : string; prefix : string; suffix : string; header : bool }
+type frame = {
+  name : string;
+  prefix : string;
+  suffix : string;
+  separator : string;
+  header : bool;
+}
 
 let prefix_source =
   "ifdef::backend-html5[]\n"

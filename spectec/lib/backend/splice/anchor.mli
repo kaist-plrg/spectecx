@@ -8,6 +8,9 @@ type frame = {
   suffix : string;
       (** The driver emits [suffix] after the rendered text of an anchor's keys.
       *)
+  separator : string;
+      (** The driver emits [separator] between the rendered texts of an anchor's
+          keys. *)
   header : bool;
       (** If [true], the driver emits [[[key]]] before the prefix on the first
           anchor that resolves a given key. *)

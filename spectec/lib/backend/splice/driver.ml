@@ -56,7 +56,7 @@ let render_anchor ({ frame; store } : anchor) ~(keys : string list)
     else ""
   in
   List.iter (fun (key, _) -> Store.mark_used store key) resolved;
-  let body = resolved |> List.map snd |> String.concat "\n\n" in
+  let body = resolved |> List.map snd |> String.concat frame.separator in
   headers ^ frame.prefix ^ body ^ frame.suffix
 
 let splice_string ~(anchors : anchor StringMap.t) ~file (content : string) :
