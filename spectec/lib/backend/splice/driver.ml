@@ -25,7 +25,7 @@ let add_anchors (anchors : anchor StringMap.t) ~(spec : 'spec)
     anchors entries
 
 let build_anchors ~spec_el ~spec_pl
-    ~(entries_el : Lang.El.spec Anchor.entry list)
+    ~(entries_el : Pass.elaborable Anchor.entry list)
     ~(entries_pl : Lang.Pl.spec Anchor.entry list) : anchor StringMap.t =
   StringMap.empty
   |> add_anchors ~spec:spec_el ~entries:entries_el
@@ -110,7 +110,7 @@ let splice_file ~(anchors : anchor StringMap.t) (filename_in : string)
     (fun () -> Out_channel.output_string oc spliced)
     ~finally:(fun () -> Out_channel.close oc)
 
-let run ~spec_el ~spec_pl ~(entries_el : Lang.El.spec Anchor.entry list)
+let run ~spec_el ~spec_pl ~(entries_el : Pass.elaborable Anchor.entry list)
     ~(entries_pl : Lang.Pl.spec Anchor.entry list)
     ~(filenames : (string * string) list) : Report.t =
   let anchors = build_anchors ~spec_el ~spec_pl ~entries_el ~entries_pl in

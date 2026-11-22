@@ -172,7 +172,7 @@ let splice_command =
         | None -> ())
     @@ fun () ->
     let* spec = parse_spec_files filenames in
-    let* _, spec_il, spec_al = elaborate_and_algorithmize spec in
+    let* spec_el, spec_il, spec_al = elaborate_and_algorithmize spec in
     let spec_sl = structure spec_al in
     let henv = henv_of_el_spec spec in
     let henv = henv_load_il_spec henv ~spec:spec_il in
@@ -186,7 +186,7 @@ let splice_command =
         inputs
     in
     let report =
-      Splice.Driver.run ~spec_el:spec ~spec_pl ~entries_el:Splice.Registry.el
+      Splice.Driver.run ~spec_el ~spec_pl ~entries_el:Splice.Registry.el
         ~entries_pl:Splice.Registry.pl ~filenames:pairs
     in
     Ok report
