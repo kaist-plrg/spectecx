@@ -2564,7 +2564,7 @@ xref:cast_bool'[$cast_bool'(typeIR'', b')]
 
  .. If ``b'`` is equal to ``true``:
   ... Return ``w +W+ 1``.
- .. Else if ``b'`` is equal to ``false``:
+ .. Else:
   ... Return ``w +W+ 0``.
 . Else if let ``aliasTypeIR`` be ``typeIR''``:
  .. Let!~type~ ``+TYPE+ ++_++ typeIR`` be ``aliasTypeIR``.
@@ -4643,7 +4643,7 @@ xref:directionless_trailing'[$directionless_trailing'(++_++, direction''^{asteri
    .... Check that ``direction`` matches pattern ````.
 
    .... Return ``xref:directionless_trailing'[$directionless_trailing'(true, direction~t~^{asterisk}^)]``.
-  ... Else if ``++_++`` is equal to ``false``:
+  ... Else:
    .... Let!~type~ ``direction {two-colons} direction~t~^{asterisk}^`` be ``direction''^{asterisk}^``.
 
    .... Check that ``direction`` matches pattern ````.

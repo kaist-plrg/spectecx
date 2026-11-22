@@ -78,6 +78,18 @@ let run () =
         (fun () -> [ shared_tuple (); nat 1 ]),
         "second" );
     ];
+  check_text_results ~relation:"Booleans_swapped"
+    [
+      ("true and 0", (fun () -> [ V.bool true; nat 0 ]), "first");
+      ("true and 1", (fun () -> [ V.bool true; nat 1 ]), "other");
+      ("false and 0", (fun () -> [ V.bool false; nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Booleans"
+    [
+      ("true and 0", (fun () -> [ V.bool true; nat 0 ]), "first");
+      ("true and 1", (fun () -> [ V.bool true; nat 1 ]), "other");
+      ("false and 0", (fun () -> [ V.bool false; nat 0 ]), "second");
+    ];
   check_text_results ~relation:"Earlier_negation_on_two_values"
     [ ("3 and 7", (fun () -> [ nat 3; nat 7 ]), "second") ];
   check_text_results ~relation:"Subtypes_on_two_values"

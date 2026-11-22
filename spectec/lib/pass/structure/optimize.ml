@@ -308,6 +308,13 @@ type overlap =
   | Partition of exp * guard * guard
   | Fuzzy
 
+(* Among literal pairs, only [true] and [false] are known to cover their type
+   without consulting type definitions. *)
+let partition_exp_literal (exp_a : exp) (exp_b : exp) : bool =
+  match (exp_a.it, exp_b.it) with
+  | BoolE b_a, BoolE b_b -> b_a <> b_b
+  | _ -> false
+
 let rec disjoint_exp_literal (exp_a : exp) (exp_b : exp) : bool =
   match (exp_a.it, exp_b.it) with
   | BoolE b_a, BoolE b_b -> b_a <> b_b
@@ -352,6 +359,24 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
     | _, UnE (`NotOp, _, exp_b) when Sl.Eq.eq_exp exp_a exp_b ->
         Partition (exp_b, BoolG true, BoolG false)
     (* Equals literal *)
+    | ( CmpE (`EqOp, optyp_a, exp_a_l, exp_a_r),
+        CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
+      when optyp_a = optyp_b
+           && Sl.Eq.eq_exp exp_a_l exp_b_l
+           && partition_exp_literal exp_a_r exp_b_r ->
+        Partition
+          ( exp_a_l,
+            CmpG (`EqOp, optyp_a, exp_a_r),
+            CmpG (`EqOp, optyp_b, exp_b_r) )
+    | ( CmpE (`EqOp, optyp_a, exp_a_l, exp_a_r),
+        CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
+      when optyp_a = optyp_b
+           && Sl.Eq.eq_exp exp_a_l exp_b_r
+           && partition_exp_literal exp_a_r exp_b_l ->
+        Partition
+          ( exp_a_l,
+            CmpG (`EqOp, optyp_a, exp_a_r),
+            CmpG (`EqOp, optyp_b, exp_b_l) )
     | ( CmpE (`EqOp, optyp_a, exp_a_l, exp_a_r),
         CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
       when optyp_a = optyp_b

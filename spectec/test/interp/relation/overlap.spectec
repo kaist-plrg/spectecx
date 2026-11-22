@@ -10,6 +10,7 @@ syntax onlyc = C
 
 var n : nat
 var m : nat
+var b : bool
 var x : letter
 var y : letter
 var q : (nat, text, bool, letter, nat*)
@@ -230,6 +231,42 @@ rule Overlapping_membership/first:
 rule Overlapping_membership/second:
   q; n ==> "second"
   -- if q <- [(1, "a", true, A, [1]), (2, "b", false, B, [2])]
+
+;; Booleans_swapped checks that false = b supplies the second arm of the
+;; boolean partition when b appears on the right.
+relation Booleans_swapped: bool; nat ==> text
+  hint(input %0 %1)
+
+rule Booleans_swapped/first:
+  b; n ==> "first"
+  -- if b = true
+  -- if n = 0
+
+rule Booleans_swapped/second:
+  b; n ==> "second"
+  -- if false = b
+
+rule Booleans_swapped/other:
+  b; n ==> "other"
+  -- otherwise
+
+;; Booleans checks that b = true and b = false supply the first and second
+;; arms of the boolean partition, respectively.
+relation Booleans: bool; nat ==> text
+  hint(input %0 %1)
+
+rule Booleans/first:
+  b; n ==> "first"
+  -- if b = true
+  -- if n = 0
+
+rule Booleans/second:
+  b; n ==> "second"
+  -- if b = false
+
+rule Booleans/other:
+  b; n ==> "other"
+  -- otherwise
 
 ;; Each relation named on_two_values applies its conditions to different
 ;; values. Structuring must not compare them as conditions on one value.

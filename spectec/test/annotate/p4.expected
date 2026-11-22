@@ -2,7 +2,7 @@ xref:ite[``X~t~`` if ``bool`` otherwise ``X~f~``]
 
 . If ``bool`` is equal to ``true``:
  .. Return ``X~t~``.
-. Else if ``bool`` is equal to ``false``:
+. Else:
  .. Return ``X~f~``.
 
 xref:sum_nat[Sum``+(+`` ``nat^{asterisk}^`` ``+)+``]
@@ -8046,7 +8046,7 @@ xref:directionless_trailing'[$directionless_trailing'(++_++, direction''^{asteri
    .... Check that ``direction`` matches pattern ````.
 
    .... Return ``xref:directionless_trailing'[$directionless_trailing'(true, direction~t~^{asterisk}^)]``.
-  ... Else if ``++_++`` is equal to ``false``:
+  ... Else:
    .... Let!~type~ ``direction {two-colons} direction~t~^{asterisk}^`` be ``direction''^{asterisk}^``.
 
    .... Check that ``direction`` matches pattern ````.
