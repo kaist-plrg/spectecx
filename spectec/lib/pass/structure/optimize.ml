@@ -320,12 +320,16 @@ let rec disjoint_exp_literal (exp_a : exp) (exp_b : exp) : bool =
   | BoolE b_a, BoolE b_b -> b_a <> b_b
   | NumE n_a, NumE n_b -> not (Num.eq n_a n_b)
   | TextE t_a, TextE t_b -> t_a <> t_b
+  | UpCastE (typ_a, exp_a), UpCastE (typ_b, exp_b) when Sl.Eq.eq_typ typ_a typ_b
+    ->
+      disjoint_exp_literal exp_a exp_b
   | TupleE exps_a, TupleE exps_b ->
       assert (List.length exps_a = List.length exps_b);
       List.exists2 disjoint_exp_literal exps_a exps_b
-  | CaseE notexp_a, CaseE notexp_b
-    when Il.Mixfix.args notexp_a = [] && Il.Mixfix.args notexp_b = [] ->
-      not (Il.Mixfix.eq_mixop notexp_a notexp_b)
+  | CaseE notexp_a, CaseE notexp_b ->
+      (not (Il.Mixfix.eq_mixop notexp_a notexp_b))
+      || List.exists2 disjoint_exp_literal (Il.Mixfix.args notexp_a)
+           (Il.Mixfix.args notexp_b)
   | ListE exps_a, ListE exps_b when List.length exps_a = List.length exps_b ->
       List.exists2 disjoint_exp_literal exps_a exps_b
   | ListE _, ListE _ -> true
@@ -348,6 +352,14 @@ let overlap_typ (senv : SEnv.t) (exp : exp) (typ_a : typ) (typ_b : typ) :
       else if Set.inter mixops_a mixops_b |> Set.is_empty then
         Disjoint (exp, guard_a, guard_b)
       else Fuzzy
+  | _ -> Fuzzy
+
+let overlap_typ_pattern (senv : SEnv.t) (exp : exp) (typ : typ)
+    (pattern : pattern) : overlap =
+  match (pattern, typ_as_variant senv typ) with
+  | CaseP mixop, Some mixops
+    when not (List.exists (Il.Mixfix.eq_mixop mixop) mixops) ->
+      Disjoint (exp, SubG typ, MatchG pattern)
   | _ -> Fuzzy
 
 let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
@@ -421,6 +433,15 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
     | MatchE (exp_a, pattern_a), MatchE (exp_b, pattern_b)
       when Sl.Eq.eq_exp exp_a exp_b ->
         overlap_pattern exp_a pattern_a pattern_b
+    | SubE (exp_a, typ_a), MatchE (exp_b, pattern_b)
+      when Sl.Eq.eq_exp exp_a exp_b ->
+        overlap_typ_pattern senv exp_a typ_a pattern_b
+    | MatchE (exp_a, pattern_a), SubE (exp_b, typ_b)
+      when Sl.Eq.eq_exp exp_a exp_b -> (
+        match overlap_typ_pattern senv exp_a typ_b pattern_a with
+        | Disjoint (exp, guard_typ, guard_pattern) ->
+            Disjoint (exp, guard_pattern, guard_typ)
+        | overlap -> overlap)
     (* Membership on literals *)
     | ( MemE (exp_e_a, ({ it = ListE exps_s_a; _ } as exp_s_a)),
         MemE (exp_e_b, ({ it = ListE exps_s_b; _ } as exp_s_b)) )

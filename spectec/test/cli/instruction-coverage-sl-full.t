@@ -13,9 +13,9 @@ instruction. It also shows how often each case guard held or failed.
   
   === SL Instruction Coverage ===
   
-  SL Instructions: 65/149 attempted (43.62%), 65/149 succeeded (43.62%)
+  SL Instructions: 63/145 attempted (43.45%), 63/145 succeeded (43.45%)
   36 rel instructions
-  36 if and case instructions: succeeded 18/36 (50.00%), failed 2/36 (5.56%), neither 18/36 (50.00%), total 20/72 (27.78%)
+  32 if and case instructions: succeeded 16/32 (50.00%), failed 0/32 (0.00%), neither 16/32 (50.00%), total 16/64 (25.00%)
   
   def $lookup:
      2/####   Case analysis on pair<K, V>*
@@ -30,7 +30,7 @@ instruction. It also shows how often each case guard held or failed.
   ####            Return $lookup<K, V>((K_t -> V_t)*, K_query)
   
   relation Check_expr:
-     3/   1   Case analysis on expr
+     4/####   Case analysis on expr
      2/   2      Case (% has type literal):
      2            (Let literal be (expr as literal))
      2/####         Case analysis on literal
@@ -46,7 +46,6 @@ instruction. It also shows how often each case guard held or failed.
      1/####           If ((type? matches pattern (_))), then
      1                  (Let ?(t) be type?)
      1                    Result in t
-     1/####   Case analysis on expr
   ####/   1      Case (% matches pattern `! %`):
   ####            (Let (! e) be expr)
   ####              (Check_expr: tenv |- e : type)
@@ -112,7 +111,7 @@ instruction. It also shows how often each case guard held or failed.
      1          The relation holds
   
   relation Eval_expr:
-     3/   1   Case analysis on expr
+     4/####   Case analysis on expr
      2/   2      Case (% has type literal):
      2            (Let literal be (expr as literal))
      2/####         Case analysis on literal
@@ -128,7 +127,6 @@ instruction. It also shows how often each case guard held or failed.
      1/####           If ((value? matches pattern (_))), then
      1                  (Let ?(v) be value?)
      1                    Result in v
-     1/####   Case analysis on expr
   ####/   1      Case (% matches pattern `! %`):
   ####            (Let (! e) be expr)
   ####              (Eval_expr: env |- e ==> literal)
@@ -182,21 +180,23 @@ instruction. It also shows how often each case guard held or failed.
   ####/   1      Case (% matches pattern `IF % THEN % ELSE % END`):
   ####            (Let (if e then c_1 else c_2 end) be command)
   ####              (Eval_expr: env |- e ==> literal)
-  ####/####           If ((literal = (true))), then
-  ####                  (Eval_command: env |- c_1 -| env_1)
-  ####                    Result in env_1
-  ####/####           If ((literal = (false))), then
-  ####                  (Eval_command: env |- c_2 -| env_2)
-  ####                    Result in env_2
+  ####/####           Case analysis on literal
+  ####/####              Case (% = (true)):
+  ####                    (Eval_command: env |- c_1 -| env_1)
+  ####                      Result in env_1
+  ####/####              Case (% = (false)):
+  ####                    (Eval_command: env |- c_2 -| env_2)
+  ####                      Result in env_2
   ####/   1      Case (% matches pattern `WHILE % DO % END`):
   ####            (Let (while e do c end) be command)
   ####              (Eval_expr: env |- e ==> literal)
-  ####/####           If ((literal = (false))), then
-  ####                  Result in env
-  ####/####           If ((literal = (true))), then
-  ####                  (Eval_command: env |- c -| env_1)
-  ####                    (Eval_command: env_1 |- (while e do c end) -| env_2)
-  ####                      Result in env_2
+  ####/####           Case analysis on literal
+  ####/####              Case (% = (false)):
+  ####                    Result in env
+  ####/####              Case (% = (true)):
+  ####                    (Eval_command: env |- c -| env_1)
+  ####                      (Eval_command: env_1 |- (while e do c end) -| env_2)
+  ####                        Result in env_2
      1/####      Case (% matches pattern `% ; %`):
      1            (Let (c_1 ; c_2) be command)
      1              (Eval_command: env |- c_1 -| env_1)

@@ -18,46 +18,43 @@ xref:Check_expr[Check_expr]:
 
 * Typechecking ``expr`` under context ``tenv``.
 
-. Try:
- .. {empty}
-  ... If let ``literal`` be ``expr``:
-   .... If let ``i`` be ``literal``:
-    ..... Result in ``+INT+``.
-   .... Else:
-    ..... Result in ``+BOOL+``.
-  ... Else if let ``x`` be ``expr``:
-   .... Let ``t`` be xref:option_get[*!*] xref:lookup[lookup of ``x`` in ``tenv``].
-   .... Result in ``t``.
- .. {empty}
-  ... If let ``+!+ e`` be ``expr``:
-   .... Let ``type`` be the result of xref:Check_expr[typechecking ``e`` under context ``tenv``].
-   .... Check that ``type`` matches pattern ``+BOOL+``.
+. If let ``literal`` be ``expr``:
+ .. If let ``i`` be ``literal``:
+  ... Result in ``+INT+``.
+ .. Else:
+  ... Result in ``+BOOL+``.
+. Else if let ``x`` be ``expr``:
+ .. Let ``t`` be xref:option_get[*!*] xref:lookup[lookup of ``x`` in ``tenv``].
+ .. Result in ``t``.
+. Else if let ``+!+ e`` be ``expr``:
+ .. Let ``type`` be the result of xref:Check_expr[typechecking ``e`` under context ``tenv``].
+ .. Check that ``type`` matches pattern ``+BOOL+``.
 
-   .... Result in ``+BOOL+``.
-  ... Else if let ``e~l~ +++ e~r~`` be ``expr``:
-   .... Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
-   .... Check that ``type`` matches pattern ``+INT+``.
+ .. Result in ``+BOOL+``.
+. Else if let ``e~l~ +++ e~r~`` be ``expr``:
+ .. Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
+ .. Check that ``type`` matches pattern ``+INT+``.
 
-   .... Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
-   .... Check that ``type'`` matches pattern ``+INT+``.
+ .. Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
+ .. Check that ``type'`` matches pattern ``+INT+``.
 
-   .... Result in ``+INT+``.
-  ... Else if let ``e~l~ +<=+ e~r~`` be ``expr``:
-   .... Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
-   .... Check that ``type`` matches pattern ``+INT+``.
+ .. Result in ``+INT+``.
+. Else if let ``e~l~ +<=+ e~r~`` be ``expr``:
+ .. Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
+ .. Check that ``type`` matches pattern ``+INT+``.
 
-   .... Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
-   .... Check that ``type'`` matches pattern ``+INT+``.
+ .. Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
+ .. Check that ``type'`` matches pattern ``+INT+``.
 
-   .... Result in ``+BOOL+``.
-  ... Else if let ``e~l~ +&&+ e~r~`` be ``expr``:
-   .... Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
-   .... Check that ``type`` matches pattern ``+BOOL+``.
+ .. Result in ``+BOOL+``.
+. Else:
+ .. Let ``type`` be the result of xref:Check_expr[typechecking ``e~l~`` under context ``tenv``].
+ .. Check that ``type`` matches pattern ``+BOOL+``.
 
-   .... Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
-   .... Check that ``type'`` matches pattern ``+BOOL+``.
+ .. Let ``type'`` be the result of xref:Check_expr[typechecking ``e~r~`` under context ``tenv``].
+ .. Check that ``type'`` matches pattern ``+BOOL+``.
 
-   .... Result in ``+BOOL+``.
+ .. Result in ``+BOOL+``.
 
 xref:Check_command[Check_command]:
 
@@ -104,50 +101,47 @@ xref:Eval_expr[Eval_expr]:
 
 * Evaluating ``expr`` in environment ``env``.
 
-. Try:
- .. {empty}
-  ... If let ``literal`` be ``expr``:
-   .... If let ``i`` be ``literal``:
-    ..... Result in xref:literal[the integer ``i``].
-   .... Else:
-    ..... Result in xref:literal[the boolean ``b``].
-  ... Else if let ``x`` be ``expr``:
-   .... Let ``v`` be xref:option_get[*!*] xref:lookup[lookup of ``x`` in ``env``].
-   .... Result in ``v``.
- .. {empty}
-  ... If let ``+!+ e`` be ``expr``:
-   .... Let ``literal`` be the result of xref:Eval_expr[evaluating ``e`` in environment ``env``].
-   .... Let!~type~ ``b~e~`` be ``literal``.
+. If let ``literal`` be ``expr``:
+ .. If let ``i`` be ``literal``:
+  ... Result in xref:literal[the integer ``i``].
+ .. Else:
+  ... Result in xref:literal[the boolean ``b``].
+. Else if let ``x`` be ``expr``:
+ .. Let ``v`` be xref:option_get[*!*] xref:lookup[lookup of ``x`` in ``env``].
+ .. Result in ``v``.
+. Else if let ``+!+ e`` be ``expr``:
+ .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e`` in environment ``env``].
+ .. Let!~type~ ``b~e~`` be ``literal``.
 
-   .... Let ``b`` be not ``b~e~``.
-   .... Result in xref:literal[the boolean ``b``].
-  ... Else if let ``e~l~ +++ e~r~`` be ``expr``:
-   .... Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
-   .... Let!~type~ ``i~l~`` be ``literal``.
+ .. Let ``b`` be not ``b~e~``.
+ .. Result in xref:literal[the boolean ``b``].
+. Else if let ``e~l~ +++ e~r~`` be ``expr``:
+ .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
+ .. Let!~type~ ``i~l~`` be ``literal``.
 
-   .... Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
-   .... Let!~type~ ``i~r~`` be ``literal'``.
+ .. Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
+ .. Let!~type~ ``i~r~`` be ``literal'``.
 
-   .... Let ``i`` be ``i~l~`` + ``i~r~``.
-   .... Result in xref:literal[the integer ``i``].
-  ... Else if let ``e~l~ +<=+ e~r~`` be ``expr``:
-   .... Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
-   .... Let!~type~ ``i~l~`` be ``literal``.
+ .. Let ``i`` be ``i~l~`` + ``i~r~``.
+ .. Result in xref:literal[the integer ``i``].
+. Else if let ``e~l~ +<=+ e~r~`` be ``expr``:
+ .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
+ .. Let!~type~ ``i~l~`` be ``literal``.
 
-   .... Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
-   .... Let!~type~ ``i~r~`` be ``literal'``.
+ .. Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
+ .. Let!~type~ ``i~r~`` be ``literal'``.
 
-   .... Let ``b`` be ``i~l~`` is less than or equal to ``i~r~``.
-   .... Result in xref:literal[the boolean ``b``].
-  ... Else if let ``e~l~ +&&+ e~r~`` be ``expr``:
-   .... Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
-   .... Let!~type~ ``b~l~`` be ``literal``.
+ .. Let ``b`` be ``i~l~`` is less than or equal to ``i~r~``.
+ .. Result in xref:literal[the boolean ``b``].
+. Else:
+ .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e~l~`` in environment ``env``].
+ .. Let!~type~ ``b~l~`` be ``literal``.
 
-   .... Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
-   .... Let!~type~ ``b~r~`` be ``literal'``.
+ .. Let ``literal'`` be the result of xref:Eval_expr[evaluating ``e~r~`` in environment ``env``].
+ .. Let!~type~ ``b~r~`` be ``literal'``.
 
-   .... Let ``b`` be ``b~l~`` and ``b~r~``.
-   .... Result in xref:literal[the boolean ``b``].
+ .. Let ``b`` be ``b~l~`` and ``b~r~``.
+ .. Result in xref:literal[the boolean ``b``].
 
 xref:Eval_command[Eval_command]:
 
@@ -163,30 +157,20 @@ xref:Eval_command[Eval_command]:
  .. Result in ``x → v {two-colons} env``.
 . Else if let ``+IF+ e +THEN+ c~1~ +ELSE+ c~2~ +END+`` be ``command``:
  .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e`` in environment ``env``].
- .. Try:
-  ... {empty}
-   .... Check that ``literal`` is equal to xref:literal[the boolean ``true``].
-
-   .... Let ``env~1~`` be the result of xref:Eval_command[executing ``c~1~`` in environment ``env``].
-   .... Result in ``env~1~``.
-  ... {empty}
-   .... Check that ``literal`` is equal to xref:literal[the boolean ``false``].
-
-   .... Let ``env~2~`` be the result of xref:Eval_command[executing ``c~2~`` in environment ``env``].
-   .... Result in ``env~2~``.
+ .. If ``literal`` is equal to xref:literal[the boolean ``true``]:
+  ... Let ``env~1~`` be the result of xref:Eval_command[executing ``c~1~`` in environment ``env``].
+  ... Result in ``env~1~``.
+ .. Else if ``literal`` is equal to xref:literal[the boolean ``false``]:
+  ... Let ``env~2~`` be the result of xref:Eval_command[executing ``c~2~`` in environment ``env``].
+  ... Result in ``env~2~``.
 . Else if let ``+WHILE+ e +DO+ c +END+`` be ``command``:
  .. Let ``literal`` be the result of xref:Eval_expr[evaluating ``e`` in environment ``env``].
- .. Try:
-  ... {empty}
-   .... Check that ``literal`` is equal to xref:literal[the boolean ``false``].
-
-   .... Result in ``env``.
-  ... {empty}
-   .... Check that ``literal`` is equal to xref:literal[the boolean ``true``].
-
-   .... Let ``env~1~`` be the result of xref:Eval_command[executing ``c`` in environment ``env``].
-   .... Let ``env~2~`` be the result of xref:Eval_command[executing ``+WHILE+ e +DO+ c +END+`` in environment ``env~1~``].
-   .... Result in ``env~2~``.
+ .. If ``literal`` is equal to xref:literal[the boolean ``false``]:
+  ... Result in ``env``.
+ .. Else if ``literal`` is equal to xref:literal[the boolean ``true``]:
+  ... Let ``env~1~`` be the result of xref:Eval_command[executing ``c`` in environment ``env``].
+  ... Let ``env~2~`` be the result of xref:Eval_command[executing ``+WHILE+ e +DO+ c +END+`` in environment ``env~1~``].
+  ... Result in ``env~2~``.
 . Else:
  .. Let ``env~1~`` be the result of xref:Eval_command[executing ``c~1~`` in environment ``env``].
  .. Let ``env~2~`` be the result of xref:Eval_command[executing ``c~2~`` in environment ``env~1~``].

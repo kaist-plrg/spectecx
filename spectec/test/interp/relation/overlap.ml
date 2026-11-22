@@ -10,6 +10,8 @@ let nat_type = Typ.nat $ Location.Unknown
 let nat n = V.nat (Bigint.of_int n)
 let nats ns = V.list nat_type (List.map nat ns)
 let letter name = Case.case_v ~var:"letter" [ Case.kw name ]
+let int n = V.int (Bigint.of_int n)
+let wrap n = Case.case_v ~var:"wrap" [ Case.kw "P"; Case.arg (nat n) ]
 
 let shared_tuple () =
   V.tuple [ nat 1; V.text "a"; V.bool true; letter "A"; nats [ 1 ] ]
@@ -89,6 +91,42 @@ let run () =
       ("true and 0", (fun () -> [ V.bool true; nat 0 ]), "first");
       ("true and 1", (fun () -> [ V.bool true; nat 1 ]), "other");
       ("false and 0", (fun () -> [ V.bool false; nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Casts"
+    [
+      ("1 and 0", (fun () -> [ int 1; nat 0 ]), "first");
+      ("1 and 1", (fun () -> [ int 1; nat 1 ]), "other");
+      ("2 and 0", (fun () -> [ int 2; nat 0 ]), "second");
+      ("3 and 0", (fun () -> [ int 3; nat 0 ]), "third");
+    ];
+  check_text_results ~relation:"Constructor_arguments"
+    [
+      ("P 1 and 0", (fun () -> [ wrap 1; nat 0 ]), "first");
+      ("P 1 and 1", (fun () -> [ wrap 1; nat 1 ]), "other");
+      ("P 2 and 0", (fun () -> [ wrap 2; nat 0 ]), "second");
+      ("P 3 and 0", (fun () -> [ wrap 3; nat 0 ]), "third");
+    ];
+  check_text_results ~relation:"Casts_with_variable"
+    [ ("1, 1 and 1", (fun () -> [ int 1; nat 1; nat 1 ]), "second") ];
+  check_text_results ~relation:"Constructor_arguments_with_variable"
+    [ ("P 1, 1 and 1", (fun () -> [ wrap 1; nat 1; nat 1 ]), "second") ];
+  check_text_results ~relation:"Subtype_then_case"
+    [
+      ("A and 0", (fun () -> [ letter "A"; nat 0 ]), "first");
+      ("A and 1", (fun () -> [ letter "A"; nat 1 ]), "other");
+      ("C and 0", (fun () -> [ letter "C"; nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Case_then_subtype"
+    [
+      ("C and 0", (fun () -> [ letter "C"; nat 0 ]), "first");
+      ("C and 1", (fun () -> [ letter "C"; nat 1 ]), "other");
+      ("A and 0", (fun () -> [ letter "A"; nat 0 ]), "second");
+    ];
+  check_text_results ~relation:"Overlapping_subtype_and_case"
+    [
+      ("A and 0", (fun () -> [ letter "A"; nat 0 ]), "first");
+      ("A and 1", (fun () -> [ letter "A"; nat 1 ]), "second");
+      ("C and 0", (fun () -> [ letter "C"; nat 0 ]), "other");
     ];
   check_text_results ~relation:"Earlier_negation_on_two_values"
     [ ("3 and 7", (fun () -> [ nat 3; nat 7 ]), "second") ];
