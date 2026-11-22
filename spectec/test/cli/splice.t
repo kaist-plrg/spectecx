@@ -110,3 +110,106 @@ The unused-keys report includes every registered anchor name.
 Every key used in the impty example resolves against the base spec.
 
   $ spectec splice -i ../../examples/splice -o example-out ../../specs/impty/base/spec.spectec --color never
+
+One collapsible block holds a separate `[latexmath]` block for each key.
+
+  $ mkdir latex
+  $ cat > latex/latex.adoc <<'EOF'
+  > ${rel-latex: Check_prog Eval_prog}
+  > EOF
+  $ spectec splice -i latex -o latex-out ../../specs/impty/base/spec.spectec --color never
+  $ cat latex-out/latex.adoc
+  ifdef::backend-html5[]
+  .Click to view the mathematical definition
+  [%collapsible]
+  ====
+  [latexmath]
+  ++++
+  \begin{array}{l}
+  {\scriptstyle \texttt{Check\_prog}} \\
+  {\displaystyle\frac{\epsilon \vdash \mathsf{command} \dashv \mathsf{tenv}}{\vdash\mathsf{command}}}
+  \end{array}
+  ++++
+  
+  [latexmath]
+  ++++
+  \begin{array}{l}
+  {\scriptstyle \texttt{Eval\_prog}} \\
+  {\displaystyle\frac{\epsilon \vdash \mathsf{command} \dashv \mathsf{env}}{\vdash\mathsf{command} \dashv \mathsf{env}}}
+  \end{array}
+  ++++
+  ====
+  
+  [.empty]
+  --
+  
+  
+  --
+  
+  endif::[]
+
+The LaTeX entries for relation and function titles render signatures. The function body entry aligns the equal signs of its clauses.
+
+  $ mkdir kinds
+  $ cat > kinds/kinds.adoc <<'EOF'
+  > ${rel-title-latex: Check_prog}
+  > ${func-title-latex: lookup}
+  > ${func-latex: lookup}
+  > EOF
+  $ spectec splice -i kinds -o kinds-out ../../specs/impty/base/spec.spectec --color never
+  $ cat kinds-out/kinds.adoc
+  ifdef::backend-html5[]
+  .Click to view the mathematical definition
+  [%collapsible]
+  ====
+  [latexmath]
+  ++++
+  \mathrm{Check\_prog} : {\vdash\mathsf{prog}}
+  ++++
+  ====
+  
+  [.empty]
+  --
+  
+  
+  --
+  
+  endif::[]
+  ifdef::backend-html5[]
+  .Click to view the mathematical definition
+  [%collapsible]
+  ====
+  [latexmath]
+  ++++
+  \mathrm{lookup}\langle\mathsf{K}, \mathsf{V}\rangle(\mathsf{map}\langle\mathsf{K}, \mathsf{V}\rangle, \mathsf{K}) : {\mathsf{V}}^{?}
+  ++++
+  ====
+  
+  [.empty]
+  --
+  
+  
+  --
+  
+  endif::[]
+  ifdef::backend-html5[]
+  .Click to view the mathematical definition
+  [%collapsible]
+  ====
+  [latexmath]
+  ++++
+  \begin{array}{lcl}
+  \mathrm{lookup}\langle\mathsf{K}, \mathsf{V}\rangle(\epsilon, {\mathsf{K}}_{\mathsf{query}}) & = & \epsilon \\[1ex]
+  \mathrm{lookup}\langle\mathsf{K}, \mathsf{V}\rangle(({\mathsf{K}}_{\mathsf{h}} \to {\mathsf{V}}_{\mathsf{h}}) \mathbin{::} {({\mathsf{K}}_{\mathsf{t}} \to {\mathsf{V}}_{\mathsf{t}})}^{\ast}, {\mathsf{K}}_{\mathsf{query}}) & = & {\mathsf{V}}_{\mathsf{h}}\quad \mathrm{if}\mkern3mu{\mathsf{K}}_{\mathsf{h}} = {\mathsf{K}}_{\mathsf{query}} \\[1ex]
+  \mathrm{lookup}\langle\mathsf{K}, \mathsf{V}\rangle(({\mathsf{K}}_{\mathsf{h}} \to {\mathsf{V}}_{\mathsf{h}}) \mathbin{::} {({\mathsf{K}}_{\mathsf{t}} \to {\mathsf{V}}_{\mathsf{t}})}^{\ast}, {\mathsf{K}}_{\mathsf{query}}) & = & \mathrm{lookup}\langle\mathsf{K}, \mathsf{V}\rangle({({\mathsf{K}}_{\mathsf{t}} \to {\mathsf{V}}_{\mathsf{t}})}^{\ast}, {\mathsf{K}}_{\mathsf{query}})\quad \mathrm{otherwise}
+  \end{array}
+  ++++
+  ====
+  
+  [.empty]
+  --
+  
+  
+  --
+  
+  endif::[]
