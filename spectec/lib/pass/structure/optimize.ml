@@ -576,6 +576,10 @@ let merge_case (case : case) ~into:(cases : case list) ~(exp : exp)
     ~(total : bool) ~(from_earlier : bool) ~(senv : SEnv.t) : case list option =
   let rec merge_case' (cases_skipped : case list) (cases : case list) =
     match cases with
+    (* During [optimize_loop], the structurer makes a case analysis total
+       only from a [Partition] answer. The two arms of that case analysis
+       cover every value, so [overlap_guard] answers [Identical] or [Fuzzy]
+       for at least one arm when it compares that arm with the new guard. *)
     | [] when total -> assert false
     | [] -> Some (List.rev_append cases_skipped [ case ])
     | ((guard_h, _) as case_h) :: cases_t -> (
