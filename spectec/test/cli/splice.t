@@ -106,3 +106,7 @@ The unused-keys report includes every registered anchor name.
   # rel-title-prose: 6/7 unused (85.71%)
   # rel-title-source: 7/7 unused (100.00%)
   # syntax: 10/11 unused (90.91%)
+
+Every key used in the impty example resolves against the base spec.
+
+  $ spectec splice -i ../../examples/splice -o example-out ../../specs/impty/base/spec.spectec --color never

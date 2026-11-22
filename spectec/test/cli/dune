@@ -7,6 +7,7 @@
   (package spectec-target-p4)
   ../interp/p4/counter-array.p4
   determinism-overlay.spectec
+  (source_tree ../../examples/splice)
   (source_tree ../../specs/impty)
   (source_tree ../../specs/miniml)
   (source_tree ../../specs/p4)
