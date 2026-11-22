@@ -6,4 +6,5 @@
   bignum.bigint
   spectec.common
   spectec.lang.el
+  spectec.pass
   spectec.lang.xl))

@@ -90,7 +90,7 @@ let sequence (items : ranked list) : ranked =
   in
   { formula = Seq items; rank = Juxtaposition }
 
-type role = Variable | Type | Function | Keyword | Tag
+type role = Variable | Type | Function | Relation | Keyword | Tag
 
 let formula_of_name ~(role : role) (name : string) : Formula.t =
   match role with
@@ -109,7 +109,7 @@ let formula_of_name ~(role : role) (name : string) : Formula.t =
                 sup = None;
               })
   | Type | Keyword -> Word (Sans, name)
-  | Function -> Word (Roman, name)
+  | Function | Relation -> Word (Roman, name)
   (* The tag's subscript labels the notation without adding a word. *)
   | Tag ->
       Script { base = Concat []; sub = Some (Word (Sans, name)); sup = None }
@@ -460,3 +460,135 @@ let rec ranked_of_prem (prem : prem) : ranked =
       sequence [ atomic (Word (Roman, "debug")); ranked_of_exp exp ]
 
 let formula_of_prem (prem : prem) : Formula.t = (ranked_of_prem prem).formula
+
+type rule = id * id * exp * prem list
+type clause = id * tparam list * arg list * exp * prem list
+
+let formula_of_tparams (tparams : tparam list) : Formula.t =
+  delimited_unless_empty ~delimiter:Angle
+    ~f:(fun (tparam : tparam) -> formula_of_name ~role:Type tparam.it)
+    tparams
+
+let rec formula_of_param (param : param) : Formula.t =
+  match param.it with
+  | ExpP plaintyp -> formula_of_plaintyp plaintyp
+  | DefP (id, tparams, params, plaintyp) ->
+      formula_of_function_signature id ~tparams ~params ~result_typ:plaintyp
+
+and formula_of_params (params : param list) : Formula.t =
+  delimited_unless_empty ~delimiter:Paren ~f:formula_of_param params
+
+and formula_of_function_signature (id : id) ~(tparams : tparam list)
+    ~(params : param list) ~(result_typ : plaintyp) : Formula.t =
+  Infix
+    {
+      left =
+        Concat
+          [
+            formula_of_name ~role:Function id.it;
+            formula_of_tparams tparams;
+            formula_of_params params;
+          ];
+      op = Symbol Colon;
+      right = formula_of_plaintyp result_typ;
+    }
+
+let formula_of_relation_signature (id : id) ~(notation : nottyp) : Formula.t =
+  Infix
+    {
+      left = formula_of_name ~role:Relation id.it;
+      op = Symbol Colon;
+      (* Group the notation so TeX adds space between the colon and a
+         leading turnstile. *)
+      right = Group (formula_of_typ (NotationT notation));
+    }
+
+let formula_of_builtin_signature (id : id) ~(tparams : tparam list)
+    ~(params : param list) ~(result_typ : plaintyp) : Formula.t =
+  Concat
+    [
+      formula_of_function_signature id ~tparams ~params ~result_typ;
+      Quad;
+      Word (Roman, "builtin");
+    ]
+
+let formula_of_prems (prems : prem list) : Formula.t =
+  match prems with
+  | [] -> Concat []
+  | [ prem ] -> formula_of_prem prem
+  | prems ->
+      let row_of_prem (index : int) (prem : prem) : Formula.t list =
+        [
+          Script_size (Word (Mono, Printf.sprintf "(%d)" (index + 1)));
+          formula_of_prem prem;
+        ]
+      in
+      Array
+        {
+          columns = [ Right; Left ];
+          rows = List.mapi row_of_prem prems;
+          row_spacing = Tight;
+        }
+
+let label_of_rule ((id_rel, id_rule, _, _) : rule) : string =
+  match id_rule.it with "" -> id_rel.it | name -> id_rel.it ^ "/" ^ name
+
+let formula_of_rule ((_, _, exp, prems) as rule : rule) : Formula.t =
+  (* Text mode preserves hyphens in rule names. *)
+  let label : Formula.t = Script_size (Text (label_of_rule rule)) in
+  let fraction : Formula.t =
+    Fraction
+      { numerator = formula_of_prems prems; denominator = formula_of_exp exp }
+  in
+  Array
+    {
+      columns = [ Left ];
+      rows = [ [ label ]; [ fraction ] ];
+      row_spacing = Tight;
+    }
+
+let formula_of_rules (rules : rule list) : Formula.t =
+  match rules with
+  | [ rule ] -> formula_of_rule rule
+  | rules ->
+      Array
+        {
+          columns = [ Center ];
+          rows = List.map (fun rule -> [ formula_of_rule rule ]) rules;
+          row_spacing = Spaced;
+        }
+
+let row_of_clause ((id, tparams, args, exp, prems) : clause) : Formula.t list =
+  let call : Formula.t =
+    Concat
+      [
+        formula_of_name ~role:Function id.it;
+        formula_of_tparams tparams;
+        formula_of_args args;
+      ]
+  in
+  let is_otherwise (prem : prem) : bool =
+    match prem.it with ElsePr -> true | _ -> false
+  in
+  (* [otherwise] refers to earlier clauses, so it precedes this clause's
+     conditions. *)
+  let prems_otherwise, prems_if = List.partition is_otherwise prems in
+  let otherwise : Formula.t list =
+    List.concat_map
+      (fun prem : Formula.t list -> [ Quad; formula_of_prem prem ])
+      prems_otherwise
+  in
+  let condition : Formula.t list =
+    match prems_if with
+    | [] -> []
+    | prems -> [ Quad; Seq [ Word (Roman, "if"); formula_of_prems prems ] ]
+  in
+  [ call; Symbol Equal; Concat ((formula_of_exp exp :: otherwise) @ condition) ]
+
+let formula_of_clauses (clauses : clause list) : Formula.t =
+  Array
+    {
+      columns = [ Left; Center; Left ];
+      rows = List.map row_of_clause clauses;
+      row_spacing = Spaced;
+    }
