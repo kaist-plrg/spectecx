@@ -308,19 +308,19 @@ type overlap =
   | Partition of exp * guard * guard
   | Fuzzy
 
-let rec distinct_exp_literal (exp_a : exp) (exp_b : exp) : bool =
+let rec disjoint_exp_literal (exp_a : exp) (exp_b : exp) : bool =
   match (exp_a.it, exp_b.it) with
   | BoolE b_a, BoolE b_b -> b_a <> b_b
   | NumE n_a, NumE n_b -> not (Num.eq n_a n_b)
   | TextE t_a, TextE t_b -> t_a <> t_b
   | TupleE exps_a, TupleE exps_b ->
       assert (List.length exps_a = List.length exps_b);
-      List.exists2 distinct_exp_literal exps_a exps_b
+      List.exists2 disjoint_exp_literal exps_a exps_b
   | CaseE notexp_a, CaseE notexp_b
     when Il.Mixfix.args notexp_a = [] && Il.Mixfix.args notexp_b = [] ->
       not (Il.Mixfix.eq_mixop notexp_a notexp_b)
   | ListE exps_a, ListE exps_b when List.length exps_a = List.length exps_b ->
-      List.exists2 distinct_exp_literal exps_a exps_b
+      List.exists2 disjoint_exp_literal exps_a exps_b
   | ListE _, ListE _ -> true
   | _ -> false
 
@@ -356,7 +356,7 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
         CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
       when optyp_a = optyp_b
            && Sl.Eq.eq_exp exp_a_l exp_b_l
-           && distinct_exp_literal exp_a_r exp_b_r ->
+           && disjoint_exp_literal exp_a_r exp_b_r ->
         Disjoint
           ( exp_a_l,
             CmpG (`EqOp, optyp_a, exp_a_r),
@@ -365,7 +365,7 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
         CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
       when optyp_a = optyp_b
            && Sl.Eq.eq_exp exp_a_l exp_b_r
-           && distinct_exp_literal exp_a_r exp_b_l ->
+           && disjoint_exp_literal exp_a_r exp_b_l ->
         Disjoint
           ( exp_a_l,
             CmpG (`EqOp, optyp_a, exp_a_r),
@@ -402,7 +402,7 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
       when Sl.Eq.eq_exp exp_e_a exp_e_b
            && List.for_all
                 (fun exp_s_a ->
-                  List.for_all (distinct_exp_literal exp_s_a) exps_s_b)
+                  List.for_all (disjoint_exp_literal exp_s_a) exps_s_b)
                 exps_s_a ->
         Disjoint (exp_e_a, MemG exp_s_a, MemG exp_s_b)
     | _ -> Fuzzy
