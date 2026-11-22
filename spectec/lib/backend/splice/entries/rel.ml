@@ -1,6 +1,6 @@
-(** [${rel-source: ids}] and [${rel-prose: ids}] — rule bodies for a relation,
-    keyed by relation id. Every rule declared against the same relation is
-    aggregated into one block. *)
+(** Entries for [${rel-source: ids}], [${rel-prose: ids}] and
+    [${rel-latex: ids}] render one block of rules per relation named by [ids].
+*)
 
 open Lang
 open Common.Annotated
@@ -55,3 +55,6 @@ let prose : Pl.spec Anchor.entry =
       };
     extract = prose_extract;
   }
+
+let latex : Pass.elaborable Anchor.entry =
+  Anchor.latex_entry ~name:"rel-latex" Latex.rules_by_relation

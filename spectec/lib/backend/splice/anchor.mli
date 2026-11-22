@@ -26,3 +26,10 @@ type 'spec entry = {
   extract : 'spec -> (string * string) list;
       (** Returns [(key, rendered_text)] pairs. *)
 }
+
+(** [latex_entry ~name render] gives each key its own [latexmath] block. Prose
+    entries supply the [[[key]]] link targets. *)
+val latex_entry :
+  name:string ->
+  (Pass.elaborable -> (string * Latex.t) list) ->
+  Pass.elaborable entry

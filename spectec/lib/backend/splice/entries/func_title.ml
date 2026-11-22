@@ -1,8 +1,8 @@
-(** [${func-title-source: ids}] and [${func-title-prose: ids}] — function
-    signatures, keyed by function id.
+(** Entries for [${func-title-source: ids}], [${func-title-prose: ids}] and
+    [${func-title-latex: ids}] render the signatures of the functions named by
+    [ids].
 
-    On the source side, both [DecD] and [BuiltinDecD] declarations are
-    available. The prose side mirrors the split. *)
+    Both source and prose entries include built-in functions. *)
 
 open Lang
 open Common.Annotated
@@ -56,3 +56,6 @@ let prose : Pl.spec Anchor.entry =
       };
     extract = prose_extract;
   }
+
+let latex : Pass.elaborable Anchor.entry =
+  Anchor.latex_entry ~name:"func-title-latex" Latex.function_signatures

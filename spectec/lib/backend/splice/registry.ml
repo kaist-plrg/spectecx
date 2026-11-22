@@ -13,6 +13,12 @@ let el : Pass.elaborable Anchor.entry list =
      Entries.Func_title.source;
    ]
     :> Pass.elaborable Anchor.entry list)
+  @ [
+      Entries.Rel_title.latex;
+      Entries.Rel.latex;
+      Entries.Func.latex;
+      Entries.Func_title.latex;
+    ]
 
 let pl : Lang.Pl.spec Anchor.entry list =
   [
