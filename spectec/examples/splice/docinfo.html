@@ -1,3 +1,18 @@
+<!-- MathJax needs textmacros to read escapes such as \_ inside \texttt. -->
+<script>
+  window.MathJax = {
+    loader: { load: ['[tex]/textmacros'] },
+    tex: {
+      packages: { '[+]': ['textmacros'] },
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    options: { ignoreHtmlClass: 'nostem|nolatexmath' }
+  };
+</script>
+<script defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js">
+</script>
 <style>
 /* Stylesheet overrides for AsciiDoctor output, loaded into <head> via
    `-a docinfo=shared`. Color alone distinguishes inline code (red) and
@@ -50,4 +65,10 @@ sub, sup {
 }
 sup { top: -0.5em; }
 sub { bottom: -0.25em; }
+
+mjx-container[jax="CHTML"][display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
 </style>
