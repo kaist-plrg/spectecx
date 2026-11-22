@@ -1,0 +1,90 @@
+[relation-signature Eval_rel]
+\mathrm{Eval\_rel} : {\mathsf{value} \vdash \mathsf{value}}
+[relation-signature All_rel]
+\mathrm{All\_rel} : {{\mathsf{value}}^{\ast} \vdash {\mathsf{value}}^{\ast}}
+[relation-signature Check_rel]
+\mathrm{Check\_rel} : {\vdash\mathsf{value}}
+[relation-signature Equal_rel]
+\mathrm{Equal\_rel} : {\mathsf{value} \sim \mathsf{value}}
+[rules Eval_rel]
+\begin{array}{c}
+\begin{array}{l}
+{\scriptstyle \texttt{Eval\_rel/premises}} \\
+{\displaystyle\frac{\begin{array}{rl}
+{\scriptstyle \mathtt{(1)}} & \mathsf{step} : \mathbb{N} \\
+{\scriptstyle \mathtt{(2)}} & {\mathsf{value}}_{\mathsf{r}} = {\mathsf{value}}_{\mathsf{l}} + \mathsf{step}
+\end{array}}{{\mathsf{value}}_{\mathsf{l}} \vdash {\mathsf{value}}_{\mathsf{r}}}}
+\end{array} \\[1ex]
+\begin{array}{l}
+{\scriptstyle \texttt{Eval\_rel/axiom}} \\
+{\displaystyle\frac{}{\mathsf{value} \vdash \mathsf{value}}}
+\end{array} \\[1ex]
+\begin{array}{l}
+{\scriptstyle \texttt{Eval\_rel/fallback-case}} \\
+{\displaystyle\frac{\mathrm{otherwise}}{{\mathsf{value}}_{\mathsf{l}} \vdash {\mathsf{value}}_{\mathsf{r}}}}
+\end{array}
+\end{array}
+[rules All_rel]
+\begin{array}{l}
+{\scriptstyle \texttt{All\_rel/each}} \\
+{\displaystyle\frac{{({\mathsf{value}}_{\mathsf{l}} \vdash {\mathsf{value}}_{\mathsf{r}})}^{\ast}}{{{\mathsf{value}}_{\mathsf{l}}}^{\ast} \vdash {{\mathsf{value}}_{\mathsf{r}}}^{\ast}}}
+\end{array}
+[rules Equal_rel]
+\begin{array}{l}
+{\scriptstyle \texttt{Equal\_rel}} \\
+{\displaystyle\frac{}{\mathsf{value} \sim \mathsf{value}}}
+\end{array}
+[rules Check_rel]
+\begin{array}{l}
+{\scriptstyle \texttt{Check\_rel/negated}} \\
+{\displaystyle\frac{\neg(\mathsf{value} \sim \mathsf{value})}{\vdash\mathsf{value}}}
+\end{array}
+[function-signature size]
+\mathrm{size}(\mathbb{T}) : \mathbb{N}\quad \mathrm{builtin}
+[function-signature zero]
+\mathrm{zero} : \mathbb{N}
+[function-signature apply]
+\mathrm{apply}(\mathrm{callback}(\mathbb{N}) : \mathbb{B}, \mathbb{N}) : \mathbb{B}
+[function-signature first]
+\mathrm{first}\langle\mathsf{T}\rangle(\mathsf{T}, \mathsf{T}) : \mathsf{T}
+[function-signature double]
+\mathrm{double}(\mathbb{N}) : \mathbb{N}
+[function-signature positive]
+\mathrm{positive}(\mathbb{Z}) : \mathbb{B}
+[function-signature between]
+\mathrm{between}(\mathbb{N}, \mathbb{N}, \mathbb{N}) : \mathbb{B}
+[function-signature clamp]
+\mathrm{clamp}(\mathbb{N}, \mathbb{N}) : \mathbb{N}
+[clauses zero]
+\begin{array}{lcl}
+\mathrm{zero} & = & 0
+\end{array}
+[clauses apply]
+\begin{array}{lcl}
+\mathrm{apply}(\mathrm{callback}, \mathsf{n}) & = & \mathrm{callback}(\mathsf{n})
+\end{array}
+[clauses first]
+\begin{array}{lcl}
+\mathrm{first}\langle\mathsf{T}\rangle({\mathsf{T}}_{\mathsf{a}}, {\mathsf{T}}_{\mathsf{b}}) & = & {\mathsf{T}}_{\mathsf{a}}
+\end{array}
+[clauses double]
+\begin{array}{lcl}
+\mathrm{double}(\mathsf{n}) & = & \mathsf{n} + \mathsf{n}
+\end{array}
+[clauses positive]
+\begin{array}{lcl}
+\mathrm{positive}(\mathsf{i}) & = & \mathsf{true}\quad \mathrm{if}\mkern3mu\mathsf{i} > +0
+\end{array}
+[clauses between]
+\begin{array}{lcl}
+\mathrm{between}({\mathsf{n}}_{\mathsf{low}}, \mathsf{n}, {\mathsf{n}}_{\mathsf{high}}) & = & \mathsf{true}\quad \mathrm{if}\mkern3mu\begin{array}{rl}
+{\scriptstyle \mathtt{(1)}} & {\mathsf{n}}_{\mathsf{low}} \le \mathsf{n} \\
+{\scriptstyle \mathtt{(2)}} & \mathsf{n} \le {\mathsf{n}}_{\mathsf{high}}
+\end{array} \\[1ex]
+\mathrm{between}({\mathsf{n}}_{\mathsf{low}}, \mathsf{n}, {\mathsf{n}}_{\mathsf{high}}) & = & \mathsf{false}\quad \mathrm{otherwise}
+\end{array}
+[clauses clamp]
+\begin{array}{lcl}
+\mathrm{clamp}(\mathsf{n}, {\mathsf{n}}_{\mathsf{high}}) & = & \mathsf{n}\quad \mathrm{if}\mkern3mu\mathsf{n} \le {\mathsf{n}}_{\mathsf{high}} \\[1ex]
+\mathrm{clamp}(\mathsf{n}, {\mathsf{n}}_{\mathsf{high}}) & = & {\mathsf{n}}_{\mathsf{high}}\quad \mathrm{otherwise}\quad \mathrm{if}\mkern3mu{\mathsf{n}}_{\mathsf{high}} < \mathsf{n}
+\end{array}
