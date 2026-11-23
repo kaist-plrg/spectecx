@@ -442,3 +442,16 @@ rule Different_inputs/second:
   n; m ==> k
   -- Twice: m ==> k
   -- if $(k >= 10)
+
+;; The merged input for (n, m)* and (n, k)* keeps the shared name n.
+;; Iterated_shared_name fails on a non-empty input if the merged input's
+;; iteration omits n.
+relation Iterated_shared_name: (nat, nat)* ==> nat
+  hint(input %0)
+
+rule Iterated_shared_name/first:
+  (n, m)* ==> 1
+  -- if |m*| = 1
+
+rule Iterated_shared_name/second:
+  (n, k)* ==> 2

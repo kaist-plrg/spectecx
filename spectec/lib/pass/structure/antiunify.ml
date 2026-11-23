@@ -127,17 +127,24 @@ let rec antiunify_exp (frees : IdSet.t) (uenv : UEnv.t) (exp_template : exp)
         let frees, uenv, exp_template =
           antiunify_exp frees uenv exp_template exp
         in
+        let ids_body = Il.Free.free_exp exp_template in
         let vars_template =
           vars_template @ vars
           |> List.fold_left
-               (fun vars_template { varid; typ; iters } ->
-                 match UEnv.find_opt varid uenv with
-                 | Some id_unifier ->
-                     let var = { varid = id_unifier; typ; iters } in
-                     if List.exists (Il.Eq.eq_var var) vars_template then
-                       vars_template
-                     else vars_template @ [ var ]
-                 | None -> vars_template)
+               (fun vars_template (var : var) ->
+                 let var_opt =
+                   match UEnv.find_opt var.varid uenv with
+                   | Some id_unifier -> Some { var with varid = id_unifier }
+                   (* A name shared by both inputs can stay in the template.
+                      Its iteration must still bind it. *)
+                   | None when IdSet.mem var.varid ids_body -> Some var
+                   | None -> None
+                 in
+                 match var_opt with
+                 | Some var
+                   when not (List.exists (Il.Eq.eq_var var) vars_template) ->
+                     vars_template @ [ var ]
+                 | Some _ | None -> vars_template)
                []
         in
         let exp_template =

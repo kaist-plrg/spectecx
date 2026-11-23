@@ -9,6 +9,11 @@ let spec = H.compile_file "structuring.spectec"
 let nat_type = Typ.nat $ Location.Unknown
 let nat n = V.nat (Bigint.of_int n)
 let nats ns = V.list nat_type (List.map nat ns)
+let nat_pair_type = Typ.tuple [ nat_type; nat_type ] $ Location.Unknown
+
+let nat_pairs pairs =
+  V.list nat_pair_type (List.map (fun (a, b) -> V.tuple [ nat a; nat b ]) pairs)
+
 let letter name = Case.case_v ~var:"letter" [ Case.kw name ]
 let check_text_results = H.check_text_results spec
 
@@ -82,4 +87,8 @@ let run () =
     (H.returns (fun () -> [ nat 16 ]));
   H.check spec ~name:"calls on different inputs" ~relation:"Different_inputs"
     ~args:(fun () -> [ nat 7; nat 6 ])
-    (H.returns (fun () -> [ nat 12 ]))
+    (H.returns (fun () -> [ nat 12 ]));
+  H.check spec ~name:"iterated name that both rules share"
+    ~relation:"Iterated_shared_name"
+    ~args:(fun () -> [ nat_pairs [ (1, 2) ] ])
+    (H.returns (fun () -> [ nat 1 ]))
