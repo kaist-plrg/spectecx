@@ -9683,11 +9683,9 @@ dec $find_overloaded<V>(({ (rid : V)* }), id_r, id_arg?*)
 
 1. If ((|id_arg?*| > 0)), then
 
-  1. (Let id? be id_arg?)*
+  1. If ((id_arg? matches pattern (_)))*, then
 
-  2. If ((id? matches pattern (_)))*, then
-
-    1. (Let ?(id_arg') be id?)*
+    1. (Let ?(id_arg') be id_arg?)*
 
     2. If (($find_matchings<V>(id_r, id_arg?*, id_arg'*, rid*, V*) matches pattern [])), then
 
@@ -9705,7 +9703,7 @@ dec $find_overloaded<V>(({ (rid : V)* }), id_r, id_arg?*)
 
     4. Else Phantom#399
 
-  2. Else Phantom#400
+  1. Else Phantom#400
 
 1. Else Phantom#401
 
@@ -17039,11 +17037,9 @@ relation Expr_ok: p, TC, expression'''
 
             5. (RoutineType_ok: p TC |- routineTargetIR < [] > ( argumentIR* ) : routineTypeIR < # tid_inserted* > ( # id_default* ))
 
-            6. (Let tid_infer* be tid_inserted*)
+            6. (Call_ok: p TC |- routineTypeIR < [] # tid_inserted* > ( argumentIR* # id_default* ) : typeIR_ret < typeArgumentIR_inferred* > ( argumentIR_cast* ))
 
-            7. (Call_ok: p TC |- routineTypeIR < [] # tid_infer* > ( argumentIR* # id_default* ) : typeIR_ret < typeArgumentIR_inferred* > ( argumentIR_cast* ))
-
-            8. If ((typeIR_ret =/= ((void) as typeIR))), then
+            7. If ((typeIR_ret =/= ((void) as typeIR))), then
 
               1. (Let ctk be $is_static_routineTarget(routineTargetIR))
 
@@ -17053,7 +17049,7 @@ relation Expr_ok: p, TC, expression'''
 
               4. Result in ((callExpressionIR as expressionIR) # expressionNoteIR)
 
-            8. Else Phantom#864
+            7. Else Phantom#864
 
           2. Case (% has type prefixedTypeName)
 

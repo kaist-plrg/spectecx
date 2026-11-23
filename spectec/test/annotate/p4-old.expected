@@ -3030,10 +3030,9 @@ xref:find_overloaded[$find_overloaded<V>(+{+( rid +:+ V )^{asterisk}^+}+, id~r~,
  .. {empty}
   ... Check that the length of ``id~arg~^?^^{asterisk}^`` is greater than ``0``.
 
-  ... Let ``id^?^`` be ``id~arg~^?^``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^`` and ``id^?^`` in ``id^?^^{asterisk}^``.
-  ... Check that ``id^?^`` is defined, for all ``id^?^`` in ``id^?^^{asterisk}^``.
+  ... Check that ``id~arg~^?^`` is defined, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
 
-  ... Let ``id~arg'~`` be ``id^?^``, for all ``id^?^`` in ``id^?^^{asterisk}^`` and ``id~arg'~`` in ``id~arg'~^{asterisk}^``.
+  ... Let ``id~arg'~`` be ``id~arg~^?^``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^`` and ``id~arg'~`` in ``id~arg'~^{asterisk}^``.
   ... Try:
    .... {empty}
     ..... Check that ``xref:find_matchings[$find_matchings<V>(id~r~, id~arg~^?^^{asterisk}^, id~arg'~^{asterisk}^, rid^{asterisk}^, V^{asterisk}^)]`` is an empty list.
@@ -6034,8 +6033,7 @@ xref:Expr_ok[Expr_ok: ``p TC ⊢ expression''' +:+ %``]
      ...... Let ``argument^{asterisk}^`` be ``xref:flatten_argumentList[$flatten_argumentList(argumentList)]``.
      ...... Let xref:Argument_ok[``p TC ⊢ argument +:+ argumentIR``], for all ``argument`` in ``argument^{asterisk}^`` and ``argumentIR`` in ``argumentIR^{asterisk}^``.
      ...... Let xref:RoutineType_ok[``p TC ⊢ routineTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +:+ routineTypeIR +<++#+ tid~inserted~^{asterisk}^+>+ +(++#+ id~default~^{asterisk}^+)+``].
-     ...... Let ``tid~infer~^{asterisk}^`` be ``tid~inserted~^{asterisk}^``.
-     ...... Let xref:Call_ok[``p TC ⊢ routineTypeIR +<+· +#+ tid~infer~^{asterisk}^+>+ +(+argumentIR^{asterisk}^ +#+ id~default~^{asterisk}^+)+ +:+ typeIR~ret~ +<+typeArgumentIR~inferred~^{asterisk}^+>+ +(+argumentIR~cast~^{asterisk}^+)+``].
+     ...... Let xref:Call_ok[``p TC ⊢ routineTypeIR +<+· +#+ tid~inserted~^{asterisk}^+>+ +(+argumentIR^{asterisk}^ +#+ id~default~^{asterisk}^+)+ +:+ typeIR~ret~ +<+typeArgumentIR~inferred~^{asterisk}^+>+ +(+argumentIR~cast~^{asterisk}^+)+``].
      ...... Check that ``typeIR~ret~`` is not equal to ``+VOID+``.
 
      ...... Let ``ctk`` be ``xref:is_static_routineTarget[$is_static_routineTarget(routineTargetIR)]``.

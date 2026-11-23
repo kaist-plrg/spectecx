@@ -12902,11 +12902,9 @@ dec $find_overloaded<V>(({ (callableId : V)* }), (nameIR_f ( id_arg?* )), $get_p
 
 1. If ((|id_arg?*| > 0)), then
 
-  1. (Let id? be id_arg?)*
+  1. If ((id_arg? matches pattern (_)))*, then
 
-  2. If ((id? matches pattern (_)))*, then
-
-    1. (Let ?(id_arg_inner) be id?)*
+    1. (Let ?(id_arg_inner) be id_arg?)*
 
     2. If (($find_overloadeds_named<V>(({ (callableId : V)* }), (nameIR_f ( id_arg_inner* )), $get_parameterListIR) matches pattern [])), then
 
@@ -12924,7 +12922,7 @@ dec $find_overloaded<V>(({ (callableId : V)* }), (nameIR_f ( id_arg?* )), $get_p
 
     4. Else Phantom#531
 
-  2. Else Phantom#532
+  1. Else Phantom#532
 
 1. Else Phantom#533
 
@@ -13986,15 +13984,13 @@ dec $unflatten_typeParameterListOpt(typeParameter*)
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:324:1-325:23:
 dec $unflatten_typeParameterList(typeParameter*)
 
-1. (Let typeParameter'* be typeParameter*)
+1. If ((typeParameter* matches pattern _ :: _)), then
 
-2. If ((typeParameter'* matches pattern _ :: _)), then
-
-  1. (Let typeParameter_h :: typeParameter_t* be typeParameter'*)
+  1. (Let typeParameter_h :: typeParameter_t* be typeParameter*)
 
   2. Return $unflatten_typeParameterList'((typeParameter_h as typeParameterList), typeParameter_t*)
 
-2. Else Phantom#571
+1. Else Phantom#571
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:326:1-328:23:
 dec $unflatten_typeParameterList'(typeParameterList, typeParameter*)
@@ -14094,15 +14090,13 @@ dec $unflatten_parameterList(parameter*)
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:379:1-380:23:
 dec $unflatten_nonEmptyParameterList(parameter*)
 
-1. (Let parameter'* be parameter*)
+1. If ((parameter* matches pattern _ :: _)), then
 
-2. If ((parameter'* matches pattern _ :: _)), then
-
-  1. (Let parameter_h :: parameter_t* be parameter'*)
+  1. (Let parameter_h :: parameter_t* be parameter*)
 
   2. Return $unflatten_nonEmptyParameterList'((parameter_h as nonEmptyParameterList), parameter_t*)
 
-2. Else Phantom#577
+1. Else Phantom#577
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:381:1-383:23:
 dec $unflatten_nonEmptyParameterList'(nonEmptyParameterList, parameter*)
@@ -14237,15 +14231,13 @@ dec $lift_namedExpressionListIR(namedExpressionIR*)
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:499:1-500:23:
 dec $unflatten_namedExpressionList(namedExpression*)
 
-1. (Let namedExpression'* be namedExpression*)
+1. If ((namedExpression* matches pattern _ :: _)), then
 
-2. If ((namedExpression'* matches pattern _ :: _)), then
-
-  1. (Let namedExpression_h :: namedExpression_t* be namedExpression'*)
+  1. (Let namedExpression_h :: namedExpression_t* be namedExpression*)
 
   2. Return $unflatten_namedExpressionList'((namedExpression_h as namedExpressionList), namedExpression_t*)
 
-2. Else Phantom#584
+1. Else Phantom#584
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:501:1-503:23:
 dec $unflatten_namedExpressionList'(namedExpressionList, namedExpression*)
@@ -15266,15 +15258,13 @@ dec $lift_simpleKeysetExpressionListIR(simpleKeysetExpressionIR*)
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:953:1-955:23:
 dec $unflatten_simpleKeysetExpressionList(simpleKeysetExpression*)
 
-1. (Let simpleKeysetExpression'* be simpleKeysetExpression*)
+1. If ((simpleKeysetExpression* matches pattern _ :: _)), then
 
-2. If ((simpleKeysetExpression'* matches pattern _ :: _)), then
-
-  1. (Let simpleKeysetExpression_h :: simpleKeysetExpression_t* be simpleKeysetExpression'*)
+  1. (Let simpleKeysetExpression_h :: simpleKeysetExpression_t* be simpleKeysetExpression*)
 
   2. Return $unflatten_simpleKeysetExpressionList'((simpleKeysetExpression_h as simpleKeysetExpressionList), simpleKeysetExpression_t*)
 
-2. Else Phantom#657
+1. Else Phantom#657
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:956:1-959:23:
 dec $unflatten_simpleKeysetExpressionList'(simpleKeysetExpressionList, simpleKeysetExpression*)
@@ -15366,11 +15356,9 @@ dec $lift_tupleKeysetExpressionIR(tupleKeysetExpressionIR')
 
 5. If ((|simpleKeysetExpressionIR*| > 1)), then
 
-  1. (Let simpleKeysetExpressionIR'* be simpleKeysetExpressionIR*)
+  1. If ((simpleKeysetExpressionIR* matches pattern _ :: _)), then
 
-  2. If ((simpleKeysetExpressionIR'* matches pattern _ :: _)), then
-
-    1. (Let simpleKeysetExpressionIR_h :: simpleKeysetExpressionIR_t* be simpleKeysetExpressionIR'*)
+    1. (Let simpleKeysetExpressionIR_h :: simpleKeysetExpressionIR_t* be simpleKeysetExpressionIR*)
 
     2. (Let simpleKeysetExpression? be $lift_simpleKeysetExpressionIR(simpleKeysetExpressionIR_h))
 
@@ -15390,7 +15378,7 @@ dec $lift_tupleKeysetExpressionIR(tupleKeysetExpressionIR')
 
     3. Else Phantom#666
 
-  2. Else Phantom#667
+  1. Else Phantom#667
 
 5. Else Phantom#668
 
@@ -15565,15 +15553,13 @@ dec $unflatten_argumentList(argument*)
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:1113:1-1114:23:
 dec $unflatten_argumentListNonEmpty(argument*)
 
-1. (Let argument'* be argument*)
+1. If ((argument* matches pattern _ :: _)), then
 
-2. If ((argument'* matches pattern _ :: _)), then
-
-  1. (Let argument_h :: argument_t* be argument'*)
+  1. (Let argument_h :: argument_t* be argument*)
 
   2. Return $unflatten_argumentListNonEmpty'((argument_h as argumentListNonEmpty), argument_t*)
 
-2. Else Phantom#677
+1. Else Phantom#677
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.5-ir-to-surface.spectec:1115:1-1117:23:
 dec $unflatten_argumentListNonEmpty'(argumentListNonEmpty, argument*)
@@ -44807,15 +44793,13 @@ dec $select_action(TBL, tableMatch''*)
 
       2. Case false
 
-        1. (Let tableActionReferenceIR'* be tableActionReferenceIR_sorted*)
+        1. If ((tableActionReferenceIR_sorted* matches pattern _ :: _)), then
 
-        2. If ((tableActionReferenceIR'* matches pattern _ :: _)), then
-
-          1. (Let tableActionReferenceIR_h :: _tableActionReferenceIR* be tableActionReferenceIR'*)
+          1. (Let tableActionReferenceIR_h :: _tableActionReferenceIR* be tableActionReferenceIR_sorted*)
 
           2. Return tableActionReferenceIR_h
 
-        2. Else Phantom#2260
+        1. Else Phantom#2260
 
   2. Else Phantom#2261
 

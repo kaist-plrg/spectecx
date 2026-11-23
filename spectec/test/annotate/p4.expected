@@ -4261,10 +4261,9 @@ xref:find_overloaded[Finding the item in ``+{+( callableId +:+ V )^{asterisk}^+}
  .. {empty}
   ... Check that the length of ``id~arg~^?^^{asterisk}^`` is greater than ``0``.
 
-  ... Let ``id^?^`` be ``id~arg~^?^``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^`` and ``id^?^`` in ``id^?^^{asterisk}^``.
-  ... Check that ``id^?^`` is defined, for all ``id^?^`` in ``id^?^^{asterisk}^``.
+  ... Check that ``id~arg~^?^`` is defined, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^``.
 
-  ... Let ``id~arg_inner~`` be ``id^?^``, for all ``id^?^`` in ``id^?^^{asterisk}^`` and ``id~arg_inner~`` in ``id~arg_inner~^{asterisk}^``.
+  ... Let ``id~arg_inner~`` be ``id~arg~^?^``, for all ``id~arg~^?^`` in ``id~arg~^?^^{asterisk}^`` and ``id~arg_inner~`` in ``id~arg_inner~^{asterisk}^``.
   ... Try:
    .... {empty}
     ..... Check that xref:find_overloadeds_named[finding all items in ``+{+( callableId +:+ V )^{asterisk}^+}+`` matching named key ``nameIR~f~ +(+id~arg_inner~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``] is an empty list.
@@ -4778,8 +4777,7 @@ xref:unflatten_typeParameterListOpt[$unflatten_typeParameterListOpt(typeParamete
 
 xref:unflatten_typeParameterList[$unflatten_typeParameterList(typeParameter^{asterisk}^)]
 
-. Let ``typeParameter'^{asterisk}^`` be ``typeParameter^{asterisk}^``.
-. Let!~type~ ``typeParameter~h~ {two-colons} typeParameter~t~^{asterisk}^`` be ``typeParameter'^{asterisk}^``.
+. Let!~type~ ``typeParameter~h~ {two-colons} typeParameter~t~^{asterisk}^`` be ``typeParameter^{asterisk}^``.
 
 . Return ``xref:unflatten_typeParameterList'[$unflatten_typeParameterList'(typeParameter~h~, typeParameter~t~^{asterisk}^)]``.
 
@@ -4826,8 +4824,7 @@ xref:unflatten_parameterList[$unflatten_parameterList(parameter^{asterisk}^)]
 
 xref:unflatten_nonEmptyParameterList[$unflatten_nonEmptyParameterList(parameter^{asterisk}^)]
 
-. Let ``parameter'^{asterisk}^`` be ``parameter^{asterisk}^``.
-. Let!~type~ ``parameter~h~ {two-colons} parameter~t~^{asterisk}^`` be ``parameter'^{asterisk}^``.
+. Let!~type~ ``parameter~h~ {two-colons} parameter~t~^{asterisk}^`` be ``parameter^{asterisk}^``.
 
 . Return ``xref:unflatten_nonEmptyParameterList'[$unflatten_nonEmptyParameterList'(parameter~h~, parameter~t~^{asterisk}^)]``.
 
@@ -4898,8 +4895,7 @@ xref:lift_namedExpressionListIR[$lift_namedExpressionListIR(namedExpressionIR^{a
 
 xref:unflatten_namedExpressionList[$unflatten_namedExpressionList(namedExpression^{asterisk}^)]
 
-. Let ``namedExpression'^{asterisk}^`` be ``namedExpression^{asterisk}^``.
-. Let!~type~ ``namedExpression~h~ {two-colons} namedExpression~t~^{asterisk}^`` be ``namedExpression'^{asterisk}^``.
+. Let!~type~ ``namedExpression~h~ {two-colons} namedExpression~t~^{asterisk}^`` be ``namedExpression^{asterisk}^``.
 
 . Return ``xref:unflatten_namedExpressionList'[$unflatten_namedExpressionList'(namedExpression~h~, namedExpression~t~^{asterisk}^)]``.
 
@@ -5278,8 +5274,7 @@ xref:lift_simpleKeysetExpressionListIR[$lift_simpleKeysetExpressionListIR(simple
 
 xref:unflatten_simpleKeysetExpressionList[$unflatten_simpleKeysetExpressionList(simpleKeysetExpression^{asterisk}^)]
 
-. Let ``simpleKeysetExpression'^{asterisk}^`` be ``simpleKeysetExpression^{asterisk}^``.
-. Let!~type~ ``simpleKeysetExpression~h~ {two-colons} simpleKeysetExpression~t~^{asterisk}^`` be ``simpleKeysetExpression'^{asterisk}^``.
+. Let!~type~ ``simpleKeysetExpression~h~ {two-colons} simpleKeysetExpression~t~^{asterisk}^`` be ``simpleKeysetExpression^{asterisk}^``.
 
 . Return ``xref:unflatten_simpleKeysetExpressionList'[$unflatten_simpleKeysetExpressionList'(simpleKeysetExpression~h~, simpleKeysetExpression~t~^{asterisk}^)]``.
 
@@ -5314,8 +5309,7 @@ xref:lift_tupleKeysetExpressionIR[$lift_tupleKeysetExpressionIR(tupleKeysetExpre
   ... Let ``+(+simpleKeysetExpressionIR^{asterisk}^+)+`` be ``tupleKeysetExpressionIR'``.
   ... Check that the length of ``simpleKeysetExpressionIR^{asterisk}^`` is greater than ``1``.
 
-  ... Let ``simpleKeysetExpressionIR'^{asterisk}^`` be ``simpleKeysetExpressionIR^{asterisk}^``.
-  ... Let!~type~ ``simpleKeysetExpressionIR~h~ {two-colons} simpleKeysetExpressionIR~t~^{asterisk}^`` be ``simpleKeysetExpressionIR'^{asterisk}^``.
+  ... Let!~type~ ``simpleKeysetExpressionIR~h~ {two-colons} simpleKeysetExpressionIR~t~^{asterisk}^`` be ``simpleKeysetExpressionIR^{asterisk}^``.
 
   ... Let ``simpleKeysetExpression~h~`` be xref:option_get[*!*] ``xref:lift_simpleKeysetExpressionIR[$lift_simpleKeysetExpressionIR(simpleKeysetExpressionIR~h~)]``.
   ... Let ``simpleKeysetExpressionList~t~`` be xref:option_get[*!*] ``xref:lift_simpleKeysetExpressionListIR[$lift_simpleKeysetExpressionListIR(simpleKeysetExpressionIR~t~^{asterisk}^)]``.
@@ -5397,8 +5391,7 @@ xref:unflatten_argumentList[$unflatten_argumentList(argument^{asterisk}^)]
 
 xref:unflatten_argumentListNonEmpty[$unflatten_argumentListNonEmpty(argument^{asterisk}^)]
 
-. Let ``argument'^{asterisk}^`` be ``argument^{asterisk}^``.
-. Let!~type~ ``argument~h~ {two-colons} argument~t~^{asterisk}^`` be ``argument'^{asterisk}^``.
+. Let!~type~ ``argument~h~ {two-colons} argument~t~^{asterisk}^`` be ``argument^{asterisk}^``.
 
 . Return ``xref:unflatten_argumentListNonEmpty'[$unflatten_argumentListNonEmpty'(argument~h~, argument~t~^{asterisk}^)]``.
 
@@ -18019,8 +18012,7 @@ xref:select_action[Tie-breaking among matches ``tableMatch''^{asterisk}^`` for t
 
    .... Return ``tableActionReferenceIR~h~``.
   ... Else:
-   .... Let ``tableActionReferenceIR'^{asterisk}^`` be ``tableActionReferenceIR~sorted~^{asterisk}^``.
-   .... Let!~type~ ``tableActionReferenceIR~h~ {two-colons} ++_++^{asterisk}^`` be ``tableActionReferenceIR'^{asterisk}^``.
+   .... Let!~type~ ``tableActionReferenceIR~h~ {two-colons} ++_++^{asterisk}^`` be ``tableActionReferenceIR~sorted~^{asterisk}^``.
 
    .... Return ``tableActionReferenceIR~h~``.
 

@@ -132,4 +132,6 @@ let run () =
           (Typ.tuple [ nat_type; nats_typ ] $ Location.Unknown)
           [ V.tuple [ nat 1; nats [ 2 ] ] ];
       ])
-    (H.returns (fun () -> [ nat 2 ]))
+    (H.returns (fun () -> [ nat 2 ]));
+  check_text_results ~relation:"Iterated_alias"
+    [ ("[1]", (fun () -> [ nats [ 1 ] ]), "first") ]

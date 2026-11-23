@@ -7,12 +7,29 @@ open Ol.Ast
 module RTEnv = Envs.RTEnv
 module SEnv = Envs.Il.SEnv
 
+let as_iterated_id_opt (exp : exp) : (id * iter) option =
+  match exp.it with
+  | IterE ({ it = VarE id; _ }, (iter, _)) -> Some (id, iter)
+  | _ -> None
+
+let as_alias_opt (exp_l : exp) (exp_r : exp) : (id * id) option =
+  match (exp_l.it, exp_r.it) with
+  | VarE id_l, VarE id_r -> Some (id_l, id_r)
+  | _ -> (
+      match (as_iterated_id_opt exp_l, as_iterated_id_opt exp_r) with
+      | Some (id_l, iter_l), Some (id_r, iter_r)
+        when Il.Eq.eq_iter iter_l iter_r ->
+          Some (id_l, id_r)
+      | _ -> None)
+
 let remove_let_alias (rtenv : RTEnv.t) (instrs : instr list) : instr list =
   Ol.Traverse.rewrite_siblings_preorder instrs ~f:(fun instr_h instrs_t ->
       match instr_h.it with
-      | LetI ({ it = VarE id_l; _ }, { it = VarE id_r; _ }, _, block) ->
-          let rename = Renamer.Rename.singleton id_l id_r in
-          Some (Renamer.rename_instrs ~rtenv rename block @ instrs_t)
+      | LetI (exp_l, exp_r, _, block) ->
+          as_alias_opt exp_l exp_r
+          |> Option.map (fun (id_l, id_r) ->
+                 let rename = Renamer.Rename.singleton id_l id_r in
+                 Renamer.rename_instrs ~rtenv rename block @ instrs_t)
       | _ -> None)
 
 (* Matchify equals terminal *)

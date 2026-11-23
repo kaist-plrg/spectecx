@@ -538,3 +538,22 @@ rule Iterated_name_dimensions/first:
 
 rule Iterated_name_dimensions/second:
   (k, n*)* ==> 2
+
+;; For an alias such as k* = m*, Iterated_alias checks that removing the
+;; alias renames uses of k to m.
+relation Iterated_alias: nat* ==> text
+  hint(input %0)
+
+rule Iterated_alias/first:
+  m* ==> "first"
+  -- if k* = m*
+  -- if k* = [1]
+
+rule Iterated_alias/second:
+  m* ==> "second"
+  -- if j* = m*
+  -- if j* = [2]
+
+rule Iterated_alias/other:
+  m* ==> "other"
+  -- otherwise
