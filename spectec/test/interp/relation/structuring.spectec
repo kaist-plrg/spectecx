@@ -557,3 +557,28 @@ rule Iterated_alias/second:
 rule Iterated_alias/other:
   m* ==> "other"
   -- otherwise
+
+relation Even: |- nat
+  hint(input %0)
+
+rule Even:
+  |- n
+  -- if $(n \ 2 = 0)
+
+;; A positive even input at most 10 satisfies both the second and third
+;; rules. Assertion_order must return the second rule's result.
+relation Assertion_order: nat ==> text
+  hint(input %0)
+
+rule Assertion_order/first:
+  n ==> "first"
+  -- Positive: |- n
+  -- if $(n > 10)
+
+rule Assertion_order/second:
+  n ==> "second"
+  -- Even: |- n
+
+rule Assertion_order/third:
+  n ==> "third"
+  -- Positive: |- n

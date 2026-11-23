@@ -134,4 +134,6 @@ let run () =
       ])
     (H.returns (fun () -> [ nat 2 ]));
   check_text_results ~relation:"Iterated_alias"
-    [ ("[1]", (fun () -> [ nats [ 1 ] ]), "first") ]
+    [ ("[1]", (fun () -> [ nats [ 1 ] ]), "first") ];
+  check_text_results ~relation:"Assertion_order"
+    [ ("4", (fun () -> [ nat 4 ]), "second") ]

@@ -561,11 +561,13 @@ let merge_rel_assert (instrs : instr list) : instr list =
               iterexps = iterexps_later;
               block = block_later;
             } ) ->
+          (* Skipping a different assertion would let a later rule run before
+             an earlier rule that could succeed. *)
           if
             Sl.Eq.eq_relcall call_later call_earlier
             && Sl.Eq.eq_iterexps iterexps_later iterexps_earlier
           then Take (merge_into_block instr_earlier ~later:block_later)
-          else Skip
+          else Stop
       | _ -> Stop)
 
 (* Case analysis insertion *)
