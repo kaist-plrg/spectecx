@@ -1,6 +1,6 @@
 open Common.Annotated
-open Lang.Il.Expression
-open Lang.Il
+open Types.Expression
+open Types
 
 (* Variables compare by name and iteration dimensions only. The type is carried
    for reconstruction but ignored for identity. *)
