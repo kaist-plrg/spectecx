@@ -100,11 +100,6 @@ module Bind = struct
     in
     RelBind { relid; inputs; outputs }
 
-  (* Collapsing two bindings,
-     if two bindings have syntactically equal right-hand sides,
-     and the left-hand sides are equal up to renaming,
-     then we can collapse them into a single binding *)
-
   let rec collapse_exp (rename : Renamer.t) (exp : exp) (exp_target : exp) :
       Renamer.t option =
     match (exp.it, exp_target.it) with
@@ -179,6 +174,9 @@ module Bind = struct
         | None -> None)
     | _ -> None
 
+  (* Equal inputs produce equal outputs for two lets or two calls to the same
+     relation. The returned rename maps the output names in [bind_target]
+     to the corresponding names in [bind]. *)
   let collapse_bind (bind : t) (bind_target : t) : Renamer.t option =
     match (bind, bind_target) with
     | ( LetBind { input; output },
@@ -192,9 +190,8 @@ module Bind = struct
             inputs = inputs_target;
             outputs = outputs_target;
           } )
-      when Sl.Eq.eq_id relid relid_target && eq_expunits outputs outputs_target
-      ->
-        collapse_expunits Renamer.Rename.empty inputs inputs_target
+      when Sl.Eq.eq_id relid relid_target && eq_expunits inputs inputs_target ->
+        collapse_expunits Renamer.Rename.empty outputs outputs_target
     | _ -> None
 end
 

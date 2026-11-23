@@ -79,4 +79,7 @@ let run () =
   H.check spec ~name:"fresh binder name avoids names the merged block uses"
     ~relation:"Rebound_primed"
     ~args:(fun () -> [ nat 3 ])
-    (H.returns (fun () -> [ nat 16 ]))
+    (H.returns (fun () -> [ nat 16 ]));
+  H.check spec ~name:"calls on different inputs" ~relation:"Different_inputs"
+    ~args:(fun () -> [ nat 7; nat 6 ])
+    (H.returns (fun () -> [ nat 12 ]))

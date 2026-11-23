@@ -8543,37 +8543,30 @@ xref:Type_ok[Type_ok]:
    .... Let ``typeIR`` be xref:specialize_typeDefIR[``typeDefIR`` specialized by ``typeIR~arg~^{asterisk}^``].
    .... Result in ``typeIR`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
   ... Else if let ``type +[+expression~size~+]+`` be ``typeOrVoid``:
-   .... Try:
-    ..... {empty}
-     ...... Let ``typeIR~base~`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
-     ...... Let ``typeIR~base'~`` be xref:unroll_typeIR[``typeIR~base~`` with typedefs unrolled].
-     ...... Check that ``typeIR~base'~`` has type ``headerTypeIR`` or ``typeIR~base'~`` has type ``headerUnionTypeIR``.
+   .... Let ``typeIR~base~`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
+   .... Let ``typeIR~base'~`` be xref:unroll_typeIR[``typeIR~base~`` with typedefs unrolled].
+   .... If ``typeIR~base'~`` has type ``headerTypeIR`` or ``typeIR~base'~`` has type ``headerUnionTypeIR``:
+    ..... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
+    ..... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
 
-     ...... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
-     ...... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
+    ..... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
+    ..... Let!~type~ ``integerValue~size~`` be ``value``.
 
-     ...... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
-     ...... Let!~type~ ``integerValue~size~`` be ``value``.
+    ..... Let ``n~size~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~size~``].
+    ..... Check that ``n~size~`` is greater than ``0``.
 
-     ...... Let ``n~size~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~size~``].
-     ...... Check that ``n~size~`` is greater than ``0``.
+    ..... Result in ``+HEADER_STACK+ typeIR~base~ +[+n~size~+]+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
+   .... Else:
+    ..... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
+    ..... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
 
-     ...... Result in ``+HEADER_STACK+ typeIR~base~ +[+n~size~+]+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
-    ..... {empty}
-     ...... Let ``typeIR~base~`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
-     ...... Let ``typeIR~base'~`` be xref:unroll_typeIR[``typeIR~base~`` with typedefs unrolled].
-     ...... Check that not ``typeIR~base'~`` has type ``headerTypeIR`` or ``typeIR~base'~`` has type ``headerUnionTypeIR``.
+    ..... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
+    ..... Let!~type~ ``integerValue~size~`` be ``value``.
 
-     ...... Let ``typedExpressionIR~size~`` be the result of xref:Expr_ok[typing ``expression~size~``, under context ``TC`` at ``p``].
-     ...... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~size~``].
+    ..... Let ``n~size~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~size~``].
+    ..... Check that ``n~size~`` is greater than ``0``.
 
-     ...... Let ``value`` be the result of xref:Expr_eval_lctk[local compile-time evaluation of ``typedExpressionIR~size~``, under context ``TC`` at ``p``].
-     ...... Let!~type~ ``integerValue~size~`` be ``value``.
-
-     ...... Let ``n~size~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~size~``].
-     ...... Check that ``n~size~`` is greater than ``0``.
-
-     ...... Result in ``+ARRAY+ typeIR~base~ +[+n~size~+]+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
+    ..... Result in ``+ARRAY+ typeIR~base~ +[+n~size~+]+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
   ... Else if let ``+LIST+ +<+typeArgument+>+`` be ``typeOrVoid``:
    .... Let ``typeIR~arg~`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:TypeArgument_ok[typing ``typeArgument``, under context ``TC`` at ``p``].
    .... Result in ``+LIST+ +<+typeIR~arg~+>+`` and fresh type variables ``typeId~fresh~^{asterisk}^``.
@@ -10270,14 +10263,14 @@ xref:Parameter_ok[Parameter_ok]:
  .. {empty}
   ... Let!~type~ ``+=+ expression~init~`` be ``initializerOpt``.
 
-  ... Try:
-   .... {empty}
-    ..... Let ``typeIR`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
-    ..... Let ``bound'`` be xref:bound[bound type variables from the ``p`` layer of ``TC``].
-    ..... Let ``B`` be xref:union_set[the union of the sets ``bound'`` and ``+{+typeId~fresh~^{asterisk}^+}+``].
-    ..... If xref:Type_wf[``typeIR`` is a well-formed type, with bound type variables ``B``]:
-     ...... Let ``typedExpressionIR~init~`` be the result of xref:Expr_ok[typing ``expression~init~``, under context ``TC`` at ``p``].
-     ...... Let ``typeIR~init~`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR~init~``].
+  ... Let ``typeIR`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
+  ... Let ``bound'`` be xref:bound[bound type variables from the ``p`` layer of ``TC``].
+  ... Let ``B`` be xref:union_set[the union of the sets ``bound'`` and ``+{+typeId~fresh~^{asterisk}^+}+``].
+  ... If xref:Type_wf[``typeIR`` is a well-formed type, with bound type variables ``B``]:
+   .... Let ``typedExpressionIR~init~`` be the result of xref:Expr_ok[typing ``expression~init~``, under context ``TC`` at ``p``].
+   .... Let ``typeIR~init~`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR~init~``].
+   .... Try:
+    ..... {empty}
      ...... Check that ``+CTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``].
 
      ...... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
@@ -10285,13 +10278,7 @@ xref:Parameter_ok[Parameter_ok]:
      ...... Let ``parameterInitializerIR`` be ``+=+ typedExpressionIR~init_cast~``.
      ...... Let ``parameterIR`` be ``annotationList direction typeIR nameIR parameterInitializerIR``.
      ...... Result in parameter ``parameterIR``, and fresh type variables ``typeId~fresh~^{asterisk}^``.
-   .... {empty}
-    ..... Let ``typeIR`` and fresh type variables ``typeId~fresh~^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC`` at ``p``].
-    ..... Let ``bound''`` be xref:bound[bound type variables from the ``p`` layer of ``TC``].
-    ..... Let ``B`` be xref:union_set[the union of the sets ``bound''`` and ``+{+typeId~fresh~^{asterisk}^+}+``].
-    ..... If xref:Type_wf[``typeIR`` is a well-formed type, with bound type variables ``B``]:
-     ...... Let ``typedExpressionIR~init~`` be the result of xref:Expr_ok[typing ``expression~init~``, under context ``TC`` at ``p``].
-     ...... Let ``typeIR~init~`` be xref:type_of_typedExpressionIR[the type of ``typedExpressionIR~init~``].
+    ..... {empty}
      ...... Check that ``+LCTK+`` is equal to xref:ctk_of_typedExpressionIR[the compile-time known-ness of ``typedExpressionIR~init~``].
 
      ...... Let ``typedExpressionIR~init_cast~`` be xref:option_get[*!*] xref:cast_unary[``typedExpressionIR~init~`` implicitly cast to ``typeIR``].
@@ -11387,49 +11374,35 @@ xref:Decl_ok[Decl_ok]:
      ...... Let ``typedefDeclarationIR`` be ``annotationList +TYPEDEF+ typeIR nameIR +;+``.
      ...... Result in context ``TC~1~`` and ``typedefDeclarationIR``.
   ... Else:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``TC~1~`` and ``declarationIR`` be the result of xref:Decl_ok[typing ``derivedTypeDeclaration`` under context ``TC~0~``].
-     ...... Let!~type~ ``derivedTypeDeclarationIR`` be ``declarationIR``.
+   .... Let context ``TC~1~`` and ``declarationIR`` be the result of xref:Decl_ok[typing ``derivedTypeDeclaration`` under context ``TC~0~``].
+   .... Let!~type~ ``derivedTypeDeclarationIR`` be ``declarationIR``.
 
-     ...... Let ``set<typeId>`` be xref:dom_map[the domain of the map ``TC~1~.+GLOBAL+.+TYPE+``].
-     ...... Let ``set<typeId>'`` be xref:dom_map[the domain of the map ``TC~0~.+GLOBAL+.+TYPE+``].
-     ...... Let ``+{+typeId'^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>`` and ``set<typeId>'``].
-     ...... Let!~type~ ``typeId`` be ``typeId'^{asterisk}^``.
+   .... Let ``set<typeId>`` be xref:dom_map[the domain of the map ``TC~1~.+GLOBAL+.+TYPE+``].
+   .... Let ``set<typeId>'`` be xref:dom_map[the domain of the map ``TC~0~.+GLOBAL+.+TYPE+``].
+   .... Let ``+{+typeId'^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>`` and ``set<typeId>'``].
+   .... Let!~type~ ``typeId`` be ``typeId'^{asterisk}^``.
 
-     ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_t[the type definition of ``typeId`` from the ``+GLOBAL+`` layer of ``TC~1~``].
-     ...... Check that xref:is_monomorphic_typeDefIR[``typeDefIR`` is monomorphic].
+   .... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_t[the type definition of ``typeId`` from the ``+GLOBAL+`` layer of ``TC~1~``].
+   .... If xref:is_monomorphic_typeDefIR[``typeDefIR`` is monomorphic]:
+    ..... Let ``typeIR`` be xref:typeIR_of_typeDefIR[the underlying type of ``typeDefIR``].
+    ..... Let ``nameIR`` be xref:name[the name of ``name``].
+    ..... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
+    ..... Let ``bound'''''''''`` be xref:bound[bound type variables from the ``+GLOBAL+`` layer of ``TC~0~``].
+    ..... If xref:TypeDef_wf[``typedefTypeIR`` is a well-formed type definition, with bound type variables ``bound'''''''''``]:
+     ...... Let ``TC~2~`` be xref:add_typeDef_t[``TC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
+     ...... Let ``typedefDeclarationIR`` be ``annotationList +TYPEDEF+ derivedTypeDeclarationIR nameIR +;+``.
+     ...... Result in context ``TC~2~`` and ``typedefDeclarationIR``.
+   .... Else:
+    ..... Check that ( ``·``, ``·`` ) is equal to xref:typeParameterListIR_of_typeDefIR[the type parameters of ``typeDefIR``].
 
-     ...... Let ``typeIR`` be xref:typeIR_of_typeDefIR[the underlying type of ``typeDefIR``].
-     ...... Let ``nameIR`` be xref:name[the name of ``name``].
-     ...... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
-     ...... Let ``bound'''''''''`` be xref:bound[bound type variables from the ``+GLOBAL+`` layer of ``TC~0~``].
-     ...... If xref:TypeDef_wf[``typedefTypeIR`` is a well-formed type definition, with bound type variables ``bound'''''''''``]:
-      ....... Let ``TC~2~`` be xref:add_typeDef_t[``TC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
-      ....... Let ``typedefDeclarationIR`` be ``annotationList +TYPEDEF+ derivedTypeDeclarationIR nameIR +;+``.
-      ....... Result in context ``TC~2~`` and ``typedefDeclarationIR``.
-    ..... {empty}
-     ...... Let context ``TC~1~`` and ``declarationIR`` be the result of xref:Decl_ok[typing ``derivedTypeDeclaration`` under context ``TC~0~``].
-     ...... Let!~type~ ``derivedTypeDeclarationIR`` be ``declarationIR``.
-
-     ...... Let ``set<typeId>''`` be xref:dom_map[the domain of the map ``TC~1~.+GLOBAL+.+TYPE+``].
-     ...... Let ``set<typeId>'''`` be xref:dom_map[the domain of the map ``TC~0~.+GLOBAL+.+TYPE+``].
-     ...... Let ``+{+typeId'^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>''`` and ``set<typeId>'''``].
-     ...... Let!~type~ ``typeId`` be ``typeId'^{asterisk}^``.
-
-     ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_t[the type definition of ``typeId`` from the ``+GLOBAL+`` layer of ``TC~1~``].
-     ...... Check that xref:is_monomorphic_typeDefIR[``typeDefIR`` is not monomorphic].
-
-     ...... Check that ( ``·``, ``·`` ) is equal to xref:typeParameterListIR_of_typeDefIR[the type parameters of ``typeDefIR``].
-
-     ...... Let ``nameIR`` be xref:name[the name of ``name``].
-     ...... Let ``typeIR`` be xref:specialize_typeDefIR[``typeDefIR`` specialized by ``·``].
-     ...... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
-     ...... Let ``bound''''''''''`` be xref:bound[bound type variables from the ``+GLOBAL+`` layer of ``TC~0~``].
-     ...... If xref:TypeDef_wf[``typedefTypeIR`` is a well-formed type definition, with bound type variables ``bound''''''''''``]:
-      ....... Let ``TC~2~`` be xref:add_typeDef_t[``TC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
-      ....... Let ``typedefDeclarationIR`` be ``annotationList +TYPEDEF+ derivedTypeDeclarationIR nameIR +;+``.
-      ....... Result in context ``TC~2~`` and ``typedefDeclarationIR``.
+    ..... Let ``nameIR`` be xref:name[the name of ``name``].
+    ..... Let ``typeIR`` be xref:specialize_typeDefIR[``typeDefIR`` specialized by ``·``].
+    ..... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
+    ..... Let ``bound''''''''''`` be xref:bound[bound type variables from the ``+GLOBAL+`` layer of ``TC~0~``].
+    ..... If xref:TypeDef_wf[``typedefTypeIR`` is a well-formed type definition, with bound type variables ``bound''''''''''``]:
+     ...... Let ``TC~2~`` be xref:add_typeDef_t[``TC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
+     ...... Let ``typedefDeclarationIR`` be ``annotationList +TYPEDEF+ derivedTypeDeclarationIR nameIR +;+``.
+     ...... Result in context ``TC~2~`` and ``typedefDeclarationIR``.
  .. Else:
   ... Let ``B`` be xref:bound[bound type variables from the ``+GLOBAL+`` layer of ``TC~0~``].
   ... Let ``typeIR`` and fresh type variables ``typeId^{asterisk}^`` be the result of xref:Type_ok[typing ``type``, under context ``TC~0~`` at ``+GLOBAL+``].
@@ -15164,37 +15137,25 @@ xref:Decl_inst[Decl_inst]:
    .... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``aliasTypeDefIR`` is added to the ``+GLOBAL+`` layer].
    .... Result in context ``IC~1~`` and store ``STO'``.
   ... Else:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``IC~1~`` and store ``++_++`` be the result of xref:Decl_inst[loading ``derivedTypeDeclarationIR``, under context ``IC~0~``, and store an empty store].
-     ...... Let ``set<typeId>`` be xref:dom_map[the domain of the map ``IC~1~.+GLOBAL+.+TYPE+``].
-     ...... Let ``set<typeId>'`` be xref:dom_map[the domain of the map ``IC~0~.+GLOBAL+.+TYPE+``].
-     ...... Let ``+{+typeId^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>`` and ``set<typeId>'``].
-     ...... Let!~type~ ``typeId~newtype~`` be ``typeId^{asterisk}^``.
+   .... Let context ``IC~1~`` and store ``++_++`` be the result of xref:Decl_inst[loading ``derivedTypeDeclarationIR``, under context ``IC~0~``, and store an empty store].
+   .... Let ``set<typeId>`` be xref:dom_map[the domain of the map ``IC~1~.+GLOBAL+.+TYPE+``].
+   .... Let ``set<typeId>'`` be xref:dom_map[the domain of the map ``IC~0~.+GLOBAL+.+TYPE+``].
+   .... Let ``+{+typeId^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>`` and ``set<typeId>'``].
+   .... Let!~type~ ``typeId~newtype~`` be ``typeId^{asterisk}^``.
 
-     ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_i[the type definition of ``+.+ typeId~newtype~`` from the ``+GLOBAL+`` layer of ``IC~1~``].
-     ...... Check that xref:is_monomorphic_typeDefIR[``typeDefIR`` is monomorphic].
+   .... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_i[the type definition of ``+.+ typeId~newtype~`` from the ``+GLOBAL+`` layer of ``IC~1~``].
+   .... If xref:is_monomorphic_typeDefIR[``typeDefIR`` is monomorphic]:
+    ..... Let ``typeIR`` be xref:typeIR_of_typeDefIR[the underlying type of ``typeDefIR``].
+    ..... Let ``aliasTypeDefIR`` be ``+TYPEDEF+ nameIR typeIR``.
+    ..... Let ``IC~2~`` be xref:add_typeDef_i[``IC~1~`` where ``nameIR`` to ``aliasTypeDefIR`` is added to the ``+GLOBAL+`` layer].
+    ..... Result in context ``IC~2~`` and store ``STO'``.
+   .... Else:
+    ..... Check that ( ``·``, ``·`` ) is equal to xref:typeParameterListIR_of_typeDefIR[the type parameters of ``typeDefIR``].
 
-     ...... Let ``typeIR`` be xref:typeIR_of_typeDefIR[the underlying type of ``typeDefIR``].
-     ...... Let ``aliasTypeDefIR`` be ``+TYPEDEF+ nameIR typeIR``.
-     ...... Let ``IC~2~`` be xref:add_typeDef_i[``IC~1~`` where ``nameIR`` to ``aliasTypeDefIR`` is added to the ``+GLOBAL+`` layer].
-     ...... Result in context ``IC~2~`` and store ``STO'``.
-    ..... {empty}
-     ...... Let context ``IC~1~`` and store ``++_++`` be the result of xref:Decl_inst[loading ``derivedTypeDeclarationIR``, under context ``IC~0~``, and store an empty store].
-     ...... Let ``set<typeId>''`` be xref:dom_map[the domain of the map ``IC~1~.+GLOBAL+.+TYPE+``].
-     ...... Let ``set<typeId>'''`` be xref:dom_map[the domain of the map ``IC~0~.+GLOBAL+.+TYPE+``].
-     ...... Let ``+{+typeId^{asterisk}^+}+`` be xref:diff_set[the difference of the sets ``set<typeId>''`` and ``set<typeId>'''``].
-     ...... Let!~type~ ``typeId~newtype~`` be ``typeId^{asterisk}^``.
-
-     ...... Let ``typeDefIR`` be xref:option_get[*!*] xref:find_typeDef_i[the type definition of ``+.+ typeId~newtype~`` from the ``+GLOBAL+`` layer of ``IC~1~``].
-     ...... Check that xref:is_monomorphic_typeDefIR[``typeDefIR`` is not monomorphic].
-
-     ...... Check that ( ``·``, ``·`` ) is equal to xref:typeParameterListIR_of_typeDefIR[the type parameters of ``typeDefIR``].
-
-     ...... Let ``typeIR`` be xref:specialize_typeDefIR[``typeDefIR`` specialized by ``·``].
-     ...... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
-     ...... Let ``IC~2~`` be xref:add_typeDef_i[``IC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
-     ...... Result in context ``IC~2~`` and store ``STO'``.
+    ..... Let ``typeIR`` be xref:specialize_typeDefIR[``typeDefIR`` specialized by ``·``].
+    ..... Let ``typedefTypeIR`` be ``+TYPEDEF+ nameIR typeIR``.
+    ..... Let ``IC~2~`` be xref:add_typeDef_i[``IC~1~`` where ``nameIR`` to ``typedefTypeIR`` is added to the ``+GLOBAL+`` layer].
+    ..... Result in context ``IC~2~`` and store ``STO'``.
  .. Else:
   ... Let ``aliasTypeDefIR`` be ``+TYPE+ nameIR typeIR``.
   ... Let ``IC~1~`` be xref:add_typeDef_i[``IC~0~`` where ``nameIR`` to ``aliasTypeDefIR`` is added to the ``+GLOBAL+`` layer].
@@ -15870,19 +15831,13 @@ xref:Expr_eval[Expr_eval]:
    .... Let ``expressionResult`` be ``+DEFAULT+``.
    .... Result in context ``EC'``, state ``ARCH'`` and ``expressionResult``.
   ... Else if let ``unop typedExpressionIR`` be ``expressionIR``:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``abortResult`` be ``expressionResult``.
-
-     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult'`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``value`` be ``expressionResult'``.
-
-     ...... Let ``value'''`` be xref:un_op[``unop`` ``value``].
-     ...... Let ``expressionResult`` be ``value'''``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
+   .... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
+   .... If let ``abortResult`` be ``expressionResult``:
+    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
+   .... Else:
+    ..... Let ``value'''`` be xref:un_op[``unop`` ``value``].
+    ..... Let ``expressionResult''`` be ``value'''``.
+    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
   ... Else if let ``typedExpressionIR~l~ binop typedExpressionIR~r~`` be ``expressionIR``:
    .... Try:
     ..... {empty}
@@ -15899,39 +15854,35 @@ xref:Expr_eval[Expr_eval]:
       ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
     ..... {empty}
      ...... If ``binop`` matches pattern ``+&&+``:
+      ....... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
       ....... Try:
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
         ......... Let!~type~ ``abortResult`` be ``expressionResult``.
 
         ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult'`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-        ......... Check that ``expressionResult'`` is equal to ``false``.
+        ......... Check that ``expressionResult`` is equal to ``false``.
 
-        ......... Let ``expressionResult`` be ``false``.
-        ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
+        ......... Let ``expressionResult''`` be ``false``.
+        ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
         ......... Check that ``expressionResult`` is equal to ``true``.
 
         ......... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult~r~`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~r~``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
         ......... Result in context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult~r~``.
      ...... Else if ``binop`` matches pattern ``+||+``:
+      ....... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
       ....... Try:
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
         ......... Let!~type~ ``abortResult`` be ``expressionResult``.
 
         ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult'`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-        ......... Check that ``expressionResult'`` is equal to ``true``.
+        ......... Check that ``expressionResult`` is equal to ``true``.
 
-        ......... Let ``expressionResult`` be ``true``.
-        ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
+        ......... Let ``expressionResult''`` be ``true``.
+        ......... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
        ........ {empty}
-        ......... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~l~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
         ......... Check that ``expressionResult`` is equal to ``false``.
 
         ......... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult~r~`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~r~``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
@@ -16019,79 +15970,52 @@ xref:Expr_eval[Expr_eval]:
 
   ... Let!~type~ ``typedExpressionIR~base~`` be ``memberAccessBaseIR``.
 
-  ... Try:
-   .... {empty}
-    ..... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~base~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-    ..... Let!~type~ ``abortResult`` be ``expressionResult``.
-
-    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
-   .... {empty}
-    ..... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult'`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~base~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-    ..... Let!~type~ ``value`` be ``expressionResult'``.
-
-    ..... Let!~type~ ``headerStackValue~base~`` be ``value``.
-
+  ... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~base~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
+  ... If let ``abortResult`` be ``expressionResult``:
+   .... Result in context ``EC~1~``, state ``ARCH~1~`` and ``abortResult``.
+  ... Else:
+   .... If let ``headerStackValue~base~`` be ``value``:
     ..... Let ``+HEADER_STACK+ +[+value~elem~^{asterisk}^ +(+++_+++)++]+`` be ``headerStackValue~base~``.
-    ..... Check that ``nameIR`` is equal to ``"size"``.
-
-    ..... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
-    ..... Let ``expressionResult`` be ``32 +W+ n~size~``.
-    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
-   .... {empty}
-    ..... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~base~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-    ..... Let!~type~ ``value`` be ``expressionResult``.
-
-    ..... Let!~type~ ``headerStackValue~base~`` be ``value``.
-
-    ..... Let ``+HEADER_STACK+ +[+value~elem~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue~base~``.
-    ..... Check that ``nameIR`` is equal to ``"last"``.
-
-    ..... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
-    ..... Let ``b~out_of_bounds~`` be ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
-    ..... Check that ``b~out_of_bounds~``.
-
-    ..... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
-    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``rejectTransitionResult``.
-   .... {empty}
-    ..... Let context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult'`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR~base~``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-    ..... Let!~type~ ``value`` be ``expressionResult'``.
-
-    ..... If let ``headerStackValue~base~`` be ``value``:
-     ...... Let ``+HEADER_STACK+ +[+value~elem~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue~base~``.
-     ...... If ``nameIR`` is equal to ``"last"``:
-      ....... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
-      ....... Let ``b~out_of_bounds~`` be ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
-      ....... Check that not ``b~out_of_bounds~``.
-
-      ....... Let ``int`` be ``n~idx~`` - ``1``.
+    ..... If ``nameIR`` is equal to ``"size"``:
+     ...... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
+     ...... Let ``expressionResult''`` be ``32 +W+ n~size~``.
+     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
+    ..... Else if ``nameIR`` is equal to ``"last"``:
+     ...... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
+     ...... Let ``b~out_of_bounds~`` be ``++_++`` is less than ``1`` or ``++_++`` is greater than ``n~size~``.
+     ...... If ``b~out_of_bounds~``:
+      ....... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
+      ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``rejectTransitionResult``.
+     ...... Else:
+      ....... Let ``int`` be ``++_++`` - ``1``.
       ....... Let!~type~ ``n~idx_last~`` be ``int``.
 
       ....... Let ``value~last~`` be ``value~elem~^{asterisk}^[n~idx_last~]``.
-      ....... Let ``expressionResult`` be ``value~last~``.
-      ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
-     ...... Else if ``nameIR`` is equal to ``"lastIndex"``:
-      ....... Let ``nat'`` be <<max_nat,max``+(+`` ``+[+ n~idx~, 1 +]+`` ``+)+``>>.
-      ....... Let ``int`` be ``nat'`` - ``1``.
-      ....... Let!~type~ ``n~idx_last~`` be ``int``.
+      ....... Let ``expressionResult''`` be ``value~last~``.
+      ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
+    ..... Else if ``nameIR`` is equal to ``"lastIndex"``:
+     ...... Let ``nat'`` be <<max_nat,max``+(+`` ``+[+ ++_++, 1 +]+`` ``+)+``>>.
+     ...... Let ``int`` be ``nat'`` - ``1``.
+     ...... Let!~type~ ``n~idx_last~`` be ``int``.
 
-      ....... Let ``value~idx_last~`` be ``32 +W+ n~idx_last~``.
-      ....... Let ``expressionResult`` be ``value~idx_last~``.
-      ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
-    ..... Else if let ``structValue~base~`` be ``value``:
-     ...... Let ``+STRUCT+ ++_++ +{+( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``structValue~base~``.
-     ...... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
-     ...... Let ``expressionResult`` be ``value~member~``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
-    ..... Else if let ``headerValue~base~`` be ``value``:
-     ...... Let ``+HEADER+ ++_++ +{+++_++ +;+ ( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``headerValue~base~``.
-     ...... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
-     ...... Let ``expressionResult`` be ``value~member~``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
-    ..... Else if let ``headerUnionValue~base~`` be ``value``:
-     ...... Let ``+HEADER_UNION+ ++_++ +{+( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``headerUnionValue~base~``.
-     ...... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
-     ...... Let ``expressionResult`` be ``value~member~``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
+     ...... Let ``value~idx_last~`` be ``32 +W+ n~idx_last~``.
+     ...... Let ``expressionResult''`` be ``value~idx_last~``.
+     ...... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
+   .... Else if let ``structValue~base~`` be ``value``:
+    ..... Let ``+STRUCT+ ++_++ +{+( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``structValue~base~``.
+    ..... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
+    ..... Let ``expressionResult''`` be ``value~member~``.
+    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
+   .... Else if let ``headerValue~base~`` be ``value``:
+    ..... Let ``+HEADER+ ++_++ +{+++_++ +;+ ( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``headerValue~base~``.
+    ..... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
+    ..... Let ``expressionResult''`` be ``value~member~``.
+    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
+   .... Else if let ``headerUnionValue~base~`` be ``value``:
+    ..... Let ``+HEADER_UNION+ ++_++ +{+( value~field~ id~field~ +;+ )^{asterisk}^+}+`` be ``headerUnionValue~base~``.
+    ..... Let ``value~member~`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( id~field~, value~field~ )^{asterisk}^``].
+    ..... Let ``expressionResult''`` be ``value~member~``.
+    ..... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult''``.
  .. {empty}
   ... If let ``memberAccessBaseIR +.+ nameIR`` be ``expressionIR``:
    .... Let!~type~ ``typedExpressionIR~base~`` be ``memberAccessBaseIR``.
@@ -16262,131 +16186,82 @@ xref:Lvalue_eval[Lvalue_eval]:
   ... Result in context ``EC'``, state ``ARCH'``, and result ``referenceExpressionIR``.
  .. {empty}
   ... If let ``typedLvalueIR +.+ nameIR`` be ``lvalueIR``:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... If let ``abortResult`` be ``storageReferenceResult``:
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
-     ...... Else:
-      ....... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
+   .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
+   .... If let ``abortResult`` be ``storageReferenceResult``:
+    ..... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
+   .... Else:
+    ..... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
 
-      ....... Let value ``value`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-      ....... Let!~type~ ``headerStackValue`` be ``value``.
-
-      ....... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue``.
-      ....... Check that ``nameIR`` is equal to ``"next"``.
-
-      ....... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-      ....... Check that ``n~idx~`` is greater than or equal to ``n~size~``.
-
-      ....... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``rejectTransitionResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult'`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``storageReference'^?^`` be ``storageReferenceResult'``.
-
-     ...... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
-
-     ...... Let value ``value`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-     ...... Let!~type~ ``headerStackValue`` be ``value``.
-
+    ..... Let value ``value`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
+    ..... If ``value`` has type ``headerStackValue``:
+     ...... Let ``headerStackValue`` be ``value``.
      ...... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue``.
-     ...... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-     ...... Check that ``nameIR`` is equal to ``"next"``.
+     ...... Try:
+      ....... {empty}
+       ........ Check that ``nameIR`` is equal to ``"next"``.
 
-     ...... Check that ``n~idx~`` is less than ``n~size~``.
+       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+       ........ Check that ``n~idx~`` is greater than or equal to ``n~size~``.
 
-     ...... Let ``storageReferenceResult`` be ``storageReference +.+ nameIR``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``storageReference'^?^`` be ``storageReferenceResult``.
+       ........ Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
+       ........ Result in context ``EC~1~``, state ``ARCH~1~``, and result ``rejectTransitionResult``.
+      ....... {empty}
+       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+       ........ Check that ``nameIR`` is equal to ``"next"``.
 
-     ...... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
+       ........ Check that ``n~idx~`` is less than ``n~size~``.
 
-     ...... Let value ``value`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-     ...... Let!~type~ ``headerStackValue`` be ``value``.
+       ........ Let ``storageReferenceResult''`` be ``storageReference +.+ nameIR``.
+       ........ Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult''``.
+      ....... {empty}
+       ........ Check that ``nameIR`` is equal to ``"last"``.
 
-     ...... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue``.
-     ...... Check that ``nameIR`` is equal to ``"last"``.
+       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+       ........ Check that ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
 
-     ...... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-     ...... Check that ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
+       ........ Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
+       ........ Result in context ``EC~1~``, state ``ARCH~1~``, and result ``rejectTransitionResult``.
+      ....... {empty}
+       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+       ........ Check that ``nameIR`` is equal to ``"last"``.
 
-     ...... Let ``rejectTransitionResult`` be ``+REJECT+ +ERROR+ +.+ "StackOutOfBounds"``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``rejectTransitionResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult'`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``storageReference'^?^`` be ``storageReferenceResult'``.
+       ........ Check that not ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
 
-     ...... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
-
-     ...... Let value ``value`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-     ...... If ``value`` has type ``headerStackValue``:
-      ....... Let ``headerStackValue`` be ``value``.
-      ....... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue``.
-      ....... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-      ....... Check that ``nameIR`` is equal to ``"last"``.
-
-      ....... Check that not ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
-
-      ....... Let ``storageReferenceResult`` be ``storageReference +.+ nameIR``.
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult``.
-     ...... Else:
-      ....... Let ``storageReferenceResult`` be ``storageReference +.+ nameIR``.
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult``.
+       ........ Let ``storageReferenceResult''`` be ``storageReference +.+ nameIR``.
+       ........ Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult''``.
+    ..... Else:
+     ...... Let ``storageReferenceResult''`` be ``storageReference +.+ nameIR``.
+     ...... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult''``.
   ... Else if let ``typedLvalueIR +[+typedExpressionIR+]+`` be ``lvalueIR``:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... If let ``abortResult`` be ``storageReferenceResult``:
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
-     ...... Else:
-      ....... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
+   .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
+   .... If let ``abortResult`` be ``storageReferenceResult``:
+    ..... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
+   .... Else:
+    ..... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
 
-      ....... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-      ....... Let!~type~ ``abortResult`` be ``expressionResult``.
-
-      ....... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``abortResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult'`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``storageReference'^?^`` be ``storageReferenceResult'``.
-
-     ...... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
-
-     ...... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
-     ...... Let!~type~ ``value`` be ``expressionResult``.
-
+    ..... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionResult`` be the result of xref:Expr_eval[evaluating ``typedExpressionIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``].
+    ..... If let ``abortResult`` be ``expressionResult``:
+     ...... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``abortResult``.
+    ..... Else:
      ...... Let!~type~ ``integerValue~index~`` be ``value``.
 
-     ...... Let ``storageReferenceResult`` be ``storageReference +[+integerValue~index~+]+``.
-     ...... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``storageReferenceResult``.
+     ...... Let ``storageReferenceResult''`` be ``storageReference +[+integerValue~index~+]+``.
+     ...... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``storageReferenceResult''``.
   ... Else if let ``typedLvalueIR +[+typedExpressionIR~l~ sliceop typedExpressionIR~r~+]+`` be ``lvalueIR``:
-   .... Try:
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... If let ``abortResult`` be ``storageReferenceResult``:
-      ....... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
-     ...... Else:
-      ....... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
+   .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
+   .... If let ``abortResult`` be ``storageReferenceResult``:
+    ..... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``abortResult``.
+   .... Else:
+    ..... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
 
-      ....... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionListResult`` be the result of <<Exprs_eval,evaluating ``+[+ typedExpressionIR~l~, typedExpressionIR~r~ +]+``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``>>.
-      ....... Let!~type~ ``abortResult`` be ``expressionListResult``.
-
-      ....... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``abortResult``.
-    ..... {empty}
-     ...... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult'`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
-     ...... Let!~type~ ``storageReference'^?^`` be ``storageReferenceResult'``.
-
-     ...... Let!~type~ ``storageReference`` be ``storageReference'^?^``.
-
-     ...... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionListResult`` be the result of <<Exprs_eval,evaluating ``+[+ typedExpressionIR~l~, typedExpressionIR~r~ +]+``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``>>.
-     ...... Let!~type~ ``value^{asterisk}^`` be ``expressionListResult``.
-
+    ..... Let context ``EC~2~``, state ``ARCH~2~`` and ``expressionListResult`` be the result of <<Exprs_eval,evaluating ``+[+ typedExpressionIR~l~, typedExpressionIR~r~ +]+``, under context ``EC~1~`` and state ``ARCH~1~`` at ``p``>>.
+    ..... If let ``abortResult`` be ``expressionListResult``:
+     ...... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``abortResult``.
+    ..... Else:
      ...... Let!~type~ ``+[+ value~l~, value~r~ +]+`` be ``value^{asterisk}^``.
 
-     ...... Let ``storageReferenceResult`` be ``storageReference +[+value~l~ sliceop value~r~+]+``.
-     ...... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult``.
+     ...... Let ``storageReferenceResult''`` be ``storageReference +[+value~l~ sliceop value~r~+]+``.
+     ...... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult''``.
   ... Else if let ``+(+typedLvalueIR+)+`` be ``lvalueIR``:
    .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult`` be the result of xref:Lvalue_eval[evaluating ``typedLvalueIR``, under context ``EC'`` and state ``ARCH'`` at ``p``].
    .... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``storageReferenceResult``.
@@ -16403,47 +16278,42 @@ xref:Lvalue_read[Lvalue_read]:
   ... Result in value ``value``.
  .. {empty}
   ... If let ``storageReference +.+ nameIR`` be ``storageReference''``:
-   .... Try:
-    ..... {empty}
-     ...... Let value ``value~base~`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC'`` and state ``ARCH`` at ``p``].
-     ...... Let!~type~ ``+REF+ objectId`` be ``value~base~``.
+   .... Let value ``value~base~`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC'`` and state ``ARCH`` at ``p``].
+   .... If let ``+REF+ objectId`` be ``value~base~``:
+    ..... Let ``object`` be xref:option_get[*!*] xref:find_object_e[the object ``objectId`` in ``ARCH``].
+    ..... Let!~type~ ``+PACKAGE+ +<+++_+++>+ +{+frame+}+`` be ``object``.
 
-     ...... Let ``object`` be xref:option_get[*!*] xref:find_object_e[the object ``objectId`` in ``ARCH``].
-     ...... Let!~type~ ``+PACKAGE+ +<+++_+++>+ +{+frame+}+`` be ``object``.
+    ..... Let ``value`` be xref:option_get[*!*] xref:find_map[the value of ``nameIR`` in map ``frame``].
+    ..... Result in value ``value``.
+   .... Else if let ``headerStackValue~base~`` be ``value~base~``:
+    ..... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue~base~``.
+    ..... If ``nameIR`` is equal to ``"next"``:
+     ...... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+     ...... Check that ``n~idx~`` is less than ``n~size~``.
 
-     ...... Let ``value`` be xref:option_get[*!*] xref:find_map[the value of ``nameIR`` in map ``frame``].
+     ...... Let ``value`` be ``value~element~^{asterisk}^[n~idx~]``.
      ...... Result in value ``value``.
-    ..... {empty}
-     ...... Let value ``value'`` be the result of xref:Lvalue_read[reading from ``storageReference``, under context ``EC'`` and state ``ARCH`` at ``p``].
-     ...... If let ``headerStackValue~base~`` be ``value'``:
-      ....... Let ``+HEADER_STACK+ +[+value~element~^{asterisk}^ +(+n~idx~+)++]+`` be ``headerStackValue~base~``.
-      ....... If ``nameIR`` is equal to ``"next"``:
-       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-       ........ Check that ``n~idx~`` is less than ``n~size~``.
+    ..... Else if ``nameIR`` is equal to ``"last"``:
+     ...... Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
+     ...... Check that not ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
 
-       ........ Let ``value`` be ``value~element~^{asterisk}^[n~idx~]``.
-       ........ Result in value ``value``.
-      ....... Else if ``nameIR`` is equal to ``"last"``:
-       ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
-       ........ Check that not ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
+     ...... Let ``int`` be ``n~idx~`` - ``1``.
+     ...... Let!~type~ ``n~idx_last~`` be ``int``.
 
-       ........ Let ``int`` be ``n~idx~`` - ``1``.
-       ........ Let!~type~ ``n~idx_last~`` be ``int``.
-
-       ........ Let ``value`` be ``value~element~^{asterisk}^[n~idx_last~]``.
-       ........ Result in value ``value``.
-     ...... Else if let ``structValue~base~`` be ``value'``:
-      ....... Let ``+STRUCT+ ++_++ +{+( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``structValue~base~``.
-      ....... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
-      ....... Result in value ``value``.
-     ...... Else if let ``headerValue~base~`` be ``value'``:
-      ....... Let ``+HEADER+ ++_++ +{+++_++ +;+ ( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``headerValue~base~``.
-      ....... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
-      ....... Result in value ``value``.
-     ...... Else if let ``headerUnionValue~base~`` be ``value'``:
-      ....... Let ``+HEADER_UNION+ ++_++ +{+( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``headerUnionValue~base~``.
-      ....... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
-      ....... Result in value ``value``.
+     ...... Let ``value`` be ``value~element~^{asterisk}^[n~idx_last~]``.
+     ...... Result in value ``value``.
+   .... Else if let ``structValue~base~`` be ``value~base~``:
+    ..... Let ``+STRUCT+ ++_++ +{+( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``structValue~base~``.
+    ..... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
+    ..... Result in value ``value``.
+   .... Else if let ``headerValue~base~`` be ``value~base~``:
+    ..... Let ``+HEADER+ ++_++ +{+++_++ +;+ ( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``headerValue~base~``.
+    ..... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
+    ..... Result in value ``value``.
+   .... Else if let ``headerUnionValue~base~`` be ``value~base~``:
+    ..... Let ``+HEADER_UNION+ ++_++ +{+( value~field~ nameIR~field~ +;+ )^{asterisk}^+}+`` be ``headerUnionValue~base~``.
+    ..... Let ``value`` be xref:option_get[*!*] xref:assoc_[the value associated to ``nameIR`` in ``( nameIR~field~, value~field~ )^{asterisk}^``].
+    ..... Result in value ``value``.
   ... Else if let ``storageReference +[+value'+]+`` be ``storageReference''``:
    .... Let!~type~ ``integerValue~index~`` be ``value'``.
 
@@ -16695,22 +16565,16 @@ xref:Stmt_eval[Stmt_eval]:
   ... Else if let ``forStatementIR`` be ``statementIR''``:
    .... If let ``annotationList +FOR+ +(+forInitStatementListIR +;+ typedExpressionIR +;+ forUpdateStatementListIR+)+ statementIR`` be ``forStatementIR``:
     ..... Let ``EC~1~`` be xref:enter_e[``EC'`` with a new local frame].
-    ..... Try:
-     ...... {empty}
-      ....... Let the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForInitStmts_eval[runtime evaluation of ``forInitStatementListIR``, under evaluation context ``EC~1~`` and state ``ARCH'``].
-      ....... Let!~type~ ``abortResult`` be ``statementResult``.
+    ..... Let the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForInitStmts_eval[runtime evaluation of ``forInitStatementListIR``, under evaluation context ``EC~1~`` and state ``ARCH'``].
+    ..... If let ``abortResult`` be ``statementResult``:
+     ...... Let ``EC~3~`` be xref:exit_e[``EC~2~`` with the innermost frame removed].
+     ...... Result in context ``EC~3~``, state ``ARCH~1~``, and ``abortResult``.
+    ..... Else if let ``continueEmptyResult`` be ``statementResult``:
+     ...... Check that ``continueEmptyResult`` matches pattern ````.
 
-      ....... Let ``EC~3~`` be xref:exit_e[``EC~2~`` with the innermost frame removed].
-      ....... Result in context ``EC~3~``, state ``ARCH~1~``, and ``abortResult``.
-     ...... {empty}
-      ....... Let the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ``statementResult'`` be the result of xref:ForInitStmts_eval[runtime evaluation of ``forInitStatementListIR``, under evaluation context ``EC~1~`` and state ``ARCH'``].
-      ....... Let!~type~ ``continueEmptyResult`` be ``statementResult'``.
-
-      ....... Check that ``continueEmptyResult`` matches pattern ````.
-
-      ....... Let the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:ForThreeClauseStmt_eval[looping ``statementIR`` with condition ``typedExpressionIR`` and updates ``forUpdateStatementListIR``, under evaluation context ``EC~2~`` and state ``ARCH~1~``].
-      ....... Let ``EC~4~`` be xref:exit_e[``EC~3~`` with the innermost frame removed].
-      ....... Result in context ``EC~4~``, state ``ARCH~2~``, and ``statementResult``.
+     ...... Let the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult''`` be the result of xref:ForThreeClauseStmt_eval[looping ``statementIR`` with condition ``typedExpressionIR`` and updates ``forUpdateStatementListIR``, under evaluation context ``EC~2~`` and state ``ARCH~1~``].
+     ...... Let ``EC~4~`` be xref:exit_e[``EC~3~`` with the innermost frame removed].
+     ...... Result in context ``EC~4~``, state ``ARCH~2~``, and ``statementResult''``.
    .... Else if let ``annotationList +FOR+ +(+typeIR nameIR +IN+ forCollectionExpressionIR+)+ statementIR`` be ``forStatementIR``:
     ..... Let ``EC~1~`` be xref:enter_e[``EC'`` with a new local frame].
     ..... Let the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ``expressionListResult`` be the result of xref:ForCollectionExpr_eval[runtime evaluation of ``forCollectionExpressionIR``, under evaluation context ``EC~1~`` and state ``ARCH'``].
@@ -16769,20 +16633,19 @@ xref:BlockElementStmtList_eval[BlockElementStmtList_eval]:
 . If ``blockElementStatementIR^{asterisk}^`` matches pattern ``[]``:
  .. Result in context ``EC'``, state ``ARCH'``, and ````.
 . Else:
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:BlockElementStmt_eval[runtime evaluation of ``blockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
  .. Try:
   ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:BlockElementStmt_eval[runtime evaluation of ``blockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
    .... Check that ``statementResult`` is not equal to ````.
 
    .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``statementResult``.
   ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult'`` be the result of xref:BlockElementStmt_eval[runtime evaluation of ``blockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
-   .... Let!~type~ ``continueEmptyResult`` be ``statementResult'``.
+   .... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
 
    .... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:BlockElementStmtList_eval[runtime evaluation of ``blockElementStatementIR~t~^{asterisk}^``, under context ``EC~1~``, and state ``ARCH~1~``].
-   .... Result in context ``EC~2~``, state ``ARCH~2~``, and ``statementResult``.
+   .... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''`` be the result of xref:BlockElementStmtList_eval[runtime evaluation of ``blockElementStatementIR~t~^{asterisk}^``, under context ``EC~1~``, and state ``ARCH~1~``].
+   .... Result in context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''``.
 
 xref:Block_eval[Block_eval]:
 
@@ -16803,33 +16666,21 @@ xref:ParserStmt_eval[ParserStmt_eval]:
 
  .. Result in context ``EC~1~``, state ``ARCH~1~``, and ````.
 . Else if let ``assignmentStatementIR`` be ``parserStatementIR``:
- .. Try:
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``assignmentStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
-   .... Let!~type~ ``rejectTransitionResult`` be ``statementResult``.
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``assignmentStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
+ .. If let ``rejectTransitionResult`` be ``statementResult``:
+  ... Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
+ .. Else if let ``continueEmptyResult`` be ``statementResult``:
+  ... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``assignmentStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
-   .... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
-
-   .... Check that ``continueEmptyResult`` matches pattern ````.
-
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ````.
+  ... Result in context ``EC~1~``, state ``ARCH~1~``, and ````.
 . Else if let ``callStatementIR`` be ``parserStatementIR``:
- .. Try:
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
-   .... Let!~type~ ``rejectTransitionResult`` be ``statementResult``.
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
+ .. If let ``rejectTransitionResult`` be ``statementResult``:
+  ... Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
+ .. Else if let ``continueEmptyResult`` be ``statementResult``:
+  ... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callStatementIR``, under context ``EC~0'~`` and state ``ARCH~0'~`` at ``+LOCAL+``].
-   .... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
-
-   .... Check that ``continueEmptyResult`` matches pattern ````.
-
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ````.
+  ... Result in context ``EC~1~``, state ``ARCH~1~``, and ````.
 . Else if let ``parserBlockStatementIR`` be ``parserStatementIR``:
  .. Let ``EC~1~`` be xref:enter_e[``EC~0'~`` with a new local frame].
  .. Let context ``EC~2~``, state ``ARCH~1~``, and ``parserStatementResult`` be the result of xref:ParserBlock_eval[runtime evaluation of ``parserBlockStatementIR``, under context ``EC~1~``, and state ``ARCH~0'~``].
@@ -16896,20 +16747,19 @@ xref:ParserBlockElementStmtList_eval[ParserBlockElementStmtList_eval]:
 . If ``parserBlockElementStatementIR^{asterisk}^`` matches pattern ``[]``:
  .. Result in context ``EC'``, state ``ARCH'``, and ````.
 . Else:
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and ``parserStatementResult`` be the result of xref:ParserBlockElementStmt_eval[runtime evaluation of ``parserBlockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
  .. Try:
   ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``parserStatementResult`` be the result of xref:ParserBlockElementStmt_eval[runtime evaluation of ``parserBlockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
    .... Check that ``parserStatementResult`` is not equal to ````.
 
    .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``parserStatementResult``.
   ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and ``parserStatementResult'`` be the result of xref:ParserBlockElementStmt_eval[runtime evaluation of ``parserBlockElementStatementIR~h~``, under context ``EC'``, and state ``ARCH'``].
-   .... Let!~type~ ``continueEmptyResult`` be ``parserStatementResult'``.
+   .... Let!~type~ ``continueEmptyResult`` be ``parserStatementResult``.
 
    .... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Let context ``EC~2~``, state ``ARCH~2~``, and ``parserStatementResult`` be the result of xref:ParserBlockElementStmtList_eval[runtime evaluation of ``parserBlockElementStatementIR~t~^{asterisk}^``, under context ``EC~1~``, and state ``ARCH~1~``].
-   .... Result in context ``EC~2~``, state ``ARCH~2~``, and ``parserStatementResult``.
+   .... Let context ``EC~2~``, state ``ARCH~2~``, and ``parserStatementResult''`` be the result of xref:ParserBlockElementStmtList_eval[runtime evaluation of ``parserBlockElementStatementIR~t~^{asterisk}^``, under context ``EC~1~``, and state ``ARCH~1~``].
+   .... Result in context ``EC~2~``, state ``ARCH~2~``, and ``parserStatementResult''``.
 
 xref:ParserBlock_eval[ParserBlock_eval]:
 
@@ -16990,21 +16840,16 @@ xref:ParserState_trans[ParserState_trans]:
 * Runtime evaluation of parser transition ``nameIR``, under context ``EC~0~`` and state ``ARCH~0~``.
 
 . Let ``parserStateIR`` be xref:option_get[*!*] xref:find_parserState_e[the parser state of ``nameIR`` in ``EC~0~``].
-. Try:
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``transitionResult`` be the result of xref:ParserState_eval[evaluating parser state ``parserStateIR``, under context ``EC~0~``, and state ``ARCH~0~``].
-  ... If let ``acceptTransitionResult`` be ``transitionResult``:
-   .... Check that ``acceptTransitionResult`` matches pattern ``+ACCEPT+``.
+. Let context ``EC~1~``, state ``ARCH~1~``, and ``transitionResult`` be the result of xref:ParserState_eval[evaluating parser state ``parserStateIR``, under context ``EC~0~``, and state ``ARCH~0~``].
+. If let ``acceptTransitionResult`` be ``transitionResult``:
+ .. Check that ``acceptTransitionResult`` matches pattern ``+ACCEPT+``.
 
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``+ACCEPT+``.
-  ... Else if let ``rejectTransitionResult`` be ``transitionResult``:
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``transitionResult'`` be the result of xref:ParserState_eval[evaluating parser state ``parserStateIR``, under context ``EC~0~``, and state ``ARCH~0~``].
-  ... Let!~type~ ``+STATE+ nameIR~next~`` be ``transitionResult'``.
-
-  ... Let context ``EC~2~``, state ``ARCH~2~``, and ``transitionResult`` be the result of xref:ParserState_trans[runtime evaluation of parser transition ``nameIR~next~``, under context ``EC~1~`` and state ``ARCH~1~``].
-  ... Result in context ``EC~2~``, state ``ARCH~2~``, and ``transitionResult``.
+ .. Result in context ``EC~1~``, state ``ARCH~1~``, and ``+ACCEPT+``.
+. Else if let ``rejectTransitionResult`` be ``transitionResult``:
+ .. Result in context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
+. Else:
+ .. Let context ``EC~2~``, state ``ARCH~2~``, and ``transitionResult''`` be the result of xref:ParserState_trans[runtime evaluation of parser transition ``nameIR~next~``, under context ``EC~1~`` and state ``ARCH~1~``].
+ .. Result in context ``EC~2~``, state ``ARCH~2~``, and ``transitionResult''``.
 
 xref:ParserLocalDecl_eval[ParserLocalDecl_eval]:
 
@@ -17053,26 +16898,20 @@ xref:Table_eval[Table_eval: ``EC~0~ ARCH~0~ ⊢ typeId TBL +:+ % % %``]
   ... Result in ``EC~2~``, ``ARCH~2~``, and ``+EXIT+``.
  .. Else:
   ... Let ``prefixedNameIR ++_++ +(+argumentListIR+)+`` be xref:select_action[tie-breaking among matches ``tableMatch^{asterisk}^`` for table object ``TBL``].
-  ... Try:
-   .... {empty}
-    ..... Let context ``EC~3~``, state ``ARCH~3~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``prefixedNameIR +<+·+>+ +(+argumentListIR+)+ +;+``, under context ``EC~2~`` and state ``ARCH~2~`` at ``+LOCAL+``].
-    ..... Let!~type~ ``exitResult`` be ``statementResult``.
+  ... Let context ``EC~3~``, state ``ARCH~3~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``prefixedNameIR +<+·+>+ +(+argumentListIR+)+ +;+``, under context ``EC~2~`` and state ``ARCH~2~`` at ``+LOCAL+``].
+  ... If let ``exitResult`` be ``statementResult``:
+   .... Check that ``exitResult`` matches pattern ``+EXIT+``.
 
-    ..... Check that ``exitResult`` matches pattern ``+EXIT+``.
+   .... Result in ``EC~3~``, ``ARCH~3~``, and ``+EXIT+``.
+  ... Else if let ``continueEmptyResult`` be ``statementResult``:
+   .... Check that ``continueEmptyResult`` matches pattern ````.
 
-    ..... Result in ``EC~3~``, ``ARCH~3~``, and ``+EXIT+``.
-   .... {empty}
-    ..... Let context ``EC~3~``, state ``ARCH~3~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``prefixedNameIR +<+·+>+ +(+argumentListIR+)+ +;+``, under context ``EC~2~`` and state ``ARCH~2~`` at ``+LOCAL+``].
-    ..... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
-
-    ..... Check that ``continueEmptyResult`` matches pattern ````.
-
-    ..... Let ``b~hit~`` be not ``tableMatch^{asterisk}^`` is equal to ``·``.
-    ..... Let ``b~miss~`` be not ``b~hit~``.
-    ..... Let ``nameIR`` be xref:flatten_prefixedNameIR[the string form of  ``prefixedNameIR``].
-    ..... Let ``tableMetadataEnumValue`` be ``+TABLE_ENUM+ "action_list(" {pp} typeId {pp} ")" +.+ nameIR``.
-    ..... Let ``tableMetadataStructValue`` be ``+TABLE_STRUCT+ "apply_result(" {pp} typeId {pp} ")" +{++HIT+ b~hit~ +;+ +MISS+ b~miss~ +;+ +ACTION_RUN+ tableMetadataEnumValue +;++}+``.
-    ..... Result in ``EC~3~``, ``ARCH~3~``, and ``+RETURN+ tableMetadataStructValue``.
+   .... Let ``b~hit~`` be not ``tableMatch^{asterisk}^`` is equal to ``·``.
+   .... Let ``b~miss~`` be not ``b~hit~``.
+   .... Let ``nameIR`` be xref:flatten_prefixedNameIR[the string form of  ``prefixedNameIR``].
+   .... Let ``tableMetadataEnumValue`` be ``+TABLE_ENUM+ "action_list(" {pp} typeId {pp} ")" +.+ nameIR``.
+   .... Let ``tableMetadataStructValue`` be ``+TABLE_STRUCT+ "apply_result(" {pp} typeId {pp} ")" +{++HIT+ b~hit~ +;+ +MISS+ b~miss~ +;+ +ACTION_RUN+ tableMetadataEnumValue +;++}+``.
+   .... Result in ``EC~3~``, ``ARCH~3~``, and ``+RETURN+ tableMetadataStructValue``.
 
 xref:ControlBody_eval[ControlBody_eval]:
 
@@ -17119,22 +16958,16 @@ xref:ControlLocalDecls_eval[ControlLocalDecls_eval]:
 . If ``controlLocalDeclarationIR^{asterisk}^`` matches pattern ``[]``:
  .. Result in context ``EC'``, state ``ARCH'``, and result ````.
 . Else:
- .. Try:
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``controlLocalDeclarationResult`` be the result of xref:ControlLocalDecl_eval[evaluating ``controlLocalDeclarationIR~h~``, under context ``EC'``, and state ``ARCH'``].
-   .... Let!~type~ ``exitResult`` be ``controlLocalDeclarationResult``.
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and result ``controlLocalDeclarationResult`` be the result of xref:ControlLocalDecl_eval[evaluating ``controlLocalDeclarationIR~h~``, under context ``EC'``, and state ``ARCH'``].
+ .. If let ``exitResult`` be ``controlLocalDeclarationResult``:
+  ... Check that ``exitResult`` matches pattern ``+EXIT+``.
 
-   .... Check that ``exitResult`` matches pattern ``+EXIT+``.
+  ... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``+EXIT+``.
+ .. Else:
+  ... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Result in context ``EC~1~``, state ``ARCH~1~``, and result ``+EXIT+``.
-  ... {empty}
-   .... Let context ``EC~1~``, state ``ARCH~1~``, and result ``controlLocalDeclarationResult'`` be the result of xref:ControlLocalDecl_eval[evaluating ``controlLocalDeclarationIR~h~``, under context ``EC'``, and state ``ARCH'``].
-   .... Let!~type~ ``continueEmptyResult`` be ``controlLocalDeclarationResult'``.
-
-   .... Check that ``continueEmptyResult`` matches pattern ````.
-
-   .... Let context ``EC~2~``, state ``ARCH~2~``, and result ``controlLocalDeclarationResult`` be the result of xref:ControlLocalDecls_eval[evaluating ``controlLocalDeclarationListIR~t~``, under context ``EC~1~``, and state ``ARCH~1~``].
-   .... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``controlLocalDeclarationResult``.
+  ... Let context ``EC~2~``, state ``ARCH~2~``, and result ``controlLocalDeclarationResult''`` be the result of xref:ControlLocalDecls_eval[evaluating ``controlLocalDeclarationListIR~t~``, under context ``EC~1~``, and state ``ARCH~1~``].
+  ... Result in context ``EC~2~``, state ``ARCH~2~``, and result ``controlLocalDeclarationResult''``.
 
 xref:VarDecl_eval[VarDecl_eval]:
 
@@ -17828,21 +17661,15 @@ xref:Call_eval[Call_eval]:
      ...... Let ``EC~2~`` be the result of xref:Copy_out[copy-out from ``parameterIR~aligned~^{asterisk}^`` at ``p`` of ``EC~1~`` to ``storageReference^?^^{asterisk}^`` at ``+BLOCK+`` of ``EC~callee_4~``, under state ``ARCH~2~`` at shared ``p~shared~``].
      ...... Result in context ``EC~2~``, state ``ARCH~2~``, and call result ``rejectTransitionResult``.
     ..... Else:
-     ...... Try:
-      ....... {empty}
-       ........ Let context ``EC~callee_5~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserState_trans[runtime evaluation of parser transition ``"start"``, under context ``EC~callee_4~`` and state ``ARCH~2~``].
-       ........ Let!~type~ ``rejectTransitionResult`` be ``transitionResult``.
+     ...... Let context ``EC~callee_5~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserState_trans[runtime evaluation of parser transition ``"start"``, under context ``EC~callee_4~`` and state ``ARCH~2~``].
+     ...... If let ``rejectTransitionResult`` be ``transitionResult``:
+      ....... Let ``EC~2~`` be the result of xref:Copy_out[copy-out from ``parameterIR~aligned~^{asterisk}^`` at ``p`` of ``EC~1~`` to ``storageReference^?^^{asterisk}^`` at ``+BLOCK+`` of ``EC~callee_5~``, under state ``ARCH~3~`` at shared ``p~shared~``].
+      ....... Result in context ``EC~2~``, state ``ARCH~3~``, and call result ``rejectTransitionResult``.
+     ...... Else if let ``acceptTransitionResult`` be ``transitionResult``:
+      ....... Check that ``acceptTransitionResult`` matches pattern ``+ACCEPT+``.
 
-       ........ Let ``EC~2~`` be the result of xref:Copy_out[copy-out from ``parameterIR~aligned~^{asterisk}^`` at ``p`` of ``EC~1~`` to ``storageReference^?^^{asterisk}^`` at ``+BLOCK+`` of ``EC~callee_5~``, under state ``ARCH~3~`` at shared ``p~shared~``].
-       ........ Result in context ``EC~2~``, state ``ARCH~3~``, and call result ``rejectTransitionResult``.
-      ....... {empty}
-       ........ Let context ``EC~callee_5~``, state ``ARCH~3~``, and ``transitionResult`` be the result of xref:ParserState_trans[runtime evaluation of parser transition ``"start"``, under context ``EC~callee_4~`` and state ``ARCH~2~``].
-       ........ Let!~type~ ``acceptTransitionResult`` be ``transitionResult``.
-
-       ........ Check that ``acceptTransitionResult`` matches pattern ``+ACCEPT+``.
-
-       ........ Let ``EC~2~`` be the result of xref:Copy_out[copy-out from ``parameterIR~aligned~^{asterisk}^`` at ``p`` of ``EC~1~`` to ``storageReference^?^^{asterisk}^`` at ``+BLOCK+`` of ``EC~callee_5~``, under state ``ARCH~3~`` at shared ``p~shared~``].
-       ........ Result in context ``EC~2~``, state ``ARCH~3~``, and call result ``+RETURN+ ·``.
+      ....... Let ``EC~2~`` be the result of xref:Copy_out[copy-out from ``parameterIR~aligned~^{asterisk}^`` at ``p`` of ``EC~1~`` to ``storageReference^?^^{asterisk}^`` at ``+BLOCK+`` of ``EC~callee_5~``, under state ``ARCH~3~`` at shared ``p~shared~``].
+      ....... Result in context ``EC~2~``, state ``ARCH~3~``, and call result ``+RETURN+ ·``.
   ... Else if let ``controlApplyMethodCallee`` be ``callee``:
    .... Let ``+CONTROL+ ++_++ +.+ +APPLY+ +(+parameterListIR +#+ id~default~^{asterisk}^+)+ +{+theta +;+ frame +;+ controlLocalDeclarationListIR +;+ actionDefEnv +;+ controlBodyIR+}+`` be ``controlApplyMethodCallee``.
    .... Let ``EC~callee_0~`` be xref:inherit_e[copy of ``EC~0'~`` from the ``+GLOBAL+`` layer].
@@ -18015,18 +17842,12 @@ xref:Eval_keysets_simple[Eval_keysets_simple: ``EC' ARCH' ⊢ simpleKeysetExpres
  .. If let ``abortResult`` be ``simpleKeysetExpressionResult``:
   ... Result in ``EC~1~``, ``ARCH~1~``, and ``abortResult``.
  .. Else:
-  ... Try:
-   .... {empty}
-    ..... Let xref:Eval_keysets_simple[``EC~1~ ARCH~1~ ⊢ simpleKeysetExpressionIR~t~^{asterisk}^ +:+ EC~2~ ARCH~2~ keysetExpressionResult``].
-    ..... Let!~type~ ``abortResult`` be ``keysetExpressionResult``.
-
-    ..... Result in ``EC~2~``, ``ARCH~2~``, and ``abortResult``.
-   .... {empty}
-    ..... Let xref:Eval_keysets_simple[``EC~1~ ARCH~1~ ⊢ simpleKeysetExpressionIR~t~^{asterisk}^ +:+ EC~2~ ARCH~2~ keysetExpressionResult'``].
-    ..... Let!~type~ ``setValue~t~^{asterisk}^`` be ``keysetExpressionResult'``.
-
-    ..... Let ``keysetExpressionResult`` be ``setValue~h~ {two-colons} setValue~t~^{asterisk}^``.
-    ..... Result in ``EC~2~``, ``ARCH~2~``, and ``keysetExpressionResult``.
+  ... Let xref:Eval_keysets_simple[``EC~1~ ARCH~1~ ⊢ simpleKeysetExpressionIR~t~^{asterisk}^ +:+ EC~2~ ARCH~2~ keysetExpressionResult``].
+  ... If let ``abortResult`` be ``keysetExpressionResult``:
+   .... Result in ``EC~2~``, ``ARCH~2~``, and ``abortResult``.
+  ... Else:
+   .... Let ``keysetExpressionResult''`` be ``setValue~h~ {two-colons} setValue~t~^{asterisk}^``.
+   .... Result in ``EC~2~``, ``ARCH~2~``, and ``keysetExpressionResult''``.
 
 xref:ForUpdateStmt_eval[ForUpdateStmt_eval]:
 
@@ -18049,24 +17870,18 @@ xref:ForUpdateStmts_eval[ForUpdateStmts_eval]:
  .. Result in 
 * the updated evaluation context ``EC'``, state ``ARCH'``, and ````.
 . Else:
- .. Try:
-  ... {empty}
-   .... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForUpdateStmt_eval[runtime evaluation of ``forUpdateStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
-   .... Let!~type~ ``exitResult`` be ``statementResult``.
+ .. Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForUpdateStmt_eval[runtime evaluation of ``forUpdateStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
+ .. If let ``exitResult`` be ``statementResult``:
+  ... Check that ``exitResult`` matches pattern ``+EXIT+``.
 
-   .... Check that ``exitResult`` matches pattern ``+EXIT+``.
-
-   .... Result in 
+  ... Result in 
 * the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``+EXIT+``.
-  ... {empty}
-   .... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult'`` be the result of xref:ForUpdateStmt_eval[runtime evaluation of ``forUpdateStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
-   .... Let!~type~ ``continueEmptyResult`` be ``statementResult'``.
+ .. Else if let ``continueEmptyResult`` be ``statementResult``:
+  ... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Check that ``continueEmptyResult`` matches pattern ````.
-
-   .... Let the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:ForUpdateStmts_eval[runtime evaluation of ``forUpdateStatementIR~t~^{asterisk}^``, under evaluation context ``EC~1~`` and state ``ARCH~1~``].
-   .... Result in 
-* the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult``.
+  ... Let the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''`` be the result of xref:ForUpdateStmts_eval[runtime evaluation of ``forUpdateStatementIR~t~^{asterisk}^``, under evaluation context ``EC~1~`` and state ``ARCH~1~``].
+  ... Result in 
+* the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''``.
 
 xref:ForInitStmt_eval[ForInitStmt_eval]:
 
@@ -18113,22 +17928,16 @@ xref:ForInitStmts_eval[ForInitStmts_eval]:
  .. Result in 
 * the updated evaluation context ``EC'``, state ``ARCH'``, and ````.
 . Else:
- .. Try:
-  ... {empty}
-   .... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForInitStmt_eval[runtime evaluation of ``forInitStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
-   .... Let!~type~ ``abortResult`` be ``statementResult``.
-
-   .... Result in 
+ .. Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:ForInitStmt_eval[runtime evaluation of ``forInitStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
+ .. If let ``abortResult`` be ``statementResult``:
+  ... Result in 
 * the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``abortResult``.
-  ... {empty}
-   .... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``statementResult'`` be the result of xref:ForInitStmt_eval[runtime evaluation of ``forInitStatementIR~h~``, under evaluation context ``EC'`` and state ``ARCH'``].
-   .... Let!~type~ ``continueEmptyResult`` be ``statementResult'``.
+ .. Else if let ``continueEmptyResult`` be ``statementResult``:
+  ... Check that ``continueEmptyResult`` matches pattern ````.
 
-   .... Check that ``continueEmptyResult`` matches pattern ````.
-
-   .... Let the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:ForInitStmts_eval[runtime evaluation of ``forInitStatementIR~t~^{asterisk}^``, under evaluation context ``EC~1~`` and state ``ARCH~1~``].
-   .... Result in 
-* the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult``.
+  ... Let the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''`` be the result of xref:ForInitStmts_eval[runtime evaluation of ``forInitStatementIR~t~^{asterisk}^``, under evaluation context ``EC~1~`` and state ``ARCH~1~``].
+  ... Result in 
+* the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``statementResult''``.
 
 xref:ForThreeClauseStmt_eval[ForThreeClauseStmt_eval]:
 
@@ -18149,9 +17958,9 @@ xref:ForThreeClauseStmt_eval[ForThreeClauseStmt_eval]:
  .. {empty}
   ... Check that ``expressionResult`` is equal to ``true``.
 
+  ... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``+LOCAL+``].
   ... Try:
    .... {empty}
-    ..... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``+LOCAL+``].
     ..... If let ``abortResult`` be ``statementResult``:
      ...... Result in 
 * the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ``abortResult``.
@@ -18164,27 +17973,20 @@ xref:ForThreeClauseStmt_eval[ForThreeClauseStmt_eval]:
      ...... Result in 
 * the updated evaluation context ``EC~2~``, state ``ARCH~2~``, and ````.
    .... {empty}
-    ..... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult~loop~`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``+LOCAL+``].
-    ..... Check that ``statementResult~loop~`` is equal to ```` or ``statementResult~loop~`` is equal to ``+CONTINUE+``.
+    ..... Check that ``statementResult`` is equal to ```` or ``statementResult`` is equal to ``+CONTINUE+``.
 
-    ..... Try:
-     ...... {empty}
-      ....... Let the updated evaluation context ``EC~3~``, state ``ARCH~3~``, and ``statementResult`` be the result of xref:ForUpdateStmts_eval[runtime evaluation of ``forUpdateStatementListIR``, under evaluation context ``EC~2~`` and state ``ARCH~2~``].
-      ....... Let!~type~ ``exitResult`` be ``statementResult``.
+    ..... Let the updated evaluation context ``EC~3~``, state ``ARCH~3~``, and ``statementResult'`` be the result of xref:ForUpdateStmts_eval[runtime evaluation of ``forUpdateStatementListIR``, under evaluation context ``EC~2~`` and state ``ARCH~2~``].
+    ..... If let ``exitResult`` be ``statementResult'``:
+     ...... Check that ``exitResult`` matches pattern ``+EXIT+``.
 
-      ....... Check that ``exitResult`` matches pattern ``+EXIT+``.
-
-      ....... Result in 
+     ...... Result in 
 * the updated evaluation context ``EC~3~``, state ``ARCH~3~``, and ``+EXIT+``.
-     ...... {empty}
-      ....... Let the updated evaluation context ``EC~3~``, state ``ARCH~3~``, and ``statementResult'`` be the result of xref:ForUpdateStmts_eval[runtime evaluation of ``forUpdateStatementListIR``, under evaluation context ``EC~2~`` and state ``ARCH~2~``].
-      ....... Let!~type~ ``continueEmptyResult`` be ``statementResult'``.
+    ..... Else if let ``continueEmptyResult`` be ``statementResult'``:
+     ...... Check that ``continueEmptyResult`` matches pattern ````.
 
-      ....... Check that ``continueEmptyResult`` matches pattern ````.
-
-      ....... Let the updated evaluation context ``EC~4~``, state ``ARCH~4~``, and ``statementResult`` be the result of xref:ForThreeClauseStmt_eval[looping ``statementIR`` with condition ``typedExpressionIR`` and updates ``forUpdateStatementListIR``, under evaluation context ``EC~3~`` and state ``ARCH~3~``].
-      ....... Result in 
-* the updated evaluation context ``EC~4~``, state ``ARCH~4~``, and ``statementResult``.
+     ...... Let the updated evaluation context ``EC~4~``, state ``ARCH~4~``, and ``statementResult'`` be the result of xref:ForThreeClauseStmt_eval[looping ``statementIR`` with condition ``typedExpressionIR`` and updates ``forUpdateStatementListIR``, under evaluation context ``EC~3~`` and state ``ARCH~3~``].
+     ...... Result in 
+* the updated evaluation context ``EC~4~``, state ``ARCH~4~``, and ``statementResult'``.
 
 xref:ForCollectionExpr_eval[ForCollectionExpr_eval]:
 
@@ -18259,9 +18061,9 @@ xref:ForInStmt_eval[ForInStmt_eval]:
 * the updated evaluation context ``EC'``, state ``ARCH'``, and ````.
 . Else:
  .. Let ``EC~1~`` be xref:update_var_e[``EC'`` where ``nameIR`` is updated to ``value~h~`` from the ``+LOCAL+`` layer].
+ .. Let context ``EC~2~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH'`` at ``+LOCAL+``].
  .. Try:
   ... {empty}
-   .... Let context ``EC~2~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH'`` at ``+LOCAL+``].
    .... If let ``abortResult`` be ``statementResult``:
     ..... Result in 
 * the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ``abortResult``.
@@ -18274,27 +18076,20 @@ xref:ForInStmt_eval[ForInStmt_eval]:
     ..... Result in 
 * the updated evaluation context ``EC~2~``, state ``ARCH~1~``, and ````.
   ... {empty}
-   .... Let context ``EC~2~``, state ``ARCH~1~``, and ``statementResult~loop~`` be the result of xref:Stmt_eval[runtime evaluation of ``statementIR``, under context ``EC~1~`` and state ``ARCH'`` at ``+LOCAL+``].
-   .... Check that ``statementResult~loop~`` is equal to ```` or ``statementResult~loop~`` is equal to ``+CONTINUE+``.
+   .... Check that ``statementResult`` is equal to ```` or ``statementResult`` is equal to ``+CONTINUE+``.
 
-   .... Let the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:ForInStmt_eval[looping over ``value~t~^{asterisk}^`` with loop variable ``nameIR`` and body ``statementIR``, under evaluation context ``EC~2~`` and state ``ARCH~1~``].
+   .... Let the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult'`` be the result of xref:ForInStmt_eval[looping over ``value~t~^{asterisk}^`` with loop variable ``nameIR`` and body ``statementIR``, under evaluation context ``EC~2~`` and state ``ARCH~1~``].
    .... Result in 
-* the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult``.
+* the updated evaluation context ``EC~3~``, state ``ARCH~2~``, and ``statementResult'``.
 
 xref:Switch_table_eval[Switch_table_eval: ``EC~0~ ARCH~0~ ⊢ +SWITCH+ +(+id~enum~+)+ +{+switchCaseIR^{asterisk}^+}+ +:+ % % %``]
 
-. Try:
- .. {empty}
-  ... Let the matched block ``blockStatementIR^?^`` be the result of xref:SwitchCases_table_eval[runtime evaluation of ``switchCaseIR^{asterisk}^`` for invocation of table ``id~enum~``].
-  ... Check that ``blockStatementIR^?^`` is none.
-
-  ... Result in ``EC~0~``, ``ARCH~0~``, and ````.
- .. {empty}
-  ... Let the matched block ``blockStatementIR'^?^`` be the result of xref:SwitchCases_table_eval[runtime evaluation of ``switchCaseIR^{asterisk}^`` for invocation of table ``id~enum~``].
-  ... Let!~type~ ``blockStatementIR`` be ``blockStatementIR'^?^``.
-
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``blockStatementIR``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+LOCAL+``].
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ``statementResult``.
+. Let the matched block ``blockStatementIR^?^`` be the result of xref:SwitchCases_table_eval[runtime evaluation of ``switchCaseIR^{asterisk}^`` for invocation of table ``id~enum~``].
+. If ``blockStatementIR^?^`` matches pattern ``()``:
+ .. Result in ``EC~0~``, ``ARCH~0~``, and ````.
+. Else:
+ .. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``blockStatementIR''``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+LOCAL+``].
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ``statementResult``.
 
 xref:match_switchLabelIR_table[``id`` matches ``switchLabelIR'``]
 
@@ -18355,18 +18150,12 @@ xref:is_non_fallthrough_switchCaseIR[``switchCaseIR`` is not a fall-through case
 
 xref:Switch_general_eval[Switch_general_eval: ``EC~0~ ARCH~0~ ⊢ +SWITCH+ +(+value+)+ +{+switchCaseIR^{asterisk}^+}+ +:+ % % %``]
 
-. Try:
- .. {empty}
-  ... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``blockStatementIR^?^`` be the result of xref:SwitchCases_general_eval[runtime evaluation of ``switchCaseIR^{asterisk}^``, under evaluation context ``+LOCAL+`` and state ``EC~0~`` with switch key ``value``].
-  ... Check that ``blockStatementIR^?^`` is none.
-
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ````.
- .. {empty}
-  ... Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``blockStatementIR'^?^`` be the result of xref:SwitchCases_general_eval[runtime evaluation of ``switchCaseIR^{asterisk}^``, under evaluation context ``+LOCAL+`` and state ``EC~0~`` with switch key ``value``].
-  ... Let!~type~ ``blockStatementIR`` be ``blockStatementIR'^?^``.
-
-  ... Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``blockStatementIR``, under context ``EC~1~`` and state ``ARCH~1~`` at ``+LOCAL+``].
-  ... Result in ``EC~2~``, ``ARCH~2~``, and ``statementResult``.
+. Let the updated evaluation context ``EC~1~``, state ``ARCH~1~``, and ``blockStatementIR^?^`` be the result of xref:SwitchCases_general_eval[runtime evaluation of ``switchCaseIR^{asterisk}^``, under evaluation context ``+LOCAL+`` and state ``EC~0~`` with switch key ``value``].
+. If ``blockStatementIR^?^`` matches pattern ``()``:
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ````.
+. Else:
+ .. Let context ``EC~2~``, state ``ARCH~2~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``blockStatementIR''``, under context ``EC~1~`` and state ``ARCH~1~`` at ``+LOCAL+``].
+ .. Result in ``EC~2~``, ``ARCH~2~``, and ``statementResult``.
 
 xref:SwitchLabel_general_eval[SwitchLabel_general_eval]:
 
@@ -18466,9 +18255,9 @@ xref:SelectCases_match[SelectCases_match]:
 . If ``selectCaseIR^{asterisk}^`` matches pattern ``[]``:
  .. Result in the updated context ``EC'``, state ``ARCH'``, and ``·``.
 . Else:
+ .. Let the updated context ``EC~1~``, state ``ARCH~1~``, and ``selectCaseMatchResult`` be the result of xref:SelectCase_match[matching ``value~key~^{asterisk}^`` against ``selectCaseIR~h~`` under context ``EC'`` and state ``ARCH'``].
  .. Try:
   ... {empty}
-   .... Let the updated context ``EC~1~``, state ``ARCH~1~``, and ``selectCaseMatchResult`` be the result of xref:SelectCase_match[matching ``value~key~^{asterisk}^`` against ``selectCaseIR~h~`` under context ``EC'`` and state ``ARCH'``].
    .... If let ``rejectTransitionResult`` be ``selectCaseMatchResult``:
     ..... Result in the updated context ``EC~1~``, state ``ARCH~1~``, and ``rejectTransitionResult``.
    .... Else:
@@ -18476,11 +18265,10 @@ xref:SelectCases_match[SelectCases_match]:
 
     ..... Result in the updated context ``EC~1~``, state ``ARCH~1~``, and ``nameIR~state~``.
   ... {empty}
-   .... Let the updated context ``EC~1~``, state ``ARCH~1~``, and ``selectCaseMatchResult'`` be the result of xref:SelectCase_match[matching ``value~key~^{asterisk}^`` against ``selectCaseIR~h~`` under context ``EC'`` and state ``ARCH'``].
-   .... Check that ``selectCaseMatchResult'`` is equal to ``·``.
+   .... Check that ``selectCaseMatchResult`` is equal to ``·``.
 
-   .... Let the updated context ``EC~2~``, state ``ARCH~2~``, and ``selectCaseMatchResult`` be the result of xref:SelectCases_match[matching ``value~key~^{asterisk}^`` against ``selectCaseIR~t~^{asterisk}^`` under context ``EC~1~`` and state ``ARCH~1~``].
-   .... Result in the updated context ``EC~2~``, state ``ARCH~2~``, and ``selectCaseMatchResult``.
+   .... Let the updated context ``EC~2~``, state ``ARCH~2~``, and ``selectCaseMatchResult''`` be the result of xref:SelectCases_match[matching ``value~key~^{asterisk}^`` against ``selectCaseIR~t~^{asterisk}^`` under context ``EC~1~`` and state ``ARCH~1~``].
+   .... Result in the updated context ``EC~2~``, state ``ARCH~2~``, and ``selectCaseMatchResult''``.
 
 xref:TableKey_eval[TableKey_eval]:
 
@@ -19213,19 +19001,13 @@ xref:EBPF_parse[EBPF_parse: ``EC~0~ ARCH~0~ ⊢ % % %``]
 . Let ``typedExpressionIR~main~`` be ``xref:eBPF_setup_main_callee[$eBPF_setup_main_callee(EC~0~, ARCH~0~)]``.
 . Let ``typedExpressionIR~prs~`` be ``xref:eBPF_setup_parse_callee[$eBPF_setup_parse_callee(EC~0~, ARCH~0~, typedExpressionIR~main~)]``.
 . Let ``callableTargetIR`` be ``typedExpressionIR~prs~ +.+ "apply"``.
-. Try:
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
-  ... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
+. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
+. If let ``continueEmptyResult`` be ``statementResult``:
+ .. Check that ``continueEmptyResult`` matches pattern ````.
 
-  ... Check that ``continueEmptyResult`` matches pattern ````.
-
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ``+ACCEPT+``.
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
-  ... Let!~type~ ``rejectTransitionResult`` be ``statementResult``.
-
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ``rejectTransitionResult``.
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ``+ACCEPT+``.
+. Else if let ``rejectTransitionResult`` be ``statementResult``:
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ``rejectTransitionResult``.
 
 xref:EBPF_filter[EBPF_filter: ``EC~0~ ARCH~0~ ⊢ % % %``]
 
@@ -19235,18 +19017,12 @@ xref:EBPF_filter[EBPF_filter: ``EC~0~ ARCH~0~ ⊢ % % %``]
 . Let ``typedExpressionIR~main~`` be ``xref:eBPF_setup_main_callee[$eBPF_setup_main_callee(EC~0~, ARCH~0~)]``.
 . Let ``typedExpressionIR~filt~`` be ``xref:eBPF_setup_filter_callee[$eBPF_setup_filter_callee(EC~0~, ARCH~0~, typedExpressionIR~main~)]``.
 . Let ``callableTargetIR`` be ``typedExpressionIR~filt~ +.+ "apply"``.
-. Try:
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
-  ... Let!~type~ ``continueEmptyResult`` be ``statementResult``.
+. Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
+. If let ``continueEmptyResult`` be ``statementResult``:
+ .. Check that ``continueEmptyResult`` matches pattern ````.
 
-  ... Check that ``continueEmptyResult`` matches pattern ````.
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ``+RETURN+ ·``.
+. Else if let ``exitResult`` be ``statementResult``:
+ .. Check that ``exitResult`` matches pattern ``+EXIT+``.
 
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ``+RETURN+ ·``.
- .. {empty}
-  ... Let context ``EC~1~``, state ``ARCH~1~``, and ``statementResult`` be the result of xref:Stmt_eval[runtime evaluation of ``callableTargetIR +<+·+>+ +(+argumentIR^{asterisk}^+)+ +;+``, under context ``EC~0~`` and state ``ARCH~0~`` at ``+GLOBAL+``].
-  ... Let!~type~ ``exitResult`` be ``statementResult``.
-
-  ... Check that ``exitResult`` matches pattern ``+EXIT+``.
-
-  ... Result in ``EC~1~``, ``ARCH~1~``, and ``+EXIT+``.
+ .. Result in ``EC~1~``, ``ARCH~1~``, and ``+EXIT+``.

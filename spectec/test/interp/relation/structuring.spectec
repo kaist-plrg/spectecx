@@ -357,8 +357,9 @@ rule Thrice:
   n ==> $(n + n + n)
 
 ;; Shared_call on 3 fails if structuring merges calls of different relations.
-;; The calls to Twice have equal inputs and outputs to avoid the fault in
-;; merging calls with different inputs reported in #123.
+;; Structuring merges the two calls to Twice because their inputs agree.
+;; Different_inputs checks that two calls to Twice with distinct inputs
+;; stay separate.
 relation Shared_call: nat ==> text
   hint(input %0)
 
@@ -426,3 +427,18 @@ rule Rebound_primed/second:
   -- if k' = 1
   -- if j = $(n + n)
   -- Thrice: n ==> k
+
+;; On 7 and 6, merging the calls to Twice would reuse Twice(7) in the
+;; second rule and return 14. The second rule must return Twice(6), or 12.
+relation Different_inputs: nat; nat ==> nat
+  hint(input %0 %1)
+
+rule Different_inputs/first:
+  n; m ==> k
+  -- Twice: n ==> k
+  -- if $(k < 10)
+
+rule Different_inputs/second:
+  n; m ==> k
+  -- Twice: m ==> k
+  -- if $(k >= 10)
