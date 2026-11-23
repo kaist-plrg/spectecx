@@ -91,4 +91,45 @@ let run () =
   H.check spec ~name:"iterated name that both rules share"
     ~relation:"Iterated_shared_name"
     ~args:(fun () -> [ nat_pairs [ (1, 2) ] ])
-    (H.returns (fun () -> [ nat 1 ]))
+    (H.returns (fun () -> [ nat 1 ]));
+  List.iter
+    (fun relation ->
+      List.iter
+        (fun (m, expected) ->
+          H.check spec
+            ~name:(relation ^ " on 5 and " ^ string_of_int m)
+            ~relation
+            ~args:(fun () -> [ nat 5; nat m ])
+            (H.returns (fun () -> [ nat expected ])))
+        [ (0, 5); (1, 4) ])
+    [ "Crossed_function"; "Crossed_nested_function"; "Crossed_relation" ];
+  H.check spec ~name:"crossed name inside an iteration"
+    ~relation:"Crossed_iterated"
+    ~args:(fun () ->
+      [
+        V.list
+          (Typ.tuple [ nat_pair_type; nat_pair_type ] $ Location.Unknown)
+          [ V.tuple [ V.tuple [ nat 1; nat 0 ]; V.tuple [ nat 3; nat 4 ] ] ];
+      ])
+    (H.returns (fun () -> [ nat 2 ]));
+  H.check spec ~name:"crossed name at two iteration dimensions"
+    ~relation:"Crossed_dimensions"
+    ~args:(fun () ->
+      [
+        V.list
+          (Typ.tuple
+             [ nat_pair_type; Typ.list nat_pair_type $ Location.Unknown ]
+          $ Location.Unknown)
+          [ V.tuple [ V.tuple [ nat 1; nat 0 ]; nat_pairs [ (5, 6) ] ] ];
+      ])
+    (H.returns (fun () -> [ nat 1 ]));
+  H.check spec ~name:"name at two iteration dimensions"
+    ~relation:"Iterated_name_dimensions"
+    ~args:(fun () ->
+      let nats_typ = Typ.list nat_type $ Location.Unknown in
+      [
+        V.list
+          (Typ.tuple [ nat_type; nats_typ ] $ Location.Unknown)
+          [ V.tuple [ nat 1; nats [ 2 ] ] ];
+      ])
+    (H.returns (fun () -> [ nat 2 ]))

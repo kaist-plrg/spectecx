@@ -6,16 +6,31 @@ open Lang.Il
 open Lang.Al
 open Envs.Make
 
-(* Unification environment: a map from original id to its unified id *)
+(* Unification environment *)
 
+(* One source name can have a different unified name at each input position,
+   including positions within a single input. *)
 module UEnv = struct
-  include MakeIdMap (Id)
+  type t = IdSet.t IdMap.t
 
-  let unified id uenv =
-    uenv |> bindings
-    |> List.exists (fun (_, id_unifier) -> Id.compare id id_unifier = 0)
+  let empty : t = IdMap.empty
 
-  let extend uenv uenv_ext = union (fun _ -> assert false) uenv uenv_ext
+  let unified (id : Id.t) (uenv : t) : bool =
+    IdMap.exists (fun _ ids_unified -> IdSet.mem id ids_unified) uenv
+
+  let unified_ids (id_original : Id.t) (uenv : t) : IdSet.t =
+    IdMap.find_opt id_original uenv |> Option.value ~default:IdSet.empty
+
+  let add (id_original : Id.t) (id_unified : Id.t) (uenv : t) : t =
+    IdMap.add id_original
+      (IdSet.add id_unified (unified_ids id_original uenv))
+      uenv
+
+  let union (uenv_a : t) (uenv_b : t) : t =
+    IdMap.union
+      (fun _ ids_unified_a ids_unified_b ->
+        Some (IdSet.union ids_unified_a ids_unified_b))
+      uenv_a uenv_b
 end
 
 (* Populating expression templates *)
@@ -75,7 +90,6 @@ let rec antiunify_exp (frees : IdSet.t) (uenv : UEnv.t) (exp_template : exp)
     let at, note = (exp_template.at, exp_template.note) in
     match (exp_template.it, exp.it) with
     | VarE id_template, _ when UEnv.unified id_template uenv ->
-        let uenv = UEnv.add id_template id_template uenv in
         (frees, uenv, exp_template)
     | VarE id_template, _ ->
         let id_fresh = Il.Fresh.fresh_id frees id_template in
@@ -127,24 +141,21 @@ let rec antiunify_exp (frees : IdSet.t) (uenv : UEnv.t) (exp_template : exp)
         let frees, uenv, exp_template =
           antiunify_exp frees uenv exp_template exp
         in
-        let ids_body = Il.Free.free_exp exp_template in
+        let vars_body = Il.Free_vars.free_exp exp_template in
         let vars_template =
           vars_template @ vars
+          |> List.concat_map (fun (var : var) ->
+                 UEnv.unified_ids var.varid uenv
+                 |> IdSet.add var.varid |> IdSet.elements
+                 |> List.map (fun varid -> { var with varid }))
+          (* Keep variables that occur free in the template body with the
+             same name and iteration dimensions. *)
+          |> List.filter (fun var -> Il.Var.Set.mem var vars_body)
           |> List.fold_left
-               (fun vars_template (var : var) ->
-                 let var_opt =
-                   match UEnv.find_opt var.varid uenv with
-                   | Some id_unifier -> Some { var with varid = id_unifier }
-                   (* A name shared by both inputs can stay in the template.
-                      Its iteration must still bind it. *)
-                   | None when IdSet.mem var.varid ids_body -> Some var
-                   | None -> None
-                 in
-                 match var_opt with
-                 | Some var
-                   when not (List.exists (Il.Eq.eq_var var) vars_template) ->
-                     vars_template @ [ var ]
-                 | Some _ | None -> vars_template)
+               (fun vars_template var ->
+                 if List.exists (Il.Eq.eq_var var) vars_template then
+                   vars_template
+                 else vars_template @ [ var ])
                []
         in
         let exp_template =
@@ -196,7 +207,7 @@ let antiunify_exps_group (frees : IdSet.t) (exps_group : exp list list) :
             let frees, uenv, exp_template =
               antiunify_exp_group frees exp_batch
             in
-            let uenv_acc = UEnv.extend uenv_acc uenv in
+            let uenv_acc = UEnv.union uenv_acc uenv in
             (frees, uenv_acc, exps_template @ [ exp_template ]))
           (frees, UEnv.empty, []) exps_batch
       in
@@ -263,7 +274,7 @@ let antiunify_args_group (frees : IdSet.t) (args_group : arg list list) :
             let frees, uenv, arg_template =
               antiunify_arg_group frees arg_batch
             in
-            let uenv_acc = UEnv.extend uenv_acc uenv in
+            let uenv_acc = UEnv.union uenv_acc uenv in
             (frees, uenv_acc, args_template @ [ arg_template ]))
           (frees, UEnv.empty, []) args_batch
       in

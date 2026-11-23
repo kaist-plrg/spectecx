@@ -455,3 +455,86 @@ rule Iterated_shared_name/first:
 
 rule Iterated_shared_name/second:
   (n, k)* ==> 2
+
+var pair : (nat, nat)
+
+;; In the crossed inputs below, pair changes position across clauses or
+;; rules, including within a tuple.
+;; Anti-unification assigns pair a separate name at each position.
+dec $crossed((nat, nat), (nat, nat)) : nat
+def $crossed((n, 0), pair) = n
+def $crossed(pair, (n, m)) = m
+
+dec $crossed_nested(((nat, nat), (nat, nat))) : nat
+def $crossed_nested(((n, 0), pair)) = n
+def $crossed_nested((pair, (n, m))) = m
+
+relation Crossed: (nat, nat); (nat, nat) ==> nat
+  hint(input %0 %1)
+
+rule Crossed/first:
+  (n, 0); pair ==> n
+
+rule Crossed/second:
+  pair; (n, m) ==> m
+
+relation Crossed_function: nat; nat ==> nat
+  hint(input %0 %1)
+
+rule Crossed_function:
+  n; m ==> $crossed((n, m), (3, 4))
+
+relation Crossed_nested_function: nat; nat ==> nat
+  hint(input %0 %1)
+
+rule Crossed_nested_function:
+  n; m ==> $crossed_nested(((n, m), (3, 4)))
+
+relation Crossed_relation: nat; nat ==> nat
+  hint(input %0 %1)
+
+rule Crossed_relation:
+  n; m ==> k
+  -- Crossed: (n, m); (3, 4) ==> k
+
+;; On [((1, 0), (3, 4))], Crossed_iterated needs both names that
+;; anti-unification assigns to pair in the merged input's iteration.
+relation Crossed_iterated: ((nat, nat), (nat, nat))* ==> nat
+  hint(input %0)
+
+rule Crossed_iterated/first:
+  ((n, 0), pair)* ==> 1
+  -- if |n*| = 5
+
+rule Crossed_iterated/second:
+  (pair, (n, m))* ==> 2
+
+var other : (nat, nat)
+
+;; In Crossed_dimensions, pair occurs inside the inner list in the first rule
+;; and directly in the outer tuple in the second.
+;; For [((1, 0), [(5, 6)])], the merged outer iteration must bind the
+;; name that replaces pair in the second rule's tuple.
+relation Crossed_dimensions: ((nat, nat), (nat, nat)*)* ==> nat
+  hint(input %0)
+
+rule Crossed_dimensions/first:
+  ((m, 0), pair*)* ==> 1
+
+rule Crossed_dimensions/second:
+  (pair, other*)* ==> 2
+
+;; The first rule of Iterated_name_dimensions iterates n once and the second
+;; rule iterates n twice.
+;; For [(1, [2])], the merged outer iteration lists one entry for the name
+;; that replaces n in the first rule's tuple. That entry has zero inner
+;; iteration dimensions.
+relation Iterated_name_dimensions: (nat, nat*)* ==> nat
+  hint(input %0)
+
+rule Iterated_name_dimensions/first:
+  (n, m*)* ==> 1
+  -- if |n*| = 5
+
+rule Iterated_name_dimensions/second:
+  (k, n*)* ==> 2
