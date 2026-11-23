@@ -29,26 +29,22 @@ let eq_iters (iters_a : iter list) (iters_b : iter list) : bool =
 
 (* Variables *)
 
+let compare_var (var_a : var) (var_b : var) : int =
+  let compare_iter (iter_a : iter) (iter_b : iter) : int =
+    match (iter_a, iter_b) with
+    | Opt, Opt -> 0
+    | Opt, List -> -1
+    | List, Opt -> 1
+    | List, List -> 0
+  in
+  match compare var_a.varid.it var_b.varid.it with
+  | 0 -> List.compare compare_iter var_a.iters var_b.iters
+  | n -> n
+
 let rec eq_var (var_a : var) (var_b : var) : bool =
   eq_id var_a.varid var_b.varid && eq_iters var_a.iters var_b.iters
 
 and eq_vars (vars_a : var list) (vars_b : var list) : bool =
-  let compare_id (id_a : id) (id_b : id) : int = compare id_a.it id_b.it in
-  let compare_iters (iters_a : iter list) (iters_b : iter list) : int =
-    let compare_iter (iter_a : iter) (iter_b : iter) : int =
-      match (iter_a, iter_b) with
-      | Opt, Opt -> 0
-      | Opt, List -> -1
-      | List, Opt -> 1
-      | List, List -> 0
-    in
-    List.compare compare_iter iters_a iters_b
-  in
-  let compare_var (var_a : var) (var_b : var) : int =
-    match compare_id var_a.varid var_b.varid with
-    | 0 -> compare_iters var_a.iters var_b.iters
-    | n -> n
-  in
   let vars_a = List.sort compare_var vars_a in
   let vars_b = List.sort compare_var vars_b in
   List.length vars_a = List.length vars_b && List.for_all2 eq_var vars_a vars_b

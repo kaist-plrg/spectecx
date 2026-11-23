@@ -36,7 +36,6 @@ module Location = Common.Location
 open Lang
 open Lang.Sl
 module Mixfix = Il.Mixfix
-module VarSet = Il.Vars.VarSet
 module RelMap = Map.Make (Id)
 
 let ( let* ) = Option.bind
@@ -45,7 +44,7 @@ module Transform = struct
   open Lang.Il.Expression
   open Lang.Il
 
-  let ( ++ ) = VarSet.union
+  let ( ++ ) = Il.Var.Set.union
 
   let first_some (attempts : (unit -> 'a option) list) : 'a option =
     List.find_map (fun attempt -> attempt ()) attempts
@@ -59,11 +58,11 @@ module Transform = struct
     var_base : var;
     iterexps : iterexp list;
     ids_used : IdSet.t;
-    free_lifted : VarSet.t;
-    free_rest : VarSet.t;
+    free_lifted : Il.Var.Set.t;
+    free_rest : Il.Var.Set.t;
   }
 
-  let record_untouched (vars : VarSet.t) (res : ('a * iter_state) option) :
+  let record_untouched (vars : Il.Var.Set.t) (res : ('a * iter_state) option) :
       ('a * iter_state) option =
     Option.map
       (fun (node, state) ->
@@ -72,7 +71,7 @@ module Transform = struct
 
   (* Rewrite the first node that accepts, recording the rest as read. *)
   let transform_list (f_transform : 'a -> ('a * iter_state) option)
-      (f_free : 'a -> VarSet.t) (nodes : 'a list) :
+      (f_free : 'a -> Il.Var.Set.t) (nodes : 'a list) :
       ('a list * iter_state) option =
     let step (res, vars_untouched, nodes_rev) node =
       match res with
@@ -83,7 +82,7 @@ module Transform = struct
           | None -> (None, vars_untouched ++ f_free node, node :: nodes_rev))
     in
     let res, vars_untouched, nodes_rev =
-      List.fold_left step (None, VarSet.empty, []) nodes
+      List.fold_left step (None, Il.Var.Set.empty, []) nodes
     in
     let* _, state = res in
     record_untouched vars_untouched (Some (List.rev nodes_rev, state))
@@ -182,21 +181,24 @@ module Transform = struct
                   let* exp_b, state =
                     transform_exp acc exp_b
                     |> record_untouched
-                         (Il.Vars.free_path path ++ Il.Vars.free_exp exp_f)
+                         (Il.Free_vars.free_path path
+                         ++ Il.Free_vars.free_exp exp_f)
                   in
                   Some (rebuild (UpdE (exp_b, path, exp_f)) state));
                 (fun () ->
                   let* path, state =
                     transform_path acc path
                     |> record_untouched
-                         (Il.Vars.free_exp exp_b ++ Il.Vars.free_exp exp_f)
+                         (Il.Free_vars.free_exp exp_b
+                         ++ Il.Free_vars.free_exp exp_f)
                   in
                   Some (rebuild (UpdE (exp_b, path, exp_f)) state));
                 (fun () ->
                   let* exp_f, state =
                     transform_exp acc exp_f
                     |> record_untouched
-                         (Il.Vars.free_exp exp_b ++ Il.Vars.free_path path)
+                         (Il.Free_vars.free_exp exp_b
+                         ++ Il.Free_vars.free_path path)
                   in
                   Some (rebuild (UpdE (exp_b, path, exp_f)) state));
               ]
@@ -216,20 +218,21 @@ module Transform = struct
     and enter_iter (state : iter_state) (iter : iter) (vars : var list) :
         iter_state * var list =
       let vars_lifted =
-        VarSet.filter
-          (fun var -> List.exists (Il.Vars.Var.equal var) vars)
+        Il.Var.Set.filter
+          (fun var -> List.exists (Il.Var.equal var) vars)
           state.free_lifted
       in
-      if VarSet.is_empty vars_lifted then (state, vars)
+      if Il.Var.Set.is_empty vars_lifted then (state, vars)
       else
-        let is_lifted var = VarSet.mem var vars_lifted in
+        let is_lifted var = Il.Var.Set.mem var vars_lifted in
         let deepen var = { var with iters = var.iters @ [ iter ] } in
         (* When only the rewritten expression read a variable, the new variable
            replaces it. One still read by the untouched siblings stays
            alongside it. *)
         let vars_kept =
           List.filter
-            (fun var -> (not (is_lifted var)) || VarSet.mem var state.free_rest)
+            (fun var ->
+              (not (is_lifted var)) || Il.Var.Set.mem var state.free_rest)
             vars
         in
         (* the new variable at the dimensions accumulated below this iteration *)
@@ -243,7 +246,7 @@ module Transform = struct
           {
             state with
             free_lifted =
-              VarSet.map
+              Il.Var.Set.map
                 (fun var -> if is_lifted var then deepen var else var)
                 state.free_lifted;
             iterexps = state.iterexps @ [ (iter, List.filter is_lifted vars) ];
@@ -251,7 +254,7 @@ module Transform = struct
         in
         (state, var_here :: vars_kept)
     and transform_exps acc (exps : exp list) : (exp list * iter_state) option =
-      transform_list (transform_exp acc) Il.Vars.free_exp exps
+      transform_list (transform_exp acc) Il.Free_vars.free_exp exps
     and transform_arg acc (arg : arg) : (arg * iter_state) option =
       let { it; at; _ } = arg in
       match it with
@@ -260,7 +263,7 @@ module Transform = struct
           Some (ExpA exp $ at, state)
       | DefA _ -> None
     and transform_args acc (args : arg list) : (arg list * iter_state) option =
-      transform_list (transform_arg acc) Il.Vars.free_arg args
+      transform_list (transform_arg acc) Il.Free_vars.free_arg args
     and transform_path acc (path : path) : (path * iter_state) option =
       let { it; at; note } = path in
       let rebuild it' state = (it' $$ (at, note), state) in
@@ -272,13 +275,13 @@ module Transform = struct
               (fun () ->
                 let* path, state =
                   transform_path acc path
-                  |> record_untouched (Il.Vars.free_exp exp_i)
+                  |> record_untouched (Il.Free_vars.free_exp exp_i)
                 in
                 Some (rebuild (IdxP (path, exp_i)) state));
               (fun () ->
                 let* exp_i, state =
                   transform_exp acc exp_i
-                  |> record_untouched (Il.Vars.free_path path)
+                  |> record_untouched (Il.Free_vars.free_path path)
                 in
                 Some (rebuild (IdxP (path, exp_i)) state));
             ]
@@ -289,21 +292,24 @@ module Transform = struct
                 let* path, state =
                   transform_path acc path
                   |> record_untouched
-                       (Il.Vars.free_exp exp_l ++ Il.Vars.free_exp exp_h)
+                       (Il.Free_vars.free_exp exp_l
+                       ++ Il.Free_vars.free_exp exp_h)
                 in
                 Some (rebuild (SliceP (path, exp_l, exp_h)) state));
               (fun () ->
                 let* exp_l, state =
                   transform_exp acc exp_l
                   |> record_untouched
-                       (Il.Vars.free_path path ++ Il.Vars.free_exp exp_h)
+                       (Il.Free_vars.free_path path
+                       ++ Il.Free_vars.free_exp exp_h)
                 in
                 Some (rebuild (SliceP (path, exp_l, exp_h)) state));
               (fun () ->
                 let* exp_h, state =
                   transform_exp acc exp_h
                   |> record_untouched
-                       (Il.Vars.free_path path ++ Il.Vars.free_exp exp_l)
+                       (Il.Free_vars.free_path path
+                       ++ Il.Free_vars.free_exp exp_l)
                 in
                 Some (rebuild (SliceP (path, exp_l, exp_h)) state));
             ]
@@ -331,8 +337,9 @@ let advance (lift : lift) (exp : exp) : lift =
 (* [iter_locals] holds the variables of the iterations an instruction runs
    under. A call reading one of them cannot be lifted above the instruction. *)
 let reads_iter_local (iter_locals : IdSet.t) (args : arg list) : bool =
-  Il.Vars.free_args args
-  |> VarSet.exists (fun ({ Il.varid; _ } : var) -> IdSet.mem varid iter_locals)
+  Il.Free_vars.free_args args
+  |> Il.Var.Set.exists (fun ({ Il.varid; _ } : var) ->
+         IdSet.mem varid iter_locals)
 
 let rewrite_call (iter_locals : IdSet.t) (ids_used : IdSet.t) (lift : lift)
     (exp : exp) : (exp * Transform.iter_state) option =
@@ -347,8 +354,8 @@ let rewrite_call (iter_locals : IdSet.t) (ids_used : IdSet.t) (lift : lift)
             var_base;
             iterexps = [];
             ids_used = IdSet.add var_base.varid ids_used;
-            free_lifted = Il.Vars.free_args args;
-            free_rest = VarSet.empty;
+            free_lifted = Il.Free_vars.free_args args;
+            free_rest = Il.Var.Set.empty;
           } )
   | _ -> None
 
