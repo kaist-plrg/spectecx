@@ -189,7 +189,9 @@ let rec to_string (formula : t) : string =
   | Text text -> string_of_text text
   | Symbol symbol -> string_of_symbol symbol
   | Concat parts -> String.concat "" (List.map to_string parts)
-  | Seq items -> String.concat "\\," (List.map to_string items)
+  (* [\mkern3mu] has the width of [\,] and costs no macro expansions
+     in KaTeX, which limits expansions per formula. *)
+  | Seq items -> String.concat "\\mkern3mu" (List.map to_string items)
   | Infix { left; op; right } ->
       String.concat " " [ to_string left; to_string op; to_string right ]
   | Commas items -> String.concat ", " (List.map to_string items)

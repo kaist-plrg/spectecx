@@ -13,11 +13,11 @@
 [parenthesized]
 \mathsf{item}
 [Sequence_type]
-\mathsf{p}\,\mathsf{TC}\,\mathsf{x}
+\mathsf{p}\mkern3mu\mathsf{TC}\mkern3mu\mathsf{x}
 [Bracket_type]
-\langle\mathsf{CASE}\,\mathsf{x\_t}\rangle
+\langle\mathsf{CASE}\mkern3mu\mathsf{x\_t}\rangle
 [Arrow_sub_type]
-\mathsf{x} \to_{\mathsf{n}} \mathsf{y}\,\mathsf{z}
+\mathsf{x} \to_{\mathsf{n}} \mathsf{y}\mkern3mu\mathsf{z}
 [Arrow_sub_only_type]
 \mathsf{x}\to_{\mathsf{n}}
 [Double_arrow_sub_type]
@@ -27,13 +27,13 @@
 [Leading_turnstile_type]
 \vdash\mathsf{exp} : \mathsf{typ}
 [Exp/literals]
-\mathsf{true}\,123456789012345678901234567890\,\mathtt{0x123456789ABCDEF0123456789ABCDEF}\,\texttt{"a\_\#\%\&}\{\}\backslash{}\backslash{}\hat{}\mathord{\sim}\texttt{"}\,\epsilon
+\mathsf{true}\mkern3mu123456789012345678901234567890\mkern3mu\mathtt{0x123456789ABCDEF0123456789ABCDEF}\mkern3mu\texttt{"a\_\#\%\&}\{\}\backslash{}\backslash{}\hat{}\mathord{\sim}\texttt{"}\mkern3mu\epsilon
 [Exp/sequence]
-\mathsf{p}\,\mathsf{TC}\,\mathsf{x}
+\mathsf{p}\mkern3mu\mathsf{TC}\mkern3mu\mathsf{x}
 [Exp/variable-subscripts]
-\mathsf{plain}\,{\mathsf{TC}}_{\mathsf{0}}\,{\mathsf{typeId}}_{\mathsf{fresh\_local}}\,\mathsf{\_}
+\mathsf{plain}\mkern3mu{\mathsf{TC}}_{\mathsf{0}}\mkern3mu{\mathsf{typeId}}_{\mathsf{fresh\_local}}\mkern3mu\mathsf{\_}
 [Exp/variable-trailing-underscores]
-\mathsf{x\_}\,\mathsf{x\_\_}
+\mathsf{x\_}\mkern3mu\mathsf{x\_\_}
 [Exp/dollar]
 \texttt{"a\$b"}
 [Exp/string-bytes]
@@ -101,9 +101,9 @@
 [Exp/negation-in-product]
 -\mathsf{a} \cdot \mathsf{b}
 [Exp/negation-over-sequence]
-\neg\mathsf{a}\,\mathsf{b}
+\neg\mathsf{a}\mkern3mu\mathsf{b}
 [Exp/power-in-sequence]
-\mathsf{x}\,{\mathsf{a}}^{\mathsf{b}}
+\mathsf{x}\mkern3mu{\mathsf{a}}^{\mathsf{b}}
 [Exp/implication-over-disjunction]
 \mathsf{a} \Rightarrow \mathsf{b} \vee \mathsf{c}
 [Exp/conjunction-over-subtype]
@@ -137,15 +137,15 @@
 [Exp/list-operators]
 (\mathsf{x} \mathbin{::} \mathsf{xs}) \mathbin{+\!\!+} [\mathsf{y}]
 [Exp/nested-sequence]
-\mathsf{x}\,(\mathsf{a}\,\mathsf{b})\,\mathsf{y}
+\mathsf{x}\mkern3mu(\mathsf{a}\mkern3mu\mathsf{b})\mkern3mu\mathsf{y}
 [Exp/iterated-sequence]
-{(\mathsf{a}\,\mathsf{b})}^{\ast}
+{(\mathsf{a}\mkern3mu\mathsf{b})}^{\ast}
 [Exp/object-term]
-\mathsf{env} \vdash {\mathsf{e}}_{\mathsf{l}}\,\mathbin{\texttt{+}}\,{\mathsf{e}}_{\mathsf{r}} \Longrightarrow {}_{\mathsf{NUM}}\,\mathsf{i}
+\mathsf{env} \vdash {\mathsf{e}}_{\mathsf{l}}\mkern3mu\mathbin{\texttt{+}}\mkern3mu{\mathsf{e}}_{\mathsf{r}} \Longrightarrow {}_{\mathsf{NUM}}\mkern3mu\mathsf{i}
 [Exp/collections]
-[\mathsf{x}, \mathsf{y}]\,(\mathsf{x}, \mathsf{y})\,\{\mathsf{FIELD}\,\mathsf{x}, \mathsf{OTHER}\,\mathsf{y}\,\mathsf{z}\}
+[\mathsf{x}, \mathsf{y}]\mkern3mu(\mathsf{x}, \mathsf{y})\mkern3mu\{\mathsf{FIELD}\mkern3mu\mathsf{x}, \mathsf{OTHER}\mkern3mu\mathsf{y}\mkern3mu\mathsf{z}\}
 [Exp/field-arithmetic]
-\{\mathsf{FIELD}\,(\mathsf{a} + \mathsf{b})\}
+\{\mathsf{FIELD}\mkern3mu(\mathsf{a} + \mathsf{b})\}
 [Exp/list-leading-silent-item]
 [{}_{\mathsf{META}}, \mathsf{x}, \mathsf{y}]
 [Exp/tuple-middle-silent-item]
@@ -159,7 +159,7 @@
 [Exp/index]
 \mathsf{xs}[\mathsf{i}]
 [Exp/update-paths]
-\mathsf{r}[.\mathsf{F} = \mathsf{v}]\,\mathsf{r}[[\mathsf{l} : \mathsf{h}] = \mathsf{v}]
+\mathsf{r}[.\mathsf{F} = \mathsf{v}]\mkern3mu\mathsf{r}[[\mathsf{l} : \mathsf{h}] = \mathsf{v}]
 [Exp/update-with-comparison]
 \mathsf{r}[.\mathsf{F} = (\mathsf{a} = \mathsf{b})]
 [Exp/length-of-negation]
@@ -179,17 +179,17 @@
 [Exp/square-notation]
 [\mathsf{payload}]
 [Exp/subscripted-arrows]
-(\mathsf{x} \to_{\mathsf{n}} \mathsf{y}\,\mathsf{z})\,(\mathsf{p} \Rightarrow_{\mathsf{k}} \mathsf{q})
+(\mathsf{x} \to_{\mathsf{n}} \mathsf{y}\mkern3mu\mathsf{z})\mkern3mu(\mathsf{p} \Rightarrow_{\mathsf{k}} \mathsf{q})
 [Exp/arrow-sub-only]
 \mathsf{x}\to_{\mathsf{n}}
 [Exp/double-arrow-sub-only]
 \mathsf{p}\Rightarrow_{\mathsf{k}}
 [Exp/silent-tag]
-\mathsf{left}\,{}_{\mathsf{META}}\,\mathsf{right}
+\mathsf{left}\mkern3mu{}_{\mathsf{META}}\mkern3mu\mathsf{right}
 [Exp/object-operator]
-{}_{\mathsf{META}}\,\mathbin{\texttt{<+>}}\,\mathsf{rightvisible}
+{}_{\mathsf{META}}\mkern3mu\mathbin{\texttt{<+>}}\mkern3mu\mathsf{rightvisible}
 [Exp/object-operator-symbols]
-\mathsf{a}\,\mathbin{\texttt{->}}\,\mathsf{b}
+\mathsf{a}\mkern3mu\mathbin{\texttt{->}}\mkern3mu\mathsf{b}
 [Exp/leading-turnstile]
 \vdash\mathsf{e}
 [Exp/leading-step]
@@ -221,7 +221,7 @@
 -- {\mathsf{x}}^{\ast}
 -- {(\mathsf{x} = \mathsf{y})}^{\ast}
 -- {(\mathsf{x} : \mathbb{N})}^{\ast}
--- \mathrm{debug}\,\mathsf{x}
+-- \mathrm{debug}\mkern3mu\mathsf{x}
 -- \mathrm{otherwise}
 [Error/hole]
 Latex: misplaced hole at term.spectec:140:18-140:19
