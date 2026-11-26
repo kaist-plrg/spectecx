@@ -21,7 +21,7 @@ The debug group has one command per task:
 The prompt opens before the run. Commands that need a run refuse until `run`,
 bad commands are reported, and with no breakpoints the run goes to the end:
 
-  $ printf 'c\nbt\nfoo\nb Nope\nb a/b/c\nr\n' | debug
+  $ printf 'c\nbt\nfoo\np\nc x\nb Nope\nb a/b/c\nr\n' | debug
   Set breakpoints, then `run` to start. `help` lists commands.
   (dbg) c
   The run hasn't started.
@@ -29,6 +29,10 @@ bad commands are reported, and with no breakpoints the run goes to the end:
   The run hasn't started.
   (dbg) foo
   Unknown command `foo`. Try `help`.
+  (dbg) p
+  Usage: p NAME
+  (dbg) c x
+  `c` takes no arguments.
   (dbg) b Nope
   No definition matches `Nope`.
   (dbg) b a/b/c
