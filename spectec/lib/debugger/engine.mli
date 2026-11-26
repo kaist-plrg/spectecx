@@ -5,9 +5,9 @@
     premise of a rule or function clause ({!Sites}). Stepping stops at the
     premises written in the spec, skipping those the algo pass synthesized.
 
-    The engine keeps one debugging session at a time: {!Make} builds the handler
-    that runs it, and the other functions act on it, from the frontend's hooks.
-*)
+    The engine keeps one debugging session at a time: {!handler} builds the
+    handler that runs it, and the other functions act on it, from the frontend's
+    hooks. *)
 
 module Il = Lang.Il
 module Location = Common.Location
@@ -81,23 +81,24 @@ type stop_reason =
       (** One breakpoint, or a rule's and one on its first written premise. *)
   | Stepped of Location.t  (** at this written premise *)
   | Returned of { name : string; result : call_result }
-      (** The call being finished returned; {!frames} shows its caller. *)
+      (** The call being finished returned. At this stop, {!frames} starts with
+          its caller. *)
 
-(** How to go on from a stop. [Next] steps over calls; [Finish] runs until the
+(** How to go on from a stop. [Next] steps over calls. [Finish] runs until the
     current call returns. *)
 type resume = Continue | Step | Next | Finish
 
-module type FRONTEND = sig
-  (** Called once the spec is loaded; the run starts when it returns. *)
-  val before_run : unit -> unit
+(** Builds a session handler driven by three frontend callbacks.
 
-  (** Called whenever the run pauses, with the reason. The run stays paused
-      until this returns, and then continues as the returned [resume] says. *)
-  val stopped : stop_reason -> resume
+    [before_run] runs once the spec is loaded. The run starts when [before_run]
+    returns.
 
-  (** Called once the run has ended, whether it succeeded or failed. *)
-  val after_run : unit -> unit
-end
+    [stopped] receives the reason whenever the run pauses. The run waits for
+    [stopped] to return, then continues as the returned [resume] specifies.
 
-(** The handler that runs a session, driven by a frontend. *)
-module Make (_ : FRONTEND) : Instrumentation_api.Handler.S
+    [after_run] runs once the run has ended, whether it succeeded or failed. *)
+val handler :
+  before_run:(unit -> unit) ->
+  stopped:(stop_reason -> resume) ->
+  after_run:(unit -> unit) ->
+  (module Instrumentation_api.Handler.S)
