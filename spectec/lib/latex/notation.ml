@@ -214,6 +214,12 @@ let ranked_of_num ~(numop : numop) (num : num) : ranked =
 let as_typ_seq_opt (typ : typ) : typ list option =
   match typ with NotationT { it = SeqT typs; _ } -> Some typs | _ -> None
 
+let delimited_unless_empty ~(delimiter : Formula.delimiter)
+    ~(f : 'item -> Formula.t) (items : 'item list) : Formula.t =
+  match items with
+  | [] -> Concat []
+  | items -> Delimited (delimiter, Commas (List.map f items))
+
 let rec ranked_of_typ (typ : typ) : ranked =
   match typ with
   | PlainT plaintyp -> ranked_of_plaintyp plaintyp
@@ -254,9 +260,7 @@ and formula_of_plaintyp (plaintyp : plaintyp) : Formula.t =
   (ranked_of_plaintyp plaintyp).formula
 
 and formula_of_targs (targs : targ list) : Formula.t =
-  match targs with
-  | [] -> Concat []
-  | targs -> Delimited (Angle, Commas (List.map formula_of_plaintyp targs))
+  delimited_unless_empty ~delimiter:Angle ~f:formula_of_plaintyp targs
 
 (* Use two hexadecimal digits per byte escape so the lexer can read the
    literal back. With the three-digit escapes from [El.Unparse], the lexer
@@ -438,9 +442,7 @@ and formula_of_arg (arg : arg) : Formula.t =
 (* Omit empty argument parentheses because the parser builds the same call
    from [$f] and [$f()]. *)
 and formula_of_args (args : arg list) : Formula.t =
-  match args with
-  | [] -> Concat []
-  | args -> Delimited (Paren, Commas (List.map formula_of_arg args))
+  delimited_unless_empty ~delimiter:Paren ~f:formula_of_arg args
 
 let rec ranked_of_prem (prem : prem) : ranked =
   match prem.it with
