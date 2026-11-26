@@ -257,8 +257,8 @@ let handler ~before_run ~stopped ~after_run :
           Option.to_list r.pending_breakpoint
       | _ -> []
 
-    (* A rule failing a guard never reached a written premise, so does not
-     stop. *)
+    (* A rule that fails with a pending breakpoint failed its input checks
+     and never applied. *)
     let exit_rule success =
       let hits = take_pending_breakpoint () in
       if success && hits <> [] then stop (Breakpoints hits)

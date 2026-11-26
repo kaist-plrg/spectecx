@@ -115,7 +115,8 @@ let print_local name =
 let source_cache = Diag.Source_cache.create ()
 let lines_of_file file = Diag.Source_cache.get_lines source_cache file
 
-(* Lines shown around a span, and the most of a long span shown. *)
+(* How many lines to show around a span, and at most how many lines of a long
+   span to show. *)
 let context_lines = 2
 let max_span_lines = 20
 
