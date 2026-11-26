@@ -5,6 +5,7 @@ module VEnv = Envs_interp.VEnv
 open Common.Annotated
 
 exception Error of string
+exception Quit
 
 let error fmt = Format.kasprintf (fun message -> raise (Error message)) fmt
 
@@ -72,12 +73,16 @@ module State = struct
   let calls : call list ref = ref []
   let step : step option ref = ref None
 
+  (* Exit events emitted while [Quit] unwinds the run must not pause it again. *)
+  let quit = ref false
+
   let reset al_spec =
     spec := al_spec;
     sites := Sites.index al_spec;
     breakpoints := Breakpoints.create ();
     calls := [];
-    step := None
+    step := None;
+    quit := false
 end
 
 (* Breakpoints *)
@@ -193,12 +198,16 @@ let handler ~before_run ~stopped ~after_run :
     let handle_value = None
 
     let stop reason =
-      State.step :=
-        match stopped reason with
-        | Continue -> None
-        | Step -> Some Step_in
-        | Next -> Some (Step_over (depth ()))
-        | Finish -> Some (Step_out (depth ()))
+      if not !State.quit then
+        State.step :=
+          match stopped reason with
+          | Continue -> None
+          | Step -> Some Step_in
+          | Next -> Some (Step_over (depth ()))
+          | Finish -> Some (Step_out (depth ()))
+          | exception Quit ->
+              State.quit := true;
+              raise Quit
 
     (* Stops at a written premise when the step in progress lands on it. *)
     let step_at at =

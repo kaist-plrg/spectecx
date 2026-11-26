@@ -16,6 +16,10 @@ module VEnv = Envs_interp.VEnv
 (** A request the engine refuses, with a message for the user. *)
 exception Error of string
 
+(** Frontends raise [Quit] to abort the run. The debug command catches it and
+    exits with status 1. *)
+exception Quit
+
 (** {1 Breakpoints} *)
 
 type site = Sites.site = { owner : string; span : Location.t; hit : Location.t }
