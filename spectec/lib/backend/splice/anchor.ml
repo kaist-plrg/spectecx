@@ -8,11 +8,15 @@ type frame = {
   header : bool;
 }
 
-let prefix_source =
-  "ifdef::backend-html5[]\n"
-  ^ ".Click to view the specification source\n[%collapsible]\n====\n----\n"
+let prefix_collapsible ~(title : string) =
+  "ifdef::backend-html5[]\n." ^ title ^ "\n[%collapsible]\n====\n"
 
-let suffix_source = "\n----\n====\n\n[.empty]\n--\n\n\n--\n\n" ^ "endif::[]"
+let suffix_collapsible = "====\n\n[.empty]\n--\n\n\n--\n\n" ^ "endif::[]"
+
+let prefix_source =
+  prefix_collapsible ~title:"Click to view the specification source" ^ "----\n"
+
+let suffix_source = "\n----\n" ^ suffix_collapsible
 let prefix_prose = "****\n"
 let suffix_prose = "\n****"
 
