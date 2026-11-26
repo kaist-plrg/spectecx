@@ -35,9 +35,11 @@ type call_result =
 type stop_reason =
   | Breakpoints of breakpoint list
   | Stepped of Location.t
+  | Premise_failed of Location.t
   | Returned of { name : string; result : call_result }
 
-type resume = Continue | Step | Next | Finish
+type motion = In | Over | Out
+type resume = Continue | Step of motion
 
 (* What a call runs: a relation, which tries rules, or a function, which tries
    clauses. *)
@@ -61,10 +63,10 @@ type call = {
   prem_at : Location.t option;
 }
 
-(* Where a step stops, by call depth: [Step_in] at the next premise anywhere,
-   [Step_over] at the next one in a call no deeper, and [Step_out] when the
-   call at that depth returns. *)
-type step = Step_in | Step_over of int | Step_out of int
+(* Where a step stops, by call depth: [In] at the next premise anywhere,
+   [Over] at the next one in a call no deeper, and [Out] when the call at
+   that depth returns. *)
+type step = motion * int
 
 module State = struct
   let spec : Al.spec ref = ref []
@@ -202,25 +204,23 @@ let handler ~before_run ~stopped ~after_run :
         State.step :=
           match stopped reason with
           | Continue -> None
-          | Step -> Some Step_in
-          | Next -> Some (Step_over (depth ()))
-          | Finish -> Some (Step_out (depth ()))
+          | Step motion -> Some (motion, depth ())
           | exception Quit ->
               State.quit := true;
               raise Quit
 
-    (* Stops at a written premise when the step in progress lands on it. *)
-    let step_at at =
+    (* [Out] stops in [leave_call], when the call being finished returns. *)
+    let step_at reason =
       match !State.step with
-      | Some Step_in -> stop (Stepped at)
-      | Some (Step_over depth') when depth () <= depth' -> stop (Stepped at)
+      | Some (In, _) -> stop reason
+      | Some (Over, depth') when depth () <= depth' -> stop reason
       | _ -> ()
 
     (* Pops the innermost call, stopping when it is the one being finished. *)
     let leave_call result =
       let finishing =
         match !State.step with
-        | Some (Step_out depth') -> depth () = depth'
+        | Some (Out, depth') -> depth () = depth'
         | _ -> false
       in
       match !State.calls with
@@ -333,10 +333,14 @@ let handler ~before_run ~stopped ~after_run :
               take_pending_breakpoint ()
               @ Option.to_list (Breakpoints.on_premise !State.breakpoints at)
             with
-            | [] -> step_at at
+            | [] -> step_at (Stepped at)
             | hits -> stop (Breakpoints hits))
-      | Instr_exit { instr = AlInstr _; env; _ } ->
-          update (fun call -> { call with env })
+      | Instr_exit { instr = AlInstr instr; success; env; _ } -> (
+          update (fun call -> { call with env });
+          match instr.note with
+          | (Al.Premise prem | Al.Sidecondition prem) when not success ->
+              step_at (Premise_failed prem.at)
+          | Al.Premise _ | Al.Sidecondition _ | Al.Input_sidecondition -> ())
       | Func_enter { id; at; inputs } ->
           push_call (Function { clause_idx = None }) id at inputs
       | Clause_enter { clause_idx; env; _ } ->

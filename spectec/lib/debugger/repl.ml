@@ -153,12 +153,31 @@ let print_current_source () =
   | [] -> print_line "No call in progress."
   | frame :: _ -> print_source ?current:frame.premise frame.location
 
-let print_source_line at =
+(* The REPL uses character counts for underlines, but location columns are
+   byte offsets. *)
+let chars_before text column =
+  String.sub text 0 (min column (String.length text))
+  |> String.fold_left
+       (fun count char ->
+         if Char.code char land 0xC0 = 0x80 then count else count + 1)
+       0
+
+let print_source_line ?(failed = false) at =
   match at with
-  | Location.Span { file; left; _ } -> (
+  | Location.Span { file; left; right } -> (
       match lines_of_file file with
       | Some lines when left.line <= Array.length lines ->
-          print_line "%7d  %s" left.line lines.(left.line - 1)
+          let text = lines.(left.line - 1) in
+          print_line "%7d  %s" left.line text;
+          if failed then
+            let start = chars_before text left.column in
+            let stop, rest =
+              if right.line = left.line then (chars_before text right.column, "")
+              else (chars_before text (String.length text), "...")
+            in
+            print_line "         %s%s%s failed" (String.make start ' ')
+              (String.make (max 1 (stop - start)) '^')
+              rest
       | _ -> ())
   | Location.Unknown | Location.File _ -> ()
 
@@ -195,7 +214,7 @@ let resume (resume : Engine.resume) ~running =
   require_running ~running;
   (match resume with
   | Continue -> ()
-  | Step | Next | Finish ->
+  | Step _ ->
       if Engine.frames () = [] then raise (Bad_command "No call in progress."));
   Some resume
 
@@ -251,12 +270,14 @@ let rec commands =
       plain [ "r"; "run" ] ~summary:"start the run" start;
       plain [ "c"; "continue" ] ~summary:"resume until the next breakpoint"
         (resume Continue);
-      plain [ "s"; "step" ] ~summary:"run to the next premise, entering calls"
-        (resume Step);
+      plain [ "s"; "step" ]
+        ~summary:"run to the next premise or failure, entering calls"
+        (resume (Step In));
       plain [ "n"; "next" ]
-        ~summary:"run to the next premise, stepping over calls" (resume Next);
+        ~summary:"run to the next premise or failure, stepping over calls"
+        (resume (Step Over));
       plain [ "f"; "finish" ] ~summary:"run until the current call returns"
-        (resume Finish);
+        (resume (Step Out));
       plain [ "bt"; "backtrace" ]
         ~summary:"show the call stack, innermost call first"
         (inspect print_backtrace);
@@ -329,19 +350,20 @@ let rec prompt ~running : Engine.resume =
 
 (* Stops *)
 
-(* Prints the first line of [at], as gdb does when stepping. *)
-let print_location name at =
+(* Prints where [name] is, then the first line of [at], as gdb does when
+   stepping. [where] joins [name] and [at]'s file and line. *)
+let print_location ?(where = ", ") ?failed name at =
   match at with
   | Location.Span { file; left; _ } ->
-      print_line "%s, %s:%d" name file left.line;
-      print_source_line at
+      print_line "%s%s%s:%d" name where file left.line;
+      print_source_line ?failed at
   | Location.Unknown | Location.File _ -> print_line "%s" name
 
 let current_name () =
   match Engine.frames () with frame :: _ -> frame.name | [] -> ""
 
 let print_stop : Engine.stop_reason -> unit = function
-  | Breakpoints hits ->
+  | Breakpoints hits -> (
       let numbers =
         List.map
           (fun ({ number; _ } : Engine.breakpoint) -> string_of_int number)
@@ -351,13 +373,12 @@ let print_stop : Engine.stop_reason -> unit = function
         (if List.length hits > 1 then "s" else "")
         (String.concat " and " numbers)
         (current_name ()) (current_call_site ());
-      List.find_map
-        (function
-          | ({ target = Prem site; _ } : Engine.breakpoint) -> Some site.span
-          | _ -> None)
-        hits
-      |> Option.iter print_source_line
+      match Engine.frames () with
+      | { premise = Some at; _ } :: _ -> print_source_line at
+      | _ -> ())
   | Stepped at -> print_location (current_name ()) at
+  | Premise_failed at ->
+      print_location ~where:" failed at " ~failed:true (current_name ()) at
   | Returned { name; result = Failed } -> print_line "%s failed." name
   | Returned { name; result = Rel_outputs [] } -> print_line "%s holds." name
   | Returned { name; result = Rel_outputs outputs } ->

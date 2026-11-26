@@ -64,9 +64,9 @@ let handle (session : Session.t) ~running (request : Transport.request) :
   | "variables" -> inspect (fun () -> Inspect.variables request)
   | "evaluate" -> inspect (fun () -> Inspect.evaluate request)
   | "continue" -> resume Continue
-  | "next" -> resume Next
-  | "stepIn" -> resume Step
-  | "stepOut" -> resume Finish
+  | "next" -> resume (Step Over)
+  | "stepIn" -> resume (Step In)
+  | "stepOut" -> resume (Step Out)
   | "disconnect" | "terminate" ->
       respond ();
       quit ()

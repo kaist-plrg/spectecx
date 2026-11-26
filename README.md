@@ -164,7 +164,7 @@ The prompt opens before the run so you can set breakpoints first. Use `run` to s
 | `show` | show the current rule or clause in the spec, marking the current premise |
 | `q`, `h` | abort the run, list commands |
 
-A rule breakpoint stops once the rule applies, after the checks on its conclusion's input patterns pass. Steps stop at the premises written in the spec and skip those that the algo pass adds. Handler flags such as `--trace.level` still apply, but `debug` has no `--batch`, `--sl` or `--pl`.
+A rule breakpoint stops once the rule applies, after the checks on its conclusion's input patterns pass. Steps stop at the premises written in the spec and skip those that the algo pass adds. A step also stops when a written premise fails or a check rejects its results, before the run tries the next rule or clause, even at the premise where the step started. Handler flags such as `--trace.level` still apply, but `debug` has no `--batch`, `--sl` or `--pl`.
 
 ### Editor support
 

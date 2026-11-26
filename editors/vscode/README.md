@@ -50,7 +50,7 @@ A `spectec` launch configuration names the target and task, as in `spectecx <tar
 }
 ```
 
-Without `--spec` or `--spec-dir` in `args`, the spec comes from `spectecx.config` or the target's default. `cwd` sets the directory the run starts in, the workspace folder by default.
+The run can stop at an editor breakpoint only if it reads the file containing that breakpoint. To debug workspace files, pass `--spec` or `--spec-dir` under `${workspaceFolder}` in `args`, as in the example above. Without these options, the run reads the spec from `spectecx.config` or the target's default. The default is the spec installed with `spectecx`, which in a checkout is dune's copy under `_build`. The `cwd` option sets the run's starting directory and defaults to the workspace folder.
 
 Breakpoints go on premises in `.spectec` files, or on a relation or rule by name as function breakpoints (`Rel` or `Rel/rule`). When the run stops, the Variables view shows each call's inputs and local bindings, and hovering a variable shows its value.
 

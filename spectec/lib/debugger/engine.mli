@@ -90,13 +90,20 @@ type stop_reason =
   | Breakpoints of breakpoint list
       (** One breakpoint, or a rule's and one on its first written premise. *)
   | Stepped of Location.t  (** at this written premise *)
+  | Premise_failed of Location.t
+      (** The step ended at this written premise because it failed, or a check
+          on its results did, so its rule or clause does not apply. *)
   | Returned of { name : string; result : call_result }
       (** The call being finished returned. At this stop, {!frames} starts with
           its caller. *)
 
-(** How to go on from a stop. [Next] steps over calls. [Finish] runs until the
-    current call returns. *)
-type resume = Continue | Step | Next | Finish
+(** How a step moves from a stop. [In] stops at the next written premise,
+    entering calls. [Over] steps over calls. Both also stop at
+    {!Premise_failed}. [Out] runs until the current call returns. *)
+type motion = In | Over | Out
+
+(** How to go on from a stop. *)
+type resume = Continue | Step of motion
 
 (** Builds a session handler driven by three frontend callbacks.
 
