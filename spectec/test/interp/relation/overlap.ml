@@ -19,22 +19,18 @@ let shared_tuple () =
 
 let check_text_results = H.check_text_results spec
 
-(* Wrong condition comparisons can make SL and PL skip an applicable rule or
-   apply a rule whose conditions fail. *)
-(* These tests detect false Identical and Disjoint answers. *)
-(* These tests also detect guards that test the wrong value or belong to
-   the other condition in a comparison. *)
-(* If structuring merges no later rule past two rules, a cautious Fuzzy
-   answer for their conditions preserves results, so these tests cannot
-   detect that answer. *)
-(* Disjoint in place of Partition changes only the Else Phantom coverage
-   marker in SL, so result checks cannot distinguish these answers. *)
-(* structuring.ml checks equalities of one variable with literals on the
-   same side through Case_analyses_on_two_values and similar relations. *)
-(* Describe and the Case_and inequality relations in structuring.ml check
-   equality paired with inequality on the same operands in the same order. *)
-(* determinism.ml checks cons patterns paired with fixed-length and empty
-   list patterns. *)
+(* The structurer's overlap check compares conditions from two rules.
+   These tests catch false [Identical] and [Disjoint] answers and guards
+   built for the wrong value or arm. The result checks can pass with
+   [Fuzzy] if the structurer keeps the rules separate. For complementary
+   conditions, the SL interpreter can return the same result for a
+   partial case analysis built from [Disjoint] and a total one built
+   from [Partition]. The partial analysis carries an [Else Phantom] marker.
+
+   The tests in [structuring.ml] also cover equalities with literals on
+   the same side and equality paired with inequality on the same
+   operands. The tests in [determinism.ml] compare cons patterns with
+   fixed-length and empty list patterns. *)
 let run () =
   check_text_results ~relation:"Equalities_on_two_values"
     [
