@@ -17,7 +17,6 @@ let create (pairs : (string * string) list) : t =
 let cardinal sto = Hashtbl.length sto.entries
 let find_opt sto key = Hashtbl.find_opt sto.entries key
 let mark_used sto key = Hashtbl.replace sto.used key ()
-let is_used sto key = Hashtbl.mem sto.used key
 
 let unused sto : string list =
   Hashtbl.fold

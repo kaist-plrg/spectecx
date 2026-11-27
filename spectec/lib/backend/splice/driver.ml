@@ -31,7 +31,8 @@ let build_anchors ~spec_el ~spec_pl
   |> add_anchors ~spec:spec_el ~entries:entries_el
   |> add_anchors ~spec:spec_pl ~entries:entries_pl
 
-let render_anchor ({ frame; store } : anchor) ~(keys : string list)
+let render_anchor ({ frame; store } : anchor)
+    ~(keys_with_header : (string, unit) Hashtbl.t) ~(keys : string list)
     ~(location : Common.Location.t) : string =
   let resolved =
     List.filter_map
@@ -46,20 +47,24 @@ let render_anchor ({ frame; store } : anchor) ~(keys : string list)
   in
   let headers =
     if frame.header then
-      let unused_keys =
+      let new_keys =
         List.filter_map
           (fun (key, _) ->
-            if Store.is_used store key then None else Some ("[[" ^ key ^ "]]"))
+            if Hashtbl.mem keys_with_header key then None
+            else (
+              Hashtbl.replace keys_with_header key ();
+              Some ("[[" ^ key ^ "]]")))
           resolved
       in
-      match unused_keys with [] -> "" | hs -> String.concat "\n" hs ^ "\n"
+      match new_keys with [] -> "" | hs -> String.concat "\n" hs ^ "\n"
     else ""
   in
   List.iter (fun (key, _) -> Store.mark_used store key) resolved;
   let body = resolved |> List.map snd |> String.concat frame.separator in
   headers ^ frame.prefix ^ body ^ frame.suffix
 
-let splice_string ~(anchors : anchor StringMap.t) ~file (content : string) :
+let splice_string ~(anchors : anchor StringMap.t)
+    ~(keys_with_header : (string, unit) Hashtbl.t) ~file (content : string) :
     string =
   let cur = Cursor.make ~file content in
   let buf = Buffer.create (String.length content) in
@@ -72,7 +77,8 @@ let splice_string ~(anchors : anchor StringMap.t) ~file (content : string) :
           | Some anchor ->
               Parser.parse_space cur;
               let keys = Parser.parse_ids cur in
-              Buffer.add_string buf (render_anchor anchor ~keys ~location)
+              Buffer.add_string buf
+                (render_anchor anchor ~keys_with_header ~keys ~location)
           | None ->
               Diag.warn location "splice"
                 (Printf.sprintf "unknown splice anchor: %s" name);
@@ -95,7 +101,8 @@ let gen_directory (filename : string) : unit =
   let dirname = Filename.dirname filename in
   if dirname <> "" && not (Sys.file_exists dirname) then gen dirname
 
-let splice_file ~(anchors : anchor StringMap.t) (filename_in : string)
+let splice_file ~(anchors : anchor StringMap.t)
+    ~(keys_with_header : (string, unit) Hashtbl.t) (filename_in : string)
     (filename_out : string) : unit =
   let ic = open_in filename_in in
   let content =
@@ -103,7 +110,9 @@ let splice_file ~(anchors : anchor StringMap.t) (filename_in : string)
       (fun () -> In_channel.input_all ic)
       ~finally:(fun () -> In_channel.close ic)
   in
-  let spliced = splice_string ~anchors ~file:filename_in content in
+  let spliced =
+    splice_string ~anchors ~keys_with_header ~file:filename_in content
+  in
   gen_directory filename_out;
   let oc = open_out filename_out in
   Fun.protect
@@ -114,7 +123,8 @@ let run ~spec_el ~spec_pl ~(entries_el : Pass.elaborable Anchor.entry list)
     ~(entries_pl : Lang.Pl.spec Anchor.entry list)
     ~(filenames : (string * string) list) : Report.t =
   let anchors = build_anchors ~spec_el ~spec_pl ~entries_el ~entries_pl in
-  List.iter (fun (i, o) -> splice_file ~anchors i o) filenames;
+  let keys_with_header = Hashtbl.create 64 in
+  List.iter (fun (i, o) -> splice_file ~anchors ~keys_with_header i o) filenames;
   anchors |> StringMap.bindings
   |> List.map (fun (name, anchor) -> (name, anchor.store))
   |> Report.of_stores

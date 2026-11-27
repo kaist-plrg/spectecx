@@ -23,7 +23,33 @@ and before arguments.
     |
     | source: splice
 
-The driver places each known anchor's text inside its frame. For anchors with the same name, it writes the `[[key]]` header only at the first anchor that resolves the key. The unused-keys report includes every registered anchor name.
+Two documents spliced in one run share a single `[[lookup]]` link target.
+
+  $ mkdir chapters
+  $ cat > chapters/a.adoc <<'EOF'
+  > ${func-prose: lookup}
+  > EOF
+  $ cp chapters/a.adoc chapters/b.adoc
+  $ spectec splice -i chapters -o chapters-out ../../specs/impty/base/spec.spectec --color never
+  $ cat chapters-out/a.adoc chapters-out/b.adoc | grep -c '^\[\[lookup\]\]$'
+  1
+
+The title and body prose for `lookup` share one link target.
+
+  $ mkdir function
+  $ cat > function/function.adoc <<'EOF'
+  > ${func-title-prose: lookup}
+  > ${func-prose: lookup}
+  > EOF
+  $ spectec splice -i function -o function-out ../../specs/impty/base/spec.spectec --color never
+  $ grep -c '^\[\[lookup\]\]$' function-out/function.adoc
+  1
+
+The driver places each known anchor's text inside its frame.
+
+The driver writes each `[[key]]` link target at the first anchor that resolves the key and requests a header.
+
+The unused-keys report includes every registered anchor name.
 
   $ mkdir known
   $ cat > known/known.adoc <<'EOF'

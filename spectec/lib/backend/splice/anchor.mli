@@ -12,8 +12,8 @@ type frame = {
       (** The driver emits [separator] between the rendered texts of an anchor's
           keys. *)
   header : bool;
-      (** If [true], the driver emits [[[key]]] before the prefix on the first
-          anchor that resolves a given key. *)
+      (** If [true], the driver writes a [[[key]]] link target before the
+          prefix, once per key across the run. *)
 }
 
 val prefix_source : string
