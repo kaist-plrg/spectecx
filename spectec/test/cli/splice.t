@@ -45,6 +45,19 @@ The title and body prose for `lookup` share one link target.
   $ grep -c '^\[\[lookup\]\]$' function-out/function.adoc
   1
 
+Body prose alone supplies link targets for `lookup` and `Check_expr`.
+
+  $ mkdir prose
+  $ cat > prose/prose.adoc <<'EOF'
+  > ${func-prose: lookup}
+  > ${rel-prose: Check_expr}
+  > EOF
+  $ spectec splice -i prose -o prose-out ../../specs/impty/base/spec.spectec --color never
+  $ grep -c '^\[\[lookup\]\]$' prose-out/prose.adoc
+  1
+  $ grep -c '^\[\[Check_expr\]\]$' prose-out/prose.adoc
+  1
+
 The driver places each known anchor's text inside its frame.
 
 The driver writes each `[[key]]` link target at the first anchor that resolves the key and requests a header.

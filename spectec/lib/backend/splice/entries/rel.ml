@@ -51,7 +51,7 @@ let prose : Pl.spec Anchor.entry =
         prefix = Anchor.prefix_prose;
         suffix = Anchor.suffix_prose;
         separator = "\n\n";
-        header = false;
+        header = true;
       };
     extract = prose_extract;
   }
