@@ -29,6 +29,7 @@ module State = struct
     Hashtbl.create 256
 
   let instrs_failed : (Location.t * string, int) Hashtbl.t = Hashtbl.create 256
+  let if_instrs : (Location.t * string, unit) Hashtbl.t = Hashtbl.create 256
 
   let instr_to_test : (Location.t * string, string list) Hashtbl.t =
     Hashtbl.create 256
@@ -44,6 +45,7 @@ module State = struct
     Hashtbl.clear instrs_attempted;
     Hashtbl.clear instrs_succeeded;
     Hashtbl.clear instrs_failed;
+    Hashtbl.clear if_instrs;
     Hashtbl.clear instr_to_test;
     current_test_case_id := None;
     total_instrs := 0;
@@ -89,6 +91,7 @@ module M : Instrumentation_api.Handler.S = struct
         State.total_instrs := !State.total_instrs + 1
     | IterI (inner, _) -> count_instr inner
     | IfI _ ->
+        Hashtbl.replace State.if_instrs (instr_key instr) ();
         State.total_instrs := !State.total_instrs + 1;
         State.total_fallible_instrs := !State.total_fallible_instrs + 1;
         State.total_if_instrs := !State.total_if_instrs + 1
@@ -150,8 +153,7 @@ module M : Instrumentation_api.Handler.S = struct
 
   (* --- Output: Summary mode (stats + uncovered only) --- *)
 
-  let is_if_instr_key ((_, content) : Location.t * string) : bool =
-    String.length content >= 3 && String.sub content 0 3 = "if "
+  let is_if_instr_key key = Hashtbl.mem State.if_instrs key
 
   let print_stats () =
     let succeeded = Hashtbl.length State.instrs_succeeded in
