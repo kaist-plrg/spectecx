@@ -280,10 +280,10 @@ module M : Instrumentation_api.Handler.S = struct
     in
     if is_fallible instr then
       let succ_fail = fmt_succ_fail instr in
-      Format.fprintf !fmt "%4d: %s %s-- %s\n" uid succ_fail indent content
+      Format.fprintf !fmt "%4d: %s %s%s\n" uid succ_fail indent content
     else
       let succ = get_instr_succeeded (instr_key instr) in
-      Format.fprintf !fmt "%4d: %s     %s-- %s\n" uid (format_count succ) indent
+      Format.fprintf !fmt "%4d: %s     %s%s\n" uid (format_count succ) indent
         content
 
   let print_instrs indent result_str instrs =
