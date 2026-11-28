@@ -62,7 +62,7 @@ and string_of_instr instr =
 
 and string_of_instrs instrs =
   String.concat ""
-    (List.map (fun instr -> "\n      -- " ^ string_of_instr instr) instrs)
+    (List.map (fun instr -> "\n      " ^ string_of_instr instr) instrs)
 
 (* Definitions *)
 

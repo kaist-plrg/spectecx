@@ -22,11 +22,11 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   
      ;; flip.spectec:2:1-2:24:
      clause 0(bool) = false
-        -- if (bool = true)
+        if (bool = true)
   
      ;; flip.spectec:3:1-3:24:
      clause 1(bool) = true
-        -- if (bool = false)
+        if (bool = false)
 
   $ cat > lookup.spectec <<'EOF'
   > syntax pair<K, V> = K -> V
