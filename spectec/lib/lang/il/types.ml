@@ -261,9 +261,9 @@ and relcall = { relid : id; notexp : notexp }
 
 and prem = (prem', El.prem) annotated  (* lowered from this EL premise *)
 and prem' =
-  | RelPr of relcall               (* id `:` notexp *)
+  | RelPr of relcall               (* `rel` id `:` notexp *)
   | RelAssertPr of { call : relcall; expect : bool }
-                                   (* `if` id `:` notexp `holds` when expect, else `does not hold` *)
+                                   (* `relassert` id `:` notexp when expect, else `relassert` id `:/` notexp *)
   | IfPr of exp                    (* `if` exp *)
   | ElsePr                         (* `otherwise` *)
   | IterPr of prem * iter          (* prem iter *)

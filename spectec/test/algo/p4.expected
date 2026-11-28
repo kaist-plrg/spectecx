@@ -5897,14 +5897,14 @@ relation Type_alpha: typeIR ~~ typeIR
    rule typedefTypeIR/left: typeIR ~~ typeIR_b
       -- if typeIR <: typedefTypeIR
       -- let typedef _typeId typeIR_a = typeIR as typedefTypeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:50:1-53:38:
    rule typedefTypeIR/right: typeIR_a ~~ typeIR
       -- if typeIR <: typedefTypeIR
       -- let typedef _typeId typeIR_b = typeIR as typedefTypeIR
       -- if ~typeIR_a <: typedefTypeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:56:1-58:38:
    rule newTypeIR: typeIR ~~ typeIR'
@@ -5913,7 +5913,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: newTypeIR
       -- let type typeId' typeIR_b = typeIR' as newTypeIR
       -- if (typeId = typeId')
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:62:1-64:38:
    rule listTypeIR: typeIR ~~ typeIR'
@@ -5921,7 +5921,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let list < typeIR_a > = typeIR as listTypeIR
       -- if typeIR' <: listTypeIR
       -- let list < typeIR_b > = typeIR' as listTypeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:66:1-68:41:
    rule tupleTypeIR: typeIR ~~ typeIR'
@@ -5929,7 +5929,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let tuple < typeIR_a*{typeIR_a <- typeIR_a*} > = typeIR as tupleTypeIR
       -- if typeIR' <: tupleTypeIR
       -- let tuple < typeIR_b*{typeIR_b <- typeIR_b*} > = typeIR' as tupleTypeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:70:1-72:38:
    rule arrayTypeIR: typeIR ~~ typeIR'
@@ -5938,7 +5938,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: arrayTypeIR
       -- let array typeIR_b [ n_size' ] = typeIR' as arrayTypeIR
       -- if (n_size = n_size')
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:74:1-76:38:
    rule headerStackTypeIR: typeIR ~~ typeIR'
@@ -5947,7 +5947,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: headerStackTypeIR
       -- let header_stack typeIR_b [ n_size' ] = typeIR' as headerStackTypeIR
       -- if (n_size = n_size')
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:78:1-81:57:
    rule structTypeIR: typeIR ~~ typeIR'
@@ -5956,7 +5956,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: structTypeIR
       -- let struct typeId' < typeArgumentIR_b*{typeArgumentIR_b <- typeArgumentIR_b*} > { _fieldTypeIR'*{_fieldTypeIR' <- _fieldTypeIR'*} } = typeIR' as structTypeIR
       -- if (typeId = typeId')
-      -- (if Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b holds)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
+      -- (relassert Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:83:1-86:57:
    rule headerTypeIR: typeIR ~~ typeIR'
@@ -5965,7 +5965,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: headerTypeIR
       -- let header typeId' < typeArgumentIR_b*{typeArgumentIR_b <- typeArgumentIR_b*} > { _fieldTypeIR'*{_fieldTypeIR' <- _fieldTypeIR'*} } = typeIR' as headerTypeIR
       -- if (typeId = typeId')
-      -- (if Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b holds)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
+      -- (relassert Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:88:1-91:57:
    rule headerUnionTypeIR: typeIR ~~ typeIR'
@@ -5974,7 +5974,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: headerUnionTypeIR
       -- let header_union typeId' < typeArgumentIR_b*{typeArgumentIR_b <- typeArgumentIR_b*} > { _fieldTypeIR'*{_fieldTypeIR' <- _fieldTypeIR'*} } = typeIR' as headerUnionTypeIR
       -- if (typeId = typeId')
-      -- (if Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b holds)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
+      -- (relassert Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:94:1-95:73:
    rule enumTypeIR/non-serializable: typeIR ~~ typeIR'
@@ -5994,7 +5994,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- (if (nameIR_field = nameIR_field'))*{nameIR_field <- nameIR_field*, nameIR_field' <- nameIR_field'*}
       -- if (typeId = typeId')
       -- (if (value_field = value_field'))*{value_field <- value_field*, value_field' <- value_field'*}
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:105:1-108:57:
    rule externObjectTypeIR: typeIR ~~ typeIR'
@@ -6003,7 +6003,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- if typeIR' <: externObjectTypeIR
       -- let extern typeId' < typeArgumentIR_b*{typeArgumentIR_b <- typeArgumentIR_b*} > _externMethodTypeDefEnv' = typeIR' as externObjectTypeIR
       -- if (typeId = typeId')
-      -- (if Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b holds)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
+      -- (relassert Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*{typeArgumentIR_a <- typeArgumentIR_a*, typeArgumentIR_b <- typeArgumentIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:110:1-113:60:
    rule parserObjectTypeIR: typeIR ~~ typeIR'
@@ -6011,7 +6011,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let parser _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > ( parameterIR_a*{parameterIR_a <- parameterIR_a*} ) = typeIR as parserObjectTypeIR
       -- if typeIR' <: parserObjectTypeIR
       -- let parser _typeId' < _typeArgumentIR'*{_typeArgumentIR' <- _typeArgumentIR'*} > ( parameterIR_b*{parameterIR_b <- parameterIR_b*} ) = typeIR' as parserObjectTypeIR
-      -- (if ParameterType_alpha: parameterIR_a ~~ parameterIR_b holds)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
+      -- (relassert ParameterType_alpha: parameterIR_a ~~ parameterIR_b)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:115:1-118:60:
    rule controlObjectTypeIR: typeIR ~~ typeIR'
@@ -6019,7 +6019,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let control _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > ( parameterIR_a*{parameterIR_a <- parameterIR_a*} ) = typeIR as controlObjectTypeIR
       -- if typeIR' <: controlObjectTypeIR
       -- let control _typeId' < _typeArgumentIR'*{_typeArgumentIR' <- _typeArgumentIR'*} > ( parameterIR_b*{parameterIR_b <- parameterIR_b*} ) = typeIR' as controlObjectTypeIR
-      -- (if ParameterType_alpha: parameterIR_a ~~ parameterIR_b holds)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
+      -- (relassert ParameterType_alpha: parameterIR_a ~~ parameterIR_b)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:120:1-123:41:
    rule packageObjectTypeIR: typeIR ~~ typeIR'
@@ -6027,7 +6027,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let package _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { typeIR_a*{typeIR_a <- typeIR_a*} } = typeIR as packageObjectTypeIR
       -- if typeIR' <: packageObjectTypeIR
       -- let package _typeId' < _typeArgumentIR'*{_typeArgumentIR' <- _typeArgumentIR'*} > { typeIR_b*{typeIR_b <- typeIR_b*} } = typeIR' as packageObjectTypeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:125:1-126:41:
    rule tableObjectTypeIR: typeIR ~~ typeIR'
@@ -6065,7 +6065,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let sequenceTypeIR' = typeIR' as sequenceTypeIR
       -- if sequenceTypeIR' matches `SEQ <%>`
       -- let seq < typeIR_b*{typeIR_b <- typeIR_b*} > = sequenceTypeIR'
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:141:1-143:41:
    rule sequenceTypeIR/default: typeIR ~~ typeIR'
@@ -6077,7 +6077,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let sequenceTypeIR' = typeIR' as sequenceTypeIR
       -- if sequenceTypeIR' matches `SEQ <% , ...>`
       -- let seq < typeIR_b*{typeIR_b <- typeIR_b*} , ... > = sequenceTypeIR'
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*{typeIR_a <- typeIR_a*, typeIR_b <- typeIR_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:147:1-150:53:
    rule recordTypeIR/non-default: typeIR ~~ typeIR'
@@ -6091,7 +6091,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let record { annotationList' typeIR_field_b nameIR_field' ;*{annotationList' <- annotationList'*, nameIR_field' <- nameIR_field'*, typeIR_field_b <- typeIR_field_b*} } = recordTypeIR'
       -- (if (annotationList = annotationList'))*{annotationList <- annotationList*, annotationList' <- annotationList'*}
       -- (if (nameIR_field = nameIR_field'))*{nameIR_field <- nameIR_field*, nameIR_field' <- nameIR_field'*}
-      -- (if Type_alpha: typeIR_field_a ~~ typeIR_field_b holds)*{typeIR_field_a <- typeIR_field_a*, typeIR_field_b <- typeIR_field_b*}
+      -- (relassert Type_alpha: typeIR_field_a ~~ typeIR_field_b)*{typeIR_field_a <- typeIR_field_a*, typeIR_field_b <- typeIR_field_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:152:1-155:53:
    rule recordTypeIR/default: typeIR ~~ typeIR'
@@ -6105,7 +6105,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let record { annotationList' typeIR_field_b nameIR_field' ;*{annotationList' <- annotationList'*, nameIR_field' <- nameIR_field'*, typeIR_field_b <- typeIR_field_b*} , ... } = recordTypeIR'
       -- (if (annotationList = annotationList'))*{annotationList <- annotationList*, annotationList' <- annotationList'*}
       -- (if (nameIR_field = nameIR_field'))*{nameIR_field <- nameIR_field*, nameIR_field' <- nameIR_field'*}
-      -- (if Type_alpha: typeIR_field_a ~~ typeIR_field_b holds)*{typeIR_field_a <- typeIR_field_a*, typeIR_field_b <- typeIR_field_b*}
+      -- (relassert Type_alpha: typeIR_field_a ~~ typeIR_field_b)*{typeIR_field_a <- typeIR_field_a*, typeIR_field_b <- typeIR_field_b*}
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:158:1-160:38:
    rule setTypeIR: typeIR ~~ typeIR'
@@ -6113,7 +6113,7 @@ relation Type_alpha: typeIR ~~ typeIR
       -- let set < typeIR_a > = typeIR as setTypeIR
       -- if typeIR' <: setTypeIR
       -- let set < typeIR_b > = typeIR' as setTypeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:162:1-163:45:
    rule tableMetadataTypeIR: typeIR ~~ typeIR'
@@ -6129,7 +6129,7 @@ relation ParameterType_alpha: parameterIR ~~ parameterIR
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:169:1-171:38:
    rule : _annotationList direction typeIR_a _id _parameterInitializerOptIR ~~ _annotationList' direction' typeIR_b _id' _parameterInitializerOptIR'
       -- if (direction = direction')
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:17:1-21:56:
 relation ExternMethodType_alpha: externMethodTypeIR ~~ externMethodTypeIR
@@ -6141,8 +6141,8 @@ relation ExternMethodType_alpha: externMethodTypeIR ~~ externMethodTypeIR
       -- if externMethodTypeIR' matches `EXTERN_METHOD % (%) : %`
       -- let extern_method nameIR' ( parameterIR_b*{parameterIR_b <- parameterIR_b*} ) : typeIR_b = externMethodTypeIR'
       -- if (nameIR = nameIR')
-      -- (if ParameterType_alpha: parameterIR_a ~~ parameterIR_b holds)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- (relassert ParameterType_alpha: parameterIR_a ~~ parameterIR_b)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:184:1-188:38:
    rule abstract: externMethodTypeIR ~~ externMethodTypeIR'
@@ -6151,8 +6151,8 @@ relation ExternMethodType_alpha: externMethodTypeIR ~~ externMethodTypeIR
       -- if externMethodTypeIR' matches `EXTERN_METHOD ABSTRACT % (%) : %`
       -- let extern_method abstract nameIR' ( parameterIR_b*{parameterIR_b <- parameterIR_b*} ) : typeIR_b = externMethodTypeIR'
       -- if (nameIR = nameIR')
-      -- (if ParameterType_alpha: parameterIR_a ~~ parameterIR_b holds)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- (relassert ParameterType_alpha: parameterIR_a ~~ parameterIR_b)*{parameterIR_a <- parameterIR_a*, parameterIR_b <- parameterIR_b*}
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:23:1-27:56:
 relation ExternMethodTypeDef_alpha: externMethodTypeDefIR ~~ externMethodTypeDefIR
@@ -6180,7 +6180,7 @@ relation ExternMethodTypeDef_alpha: externMethodTypeDefIR ~~ externMethodTypeDef
       -- let callableTypeIR''' = $subst_callableTypeIR(theta_b, externMethodTypeIR_b as callableTypeIR)
       -- if callableTypeIR''' <: externMethodTypeIR
       -- let externMethodTypeIR_b_subst = callableTypeIR''' as externMethodTypeIR
-      -- if ExternMethodType_alpha: externMethodTypeIR_a_subst ~~ externMethodTypeIR_b_subst holds
+      -- relassert ExternMethodType_alpha: externMethodTypeIR_a_subst ~~ externMethodTypeIR_b_subst
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.7-compile-time-known.spectec:5:14-5:30:
 syntax ctk = 
@@ -14746,42 +14746,42 @@ relation Type_wf: bound |- typeIR
       -- if typeIR' <: typedefTypeIR
       -- let typedef _typeId typeIR = typeIR' as typedefTypeIR
       -- if $nestable_typedef(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:113:1-116:26:
    rule newTypeIR: B |- typeIR'
       -- if typeIR' <: newTypeIR
       -- let type _typeId typeIR = typeIR' as newTypeIR
       -- if $nestable_new(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:142:1-145:26:
    rule listTypeIR: B |- typeIR'
       -- if typeIR' <: listTypeIR
       -- let list < typeIR > = typeIR' as listTypeIR
       -- if $nestable_list(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:185:1-188:29:
    rule tupleTypeIR: B |- typeIR'
       -- if typeIR' <: tupleTypeIR
       -- let tuple < typeIR*{typeIR <- typeIR*} > = typeIR' as tupleTypeIR
       -- (if $nestable_tuple(typeIR))*{typeIR <- typeIR*}
-      -- (if Type_wf: B |- typeIR holds)*{typeIR <- typeIR*}
+      -- (relassert Type_wf: B |- typeIR)*{typeIR <- typeIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:208:1-211:26:
    rule arrayTypeIR: B |- typeIR'
       -- if typeIR' <: arrayTypeIR
       -- let array typeIR [ _nat ] = typeIR' as arrayTypeIR
       -- if $nestable_array(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:224:1-227:26:
    rule headerStackTypeIR: B |- typeIR'
       -- if typeIR' <: headerStackTypeIR
       -- let header_stack typeIR [ _nat ] = typeIR' as headerStackTypeIR
       -- if $nestable_headerStack(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:235:1-239:35:
    rule structTypeIR: B |- typeIR
@@ -14789,7 +14789,7 @@ relation Type_wf: bound |- typeIR
       -- let struct _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { _annotationList typeIR_field nameIR_field ;*{_annotationList <- _annotationList*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} } = typeIR as structTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
       -- (if $nestable_struct(typeIR_field))*{typeIR_field <- typeIR_field*}
-      -- (if Type_wf: B |- typeIR_field holds)*{typeIR_field <- typeIR_field*}
+      -- (relassert Type_wf: B |- typeIR_field)*{typeIR_field <- typeIR_field*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:288:1-292:35:
    rule headerTypeIR: B |- typeIR
@@ -14797,7 +14797,7 @@ relation Type_wf: bound |- typeIR
       -- let header _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { _annotationList typeIR_field nameIR_field ;*{_annotationList <- _annotationList*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} } = typeIR as headerTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
       -- (if $nestable_header(typeIR_field))*{typeIR_field <- typeIR_field*}
-      -- (if Type_wf: B |- typeIR_field holds)*{typeIR_field <- typeIR_field*}
+      -- (relassert Type_wf: B |- typeIR_field)*{typeIR_field <- typeIR_field*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:304:1-308:35:
    rule headerUnionTypeIR: B |- typeIR
@@ -14805,7 +14805,7 @@ relation Type_wf: bound |- typeIR
       -- let header_union _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { _annotationList typeIR_field nameIR_field ;*{_annotationList <- _annotationList*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} } = typeIR as headerUnionTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
       -- (if $nestable_headerUnion(typeIR_field))*{typeIR_field <- typeIR_field*}
-      -- (if Type_wf: B |- typeIR_field holds)*{typeIR_field <- typeIR_field*}
+      -- (relassert Type_wf: B |- typeIR_field)*{typeIR_field <- typeIR_field*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:334:1-336:42:
    rule enumTypeIR/non-serializable: B |- typeIR
@@ -14819,37 +14819,37 @@ relation Type_wf: bound |- typeIR
       -- let enum _typeId < typeIR > { nameIR_field = _value ;*{_value <- _value*, nameIR_field <- nameIR_field*} } = typeIR' as serializableEnumTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
       -- if $nestable_enum_serializable(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:347:1-349:55:
    rule externObjectTypeIR: B |- typeIR
       -- if typeIR <: externObjectTypeIR
       -- let extern _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { _callableId : externMethodTypeDefIR*{_callableId <- _callableId*, externMethodTypeDefIR <- externMethodTypeDefIR*} } = typeIR as externObjectTypeIR
-      -- (if CallableTypeDef_wf: B |- externMethodTypeDefIR as callableTypeDefIR holds)*{externMethodTypeDefIR <- externMethodTypeDefIR*}
+      -- (relassert CallableTypeDef_wf: B |- externMethodTypeDefIR as callableTypeDefIR)*{externMethodTypeDefIR <- externMethodTypeDefIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:351:1-353:43:
    rule parserObjectTypeIR: B |- typeIR
       -- if typeIR <: parserObjectTypeIR
       -- let parser _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > ( parameterIR*{parameterIR <- parameterIR*} ) = typeIR as parserObjectTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:355:1-357:43:
    rule controlObjectTypeIR: B |- typeIR
       -- if typeIR <: controlObjectTypeIR
       -- let control _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > ( parameterIR*{parameterIR <- parameterIR*} ) = typeIR as controlObjectTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:359:1-361:29:
    rule packageObjectTypeIR: B |- typeIR'
       -- if typeIR' <: packageObjectTypeIR
       -- let package _typeId < _typeArgumentIR*{_typeArgumentIR <- _typeArgumentIR*} > { typeIR*{typeIR <- typeIR*} } = typeIR' as packageObjectTypeIR
-      -- (if Type_wf: B |- typeIR holds)*{typeIR <- typeIR*}
+      -- (relassert Type_wf: B |- typeIR)*{typeIR <- typeIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:363:1-365:45:
    rule tableObjectTypeIR: B |- typeIR
       -- if typeIR <: tableObjectTypeIR
       -- let table _typeId { tableMetadataStructTypeIR } = typeIR as tableObjectTypeIR
-      -- if Type_wf: B |- tableMetadataStructTypeIR as typeIR holds
+      -- relassert Type_wf: B |- tableMetadataStructTypeIR as typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:369:1-370:15:
    rule defaultTypeIR: B |- typeIR
@@ -14869,7 +14869,7 @@ relation Type_wf: bound |- typeIR
       -- let sequenceTypeIR = typeIR' as sequenceTypeIR
       -- if sequenceTypeIR matches `SEQ <%>`
       -- let seq < typeIR*{typeIR <- typeIR*} > = sequenceTypeIR
-      -- (if Type_wf: B |- typeIR holds)*{typeIR <- typeIR*}
+      -- (relassert Type_wf: B |- typeIR)*{typeIR <- typeIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:380:1-382:29:
    rule sequenceTypeIR/default: B |- typeIR'
@@ -14877,7 +14877,7 @@ relation Type_wf: bound |- typeIR
       -- let sequenceTypeIR = typeIR' as sequenceTypeIR
       -- if sequenceTypeIR matches `SEQ <% , ...>`
       -- let seq < typeIR*{typeIR <- typeIR*} , ... > = sequenceTypeIR
-      -- (if Type_wf: B |- typeIR holds)*{typeIR <- typeIR*}
+      -- (relassert Type_wf: B |- typeIR)*{typeIR <- typeIR*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:386:1-389:35:
    rule recordTypeIR/non-default: B |- typeIR
@@ -14886,7 +14886,7 @@ relation Type_wf: bound |- typeIR
       -- if recordTypeIR matches `RECORD {%}`
       -- let record { _annotationList typeIR_field nameIR_field ;*{_annotationList <- _annotationList*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} } = recordTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
-      -- (if Type_wf: B |- typeIR_field holds)*{typeIR_field <- typeIR_field*}
+      -- (relassert Type_wf: B |- typeIR_field)*{typeIR_field <- typeIR_field*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:391:1-394:35:
    rule recordTypeIR/default: B |- typeIR
@@ -14895,14 +14895,14 @@ relation Type_wf: bound |- typeIR
       -- if recordTypeIR matches `RECORD {% , ...}`
       -- let record { _annotationList typeIR_field nameIR_field ;*{_annotationList <- _annotationList*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} , ... } = recordTypeIR
       -- if $distinct_<nameIR>(nameIR_field*{nameIR_field <- nameIR_field*})
-      -- (if Type_wf: B |- typeIR_field holds)*{typeIR_field <- typeIR_field*}
+      -- (relassert Type_wf: B |- typeIR_field)*{typeIR_field <- typeIR_field*}
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:443:1-446:26:
    rule setTypeIR: B |- typeIR'
       -- if typeIR' <: setTypeIR
       -- let set < typeIR > = typeIR' as setTypeIR
       -- if $nestable_set(typeIR)
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:449:1-451:36:
    rule tableMetadataTypeIR/enum: B |- typeIR
@@ -14914,7 +14914,7 @@ relation Type_wf: bound |- typeIR
    rule tableMetadataTypeIR/struct: B |- typeIR
       -- if typeIR <: tableMetadataStructTypeIR
       -- let table_struct _typeId { hit _boolTypeIR ; miss _boolTypeIR' ; action_run tableMetadataEnumTypeIR ; } = typeIR as tableMetadataStructTypeIR
-      -- if Type_wf: B |- tableMetadataEnumTypeIR as typeIR holds
+      -- relassert Type_wf: B |- tableMetadataEnumTypeIR as typeIR
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:11:1-15:92:
 relation TypeDef_wf: bound |- typeDefIR
@@ -14926,7 +14926,7 @@ relation TypeDef_wf: bound |- typeDefIR
       -- if $distinct_<typeId>(typeParameterIR*{typeParameterIR <- typeParameterIR*})
       -- let typeIR_base = $typeIR_of_typeDefIR(typeDefIR)
       -- let B_inner = $union_set<typeId>(B, { typeParameterIR*{typeParameterIR <- typeParameterIR*} })
-      -- if Type_wf: B_inner |- typeIR_base holds
+      -- relassert Type_wf: B_inner |- typeIR_base
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:17:1-21:86:
 relation ParameterType_wf: bound |- parameterIR
@@ -14934,7 +14934,7 @@ relation ParameterType_wf: bound |- parameterIR
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:481:1-489:30:
    rule non-default: B |- _annotationList direction typeIR _id parameterInitializerIR?{parameterInitializerIR <- parameterInitializerIR?}
       -- if parameterInitializerIR?{parameterInitializerIR <- parameterInitializerIR?} matches ()
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let typeIR_unroll = $unroll_typeIR(typeIR)
       -- if ~typeIR_unroll <: synthesizedTypeIR
       -- if ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = ))
@@ -14943,7 +14943,7 @@ relation ParameterType_wf: bound |- parameterIR
    rule default: B |- annotationList direction typeIR _id parameterInitializerOptIR
       -- if parameterInitializerOptIR matches (_)
       -- let ?(parameterInitializerIR) = parameterInitializerOptIR
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let typeIR_unroll = $unroll_typeIR(typeIR)
       -- if ~typeIR_unroll <: synthesizedTypeIR
       -- if ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = ))
@@ -14955,7 +14955,7 @@ relation ReturnType_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:508:1-514:44:
    rule : B |- typeIR_ret
-      -- if Type_wf: B |- typeIR_ret holds
+      -- relassert Type_wf: B |- typeIR_ret
       -- let typeIR_unroll = $unroll_typeIR(typeIR_ret)
       -- if ((~(typeIR_unroll = int as typeIR) /\ ~typeIR_unroll <: synthesizedTypeIR) /\ ~typeIR_unroll <: objectTypeIR)
 
@@ -14966,7 +14966,7 @@ relation CallableType_wf: bound |- callableTypeIR
    rule actionTypeIR: B |- callableTypeIR
       -- if callableTypeIR <: actionTypeIR
       -- let _annotationList action _nameIR ( parameterIR*{parameterIR <- parameterIR*} ) = callableTypeIR as actionTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
       -- (let _annotationList' direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList' <- _annotationList'*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, direction <- direction*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- if $directionless_trailing(direction*{direction <- direction*})
@@ -14976,20 +14976,20 @@ relation CallableType_wf: bound |- callableTypeIR
    rule definedFunctionTypeIR: B |- callableTypeIR
       -- if callableTypeIR <: definedFunctionTypeIR
       -- let function _nameIR ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret = callableTypeIR as definedFunctionTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_definedFunction(typeIR))*{typeIR <- typeIR*}
-      -- if ReturnType_wf: B |- typeIR_ret holds
+      -- relassert ReturnType_wf: B |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:589:1-594:36:
    rule externFunctionTypeIR: B |- callableTypeIR
       -- if callableTypeIR <: externFunctionTypeIR
       -- let extern_function _nameIR ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret = callableTypeIR as externFunctionTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_externFunction(typeIR))*{typeIR <- typeIR*}
-      -- if ReturnType_wf: B |- typeIR_ret holds
+      -- relassert ReturnType_wf: B |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:598:1-599:27:
    rule builtinMethodTypeIR: B |- callableTypeIR
@@ -15002,10 +15002,10 @@ relation CallableType_wf: bound |- callableTypeIR
       -- let externMethodTypeIR = callableTypeIR as externMethodTypeIR
       -- if externMethodTypeIR matches `EXTERN_METHOD % (%) : %`
       -- let extern_method _nameIR ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret = externMethodTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_externMethod(typeIR))*{typeIR <- typeIR*}
-      -- if ReturnType_wf: B |- typeIR_ret holds
+      -- relassert ReturnType_wf: B |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:621:1-627:36:
    rule externMethodTypeIR/abstract: B |- callableTypeIR
@@ -15013,17 +15013,17 @@ relation CallableType_wf: bound |- callableTypeIR
       -- let externMethodTypeIR = callableTypeIR as externMethodTypeIR
       -- if externMethodTypeIR matches `EXTERN_METHOD ABSTRACT % (%) : %`
       -- let extern_method abstract _nameIR ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret = externMethodTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_externMethod(typeIR))*{typeIR <- typeIR*}
-      -- if ReturnType_wf: B |- typeIR_ret holds
+      -- relassert ReturnType_wf: B |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:642:1-647:45:
    rule parserApplyMethodTypeIR: B |- callableTypeIR
       -- if callableTypeIR <: parserApplyMethodTypeIR
       -- let parser_apply ( parameterIR*{parameterIR <- parameterIR*} ) = callableTypeIR as parserApplyMethodTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_parserApplyMethod(typeIR))*{typeIR <- typeIR*}
@@ -15032,7 +15032,7 @@ relation CallableType_wf: bound |- callableTypeIR
    rule controlApplyMethodTypeIR: B |- callableTypeIR
       -- if callableTypeIR <: controlApplyMethodTypeIR
       -- let control_apply ( parameterIR*{parameterIR <- parameterIR*} ) = callableTypeIR as controlApplyMethodTypeIR
-      -- (if ParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
       -- (let _annotationList _direction typeIR _id _parameterInitializerOptIR = parameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, parameterIR <- parameterIR*, typeIR <- typeIR*}
       -- (if $nestable_controlApplyMethod(typeIR))*{typeIR <- typeIR*}
@@ -15052,7 +15052,7 @@ relation CallableTypeDef_wf: bound |- callableTypeDefIR
       -- if $distinct_<typeId>(typeParameterIR*{typeParameterIR <- typeParameterIR*})
       -- let callableTypeIR_base = $callableTypeIR_of_callableTypeDefIR(callableTypeDefIR)
       -- let B_inner = $union_set<typeId>(B, { typeParameterIR*{typeParameterIR <- typeParameterIR*} })
-      -- if CallableType_wf: B_inner |- callableTypeIR_base holds
+      -- relassert CallableType_wf: B_inner |- callableTypeIR_base
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:41:1-45:98:
 relation ConstructorParameterType_wf: bound |- parameterIR
@@ -15061,15 +15061,15 @@ relation ConstructorParameterType_wf: bound |- parameterIR
    rule : B |- constructorParameterIR
       -- let _annotationList direction _typeIR _id _parameterInitializerOptIR = constructorParameterIR
       -- if direction matches `_EMPTY`
-      -- if ParameterType_wf: B |- constructorParameterIR holds
+      -- relassert ParameterType_wf: B |- constructorParameterIR
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:47:1-51:93:
 relation ConstructorType_wf: bound |- constructorTypeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:712:1-718:46:
    rule externObjectTypeIR: B |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object
-      -- (if ConstructorParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
-      -- if Type_wf: B |- typeIR_object holds
+      -- (relassert ConstructorParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
+      -- relassert Type_wf: B |- typeIR_object
       -- let typeIR' = $unroll_typeIR(typeIR_object)
       -- if typeIR' <: externObjectTypeIR
       -- let externObjectTypeIR = typeIR' as externObjectTypeIR
@@ -15078,9 +15078,9 @@ relation ConstructorType_wf: bound |- constructorTypeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:731:1-738:46:
    rule parserObjectTypeIR: B |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object
-      -- (if ConstructorParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ConstructorParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
-      -- if Type_wf: B |- typeIR_object holds
+      -- relassert Type_wf: B |- typeIR_object
       -- let typeIR' = $unroll_typeIR(typeIR_object)
       -- if typeIR' <: parserObjectTypeIR
       -- let parserObjectTypeIR = typeIR' as parserObjectTypeIR
@@ -15089,9 +15089,9 @@ relation ConstructorType_wf: bound |- constructorTypeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:750:1-757:47:
    rule controlObjectTypeIR: B |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object
-      -- (if ConstructorParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
+      -- (relassert ConstructorParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
       -- (if ~$is_optional_parameterIR(parameterIR))*{parameterIR <- parameterIR*}
-      -- if Type_wf: B |- typeIR_object holds
+      -- relassert Type_wf: B |- typeIR_object
       -- let typeIR' = $unroll_typeIR(typeIR_object)
       -- if typeIR' <: controlObjectTypeIR
       -- let controlObjectTypeIR = typeIR' as controlObjectTypeIR
@@ -15101,15 +15101,15 @@ relation ConstructorType_wf: bound |- constructorTypeIR
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:759:1-762:58:
    rule tableObjectTypeIR: B |- constructor ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) : typeIR_object
       -- if constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} matches []
-      -- if Type_wf: B |- typeIR_object holds
+      -- relassert Type_wf: B |- typeIR_object
       -- let typeIR = $unroll_typeIR(typeIR_object)
       -- if typeIR <: tableObjectTypeIR
       -- let tableObjectTypeIR = typeIR as tableObjectTypeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:772:1-778:47:
    rule packageObjectTypeIR: B |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object
-      -- (if ConstructorParameterType_wf: B |- parameterIR holds)*{parameterIR <- parameterIR*}
-      -- if Type_wf: B |- typeIR_object holds
+      -- (relassert ConstructorParameterType_wf: B |- parameterIR)*{parameterIR <- parameterIR*}
+      -- relassert Type_wf: B |- typeIR_object
       -- let typeIR' = $unroll_typeIR(typeIR_object)
       -- if typeIR' <: packageObjectTypeIR
       -- let packageObjectTypeIR = typeIR' as packageObjectTypeIR
@@ -15126,7 +15126,7 @@ relation ConstructorTypeDef_wf: bound |- constructorTypeDefIR
       -- let typeParameterIR*{typeParameterIR <- typeParameterIR*} = typeParameterIR_expl*{typeParameterIR_expl <- typeParameterIR_expl*} ++ typeParameterIR_impl*{typeParameterIR_impl <- typeParameterIR_impl*}
       -- if $distinct_<typeId>(typeParameterIR*{typeParameterIR <- typeParameterIR*})
       -- let B_inner = $union_set<typeId>(B, { typeParameterIR*{typeParameterIR <- typeParameterIR*} })
-      -- if ConstructorType_wf: B_inner |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object holds
+      -- relassert ConstructorType_wf: B_inner |- constructor ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_object
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:76:1-78:53:
 def $nestable_typedef(typeIR) : bool =
@@ -16963,7 +16963,7 @@ relation TypeArgument_ok: cursor typingContext |- typeArgument : typeArgumentIR 
       -- if typeArgument <: nonTypeName
       -- let nonTypeName = typeArgument as nonTypeName
       -- let typeId = $name(nonTypeName as name)
-      -- if Type_wf: $bound(p, TC) |- typeId as typeIR holds
+      -- relassert Type_wf: $bound(p, TC) |- typeId as typeIR
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:50:1-54:51:
 relation TypeArguments_ok: cursor typingContext |- typeArgument* : typeArgumentListIR # typeId*
@@ -17000,13 +17000,13 @@ relation Cast_expl: typeIR -> typeIR : castResult
    rule equals: typeIR_a -> typeIR_b : ok [typeIR_b]
       -- let typeIR_a_unroll = $unroll_typeIR(typeIR_a)
       -- let typeIR_b_unroll = $unroll_typeIR(typeIR_b)
-      -- if Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll holds
+      -- relassert Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.05.2-typing-casting.spectec:60:1-65:68:
    rule not-equals: typeIR_a -> typeIR_b : castResult
       -- let typeIR_a_unroll = $unroll_typeIR(typeIR_a)
       -- let typeIR_b_unroll = $unroll_typeIR(typeIR_b)
-      -- if Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll does not hold
+      -- relassert Type_alpha:/ typeIR_a_unroll ~~ typeIR_b_unroll
       -- rel Cast_expl_neq: typeIR_a_unroll -> typeIR_b_unroll : castResult
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:74:1-77:29:
@@ -17470,13 +17470,13 @@ relation Cast_impl: typeIR -> typeIR : castResult
    rule equals: typeIR_a -> typeIR_b : ok []
       -- let typeIR_a_unroll = $unroll_typeIR(typeIR_a)
       -- let typeIR_b_unroll = $unroll_typeIR(typeIR_b)
-      -- if Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll holds
+      -- relassert Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.05.2-typing-casting.spectec:364:1-369:68:
    rule not-equals: typeIR_a -> typeIR_b : castResult
       -- let typeIR_a_unroll = $unroll_typeIR(typeIR_a)
       -- let typeIR_b_unroll = $unroll_typeIR(typeIR_b)
-      -- if Type_alpha: typeIR_a_unroll ~~ typeIR_b_unroll does not hold
+      -- relassert Type_alpha:/ typeIR_a_unroll ~~ typeIR_b_unroll
       -- rel Cast_impl_neq: typeIR_a_unroll -> typeIR_b_unroll : castResult
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:83:1-86:29:
@@ -18175,7 +18175,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let ( type_t ) expression = expression' as castExpression
       -- rel Type_ok: p TC |- type_t as typeOrVoid : typeIR_t # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(p, TC) |- typeIR_t holds
+      -- relassert Type_wf: $bound(p, TC) |- typeIR_t
       -- rel Expr_ok: p TC |- expression : typedExpressionIR
       -- let typeIR = $type_of_typedExpressionIR(typedExpressionIR)
       -- let ctk = $ctk_of_typedExpressionIR(typedExpressionIR)
@@ -19337,7 +19337,7 @@ relation Stmt_ok: cursor typingContext |- statement : typingContext statementIR
       -- let annotationList for ( type name in forCollectionExpression ) statement = forStatement
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel ForCollectionExpr_ok: TC_0 typeIR |- forCollectionExpression : forCollectionExpressionIR
       -- let TC_1 = $enter_t(TC_0)
@@ -19452,7 +19452,7 @@ relation Parameter_ok: cursor typingContext |- parameter : parameterIR # typeId*
       -- if initializerOpt matches `_EMPTY`
       -- rel Type_ok: p TC |- type as typeOrVoid : typeIR # typeId_fresh*{typeId_fresh <- typeId_fresh*}
       -- let B = $union_set<typeId>($bound(p, TC), { typeId_fresh*{typeId_fresh <- typeId_fresh*} })
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let nameIR = $name(name)
       -- let parameterIR = annotationList direction typeIR nameIR ?()
 
@@ -19462,7 +19462,7 @@ relation Parameter_ok: cursor typingContext |- parameter : parameterIR # typeId*
       -- let = expression_init = initializerOpt as initializer
       -- rel Type_ok: p TC |- type as typeOrVoid : typeIR # typeId_fresh*{typeId_fresh <- typeId_fresh*}
       -- let B = $union_set<typeId>($bound(p, TC), { typeId_fresh*{typeId_fresh <- typeId_fresh*} })
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- rel Expr_ok: p TC |- expression_init : typedExpressionIR_init
       -- let typeIR_init = $type_of_typedExpressionIR(typedExpressionIR_init)
       -- if (ctk = $ctk_of_typedExpressionIR(typedExpressionIR_init))
@@ -19479,7 +19479,7 @@ relation Parameter_ok: cursor typingContext |- parameter : parameterIR # typeId*
       -- let = expression_init = initializerOpt as initializer
       -- rel Type_ok: p TC |- type as typeOrVoid : typeIR # typeId_fresh*{typeId_fresh <- typeId_fresh*}
       -- let B = $union_set<typeId>($bound(p, TC), { typeId_fresh*{typeId_fresh <- typeId_fresh*} })
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- rel Expr_ok: p TC |- expression_init : typedExpressionIR_init
       -- let typeIR_init = $type_of_typedExpressionIR(typedExpressionIR_init)
       -- if (lctk = $ctk_of_typedExpressionIR(typedExpressionIR_init))
@@ -19559,7 +19559,7 @@ relation ExternMethod_ok: typingContext typeId |- externMethodPrototype : extern
       -- let TC_2 = TC_1[local.kind = extern_method : typeIR_ret as localKind]
       -- rel ParameterList_ok: local TC_2 |- parameterList : TC_3 parameterIR*{parameterIR <- parameterIR*} # typeId_impl*{typeId_impl <- typeId_impl*}
       -- let externMethodTypeDefIR = extern_method nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if CallableTypeDef_wf: $bound(block, TC_0) |- externMethodTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(block, TC_0) |- externMethodTypeDefIR as callableTypeDefIR
       -- let externMethodPrototypeIR = annotationList typeIR_ret nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) ;
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.12-typing-extern-method.spectec:41:1-69:89:
@@ -19575,7 +19575,7 @@ relation ExternMethod_ok: typingContext typeId |- externMethodPrototype : extern
       -- let TC_2 = TC_1[local.kind = extern_method abstract : typeIR_ret as localKind]
       -- rel ParameterList_ok: local TC_2 |- parameterList : TC_3 parameterIR*{parameterIR <- parameterIR*} # typeId_impl*{typeId_impl <- typeId_impl*}
       -- let externMethodTypeDefIR = extern_method abstract nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if CallableTypeDef_wf: $bound(block, TC_0) |- externMethodTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(block, TC_0) |- externMethodTypeDefIR as callableTypeDefIR
       -- let externMethodPrototypeIR = annotationList abstract typeIR_ret nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) ;
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:237:1-242:21:
@@ -19595,7 +19595,7 @@ relation ExternConstructor_ok: typingContext typeId |- externConstructorPrototyp
       -- if typeParameterIR*{typeParameterIR <- typeParameterIR*} matches []
       -- let typeIR_extern = $typeIR_of_typeDefIR(externObjectTypeDefIR as typeDefIR)
       -- let constructorTypeDefIR = constructor < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) : typeIR_extern
-      -- if ConstructorTypeDef_wf: $bound(block, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(block, TC_0) |- constructorTypeDefIR
       -- let externConstructorPrototypeIR = annotationList nameIR < , typeId_impl*{typeId_impl <- typeId_impl*} > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) ;
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:248:1-252:50:
@@ -19607,7 +19607,7 @@ relation ParserSelect_ok: typingContext nameIR* |- selectExpression : selectExpr
       -- (rel Expr_ok: local TC_0 |- expression_key : typedExpressionIR_key)*{expression_key <- expression_key*, typedExpressionIR_key <- typedExpressionIR_key*}
       -- (let typedExpressionIR_key_reduced = $reduce_serenum(typedExpressionIR_key))*{typedExpressionIR_key <- typedExpressionIR_key*, typedExpressionIR_key_reduced <- typedExpressionIR_key_reduced*}
       -- (let typeIR_key_reduced = $type_of_typedExpressionIR(typedExpressionIR_key_reduced))*{typeIR_key_reduced <- typeIR_key_reduced*, typedExpressionIR_key_reduced <- typedExpressionIR_key_reduced*}
-      -- (if Type_wf: $bound(local, TC_0) |- set < typeIR_key_reduced > as typeIR holds)*{typeIR_key_reduced <- typeIR_key_reduced*}
+      -- (relassert Type_wf: $bound(local, TC_0) |- set < typeIR_key_reduced > as typeIR)*{typeIR_key_reduced <- typeIR_key_reduced*}
       -- let selectCase*{selectCase <- selectCase*} = $flatten_selectCaseList(selectCaseList)
       -- (rel SelectCase_ok: TC_0 nameIR_state*{nameIR_state <- nameIR_state*} typeIR_key_reduced*{typeIR_key_reduced <- typeIR_key_reduced*} |- selectCase : selectCaseIR)*{selectCase <- selectCase*, selectCaseIR <- selectCaseIR*}
       -- let selectExpressionIR = select ( typedExpressionIR_key_reduced*{typedExpressionIR_key_reduced <- typedExpressionIR_key_reduced*} ) { selectCaseIR*{selectCaseIR <- selectCaseIR*} }
@@ -19795,7 +19795,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingCon
       -- let annotationList value_set < valueSetType > ( expression ) name ; = parserLocalDeclaration as valueSetDeclaration
       -- rel Type_ok: block TC_0 |- valueSetType as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(block, TC_0) |- set < typeIR > as typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- set < typeIR > as typeIR
       -- rel Expr_ok: block TC_0 |- expression : typedExpressionIR
       -- if (dyn =/= $ctk_of_typedExpressionIR(typedExpressionIR))
       -- let nameIR = $name(name)
@@ -19818,7 +19818,7 @@ relation TableKey_ok: typingContext tableContext |- tableKey : tableContext tabl
    rule : TC TBLC_0 |- expression : name_matchkind annotationList ; : TBLC_1 tableKeyIR
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- let typeIR = $type_of_typedExpressionIR(typedExpressionIR)
-      -- if Type_wf: $bound(local, TC) |- set < typeIR > as typeIR holds
+      -- relassert Type_wf: $bound(local, TC) |- set < typeIR > as typeIR
       -- let nameIR_default = $strip_all_whitespace($name_expression(expression))
       -- let nameIR_key = $name_annotation_default(annotationList, nameIR_default)
       -- let nameIR_matchkind = $name(name_matchkind)
@@ -20364,7 +20364,7 @@ relation VarDecl_ok: cursor typingContext |- variableDeclaration : typingContext
       -- if initializerOpt matches `_EMPTY`
       -- rel Type_ok: p TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(p, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(p, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- let nameIR = $name(name)
       -- let TC_1 = $add_var_t(p, TC_0, nameIR, inout typeIR dyn ?())
@@ -20376,7 +20376,7 @@ relation VarDecl_ok: cursor typingContext |- variableDeclaration : typingContext
       -- let = expression_init = initializerOpt as initializer
       -- rel Type_ok: p TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(p, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(p, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: p TC_0 |- expression_init : typedExpressionIR_init
       -- let typedExpressionIR?{typedExpressionIR <- typedExpressionIR?} = $cast_unary(typedExpressionIR_init, typeIR)
@@ -20393,7 +20393,7 @@ relation ConstDecl_ok: cursor typingContext |- constantDeclaration : typingConte
    rule : p TC_0 |- annotationList const type name = expression_value ; : TC_1 constantDeclarationIR
       -- rel Type_ok: p TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(p, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(p, TC_0) |- typeIR
       -- rel Expr_ok: p TC_0 |- expression_value : typedExpressionIR_value
       -- if (lctk = $ctk_of_typedExpressionIR(typedExpressionIR_value))
       -- let typedExpressionIR?{typedExpressionIR <- typedExpressionIR?} = $cast_unary(typedExpressionIR_value, typeIR)
@@ -20455,7 +20455,7 @@ relation FuncDecl_ok: cursor typingContext |- functionDeclaration : typingContex
       -- let callableId = $callableId(name, parameterList)
       -- let nameIR = $name(name)
       -- let definedFunctionTypeDefIR = function nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if CallableTypeDef_wf: $bound(p, TC_0) |- definedFunctionTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(p, TC_0) |- definedFunctionTypeDefIR as callableTypeDefIR
       -- let TC_6 = $add_callableDef_overload_t(p, TC_0, callableId, definedFunctionTypeDefIR as callableTypeDefIR)
       -- let functionDeclarationIR = annotationList typeIR_ret nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) blockStatementIR
 
@@ -20473,7 +20473,7 @@ relation ActionDecl_ok: cursor typingContext |- actionDeclaration : typingContex
       -- let callableId = $callableId(name, parameterList)
       -- let nameIR = $name(name)
       -- let actionTypeDefIR = annotationList action nameIR ( parameterIR*{parameterIR <- parameterIR*} )
-      -- if CallableTypeDef_wf: $bound(p, TC_0) |- actionTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(p, TC_0) |- actionTypeDefIR as callableTypeDefIR
       -- let TC_4 = $add_callableDef_non_overload_t(p, TC_0, callableId, actionTypeDefIR as callableTypeDefIR)
       -- let actionDeclarationIR = annotationList action nameIR ( parameterIR*{parameterIR <- parameterIR*} ) blockStatementIR
 
@@ -20539,7 +20539,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let callableId = $callableId(name, parameterList)
       -- let nameIR = $name(name)
       -- let externFunctionTypeDefIR = extern_function nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if CallableTypeDef_wf: $bound(global, TC_0) |- externFunctionTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(global, TC_0) |- externFunctionTypeDefIR as callableTypeDefIR
       -- let TC_4 = $add_callableDef_overload_t(global, TC_0, callableId, externFunctionTypeDefIR as callableTypeDefIR)
       -- let externFunctionDeclarationIR = annotationList extern typeIR_ret nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) ;
 
@@ -20581,13 +20581,13 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let TC_5 = TC_4[local.kind = parser_state as localKind]
       -- rel ParserStateList_ok: TC_5 |- parserStateList : parserStateIR*{parserStateIR <- parserStateIR*}
       -- let callableTypeDefIR = parser_apply ( parameterIR*{parameterIR <- parameterIR*} ) as callableTypeDefIR
-      -- if CallableTypeDef_wf: $bound(block, TC_1) |- callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(block, TC_1) |- callableTypeDefIR
       -- let nameIR = $name(name)
       -- let constructorId = $constructorId(name, constructorParameterListOpt)
       -- let typeDefIR_parser = parser nameIR < [] , [] > ( parameterIR*{parameterIR <- parameterIR*} ) as typeDefIR
       -- let typeIR_parser = $typeIR_of_typeDefIR(typeDefIR_parser)
       -- let constructorTypeDefIR = constructor < [] , [] > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) : typeIR_parser
-      -- if ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR
       -- let TC_6 = $add_constructorDef_t(TC_0, constructorId, constructorTypeDefIR)
       -- let parserDeclarationIR = annotationList parser nameIR < [] , [] > ( parameterIR*{parameterIR <- parameterIR*} ) ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) { parserLocalDeclarationIR*{parserLocalDeclarationIR <- parserLocalDeclarationIR*} parserStateIR*{parserStateIR <- parserStateIR*} }
 
@@ -20606,13 +20606,13 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let TC_6 = TC_5[control = cont][loop = out]
       -- rel Block_ok: TC_6 |- controlBody : _typingContext controlBodyIR
       -- let callableTypeDefIR = control_apply ( parameterIR*{parameterIR <- parameterIR*} ) as callableTypeDefIR
-      -- if CallableTypeDef_wf: $bound(block, TC_1) |- callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(block, TC_1) |- callableTypeDefIR
       -- let nameIR = $name(name)
       -- let constructorId = $constructorId(name, constructorParameterListOpt)
       -- let typeDefIR_control = control nameIR < [] , [] > ( parameterIR*{parameterIR <- parameterIR*} ) as typeDefIR
       -- let typeIR_control = $typeIR_of_typeDefIR(typeDefIR_control)
       -- let constructorTypeDefIR = constructor < [] , [] > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) : typeIR_control
-      -- if ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR
       -- let TC_7 = $add_constructorDef_t(TC_0, constructorId, constructorTypeDefIR)
       -- let controlDeclarationIR = annotationList control nameIR < [] , [] > ( parameterIR*{parameterIR <- parameterIR*} ) ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) { controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} apply controlBodyIR }
 
@@ -20626,7 +20626,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let name_field*{name_field <- name_field*} = $flatten_nameList(nameList_field)
       -- (let nameIR_field = $name(name_field))*{nameIR_field <- nameIR_field*, name_field <- name_field*}
       -- let enumTypeDefIR = enum nameIR { nameIR_field*{nameIR_field <- nameIR_field*} } as enumTypeIR
-      -- if TypeDef_wf: $bound(global, TC_0) |- enumTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- enumTypeDefIR as typeDefIR
       -- let TC_1 = $add_typeDef_t(global, TC_0, nameIR, enumTypeDefIR as typeDefIR)
       -- (let id_field = nameIR ++ "." ++ nameIR_field)*{id_field <- id_field*, nameIR_field <- nameIR_field*}
       -- (let value_field = nameIR . nameIR_field as value)*{nameIR_field <- nameIR_field*, value_field <- value_field*}
@@ -20643,7 +20643,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let B = $bound(global, TC_0)
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let nameIR = $name(name)
       -- rel Enum_serializable_fieldList_ok: TC_0 nameIR typeIR |- namedExpressionList_field : TC_1 namedValueIR_field*{namedValueIR_field <- namedValueIR_field*}
       -- (let nameIR_field = value_field = namedValueIR_field)*{nameIR_field <- nameIR_field*, namedValueIR_field <- namedValueIR_field*, value_field <- value_field*}
@@ -20651,7 +20651,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let enumTypeDefIR = enum nameIR < typeIR > { nameIR_field = value_field ;*{nameIR_field <- nameIR_field*, value_field <- value_field*} } as enumTypeIR
       -- (let varTypeIR = enumTypeDefIR as typeIR lctk ?(value_field))*{value_field <- value_field*, varTypeIR <- varTypeIR*}
       -- let TC_2 = $add_vars_t(global, TC_0, id_field*{id_field <- id_field*}, varTypeIR*{varTypeIR <- varTypeIR*})
-      -- if TypeDef_wf: B |- enumTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: B |- enumTypeDefIR as typeDefIR
       -- let TC_3 = $add_typeDef_t(global, TC_2, nameIR, enumTypeDefIR as typeDefIR)
       -- let enumTypeDeclarationIR = annotationList enum typeIR nameIR { namedValueIR_field*{namedValueIR_field <- namedValueIR_field*} }
 
@@ -20666,7 +20666,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let nameIR = $name(name)
       -- (let nameIR_field = $name(name_field))*{nameIR_field <- nameIR_field*, name_field <- name_field*}
       -- let structTypeDefIR = struct nameIR < typeId*{typeId <- typeId*} > { annotationList_field typeIR_field nameIR_field ;*{annotationList_field <- annotationList_field*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} }
-      -- if TypeDef_wf: $bound(global, TC_0) |- structTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- structTypeDefIR as typeDefIR
       -- let TC_2 = $add_typeDef_t(global, TC_0, nameIR, structTypeDefIR as typeDefIR)
       -- let structTypeDeclarationIR = annotationList struct nameIR < typeId*{typeId <- typeId*} > { annotationList_field typeIR_field nameIR_field ;*{annotationList_field <- annotationList_field*, nameIR_field <- nameIR_field*, typeIR_field <- typeIR_field*} }
 
@@ -20681,7 +20681,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let nameIR = $name(name)
       -- (let nameIR_f = $name(name_f))*{nameIR_f <- nameIR_f*, name_f <- name_f*}
       -- let headerTypeDefIR = header nameIR < typeId*{typeId <- typeId*} > { annotationList_f typeIR_f nameIR_f ;*{annotationList_f <- annotationList_f*, nameIR_f <- nameIR_f*, typeIR_f <- typeIR_f*} }
-      -- if TypeDef_wf: $bound(global, TC_0) |- headerTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- headerTypeDefIR as typeDefIR
       -- let TC_2 = $add_typeDef_t(global, TC_0, nameIR, headerTypeDefIR as typeDefIR)
       -- let headerTypeDeclarationIR = annotationList header nameIR < typeId*{typeId <- typeId*} > { annotationList_f typeIR_f nameIR_f ;*{annotationList_f <- annotationList_f*, nameIR_f <- nameIR_f*, typeIR_f <- typeIR_f*} }
 
@@ -20696,7 +20696,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let nameIR = $name(name)
       -- (let nameIR_f = $name(name_f))*{nameIR_f <- nameIR_f*, name_f <- name_f*}
       -- let headerUnionTypeDefIR = header_union nameIR < typeId*{typeId <- typeId*} > { annotationList_f typeIR_f nameIR_f ;*{annotationList_f <- annotationList_f*, nameIR_f <- nameIR_f*, typeIR_f <- typeIR_f*} }
-      -- if TypeDef_wf: $bound(global, TC_0) |- headerUnionTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- headerUnionTypeDefIR as typeDefIR
       -- let TC_2 = $add_typeDef_t(global, TC_0, nameIR, headerUnionTypeDefIR as typeDefIR)
       -- let headerUnionTypeDeclarationIR = annotationList header_union nameIR < typeId*{typeId <- typeId*} > { annotationList_f typeIR_f nameIR_f ;*{annotationList_f <- annotationList_f*, nameIR_f <- nameIR_f*, typeIR_f <- typeIR_f*} }
 
@@ -20711,10 +20711,10 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let B = $bound(global, TC_0)
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let nameIR = $name(name)
       -- let typeDefIR_typedef = typedef nameIR typeIR as typeDefIR
-      -- if TypeDef_wf: B |- typeDefIR_typedef holds
+      -- relassert TypeDef_wf: B |- typeDefIR_typedef
       -- let TC_1 = $add_typeDef_t(global, TC_0, nameIR, typeDefIR_typedef)
       -- let typedefDeclarationIR = annotationList typedef typeIR as typedefIR nameIR ;
 
@@ -20739,7 +20739,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let typeIR = $typeIR_of_typeDefIR(typeDefIR)
       -- let nameIR = $name(name)
       -- let typedefTypeIR = typedef nameIR typeIR
-      -- if TypeDef_wf: $bound(global, TC_0) |- typedefTypeIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typedefTypeIR as typeDefIR
       -- let TC_2 = $add_typeDef_t(global, TC_1, nameIR, typedefTypeIR as typeDefIR)
       -- let typedefDeclarationIR = annotationList typedef derivedTypeDeclarationIR as typedefIR nameIR ;
 
@@ -20765,7 +20765,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let nameIR = $name(name)
       -- let typeIR = $specialize_typeDefIR(typeDefIR, [])
       -- let typedefTypeIR = typedef nameIR typeIR
-      -- if TypeDef_wf: $bound(global, TC_0) |- typedefTypeIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typedefTypeIR as typeDefIR
       -- let TC_2 = $add_typeDef_t(global, TC_1, nameIR, typedefTypeIR as typeDefIR)
       -- let typedefDeclarationIR = annotationList typedef derivedTypeDeclarationIR as typedefIR nameIR ;
 
@@ -20778,10 +20778,10 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let B = $bound(global, TC_0)
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: B |- typeIR holds
+      -- relassert Type_wf: B |- typeIR
       -- let nameIR = $name(name)
       -- let newTypeIR = type nameIR typeIR
-      -- if TypeDef_wf: B |- newTypeIR as typeDefIR holds
+      -- relassert TypeDef_wf: B |- newTypeIR as typeDefIR
       -- let TC_1 = $add_typeDef_t(global, TC_0, nameIR, newTypeIR as typeDefIR)
       -- let typedefDeclarationIR = annotationList type typeIR nameIR ;
 
@@ -20794,7 +20794,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- rel ParameterList_ok: block TC_2 |- parameterList : TC_3 parameterIR*{parameterIR <- parameterIR*} # typeId_impl*{typeId_impl <- typeId_impl*}
       -- let nameIR = $name(name)
       -- let parserObjectTypeDefIR = parser nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} )
-      -- if TypeDef_wf: $bound(global, TC_0) |- parserObjectTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- parserObjectTypeDefIR as typeDefIR
       -- let TC_4 = $add_typeDef_t(global, TC_0, nameIR, parserObjectTypeDefIR as typeDefIR)
       -- let parserTypeDeclarationIR = annotationList parser nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) ;
 
@@ -20807,7 +20807,7 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- rel ParameterList_ok: block TC_2 |- parameterList : TC_3 parameterIR*{parameterIR <- parameterIR*} # typeId_impl*{typeId_impl <- typeId_impl*}
       -- let nameIR = $name(name)
       -- let controlObjectTypeDefIR = control nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} )
-      -- if TypeDef_wf: $bound(global, TC_0) |- controlObjectTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- controlObjectTypeDefIR as typeDefIR
       -- let TC_4 = $add_typeDef_t(global, TC_0, nameIR, controlObjectTypeDefIR as typeDefIR)
       -- let controlTypeDeclarationIR = annotationList control nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) ;
 
@@ -20822,12 +20822,12 @@ relation Decl_ok: typingContext |- declaration : typingContext declarationIR
       -- let nameIR = $name(name)
       -- (let _annotationList _direction typeIR_package_inner _id _parameterInitializerOptIR = constructorParameterIR)*{_annotationList <- _annotationList*, _direction <- _direction*, _id <- _id*, _parameterInitializerOptIR <- _parameterInitializerOptIR*, constructorParameterIR <- constructorParameterIR*, typeIR_package_inner <- typeIR_package_inner*}
       -- let packageObjectTypeDefIR = package nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > { typeIR_package_inner*{typeIR_package_inner <- typeIR_package_inner*} }
-      -- if TypeDef_wf: B |- packageObjectTypeDefIR as typeDefIR holds
+      -- relassert TypeDef_wf: B |- packageObjectTypeDefIR as typeDefIR
       -- let TC_4 = $add_typeDef_t(global, TC_0, nameIR, packageObjectTypeDefIR as typeDefIR)
       -- let constructorId = $constructorId(name, ( parameterList ))
       -- let typeIR_package = $typeIR_of_typeDefIR(packageObjectTypeDefIR as typeDefIR)
       -- let constructorTypeDefIR = constructor < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) : typeIR_package
-      -- if ConstructorTypeDef_wf: B |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: B |- constructorTypeDefIR
       -- let TC_5 = $add_constructorDef_non_overload_t(TC_4, constructorId, constructorTypeDefIR)
       -- let packageTypeDeclarationIR = annotationList package nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( constructorParameterIR*{constructorParameterIR <- constructorParameterIR*} ) ;
 
@@ -20873,7 +20873,7 @@ relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterIR @ 
    rule out-inout: p TC actctxt |- _annotationList direction typeIR_param _id _parameterInitializerOptIR @ typedExpressionIR_arg : typedExpressionIR_arg
       -- if ((direction = out) \/ (direction = inout))
       -- let typeIR_arg = $type_of_typedExpressionIR(typedExpressionIR_arg)
-      -- if Type_alpha: typeIR_param ~~ typeIR_arg holds
+      -- relassert Type_alpha: typeIR_param ~~ typeIR_arg
       -- let typedLvalueIR?{typedLvalueIR <- typedLvalueIR?} = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR_arg)
       -- if typedLvalueIR?{typedLvalueIR <- typedLvalueIR?} matches (_)
       -- let ?(typedLvalueIR_arg) = typedLvalueIR?{typedLvalueIR <- typedLvalueIR?}
@@ -21265,7 +21265,7 @@ relation Call_ok: cursor typingContext |- callableTypeIR < typeArgumentListIR # 
       -- let typeIR_ret_inferred = $subst_typeIR(inference, typeIR_ret)
       -- let functionTypeIR_inferred = function nameIR ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_ret_inferred as functionTypeIR
       -- let B = $bound(p, TC)
-      -- if CallableType_wf: B |- functionTypeIR_inferred as callableTypeIR holds
+      -- relassert CallableType_wf: B |- functionTypeIR_inferred as callableTypeIR
       -- if $callable_definedFunction(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} @ argumentIR*{argumentIR <- argumentIR*} : argumentIR_cast*{argumentIR_cast <- argumentIR_cast*}
 
@@ -21281,7 +21281,7 @@ relation Call_ok: cursor typingContext |- callableTypeIR < typeArgumentListIR # 
       -- let typeIR_ret_inferred = $subst_typeIR(inference, typeIR_ret)
       -- let externFunctionTypeIR_inferred = extern_function nameIR ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_ret_inferred
       -- let B = $bound(p, TC)
-      -- if CallableType_wf: B |- externFunctionTypeIR_inferred as callableTypeIR holds
+      -- relassert CallableType_wf: B |- externFunctionTypeIR_inferred as callableTypeIR
       -- if $callable_externFunction(p, TC, nameIR)
       -- rel Call_convention_ok: p TC noaction |- parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} @ argumentIR*{argumentIR <- argumentIR*} : argumentIR_cast*{argumentIR_cast <- argumentIR_cast*}
 
@@ -21308,7 +21308,7 @@ relation Call_ok: cursor typingContext |- callableTypeIR < typeArgumentListIR # 
       -- let typeIR_ret_inferred = $subst_typeIR(inference, typeIR_ret)
       -- let externMethodTypeIR_inferred = extern_method nameIR ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_ret_inferred
       -- let B = $bound(p, TC)
-      -- if CallableType_wf: B |- externMethodTypeIR_inferred as callableTypeIR holds
+      -- relassert CallableType_wf: B |- externMethodTypeIR_inferred as callableTypeIR
       -- if $callable_externMethod(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} @ argumentIR*{argumentIR <- argumentIR*} : argumentIR_cast*{argumentIR_cast <- argumentIR_cast*}
 
@@ -21326,7 +21326,7 @@ relation Call_ok: cursor typingContext |- callableTypeIR < typeArgumentListIR # 
       -- let typeIR_ret_inferred = $subst_typeIR(inference, typeIR_ret)
       -- let externMethodTypeIR_inferred = extern_method abstract nameIR ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_ret_inferred
       -- let B = $bound(p, TC)
-      -- if CallableType_wf: B |- externMethodTypeIR_inferred as callableTypeIR holds
+      -- relassert CallableType_wf: B |- externMethodTypeIR_inferred as callableTypeIR
       -- if $callable_externMethod(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} @ argumentIR*{argumentIR <- argumentIR*} : argumentIR_cast*{argumentIR_cast <- argumentIR_cast*}
 
@@ -21417,7 +21417,7 @@ relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgum
       -- (let parameterIR_aligned_inferred = $subst_parameterIR(inference, parameterIR_aligned))*{parameterIR_aligned <- parameterIR_aligned*, parameterIR_aligned_inferred <- parameterIR_aligned_inferred*}
       -- let typeIR_object_inferred = $subst_typeIR(inference, typeIR_object)
       -- let constructorTypeIR_inferred = constructor ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_object_inferred
-      -- if ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred holds
+      -- relassert ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred
       -- if $instantiable(p, TC, instctxt, typeIR_object_inferred)
       -- let typeIR_object_unroll = $unroll_typeIR(typeIR_object)
       -- if typeIR_object_unroll <: packageObjectTypeIR
@@ -21433,7 +21433,7 @@ relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgum
       -- (let parameterIR_aligned_inferred = $subst_parameterIR(inference, parameterIR_aligned))*{parameterIR_aligned <- parameterIR_aligned*, parameterIR_aligned_inferred <- parameterIR_aligned_inferred*}
       -- let typeIR_object_inferred = $subst_typeIR(inference, typeIR_object)
       -- let constructorTypeIR_inferred = constructor ( parameterIR_aligned_inferred*{parameterIR_aligned_inferred <- parameterIR_aligned_inferred*} ) : typeIR_object_inferred
-      -- if ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred holds
+      -- relassert ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred
       -- if $instantiable(p, TC, instctxt, typeIR_object_inferred)
       -- let typeIR_object_unroll = $unroll_typeIR(typeIR_object)
       -- if ~typeIR_object_unroll <: packageObjectTypeIR
@@ -22385,7 +22385,7 @@ relation ForInitStmt_ok: typingContext |- forInitStatement : typingContext forIn
       -- if initializerOpt matches `_EMPTY`
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- let nameIR = $name(name)
       -- let TC_1 = $add_var_t(local, TC_0, nameIR, inout typeIR dyn ?())
@@ -22398,7 +22398,7 @@ relation ForInitStmt_ok: typingContext |- forInitStatement : typingContext forIn
       -- let = expression_init = initializerOpt as initializer
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # typeId*{typeId <- typeId*}
       -- if typeId*{typeId <- typeId*} matches []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: local TC_0 |- expression_init : typedExpressionIR_init
       -- let typedExpressionIR?{typedExpressionIR <- typedExpressionIR?} = $cast_unary(typedExpressionIR_init, typeIR)
@@ -22462,7 +22462,7 @@ relation ForCollectionExpr_ok: typingContext typeIR |- forCollectionExpression :
       -- let typeIR = $unroll_typeIR(typeIR_expression)
       -- if typeIR <: arrayTypeIR
       -- let array typeIR_e [ _nat ] = typeIR as arrayTypeIR
-      -- if Type_alpha: typeIR_e ~~ typeIR_var holds
+      -- relassert Type_alpha: typeIR_e ~~ typeIR_var
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:476:1-483:40:
    rule expression/header-stack: TC typeIR_var |- forCollectionExpression : typedExpressionIR as forCollectionExpressionIR
@@ -22473,7 +22473,7 @@ relation ForCollectionExpr_ok: typingContext typeIR |- forCollectionExpression :
       -- let typeIR = $unroll_typeIR(typeIR_expression)
       -- if typeIR <: headerStackTypeIR
       -- let header_stack typeIR_e [ _nat ] = typeIR as headerStackTypeIR
-      -- if Type_alpha: typeIR_e ~~ typeIR_var holds
+      -- relassert Type_alpha: typeIR_e ~~ typeIR_var
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:487:1-499:42:
    rule range: TC typeIR_var |- forCollectionExpression : typedExpressionIR_l_casted .. typedExpressionIR_r_casted
@@ -22790,7 +22790,7 @@ relation ObjectDecl_ok: cursor typingContext typeFrame externMethodTypeDefEnv |-
       -- let callableId = $callableId(name, parameterList)
       -- let nameIR = $name(name)
       -- let externMethodTypeDefIR = extern_method nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if CallableTypeDef_wf: $bound(p, TC_0) |- externMethodTypeDefIR as callableTypeDefIR holds
+      -- relassert CallableTypeDef_wf: $bound(p, TC_0) |- externMethodTypeDefIR as callableTypeDefIR
       -- let externMethodTypeDefEnv_init = $update_map<callableId, externMethodTypeDefIR>(externMethodTypeDefEnv, callableId, externMethodTypeDefIR)
       -- let functionDeclarationIR = annotationList typeIR_ret nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) blockStatementIR
 
@@ -22835,7 +22835,7 @@ def $subst_externMethodTypeDefEnv(externMethodTypeDefEnv, externMethodTypeDefEnv
       -- if externMethodTypeDefIR matches `EXTERN_METHOD ABSTRACT % <% , %> (%) : %`
       -- let extern_method abstract nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret = externMethodTypeDefIR
       -- let externMethodTypeDefIR_concrete = extern_method nameIR < typeId_expl*{typeId_expl <- typeId_expl*} , typeId_impl*{typeId_impl <- typeId_impl*} > ( parameterIR*{parameterIR <- parameterIR*} ) : typeIR_ret
-      -- if ExternMethodTypeDef_alpha: externMethodTypeDefIR_concrete ~~ externMethodTypeDefIR_init_h holds
+      -- relassert ExternMethodTypeDef_alpha: externMethodTypeDefIR_concrete ~~ externMethodTypeDefIR_init_h
       -- let externMethodTypeDefEnv_extern_subst = $update_map<callableId, externMethodTypeDefIR>(externMethodTypeDefEnv_extern, callableId, externMethodTypeDefIR_concrete)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:289:1-295:40:
@@ -22936,7 +22936,7 @@ relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpres
       -- let typeIR' = $unroll_typeIR(typeIR)
       -- if typeIR' <: setTypeIR
       -- let set < typeIR_base > = typeIR' as setTypeIR
-      -- if Type_alpha: typeIR_base ~~ typeIR_key holds
+      -- relassert Type_alpha: typeIR_base ~~ typeIR_key
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.1-typing-parser-statement.spectec:27:1-39:72:
    rule expression/set-subtype: TC typeIR_key |- simpleKeysetExpression : typedExpressionIR_cast as simpleKeysetExpressionIR
@@ -22947,7 +22947,7 @@ relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpres
       -- let typeIR' = $unroll_typeIR(typeIR)
       -- if typeIR' <: setTypeIR
       -- let set < typeIR_base > = typeIR' as setTypeIR
-      -- if Type_alpha: typeIR_base ~~ typeIR_key does not hold
+      -- relassert Type_alpha:/ typeIR_base ~~ typeIR_key
       -- rel Cast_impl: typeIR_base -> typeIR_key : castResult
       -- if castResult matches `OK %`
       -- let ok _typeIR*{_typeIR <- _typeIR*} = castResult

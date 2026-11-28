@@ -3750,178 +3750,178 @@ relation Type_alpha: typeIR ~~ typeIR
    rule spectype-nominal: polyTypeDefIR_a < typeIR_a*{} > as typeIR ~~ polyTypeDefIR_b < typeIR_b*{} > as typeIR
       -- if (typeIR_a_spec = $specialize_typeDef(polyTypeDefIR_a as typeDefIR, typeIR_a*{}))
       -- if (typeIR_b_spec = $specialize_typeDef(polyTypeDefIR_b as typeDefIR, typeIR_b*{}))
-      -- if Type_alpha: typeIR_a_spec ~~ typeIR_b_spec holds
+      -- relassert Type_alpha: typeIR_a_spec ~~ typeIR_b_spec
       -- if ($is_nominal_typeIR(typeIR_a_spec) /\ $is_nominal_typeIR(typeIR_b_spec))
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:45:1-52:46:
    rule spectype-structural: polyTypeDefIR_a < typeIR_a*{} > as typeIR ~~ polyTypeDefIR_b < typeIR_b*{} > as typeIR
       -- if (typeIR_a_spec = $specialize_typeDef(polyTypeDefIR_a as typeDefIR, typeIR_a*{}))
       -- if (typeIR_b_spec = $specialize_typeDef(polyTypeDefIR_b as typeDefIR, typeIR_b*{}))
-      -- if Type_alpha: typeIR_a_spec ~~ typeIR_b_spec holds
+      -- relassert Type_alpha: typeIR_a_spec ~~ typeIR_b_spec
       -- if (~$is_nominal_typeIR(typeIR_a_spec) /\ ~$is_nominal_typeIR(typeIR_b_spec))
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:56:1-58:38:
    rule typedeftype-left: typedef _tid typeIR_a as typeIR ~~ typeIR_b
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:60:1-62:38:
    rule typedeftype-right: typeIR_a ~~ typedef _tid typeIR_b as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:64:1-66:38:
    rule newtype: type tid typeIR_a as typeIR ~~ type tid typeIR_b as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:70:1-72:38:
    rule listtype: list < typeIR_a > as typeIR ~~ list < typeIR_b > as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:74:1-76:41:
    rule tupletype: tuple < typeIR_a*{} > as typeIR ~~ tuple < typeIR_b*{} > as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:78:1-80:38:
    rule stacktype: typeIR_a [ n_s ] as typeIR ~~ typeIR_b [ n_s ] as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:82:1-85:45:
    rule structtype: struct tid { typeIR_f_a id_f ;*{} } as typeIR ~~ struct tid { typeIR_f_b id_f ;*{} } as typeIR
-      -- (if Type_alpha: typeIR_f_a ~~ typeIR_f_b holds)*
+      -- (relassert Type_alpha: typeIR_f_a ~~ typeIR_f_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:87:1-90:45:
    rule headertype: header tid { typeIR_f_a id_f ;*{} } as typeIR ~~ header tid { typeIR_f_b id_f ;*{} } as typeIR
-      -- (if Type_alpha: typeIR_f_a ~~ typeIR_f_b holds)*
+      -- (relassert Type_alpha: typeIR_f_a ~~ typeIR_f_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:92:1-95:45:
    rule headeruniontype: header_union tid { typeIR_f_a id_f ;*{} } as typeIR ~~ header_union tid { typeIR_f_b id_f ;*{} } as typeIR
-      -- (if Type_alpha: typeIR_f_a ~~ typeIR_f_b holds)*
+      -- (relassert Type_alpha: typeIR_f_a ~~ typeIR_f_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:97:1-98:51:
    rule enumtype: enum tid { id_f*{} } as typeIR ~~ enum tid { id_f*{} } as typeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:100:1-103:38:
    rule serenumtype: enum tid # typeIR_a { id_f = value_f ;*{} } as typeIR ~~ enum tid # typeIR_b { id_f = value_f ;*{} } as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:107:1-119:73:
    rule externtype: extern tid { rid_a : routineTypeDefIR_a*{} } as typeIR ~~ extern tid { rid_b : routineTypeDefIR_b*{} } as typeIR
       -- if $eq_set<rid>({ rid_a*{} }, { rid_b*{} })
       -- (if (?(routineTypeDefIR_a') = $find_map<rid, routineTypeDefIR>({ rid_a : routineTypeDefIR_a*{} }, rid_a)))*
       -- (if (?(routineTypeDefIR_b') = $find_map<rid, routineTypeDefIR>({ rid_b : routineTypeDefIR_b*{} }, rid_a)))*
-      -- (if RoutineTypeDef_alpha: routineTypeDefIR_a' ~~ routineTypeDefIR_b' holds)*
+      -- (relassert RoutineTypeDef_alpha: routineTypeDefIR_a' ~~ routineTypeDefIR_b')*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:121:1-123:68:
    rule parsertype: parser ( parameterTypeIR_a*{} ) as typeIR ~~ parser ( parameterTypeIR_b*{} ) as typeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:125:1-127:68:
    rule controltype: control ( parameterTypeIR_a*{} ) as typeIR ~~ control ( parameterTypeIR_b*{} ) as typeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:129:1-131:41:
    rule packagetype: package < typeIR_a*{} > as typeIR ~~ package < typeIR_b*{} > as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:133:1-135:38:
    rule tabletype: table tid # typeIR_a as typeIR ~~ table tid # typeIR_b as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:139:1-140:21:
    rule defaulttype: default as typeIR ~~ default as typeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:142:1-144:41:
    rule sequencetype: seq < typeIR_a*{} > as typeIR ~~ seq < typeIR_b*{} > as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:146:1-148:41:
    rule sequencedefaulttype: seq < typeIR_a*{} , ... > as typeIR ~~ seq < typeIR_b*{} , ... > as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:150:1-152:41:
    rule recordtype: record { typeIR_a id ;*{} } as typeIR ~~ record { typeIR_b id ;*{} } as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:154:1-157:41:
    rule recorddefaulttype: record { typeIR_a id ;*{} , ... } as typeIR ~~ record { typeIR_b id ;*{} , ... } as typeIR
-      -- (if Type_alpha: typeIR_a ~~ typeIR_b holds)*
+      -- (relassert Type_alpha: typeIR_a ~~ typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:159:1-160:35:
    rule invalidtype: header_invalid as typeIR ~~ header_invalid as typeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:162:1-164:38:
    rule settype: set < [typeIR_a] > as typeIR ~~ set < [typeIR_b] > as typeIR
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:166:1-167:63:
    rule tableenumtype: table_enum tid { id_f*{} } as typeIR ~~ table_enum tid { id_f*{} } as typeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:169:1-172:45:
    rule tablestructtype: table_struct tid { typeIR_f_a id_f ;*{} } as typeIR ~~ table_struct tid { typeIR_f_b id_f ;*{} } as typeIR
-      -- (if Type_alpha: typeIR_f_a ~~ typeIR_f_b holds)*
+      -- (relassert Type_alpha: typeIR_f_a ~~ typeIR_f_b)*
 
 ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:9:1-11:20:
 relation ParameterType_alpha: parameterTypeIR ~~ parameterTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:178:1-180:38:
    rule : _direction typeIR_a _id _value?{} ~~ _direction' typeIR_b _id' _value'?{}
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
 ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:13:1-15:20:
 relation RoutineType_alpha: routineTypeIR ~~ routineTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:186:1-190:46:
    rule builtinfunction: builtin_function ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ builtin_function ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:192:1-196:46:
    rule function: function ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ function ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:198:1-200:68:
    rule action: action ( parameterTypeIR_a*{} ) as routineTypeIR ~~ action ( parameterTypeIR_b*{} ) as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:202:1-206:46:
    rule externfunction: extern_function ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ extern_function ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:208:1-212:46:
    rule builtinmethod: builtin_method ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ builtin_method ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:214:1-218:46:
    rule externmethod: extern_method ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ extern_method ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:220:1-224:46:
    rule externmethod-abstract: extern_method abstract ( parameterTypeIR_a*{} ) -> typeIR_ret_a as routineTypeIR ~~ extern_method abstract ( parameterTypeIR_b*{} ) -> typeIR_ret_b as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:226:1-229:68:
    rule parserapply: parser_apply ( parameterTypeIR_a*{} ) as routineTypeIR ~~ parser_apply ( parameterTypeIR_b*{} ) as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:231:1-234:68:
    rule controlapply: control_apply ( parameterTypeIR_a*{} ) as routineTypeIR ~~ control_apply ( parameterTypeIR_b*{} ) as routineTypeIR
-      -- (if ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b holds)*
+      -- (relassert ParameterType_alpha: parameterTypeIR_a ~~ parameterTypeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:236:1-239:46:
    rule tableapply: table_apply -> typeIR_ret_a as routineTypeIR ~~ table_apply -> typeIR_ret_b as routineTypeIR
-      -- if Type_alpha: typeIR_ret_a ~~ typeIR_ret_b holds
+      -- relassert Type_alpha: typeIR_ret_a ~~ typeIR_ret_b
 
 ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:17:1-19:20:
 relation RoutineTypeDef_alpha: routineTypeDefIR ~~ routineTypeDefIR
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:245:1-247:59:
    rule mono: routineTypeIR_a as routineTypeDefIR ~~ routineTypeIR_b as routineTypeDefIR
-      -- if RoutineType_alpha: routineTypeIR_a ~~ routineTypeIR_b holds
+      -- relassert RoutineType_alpha: routineTypeIR_a ~~ routineTypeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/2.2.5-type-alpha.spectec:249:1-268:71:
    rule poly: routineTypeIR_a < tid_a*{} , tid_hidden_a*{} > as routineTypeDefIR ~~ routineTypeIR_b < tid_b*{} , tid_hidden_b*{} > as routineTypeDefIR
@@ -3934,7 +3934,7 @@ relation RoutineTypeDef_alpha: routineTypeDefIR ~~ routineTypeDefIR
       -- if (tid_b'*{} = tid_b*{} ++ tid_hidden_b*{})
       -- if (theta_b = { tid_b' : tid tid_fresh as typeIR*{} })
       -- if (routineTypeIR_b_subst = $subst_routineType(theta_b, routineTypeIR_b))
-      -- if RoutineType_alpha: routineTypeIR_a_subst ~~ routineTypeIR_b_subst holds
+      -- relassert RoutineType_alpha: routineTypeIR_a_subst ~~ routineTypeIR_b_subst
 
 ;; ../../../../../spectec/specs/p4-old/2.3-compile-time-known.spectec:5:14-5:30:
 syntax ctk = 
@@ -6586,50 +6586,50 @@ relation Type_wf: bound |- typeIR
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:91:1-94:30:
    rule spectype: bound |- polyTypeDefIR < typeIR_arg*{} > as typeIR
       -- if (typeIR = $specialize_typeDef(polyTypeDefIR as typeDefIR, typeIR_arg*{}))
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:112:1-115:30:
    rule typedeftype: bound |- typedef _tid typeIR as typeIR
       -- if $nestable_typedef(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:129:1-132:30:
    rule newtype: bound |- type _tid typeIR as typeIR
       -- if $nestable_new(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:151:1-154:30:
    rule listttype: bound |- list < typeIR > as typeIR
       -- if $nestable_list(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:177:1-180:33:
    rule tupletype: bound |- tuple < typeIR*{} > as typeIR
       -- (if $nestable_tuple(typeIR))*
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:192:1-195:30:
    rule stacktype: bound |- typeIR [ _nat ] as typeIR
       -- if $nestable_stack(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:218:1-222:33:
    rule structtype: bound |- struct _tid { typeIR id ;*{} } as typeIR
       -- if $distinct_<id>(id*{})
       -- (if $nestable_struct(typeIR))*
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:255:1-259:33:
    rule headertype: bound |- header _tid { typeIR id ;*{} } as typeIR
       -- if $distinct_<id>(id*{})
       -- (if $nestable_header(typeIR))*
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:272:1-276:33:
    rule headeruniontype: bound |- header_union _tid { typeIR id ;*{} } as typeIR
       -- if $distinct_<id>(id*{})
       -- (if $nestable_headerunion(typeIR))*
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:278:1-280:28:
    rule enumtype: bound |- enum _tid { id*{} } as typeIR
@@ -6639,49 +6639,49 @@ relation Type_wf: bound |- typeIR
    rule serenumtype: bound |- enum _tid # typeIR { id = _value ;*{} } as typeIR
       -- if $distinct_<id>(id*{})
       -- if $nestable_serenum(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:314:1-316:53:
    rule externtype: bound |- extern _tid { _rid : routineTypeDefIR*{} } as typeIR
-      -- (if RoutineTypeDef_wf: bound |- routineTypeDefIR holds)*
+      -- (relassert RoutineTypeDef_wf: bound |- routineTypeDefIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:318:1-320:50:
    rule parsertype: bound |- parser ( parameterTypeIR*{} ) as typeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:322:1-324:50:
    rule controltype: bound |- control ( parameterTypeIR*{} ) as typeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:326:1-328:33:
    rule packagetype: bound |- package < typeIR*{} > as typeIR
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:330:1-333:30:
    rule tabletype: bound |- table _tid # typeIR as typeIR
       -- if (table_struct _tid' { _fieldTypeIR*{} } as typeIR = $canon(typeIR))
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:337:1-338:19:
    rule defaulttype: bound |- default as typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:340:1-342:33:
    rule sequencetype: bound |- seq < typeIR*{} > as typeIR
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:344:1-346:33:
    rule sequencedefaulttype: bound |- seq < typeIR*{} , ... > as typeIR
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:348:1-351:33:
    rule recordtype: bound |- record { typeIR id ;*{} } as typeIR
       -- if $distinct_<id>(id*{})
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:353:1-356:33:
    rule recorddefaulttype: bound |- record { typeIR id ;*{} , ... } as typeIR
       -- if $distinct_<id>(id*{})
-      -- (if Type_wf: bound |- typeIR holds)*
+      -- (relassert Type_wf: bound |- typeIR)*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:358:1-359:26:
    rule invalidtype: bound |- header_invalid as typeIR
@@ -6689,7 +6689,7 @@ relation Type_wf: bound |- typeIR
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:414:1-417:30:
    rule settype: bound |- set < [typeIR] > as typeIR
       -- if $nestable_set(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:419:1-421:28:
    rule tableenumtype: bound |- table_enum _tid { id*{} } as typeIR
@@ -6704,36 +6704,36 @@ relation TypeDef_wf: bound |- typeDefIR
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:440:1-443:30:
    rule mono: bound |- typeIR as typeDefIR
       -- if $definable_type_mono(typeIR)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:459:1-465:36:
    rule poly: bound |- typeIR < tid_expl*{} , tid_impl*{} > as typeDefIR
       -- if $definable_type_poly(typeIR)
       -- if $distinct_<tid>(tid_expl*{} ++ tid_impl*{})
       -- if (bound_inner = $union_set<tid>(bound, { tid_expl*{} ++ tid_impl*{} }))
-      -- if Type_wf: bound_inner |- typeIR holds
+      -- relassert Type_wf: bound_inner |- typeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:13:1-15:20:
 relation ParameterType_wf: bound |- parameterTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:49:1-52:49:
    rule default-empty-extern: bound |- typeIR _id ?()
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- if $is_extern_object_typeIR($canon(typeIR))
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:54:1-57:50:
    rule default-none-not-extern: bound |- direction typeIR _id ?()
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- if ~$is_extern_object_typeIR($canon(typeIR))
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:59:1-62:49:
    rule default-some-extern: bound |- typeIR _id ?(value)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- if $is_extern_object_typeIR($canon(typeIR))
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:64:1-68:45:
    rule default-some-not-extern: bound |- direction typeIR _id ?(value)
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- if ~$is_extern_object_typeIR($canon(typeIR))
       -- if ((direction = in) \/ (direction = ))
 
@@ -6744,65 +6744,65 @@ relation ParameterTypes_wf: bound |- parameterTypeIR*
    rule : bound |- parameterTypeIR*{}
       -- (if (_direction _typeIR id _value?{} = parameterTypeIR))*
       -- if $distinct_<id>(id*{})
-      -- (if ParameterType_wf: bound |- parameterTypeIR holds)*
+      -- (relassert ParameterType_wf: bound |- parameterTypeIR)*
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:21:1-23:20:
 relation RoutineType_wf: bound |- routineTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:473:1-476:34:
    rule builtinfunction: bound |- builtin_function ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:491:1-496:34:
    rule functiontype: bound |- function ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_function(direction, typeIR))*
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:524:1-529:45:
    rule actiontype: bound |- action ( parameterTypeIR*{} ) as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- if $directionless_trailing(direction*{})
       -- (if $nestable_action(direction, typeIR))*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:547:1-552:34:
    rule externfunctiontype: bound |- extern_function ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_externfunction(direction, typeIR))*
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:556:1-559:34:
    rule builtinmethod: bound |- builtin_method ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:577:1-582:34:
    rule externmethod: bound |- extern_method ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_externmethod(direction, typeIR))*
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:600:1-605:34:
    rule externabstractmethod: bound |- extern_method abstract ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_externabstractmethod(direction, typeIR))*
-      -- if Type_wf: bound |- typeIR_ret holds
+      -- relassert Type_wf: bound |- typeIR_ret
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:623:1-627:56:
    rule parserapplymethod: bound |- parser_apply ( parameterTypeIR*{} ) as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_parserapplymethod(direction, typeIR))*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:644:1-648:57:
    rule controlapplymethod: bound |- control_apply ( parameterTypeIR*{} ) as routineTypeIR
-      -- if ParameterTypes_wf: bound |- parameterTypeIR*{} holds
+      -- relassert ParameterTypes_wf: bound |- parameterTypeIR*{}
       -- (if (direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_controlapplymethod(direction, typeIR))*
 
@@ -6815,21 +6815,21 @@ relation RoutineTypeDef_wf: bound |- routineTypeDefIR
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:668:1-671:44:
    rule mono: bound |- routineTypeIR as routineTypeDefIR
       -- if $definable_routine_mono(routineTypeIR)
-      -- if RoutineType_wf: bound |- routineTypeIR holds
+      -- relassert RoutineType_wf: bound |- routineTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:682:1-688:50:
    rule poly: bound |- routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR
       -- if $definable_routine_poly(routineTypeIR)
       -- if $distinct_<tid>(tid_expl*{} ++ tid_impl*{})
       -- if (bound_inner = $union_set<tid>(bound, { tid_expl*{} ++ tid_impl*{} }))
-      -- if RoutineType_wf: bound_inner |- routineTypeIR holds
+      -- relassert RoutineType_wf: bound_inner |- routineTypeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:29:1-31:20:
 relation ConstructorParameterType_wf: bound |- parameterTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:694:1-696:30:
    rule : bound |- typeIR _id _value?{}
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:33:1-35:20:
 relation ConstructorParameterTypes_wf: bound |- parameterTypeIR*
@@ -6838,39 +6838,39 @@ relation ConstructorParameterTypes_wf: bound |- parameterTypeIR*
    rule : bound |- parameterTypeIR*{}
       -- (if (_direction _typeIR id _value?{} = parameterTypeIR))*
       -- if $distinct_<id>(id*{})
-      -- (if ConstructorParameterType_wf: bound |- parameterTypeIR holds)*
+      -- (relassert ConstructorParameterType_wf: bound |- parameterTypeIR)*
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:37:1-39:20:
 relation ConstructorType_wf: bound |- constructorTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:720:1-726:46:
    rule externtype: bound |- constructor ( parameterTypeIR*{} ) -> typeIR_object
-      -- if ConstructorParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_object holds
+      -- relassert ConstructorParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_object
       -- if (extern _tid _map<rid, routineTypeDefIR> as typeIR = $canon(typeIR_object))
       -- (if (_direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_constructor_extern(typeIR))*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:739:1-745:46:
    rule parsertype: bound |- constructor ( parameterTypeIR*{} ) -> typeIR_object
-      -- if ConstructorParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_object holds
+      -- relassert ConstructorParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_object
       -- if (parser ( _parameterTypeIR*{} ) as typeIR = $canon(typeIR_object))
       -- (if (_direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_constructor_parser(typeIR))*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:758:1-764:47:
    rule controltype: bound |- constructor ( parameterTypeIR*{} ) -> typeIR_object
-      -- if ConstructorParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_object holds
+      -- relassert ConstructorParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_object
       -- if (control ( _parameterTypeIR*{} ) as typeIR = $canon(typeIR_object))
       -- (if (_direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_constructor_control(typeIR))*
 
    ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:775:1-781:47:
    rule packagetype: bound |- constructor ( parameterTypeIR*{} ) -> typeIR_object
-      -- if ConstructorParameterTypes_wf: bound |- parameterTypeIR*{} holds
-      -- if Type_wf: bound |- typeIR_object holds
+      -- relassert ConstructorParameterTypes_wf: bound |- parameterTypeIR*{}
+      -- relassert Type_wf: bound |- typeIR_object
       -- if (package < _typeIR*{} > as typeIR = $canon(typeIR_object))
       -- (if (_direction typeIR _id _value?{} = parameterTypeIR))*
       -- (if $nestable_constructor_package(typeIR))*
@@ -6884,7 +6884,7 @@ relation ConstructorTypeDef_wf: bound |- constructorTypeDefIR
       -- if $definable_constructor(typeIR_object)
       -- if $distinct_<tid>(tid_expl*{} ++ tid_impl*{})
       -- if (bound_inner = $union_set<tid>(bound, { tid_expl*{} ++ tid_impl*{} }))
-      -- if ConstructorType_wf: bound_inner |- constructorTypeIR holds
+      -- relassert ConstructorType_wf: bound_inner |- constructorTypeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:98:1-98:37:
 def $nestable_typedef(typeIR) : bool =
@@ -8198,19 +8198,19 @@ relation Cast_expl: typeIR -> typeIR
    rule : typeIR_a -> typeIR_b
       -- if (typeIR_a_canon = $canon(typeIR_a))
       -- if (typeIR_b_canon = $canon(typeIR_b))
-      -- if Cast_expl_canon: typeIR_a_canon -> typeIR_b_canon holds
+      -- relassert Cast_expl_canon: typeIR_a_canon -> typeIR_b_canon
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:32:1-32:61:
 relation Cast_expl_canon: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:11:1-13:38:
    rule equals: typeIR_a -> typeIR_b
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:15:1-18:47:
    rule not-equals: typeIR_a -> typeIR_b
-      -- if Type_alpha: typeIR_a ~~ typeIR_b does not hold
-      -- if Cast_expl_canon_neq: typeIR_a -> typeIR_b holds
+      -- relassert Type_alpha:/ typeIR_a ~~ typeIR_b
+      -- relassert Cast_expl_canon_neq: typeIR_a -> typeIR_b
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:33:1-33:65:
 relation Cast_expl_canon_neq: typeIR -> typeIR
@@ -8250,19 +8250,19 @@ relation Cast_expl_canon_neq: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:53:1-55:37:
    rule newtype-left: type _tid typeIR_a as typeIR -> typeIR_b
-      -- if Cast_impl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_impl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:57:1-59:37:
    rule newtype-right: typeIR_a -> type _tid typeIR_b as typeIR
-      -- if Cast_impl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_impl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:61:1-63:37:
    rule serenum-left: enum _tid # typeIR_a { _valueFieldIR*{} } as typeIR -> typeIR_b
-      -- if Cast_impl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_impl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:65:1-67:37:
    rule serenum-right: typeIR_a -> enum _tid # typeIR_b { _valueFieldIR*{} } as typeIR
-      -- if Cast_impl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_impl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:69:1-71:41:
    rule default: default as typeIR -> typeIR_b
@@ -8276,50 +8276,50 @@ relation Cast_expl_canon_neq: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:79:1-81:40:
    rule seq-list: seq < typeIR_a*{} > as typeIR -> list < typeIR_b > as typeIR
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:83:1-85:40:
    rule seq-tuple: seq < typeIR_a*{} > as typeIR -> tuple < typeIR_b*{} > as typeIR
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:87:1-90:40:
    rule seq-stack: seq < typeIR_a*{} > as typeIR -> typeIR_b [ n_size ] as typeIR
       -- if (|typeIR_a*{}| <= n_size)
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:92:1-94:40:
    rule seq-struct: seq < typeIR_a*{} > as typeIR -> struct _tid { typeIR_b _id ;*{} } as typeIR
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:96:1-98:40:
    rule seq-header: seq < typeIR_a*{} > as typeIR -> header _tid { typeIR_b _id ;*{} } as typeIR
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:100:1-106:50:
    rule seqdefault-tuple: seq < typeIR_a*{} , ... > as typeIR -> tuple < typeIR_b*{} > as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_expl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:108:1-112:41:
    rule seqdefault-stack: seq < typeIR_a*{} , ... > as typeIR -> typeIR_b [ n_size ] as typeIR
       -- if (|typeIR_a*{}| < n_size)
-      -- (if Cast_expl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b)*
       -- if $is_defaultable_typeIR(typeIR_b)
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:114:1-120:50:
    rule seqdefault-struct: seq < typeIR_a*{} , ... > as typeIR -> struct _tid { typeIR_b _id ;*{} } as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_expl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:122:1-128:50:
    rule seqdefault-header: seq < typeIR_a*{} , ... > as typeIR -> header _tid { typeIR_b _id ;*{} } as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_expl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_expl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:130:1-137:56:
@@ -8327,21 +8327,21 @@ relation Cast_expl_canon_neq: typeIR -> typeIR
       -- if $eq_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_expl: typeIR_a_aligned -> typeIR_b_aligned holds)*
+      -- (relassert Cast_expl: typeIR_a_aligned -> typeIR_b_aligned)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:139:1-146:56:
    rule record-header: record { typeIR_a id_a ;*{} } as typeIR -> header _tid { typeIR_b id_b ;*{} } as typeIR
       -- if $eq_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_expl: typeIR_a_aligned -> typeIR_b_aligned holds)*
+      -- (relassert Cast_expl: typeIR_a_aligned -> typeIR_b_aligned)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:148:1-161:50:
    rule recorddefault-struct: record { typeIR_a id_a ;*{} , ... } as typeIR -> struct _tid { typeIR_b id_b ;*{} } as typeIR
       -- if $sub_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_non_default_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_expl: typeIR_a_aligned -> typeIR_b_non_default_aligned holds)*
+      -- (relassert Cast_expl: typeIR_a_aligned -> typeIR_b_non_default_aligned)*
       -- if ({ id_default*{} } = $diff_set<id>({ id_b*{} }, { id_a*{} }))
       -- (if (?(typeIR_b_default) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_default)))*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
@@ -8351,19 +8351,19 @@ relation Cast_expl_canon_neq: typeIR -> typeIR
       -- if $sub_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_non_default_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_expl: typeIR_a_aligned -> typeIR_b_non_default_aligned holds)*
+      -- (relassert Cast_expl: typeIR_a_aligned -> typeIR_b_non_default_aligned)*
       -- if ({ id_default*{} } = $diff_set<id>({ id_b*{} }, { id_a*{} }))
       -- (if (?(typeIR_b_default) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_default)))*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:178:1-180:37:
    rule set-set: set < [typeIR_a] > as typeIR -> set < [typeIR_b] > as typeIR
-      -- if Cast_expl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_expl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:182:1-185:37:
    rule non-set-set: typeIR_a -> set < [typeIR_b] > as typeIR
       -- if ~$is_set_typeIR(typeIR_a)
-      -- if Cast_expl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_expl: typeIR_a -> typeIR_b
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:35:1-35:55:
 relation Cast_impl: typeIR -> typeIR
@@ -8372,19 +8372,19 @@ relation Cast_impl: typeIR -> typeIR
    rule : typeIR_a -> typeIR_b
       -- if (typeIR_a_canon = $canon(typeIR_a))
       -- if (typeIR_b_canon = $canon(typeIR_b))
-      -- if Cast_impl_canon: typeIR_a_canon -> typeIR_b_canon holds
+      -- relassert Cast_impl_canon: typeIR_a_canon -> typeIR_b_canon
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:36:1-36:61:
 relation Cast_impl_canon: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:197:1-199:38:
    rule equals: typeIR_a -> typeIR_b
-      -- if Type_alpha: typeIR_a ~~ typeIR_b holds
+      -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:201:1-204:47:
    rule not-equals: typeIR_a -> typeIR_b
-      -- if Type_alpha: typeIR_a ~~ typeIR_b does not hold
-      -- if Cast_impl_canon_neq: typeIR_a -> typeIR_b holds
+      -- relassert Type_alpha:/ typeIR_a ~~ typeIR_b
+      -- relassert Cast_impl_canon_neq: typeIR_a -> typeIR_b
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:37:1-37:65:
 relation Cast_impl_canon_neq: typeIR -> typeIR
@@ -8397,7 +8397,7 @@ relation Cast_impl_canon_neq: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:212:1-214:37:
    rule serenum-left: enum _tid # typeIR_a { _valueFieldIR*{} } as typeIR -> typeIR_b
-      -- if Cast_impl: typeIR_a -> typeIR_b holds
+      -- relassert Cast_impl: typeIR_a -> typeIR_b
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:216:1-218:41:
    rule default: default as typeIR -> typeIR_b
@@ -8411,54 +8411,54 @@ relation Cast_impl_canon_neq: typeIR -> typeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:226:1-228:40:
    rule seq-list: seq < typeIR_a*{} > as typeIR -> list < typeIR_b > as typeIR
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:230:1-232:40:
    rule seq-tuple: seq < typeIR_a*{} > as typeIR -> tuple < typeIR_b*{} > as typeIR
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:234:1-237:40:
    rule seq-stack: seq < typeIR_a*{} > as typeIR -> typeIR_b [ n_size ] as typeIR
       -- if (|typeIR_a*{}| <= n_size)
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:239:1-241:40:
    rule seq-struct: seq < typeIR_a*{} > as typeIR -> struct _tid { typeIR_b _id ;*{} } as typeIR
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:243:1-245:40:
    rule seq-header: seq < typeIR_a*{} > as typeIR -> header _tid { typeIR_b _id ;*{} } as typeIR
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:247:1-249:40:
    rule seq-seq: seq < typeIR_a*{} > as typeIR -> seq < typeIR_b*{} > as typeIR
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:251:1-257:50:
    rule seqdefault-tuple: seq < typeIR_a*{} , ... > as typeIR -> tuple < typeIR_b*{} > as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_impl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:259:1-263:41:
    rule seqdefault-stack: seq < typeIR_a*{} , ... > as typeIR -> typeIR_b [ n_size ] as typeIR
       -- if (|typeIR_a*{}| < n_size)
-      -- (if Cast_impl: typeIR_a -> typeIR_b holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b)*
       -- if $is_defaultable_typeIR(typeIR_b)
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:265:1-271:50:
    rule seqdefault-struct: seq < typeIR_a*{} , ... > as typeIR -> struct _tid { typeIR_b _id ;*{} } as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_impl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:273:1-279:50:
    rule seqdefault-header: seq < typeIR_a*{} , ... > as typeIR -> header _tid { typeIR_b _id ;*{} } as typeIR
       -- if (|typeIR_a*{}| < |typeIR_b*{}|)
       -- if ((typeIR_b_non_default*{}, typeIR_b_default*{}) = $partition_<typeIR>(typeIR_b*{}, |typeIR_a*{}|))
-      -- (if Cast_impl: typeIR_a -> typeIR_b_non_default holds)*
+      -- (relassert Cast_impl: typeIR_a -> typeIR_b_non_default)*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:281:1-288:56:
@@ -8466,21 +8466,21 @@ relation Cast_impl_canon_neq: typeIR -> typeIR
       -- if $eq_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_impl: typeIR_a_aligned -> typeIR_b_aligned holds)*
+      -- (relassert Cast_impl: typeIR_a_aligned -> typeIR_b_aligned)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:290:1-297:56:
    rule record-header: record { typeIR_a id_a ;*{} } as typeIR -> header _tid { typeIR_b id_b ;*{} } as typeIR
       -- if $eq_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_impl: typeIR_a_aligned -> typeIR_b_aligned holds)*
+      -- (relassert Cast_impl: typeIR_a_aligned -> typeIR_b_aligned)*
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:299:1-312:50:
    rule recorddefault-struct: record { typeIR_a id_a ;*{} , ... } as typeIR -> struct _tid { typeIR_b id_b ;*{} } as typeIR
       -- if $sub_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_non_default_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_impl: typeIR_a_aligned -> typeIR_b_non_default_aligned holds)*
+      -- (relassert Cast_impl: typeIR_a_aligned -> typeIR_b_non_default_aligned)*
       -- if ({ id_default*{} } = $diff_set<id>({ id_b*{} }, { id_a*{} }))
       -- (if (?(typeIR_b_default) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_default)))*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
@@ -8490,7 +8490,7 @@ relation Cast_impl_canon_neq: typeIR -> typeIR
       -- if $sub_set<id>({ id_a*{} }, { id_b*{} })
       -- (if (?(typeIR_a_aligned) = $find_map<id, typeIR>({ id_a : typeIR_a*{} }, id_a)))*
       -- (if (?(typeIR_b_non_default_aligned) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_a)))*
-      -- (if Cast_impl: typeIR_a_aligned -> typeIR_b_non_default_aligned holds)*
+      -- (relassert Cast_impl: typeIR_a_aligned -> typeIR_b_non_default_aligned)*
       -- if ({ id_default*{} } = $diff_set<id>({ id_b*{} }, { id_a*{} }))
       -- (if (?(typeIR_b_default) = $find_map<id, typeIR>({ id_b : typeIR_b*{} }, id_default)))*
       -- (if $is_defaultable_typeIR(typeIR_b_default))*
@@ -8710,10 +8710,10 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
    ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:555:1-568:46:
    rule castExpression: p TC |- ( type_t ) expression as expression : ( typeIR_t ) typedExpressionIR as expressionIR # expressionNoteIR
       -- rel Type_ok: p TC |- type_t as typeOrVoid : typeIR_t # []
-      -- if Type_wf: $bound(p, TC) |- typeIR_t holds
+      -- relassert Type_wf: $bound(p, TC) |- typeIR_t
       -- rel Expr_ok: p TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( typeIR ctk ) = typedExpressionIR)
-      -- if Cast_expl: typeIR -> typeIR_t holds
+      -- relassert Cast_expl: typeIR -> typeIR_t
       -- if (expressionNoteIR = ( typeIR_t ctk ))
 
    ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:575:1-577:53:
@@ -9229,7 +9229,7 @@ relation BlockElementStmt_ok: typingContext flow |- blockElementStatement : typi
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:413:1-426:45:
    rule variableDeclaration-empty: TC_0 f |- annotationList type name ; as blockElementStatement : TC_1 f variableDeclarationIR as blockElementStatementIR
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- if (nameIR = $name(name))
       -- if (TC_1 = $add_var(local, TC_0, nameIR, inout typeIR dyn ?()))
@@ -9238,7 +9238,7 @@ relation BlockElementStmt_ok: typingContext flow |- blockElementStatement : typi
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:428:1-447:75:
    rule variableDeclaration-initializer: TC_0 f |- annotationList type name = expression_init as initializerOpt ; as blockElementStatement : TC_1 f variableDeclarationIR as blockElementStatementIR
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: local TC_0 |- expression_init : typedExpressionIR_init
       -- if (?(typedExpressionIR_init_cast) = $coerce_unary(typedExpressionIR_init, typeIR))
@@ -9279,14 +9279,14 @@ relation Parameter_ok: cursor typingContext |- parameter : parameterIR # tid*
    rule empty: p TC |- annotationList direction type name : annotationList direction typeIR nameIR ?() # tid_fresh*{}
       -- rel Type_ok: p TC |- type as typeOrVoid : typeIR # tid_fresh*{}
       -- if (bound = $union_set<tid>($bound(p, TC), { tid_fresh*{} }))
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- if (nameIR = $name(name))
 
    ;; ../../../../../spectec/specs/p4-old/5.09-typing-parameter.spectec:23:1-41:68:
    rule empty: p TC |- annotationList direction type name = expression_init as initializerOpt : annotationList direction typeIR nameIR ?(= value_init) # tid_fresh*{}
       -- rel Type_ok: p TC |- type as typeOrVoid : typeIR # tid_fresh*{}
       -- if (bound = $union_set<tid>($bound(p, TC), { tid_fresh*{} }))
-      -- if Type_wf: bound |- typeIR holds
+      -- relassert Type_wf: bound |- typeIR
       -- rel Expr_ok: p TC |- expression_init : typedExpressionIR_init
       -- if (_expressionIR # ( typeIR_init lctk ) = typedExpressionIR_init)
       -- if (?(typedExpressionIR_init_cast) = $coerce_unary(typedExpressionIR_init, typeIR))
@@ -9352,7 +9352,7 @@ relation ExternMethod_ok: typingContext tid |- methodPrototype : typingContext m
       -- if (rid = $rid(name, parameterList))
       -- if (methodTypeIR = extern_method ( parameterTypeIR*{} ) -> typeIR_ret)
       -- if (routineTypeDefIR = methodTypeIR as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
-      -- if RoutineTypeDef_wf: $bound(block, TC_0) |- routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(block, TC_0) |- routineTypeDefIR
       -- if (TC_4 = $add_routine_overload(block, TC_0, rid, routineTypeDefIR))
       -- if (methodPrototypeIR = annotationList typeIR_ret nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) ;)
 
@@ -9372,7 +9372,7 @@ relation ExternMethod_ok: typingContext tid |- methodPrototype : typingContext m
       -- if (rid = $rid(name, parameterList))
       -- if (methodTypeIR = extern_method abstract ( parameterTypeIR*{} ) -> typeIR_ret)
       -- if (routineTypeDefIR = methodTypeIR as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
-      -- if RoutineTypeDef_wf: $bound(block, TC_0) |- routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(block, TC_0) |- routineTypeDefIR
       -- if (TC_4 = $add_routine_overload(block, TC_0, rid, routineTypeDefIR))
       -- if (methodPrototypeIR = annotationList abstract typeIR_ret nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) ;)
 
@@ -9402,7 +9402,7 @@ relation ExternConstructor_ok: typingContext tid |- methodPrototype : typingCont
       -- if (typeIR_extern_spec = typeIR_extern < tid_expl*{} , [] > < tid tid_expl as typeIR*{} > as typeIR)
       -- if (constructorTypeIR = constructor ( constructorParameterTypeIR*{} ) -> typeIR_extern_spec)
       -- if (constructorTypeDefIR = constructorTypeIR < tid_expl*{} , tid_impl*{} >)
-      -- if ConstructorTypeDef_wf: $bound(block, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(block, TC_0) |- constructorTypeDefIR
       -- if (TC_1 = $add_constructor(TC_0, cid, constructorTypeDefIR))
       -- if (methodPrototypeIR = annotationList nameIR < , tid_impl*{} > ( constructorParameterIR*{} ) ;)
 
@@ -9434,7 +9434,7 @@ relation ParserTransition_ok: typingContext nameIR* |- transitionStatement : tra
       -- if (expression_key*{} = $flatten_expressionList(expressionList_key))
       -- (rel Expr_ok: local TC_0 |- expression_key : typedExpressionIR_key)*
       -- (if (_expressionIR # ( typeIR_key _ctk ) = typedExpressionIR_key))*
-      -- (if Type_wf: $bound(local, TC_0) |- set < [typeIR_key] > as typeIR holds)*
+      -- (relassert Type_wf: $bound(local, TC_0) |- set < [typeIR_key] > as typeIR)*
       -- if (selectCase*{} = $flatten_selectCaseList(selectCaseList))
       -- (rel SelectCase_ok: TC_0 nameIR_state*{} typeIR_key*{} |- selectCase : selectCaseIR)*
       -- if (transitionStatementIR = transition select ( typedExpressionIR_key*{} ) { selectCaseIR*{} } as stateExpressionIR)
@@ -9449,7 +9449,7 @@ relation ParserStmt_ok: typingContext |- parserStatement : typingContext parserS
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:326:1-339:45:
    rule variableDeclaration-empty: TC_0 |- annotationList type name ; as parserStatement : TC_1 variableDeclarationIR as parserStatementIR
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- if (nameIR = $name(name))
       -- if (TC_1 = $add_var(local, TC_0, nameIR, inout typeIR dyn ?()))
@@ -9458,7 +9458,7 @@ relation ParserStmt_ok: typingContext |- parserStatement : typingContext parserS
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:341:1-360:75:
    rule variableDeclaration-initializer: TC_0 |- annotationList type name = expression_init as initializerOpt ; as parserStatement : TC_1 variableDeclarationIR as parserStatementIR
       -- rel Type_ok: local TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(local, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(local, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: local TC_0 |- expression_init : typedExpressionIR_init
       -- if (?(typedExpressionIR_init_cast) = $coerce_unary(typedExpressionIR_init, typeIR))
@@ -9545,7 +9545,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingCon
    ;; ../../../../../spectec/specs/p4-old/5.13.3-typing-parser-declaration.spectec:27:1-40:45:
    rule variableDeclaration-empty: TC_0 |- annotationList type name ; as parserLocalDeclaration : TC_1 variableDeclarationIR as parserLocalDeclarationIR
       -- rel Type_ok: block TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(block, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- if (nameIR = $name(name))
       -- if (TC_1 = $add_var(block, TC_0, nameIR, inout typeIR dyn ?()))
@@ -9554,7 +9554,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingCon
    ;; ../../../../../spectec/specs/p4-old/5.13.3-typing-parser-declaration.spectec:42:1-61:75:
    rule variableDeclaration-initializer: TC_0 |- annotationList type name = expression_init as initializerOpt ; as parserLocalDeclaration : TC_1 variableDeclarationIR as parserLocalDeclarationIR
       -- rel Type_ok: block TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(block, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: block TC_0 |- expression_init : typedExpressionIR_init
       -- if (?(typedExpressionIR_init_cast) = $coerce_unary(typedExpressionIR_init, typeIR))
@@ -9565,7 +9565,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingCon
    ;; ../../../../../spectec/specs/p4-old/5.13.3-typing-parser-declaration.spectec:67:1-84:81:
    rule valueSetDeclaration: TC_0 |- annotationList value_set < valueSetType > ( expression ) name ; as parserLocalDeclaration : TC_1 valueSetDeclarationIR as parserLocalDeclarationIR
       -- rel Type_ok: block TC_0 |- valueSetType as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(block, TC_0) |- set < [typeIR] > as typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- set < [typeIR] > as typeIR
       -- rel Expr_ok: block TC_0 |- expression : typedExpressionIR
       -- if (_expressionIR # ( _typeIR ctk ) = typedExpressionIR)
       -- if (ctk =/= dyn)
@@ -9591,7 +9591,7 @@ relation TableKey_ok: typingContext tableContext |- tableKey : tableContext tabl
    rule : TC TBLC_0 |- expression : name_matchkind annotationList ; : TBLC_2 tableKeyIR
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( typeIR _ctk ) = typedExpressionIR)
-      -- if Type_wf: $bound(local, TC) |- set < [typeIR] > as typeIR holds
+      -- relassert Type_wf: $bound(local, TC) |- set < [typeIR] > as typeIR
       -- if (nameIR_matchkind = $name(name_matchkind))
       -- if (match_kind . nameIR_matchkind as value = $find_value(local, TC, nameIR_matchkind))
       -- if $compat_table_key(nameIR_matchkind, typeIR)
@@ -10014,7 +10014,7 @@ relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : typingC
    ;; ../../../../../spectec/specs/p4-old/5.14.2-typing-control-declaration.spectec:23:1-36:45:
    rule variableDeclaration-empty: TC_0 |- annotationList type name ; as controlLocalDeclaration : TC_1 variableDeclarationIR as controlLocalDeclarationIR
       -- rel Type_ok: block TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(block, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- if (nameIR = $name(name))
       -- if (TC_1 = $add_var(block, TC_0, nameIR, inout typeIR dyn ?()))
@@ -10023,7 +10023,7 @@ relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : typingC
    ;; ../../../../../spectec/specs/p4-old/5.14.2-typing-control-declaration.spectec:38:1-57:75:
    rule variableDeclaration-initializer: TC_0 |- annotationList type name = expression_init as initializerOpt ; as controlLocalDeclaration : TC_1 variableDeclarationIR as controlLocalDeclarationIR
       -- rel Type_ok: block TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(block, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(block, TC_0) |- typeIR
       -- if $is_assignable_typeIR(typeIR)
       -- rel Expr_ok: block TC_0 |- expression_init : typedExpressionIR_init
       -- if (?(typedExpressionIR_init_cast) = $coerce_unary(typedExpressionIR_init, typeIR))
@@ -10062,7 +10062,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:9:1-29:59:
    rule constantDeclaration: p TC_0 |- annotationList const type name = expression_value ; as declaration : TC_1 constantDeclarationIR as declarationIR
       -- rel Type_ok: p TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(p, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(p, TC_0) |- typeIR
       -- rel Expr_ok: p TC_0 |- expression_value : typedExpressionIR_value
       -- if (_expressionIR # ( _typeIR lctk ) = typedExpressionIR_value)
       -- if (?(typedExpressionIR_value_cast) = $coerce_unary(typedExpressionIR_value, typeIR))
@@ -10157,7 +10157,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (rid = $rid(name, parameterList))
       -- if (functionTypeIR = function ( parameterTypeIR*{} ) -> typeIR_ret)
       -- if (routineTypeDefIR = functionTypeIR as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
-      -- if RoutineTypeDef_wf: $bound(p, TC_0) |- routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(p, TC_0) |- routineTypeDefIR
       -- if (TC_4 = $add_routine_overload(p, TC_0, rid, routineTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (functionDeclarationIR = annotationList typeIR_ret nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) blockStatementIR)
@@ -10172,7 +10172,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- rel Block_ok: TC_2 cont |- blockStatement : _typingContext _flow blockStatementIR
       -- if (rid = $rid(name, parameterList))
       -- if (functionTypeIR = action ( parameterTypeIR*{} ))
-      -- if RoutineTypeDef_wf: $bound(p, TC_0) |- functionTypeIR as routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(p, TC_0) |- functionTypeIR as routineTypeDefIR
       -- if (TC_3 = $add_routine_non_overload(p, TC_0, rid, functionTypeIR as routineTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (actionDeclarationIR = annotationList action nameIR ( parameterIR*{} ) blockStatementIR)
@@ -10208,7 +10208,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (rid = $rid(name, parameterList))
       -- if (functionTypeIR = extern_function ( parameterTypeIR*{} ) -> typeIR_ret)
       -- if (routineTypeDefIR = functionTypeIR as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
-      -- if RoutineTypeDef_wf: $bound(global, TC_0) |- routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(global, TC_0) |- routineTypeDefIR
       -- if (TC_4 = $add_routine_overload(global, TC_0, rid, routineTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (externFunctionDeclarationIR = annotationList extern typeIR_ret nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) ;)
@@ -10249,13 +10249,13 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (parserState*{} = $flatten_parserStateList(parserStateList))
       -- rel ParserStates_ok: TC_5 |- parserState*{} : parserStateIR*{}
       -- if (methodTypeIR = parser_apply ( parameterTypeIR*{} ))
-      -- if RoutineTypeDef_wf: $bound(global, TC_0) |- methodTypeIR as routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(global, TC_0) |- methodTypeIR as routineTypeDefIR
       -- if (cid = $cid(name, constructorParameterListOpt))
       -- if (typeIR_parser = parser ( parameterTypeIR*{} ) as typeIR)
       -- if (typeIR_parser_spec = typeIR_parser < [] , [] > < [] > as typeIR)
       -- if (constructorTypeIR = constructor ( constructorParameterTypeIR*{} ) -> typeIR_parser_spec)
       -- if (constructorTypeDefIR = constructorTypeIR < [] , [] >)
-      -- if ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR
       -- if (TC_6 = $add_constructor(TC_0, cid, constructorTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (parserDeclarationIR = annotationList parser nameIR < [] > ( parameterIR*{} ) ( constructorParameterIR*{} ) { parserLocalDeclarationIR*{} parserStateIR*{} })
@@ -10276,13 +10276,13 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (TC_5 = TC_4[local.kind = control_apply_method])
       -- rel Block_ok: TC_5 cont |- controlBody : _typingContext _flow controlBodyIR
       -- if (methodTypeIR = control_apply ( parameterTypeIR*{} ))
-      -- if RoutineTypeDef_wf: $bound(global, TC_0) |- methodTypeIR as routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(global, TC_0) |- methodTypeIR as routineTypeDefIR
       -- if (cid = $cid(name, constructorParameterListOpt))
       -- if (typeIR_control = control ( parameterTypeIR*{} ) as typeIR)
       -- if (typeIR_control_spec = typeIR_control < [] , [] > < [] > as typeIR)
       -- if (constructorTypeIR = constructor ( constructorParameterTypeIR*{} ) -> typeIR_control_spec)
       -- if (constructorTypeDefIR = constructorTypeIR < [] , [] >)
-      -- if ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR
       -- if (TC_6 = $add_constructor(TC_0, cid, constructorTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (controlDeclarationIR = annotationList control nameIR < [] > ( parameterIR*{} ) ( constructorParameterIR*{} ) { controlLocalDeclarationIR*{} apply controlBodyIR })
@@ -10293,7 +10293,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (name_field*{} = $flatten_nameList(nameList_field))
       -- (if (nameIR_field = $name(name_field)))*
       -- if (typeIR_enum = enum nameIR { nameIR_field*{} } as typeIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_enum as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_enum as typeDefIR
       -- if (TC_1 = $add_type(global, TC_0, nameIR, typeIR_enum as typeDefIR))
       -- (if (id_field = nameIR ++ "." ++ nameIR_field))*
       -- (if (value_field = nameIR . nameIR_field as value))*
@@ -10303,7 +10303,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:658:1-681:73:
    rule typeDeclaration-derivedTypeDeclaration-enumTypeDeclaration-serializable: global TC_0 |- annotationList enum type name { namedExpressionList_field _trailingCommaOpt } as declaration : TC_3 enumTypeDeclarationIR as declarationIR
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(global, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(global, TC_0) |- typeIR
       -- if (nameIR = $name(name))
       -- if (namedExpression_field*{} = $flatten_namedExpressionList(namedExpressionList_field))
       -- rel Enum_serializable_fields_ok: TC_0 nameIR typeIR |- namedExpression_field*{} : TC_1 namedExpressionIR_field*{} # value_field*{}
@@ -10311,7 +10311,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- (if (id_field = nameIR ++ "." ++ nameIR_field))*
       -- if (typeIR_enum = enum nameIR # typeIR { nameIR_field = value_field ;*{} } as typeIR)
       -- if (TC_2 = $add_vars(global, TC_0, id_field*{}, typeIR_enum lctk ?(value_field)*{}))
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_enum as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_enum as typeDefIR
       -- if (TC_3 = $add_type(global, TC_2, nameIR, typeIR_enum as typeDefIR))
       -- if (enumTypeDeclarationIR = annotationList enum typeIR nameIR { namedExpressionIR_field*{} })
 
@@ -10327,7 +10327,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- (if (nameIR_field = $name(name_field)))*
       -- if (typeIR_struct = struct nameIR { typeIR_field nameIR_field ;*{} } as typeIR)
       -- if (typeDefIR_struct = typeIR_struct < tid_expl*{} , tid_impl*{} > as typeDefIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeDefIR_struct holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeDefIR_struct
       -- if (TC_2 = $add_type(global, TC_0, nameIR, typeDefIR_struct))
       -- if (structTypeDeclarationIR = annotationList struct nameIR < tid_expl*{} , tid_impl*{} > { annotationList_field typeIR_field nameIR_field ;*{} })
 
@@ -10343,7 +10343,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- (if (nameIR_f = $name(name_f)))*
       -- if (typeIR_header = header nameIR { typeIR_f nameIR_f ;*{} } as typeIR)
       -- if (typeDefIR_header = typeIR_header < tid_expl*{} , tid_impl*{} > as typeDefIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeDefIR_header holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeDefIR_header
       -- if (TC_2 = $add_type(global, TC_0, nameIR, typeDefIR_header))
       -- if (headerTypeDeclarationIR = annotationList header nameIR < tid_expl*{} , tid_impl*{} > { annotationList_f typeIR_f nameIR_f ;*{} })
 
@@ -10359,17 +10359,17 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- (if (nameIR_f = $name(name_f)))*
       -- if (typeIR_union = header_union nameIR { typeIR_f nameIR_f ;*{} } as typeIR)
       -- if (typeDefIR_union = typeIR_union < tid_expl*{} , tid_impl*{} > as typeDefIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeDefIR_union holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeDefIR_union
       -- if (TC_2 = $add_type(global, TC_0, nameIR, typeDefIR_union))
       -- if (headerUnionTypeDeclarationIR = annotationList header_union nameIR < tid_expl*{} , tid_impl*{} > { annotationList_f typeIR_f nameIR_f ;*{} })
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:775:1-788:49:
    rule typeDeclaration-typedefDeclaration-typedef-type: global TC_0 |- annotationList typedef type as typedefType name ; as declaration : TC_1 typedefDeclarationIR as declarationIR
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(global, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(global, TC_0) |- typeIR
       -- if (nameIR = $name(name))
       -- if (typeIR_typedef = typedef nameIR typeIR as typeIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR
       -- if (TC_1 = $add_type(global, TC_0, nameIR, typeIR_typedef as typeDefIR))
       -- if (typedefDeclarationIR = annotationList typedef typeIR as typedefTypeIR nameIR ;)
 
@@ -10380,7 +10380,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (?(typeIR as typeDefIR) = $find_type(global, TC_1, tid))
       -- if (nameIR = $name(name))
       -- if (typeIR_typedef = typedef nameIR typeIR as typeIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR
       -- if (TC_2 = $add_type(global, TC_0, nameIR, typeIR_typedef as typeDefIR))
       -- if (typedefDeclarationIR = annotationList typedef derivedTypeDeclarationIR as typedefTypeIR nameIR ;)
 
@@ -10391,17 +10391,17 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (?(typeIR < [] , [] > as typeDefIR) = $find_type(global, TC_1, tid))
       -- if (nameIR = $name(name))
       -- if (typeIR_typedef = typedef nameIR typeIR < [] , [] > < [] > as typeIR as typeIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_typedef as typeDefIR
       -- if (TC_2 = $add_type(global, TC_0, nameIR, typeIR_typedef as typeDefIR))
       -- if (typedefDeclarationIR = annotationList typedef derivedTypeDeclarationIR as typedefTypeIR nameIR ;)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:834:1-847:46:
    rule typeDeclaration-typedefDeclaration-newtype: global TC_0 |- annotationList type type name ; as declaration : TC_1 typedefDeclarationIR as declarationIR
       -- rel Type_ok: global TC_0 |- type as typeOrVoid : typeIR # []
-      -- if Type_wf: $bound(global, TC_0) |- typeIR holds
+      -- relassert Type_wf: $bound(global, TC_0) |- typeIR
       -- if (nameIR = $name(name))
       -- if (typeIR_newtype = type nameIR typeIR as typeIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeIR_newtype as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeIR_newtype as typeDefIR
       -- if (TC_1 = $add_type(global, TC_0, nameIR, typeIR_newtype as typeDefIR))
       -- if (typedefDeclarationIR = annotationList type typeIR nameIR ;)
 
@@ -10417,7 +10417,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (nameIR = $name(name))
       -- if (typeIR_parser = parser ( parameterTypeIR*{} ) as typeIR)
       -- if (typeDefIR_parser = typeIR_parser < tid_expl*{} , tid_impl*{} > as typeDefIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeDefIR_parser holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeDefIR_parser
       -- if (TC_3 = $add_type(global, TC_0, nameIR, typeDefIR_parser))
       -- if (parserTypeDeclarationIR = annotationList parser nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) ;)
 
@@ -10433,7 +10433,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- if (nameIR = $name(name))
       -- if (typeIR_control = control ( parameterTypeIR*{} ) as typeIR)
       -- if (typeDefIR_control = typeIR_control < tid_expl*{} , tid_impl*{} > as typeDefIR)
-      -- if TypeDef_wf: $bound(global, TC_0) |- typeDefIR_control holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- typeDefIR_control
       -- if (TC_3 = $add_type(global, TC_0, nameIR, typeDefIR_control))
       -- if (controlTypeDeclarationIR = annotationList control nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) ;)
 
@@ -10450,13 +10450,13 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       -- (if (_direction typeIR_package_inner _id _value?{} = constructorParameterTypeIR))*
       -- if (typeIR_package = package < typeIR_package_inner*{} > as typeIR)
       -- if (polyTypeDefIR_package = typeIR_package < tid_expl*{} , tid_impl*{} >)
-      -- if TypeDef_wf: $bound(global, TC_0) |- polyTypeDefIR_package as typeDefIR holds
+      -- relassert TypeDef_wf: $bound(global, TC_0) |- polyTypeDefIR_package as typeDefIR
       -- if (TC_3 = $add_type(global, TC_0, nameIR, polyTypeDefIR_package as typeDefIR))
       -- if (cid = $cid(name, ( parameterList )))
       -- if (typeIR_package_spec = polyTypeDefIR_package < tid tid_expl as typeIR*{} ++ tid tid_impl as typeIR*{} > as typeIR)
       -- if (constructorTypeIR = constructor ( constructorParameterTypeIR*{} ) -> typeIR_package_spec)
       -- if (constructorTypeDefIR = constructorTypeIR < tid_expl*{} , tid_impl*{} >)
-      -- if ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR holds
+      -- relassert ConstructorTypeDef_wf: $bound(global, TC_0) |- constructorTypeDefIR
       -- if (TC_4 = $add_constructor(TC_3, cid, constructorTypeDefIR))
       -- if (packageTypeDeclarationIR = annotationList package nameIR < tid_expl*{} , tid_impl*{} > ( constructorParameterIR*{} ) ;)
 
@@ -10496,8 +10496,8 @@ relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterTypeI
    rule out-inout: p TC actctxt |- direction typeIR_param _id _value?{} @ typedExpressionIR_arg : typedExpressionIR_arg
       -- if ((direction = out) \/ (direction = inout))
       -- if (_expressionIR # ( typeIR_arg _ctk ) = typedExpressionIR_arg)
-      -- if Type_alpha: typeIR_param ~~ typeIR_arg holds
-      -- if Expr_lvalue_ok: p TC |- typedExpressionIR_arg holds
+      -- relassert Type_alpha: typeIR_param ~~ typeIR_arg
+      -- relassert Expr_lvalue_ok: p TC |- typedExpressionIR_arg
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:109:1-114:59:
    rule empty-action: p TC action |- typeIR_param _id _value?{} @ typedExpressionIR_arg : typedExpressionIR_arg_cast
@@ -10506,7 +10506,7 @@ relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterTypeI
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:116:1-123:24:
    rule empty-not-action: p TC noaction |- typeIR_param _id _value?{} @ typedExpressionIR_arg : typedExpressionIR_arg
       -- if (_expressionIR # ( typeIR_arg ctk_arg ) = typedExpressionIR_arg)
-      -- if Type_alpha: typeIR_param ~~ typeIR_arg holds
+      -- relassert Type_alpha: typeIR_param ~~ typeIR_arg
       -- if (ctk_arg =/= dyn)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:289:1-292:29:
@@ -10595,7 +10595,7 @@ relation RoutineType_ok: cursor typingContext |- routineTargetIR < typeArgumentL
       -- if (?((rid, routineTypeDefIR, id_default*{})) = $find_routine_overloaded(p, TC, prefixedNameIR, argumentIR*{}))
       -- if ((functionTypeIR, tid_impl*{}) as (routineTypeDefIR, tid*) = $specialize_routineTypeDef(routineTypeDefIR, typeArgumentIR*{}))
       -- if (bound = $union_set<tid>($bound(p, TC), { tid_impl*{} }))
-      -- if RoutineType_wf: bound |- functionTypeIR as routineTypeIR holds
+      -- relassert RoutineType_wf: bound |- functionTypeIR as routineTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:97:1-103:57:
    rule typedExpressionIR-nameIR-builtin-method-minmax-SizeIn-BitsBytes: p TC |- typedExpressionIR_base . nameIR < [] > ( [] ) : methodTypeIR as routineTypeIR < # [] > ( # [] )
@@ -10639,7 +10639,7 @@ relation RoutineType_ok: cursor typingContext |- routineTargetIR < typeArgumentL
       -- if (?((rid, routineTypeDefIR, id_default*{})) = $find_overloaded<routineTypeDefIR>({ rid_f : routineTypeDefIR_f*{} }, nameIR, id_arg?{}*{}))
       -- if ((routineTypeIR, tid_impl*{}) as (routineTypeDefIR, tid*) = $specialize_routineTypeDef(routineTypeDefIR, typeArgumentIR*{}))
       -- if (bound = $union_set<tid>($bound(p, TC), { tid_impl*{} }))
-      -- if RoutineType_wf: bound |- routineTypeIR holds
+      -- relassert RoutineType_wf: bound |- routineTypeIR
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:171:1-189:22:
    rule typedExpressionIR-nameIR-parser-apply-method: p TC |- typedExpressionIR_base . "apply" < [] > ( argumentIR*{} ) : methodTypeIR as routineTypeIR < # [] > ( # id_default*{} )
@@ -10695,7 +10695,7 @@ relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR # t
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_ret_inferred = $subst_type(inference, typeIR_ret))
       -- if (functionTypeIR_inferred = function ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_ret_inferred)
-      -- if RoutineType_wf: $bound(p, TC) |- functionTypeIR_inferred as routineTypeIR holds
+      -- relassert RoutineType_wf: $bound(p, TC) |- functionTypeIR_inferred as routineTypeIR
       -- if $callable_function(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10710,7 +10710,7 @@ relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR # t
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_ret_inferred = $subst_type(inference, typeIR_ret))
       -- if (functionTypeIR_inferred = extern_function ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_ret_inferred)
-      -- if RoutineType_wf: $bound(p, TC) |- functionTypeIR_inferred as routineTypeIR holds
+      -- relassert RoutineType_wf: $bound(p, TC) |- functionTypeIR_inferred as routineTypeIR
       -- if $callable_extern_function(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10741,7 +10741,7 @@ relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR # t
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_ret_inferred = $subst_type(inference, typeIR_ret))
       -- if (methodTypeIR_inferred = extern_method ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_ret_inferred)
-      -- if RoutineType_wf: $bound(p, TC) |- methodTypeIR_inferred as routineTypeIR holds
+      -- relassert RoutineType_wf: $bound(p, TC) |- methodTypeIR_inferred as routineTypeIR
       -- if $callable_extern_method(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10756,7 +10756,7 @@ relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR # t
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_ret_inferred = $subst_type(inference, typeIR_ret))
       -- if (methodTypeIR_inferred = extern_method abstract ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_ret_inferred)
-      -- if RoutineType_wf: $bound(p, TC) |- methodTypeIR_inferred as routineTypeIR holds
+      -- relassert RoutineType_wf: $bound(p, TC) |- methodTypeIR_inferred as routineTypeIR
       -- if $callable_extern_abstract_method(p, TC)
       -- rel Call_convention_ok: p TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10788,7 +10788,7 @@ relation ConstructorType_ok: cursor typingContext |- prefixedNameIR < typeArgume
       -- if (?((cid, constructorTypeDefIR, id_default*{})) = $find_constructor_overloaded(TC, prefixedNameIR, argumentIR*{}))
       -- if ((constructorTypeIR, tid_impl*{}) = $specialize_constructorTypeDef(constructorTypeDefIR, typeArgumentIR*{}))
       -- if (bound = $union_set<tid>($bound(p, TC), { tid_impl*{} }))
-      -- if ConstructorType_wf: bound |- constructorTypeIR holds
+      -- relassert ConstructorType_wf: bound |- constructorTypeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:360:19-360:31:
 syntax instctxt = 
@@ -10811,7 +10811,7 @@ relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgum
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_object_inferred = $subst_type(inference, typeIR_object))
       -- if (constructorTypeIR_inferred = constructor ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_object_inferred)
-      -- if ConstructorType_wf: $bound(global, TC) |- constructorTypeIR_inferred holds
+      -- relassert ConstructorType_wf: $bound(global, TC) |- constructorTypeIR_inferred
       -- if $instantiable(global, TC, instctxt, typeIR_object_inferred)
       -- rel Call_convention_ok: block TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10828,7 +10828,7 @@ relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgum
       -- (if (parameterTypeIR_aligned_inferred = $subst_parameterType(inference, parameterTypeIR_aligned)))*
       -- if (typeIR_object_inferred = $subst_type(inference, typeIR_object))
       -- if (constructorTypeIR_inferred = constructor ( parameterTypeIR_aligned_inferred*{} ) -> typeIR_object_inferred)
-      -- if ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred holds
+      -- relassert ConstructorType_wf: $bound(p, TC) |- constructorTypeIR_inferred
       -- if $instantiable(p, TC, instctxt, typeIR_object_inferred)
       -- rel Call_convention_ok: p TC noaction |- parameterTypeIR_aligned_inferred*{} @ argumentIR*{} : argumentIR_cast*{}
 
@@ -10886,13 +10886,13 @@ def $coerce_unary(typedExpressionIR, typeIR) : typedExpressionIR? =
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:410:1-412:37:
    clause 0(typedExpressionIR, typeIR_to) = ?(typedExpressionIR)
       -- if (_expressionIR # ( typeIR _ctk ) = typedExpressionIR)
-      -- if Type_alpha: typeIR ~~ typeIR_to holds
+      -- relassert Type_alpha: typeIR ~~ typeIR_to
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:414:1-419:66:
    clause 1(typedExpressionIR, typeIR_to) = ?(typedExpressionIR_cast)
       -- if (_expressionIR # ( typeIR ctk ) = typedExpressionIR)
-      -- if Type_alpha: typeIR ~~ typeIR_to does not hold
-      -- if Cast_impl: typeIR -> typeIR_to holds
+      -- relassert Type_alpha:/ typeIR ~~ typeIR_to
+      -- relassert Cast_impl: typeIR -> typeIR_to
       -- if (typedExpressionIR_cast = ( typeIR_to ) typedExpressionIR as expressionIR # ( typeIR_to ctk ))
 
 ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:423:1-424:44:
@@ -10902,23 +10902,23 @@ def $coerce_binary(typedExpressionIR, typedExpressionIR) : (typedExpressionIR, t
    clause 0(typedExpressionIR_l, typedExpressionIR_r) = ?((typedExpressionIR_l, typedExpressionIR_r))
       -- if (_expressionIR # ( typeIR_l _ctk ) = typedExpressionIR_l)
       -- if (_expressionIR' # ( typeIR_r _ctk' ) = typedExpressionIR_r)
-      -- if Type_alpha: typeIR_l ~~ typeIR_r holds
+      -- relassert Type_alpha: typeIR_l ~~ typeIR_r
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:432:1-439:68:
    clause 1(typedExpressionIR_l, typedExpressionIR_r) = ?((typedExpressionIR_l_cast, typedExpressionIR_r))
       -- if (_expressionIR # ( typeIR_l ctk_l ) = typedExpressionIR_l)
       -- if (_expressionIR' # ( typeIR_r _ctk ) = typedExpressionIR_r)
-      -- if Type_alpha: typeIR_l ~~ typeIR_r does not hold
-      -- if Cast_impl: typeIR_l -> typeIR_r holds
+      -- relassert Type_alpha:/ typeIR_l ~~ typeIR_r
+      -- relassert Cast_impl: typeIR_l -> typeIR_r
       -- if (typedExpressionIR_l_cast = ( typeIR_r ) typedExpressionIR_l as expressionIR # ( typeIR_r ctk_l ))
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:441:1-449:68:
    clause 2(typedExpressionIR_l, typedExpressionIR_r) = ?((typedExpressionIR_l, typedExpressionIR_r_cast))
       -- if (_expressionIR # ( typeIR_l _ctk ) = typedExpressionIR_l)
       -- if (_expressionIR' # ( typeIR_r ctk_r ) = typedExpressionIR_r)
-      -- if Type_alpha: typeIR_l ~~ typeIR_r does not hold
-      -- if Cast_impl: typeIR_l -> typeIR_r does not hold
-      -- if Cast_impl: typeIR_r -> typeIR_l holds
+      -- relassert Type_alpha:/ typeIR_l ~~ typeIR_r
+      -- relassert Cast_impl:/ typeIR_l -> typeIR_r
+      -- relassert Cast_impl: typeIR_r -> typeIR_l
       -- if (typedExpressionIR_r_cast = ( typeIR_l ) typedExpressionIR_r as expressionIR # ( typeIR_l ctk_r ))
 
    ;; ../../../../../spectec/specs/p4-old/5.05.2-subtype.spectec:451:1-452:15:
@@ -11464,7 +11464,7 @@ relation Decl_object_ok: cursor typingContext frame rdenv |- objectDeclaration :
       -- if (rid = $rid(name, parameterList))
       -- if (methodTypeIR = extern_method ( parameterTypeIR*{} ) -> typeIR_ret)
       -- if (routineTypeDefIR = methodTypeIR as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
-      -- if RoutineTypeDef_wf: $bound(p, TC_0) |- routineTypeDefIR holds
+      -- relassert RoutineTypeDef_wf: $bound(p, TC_0) |- routineTypeDefIR
       -- if (rdenv_init = $update_map<rid, routineTypeDefIR>(rdenv, rid, routineTypeDefIR))
       -- if (nameIR = $name(name))
       -- if (functionDeclarationIR = annotationList typeIR_ret nameIR < tid_expl*{} , tid_impl*{} > ( parameterIR*{} ) blockStatementIR)
@@ -11498,7 +11498,7 @@ def $subst_rdenv(theta, rdenv, rdenv) : rdenv =
       -- if (?(extern_method abstract ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR) = $find_map<rid, routineTypeDefIR>(rdenv_extern, rid_init_h))
       -- if (routineTypeDefIR = extern_method ( parameterTypeIR*{} ) -> typeIR_ret as routineTypeIR < tid_expl*{} , tid_impl*{} > as routineTypeDefIR)
       -- if (routineTypeDefIR_subst = $subst_routineTypeDef(theta, routineTypeDefIR))
-      -- if RoutineTypeDef_alpha: routineTypeDefIR_subst ~~ routineTypeDefIR_init_h holds
+      -- relassert RoutineTypeDef_alpha: routineTypeDefIR_subst ~~ routineTypeDefIR_init_h
       -- if (rdenv_extern_subst = $update_map<rid, routineTypeDefIR>(rdenv_extern, rid_init_h, routineTypeDefIR_subst))
 
 ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:418:1-418:81:
@@ -11556,14 +11556,14 @@ relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpres
    rule expression-set-alpha: TC typeIR_key |- expression as simpleKeysetExpression : typedExpressionIR as simpleKeysetExpressionIR
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( set < [typeIR] > as typeIR _ctk ) = typedExpressionIR)
-      -- if Type_alpha: typeIR ~~ typeIR_key holds
+      -- relassert Type_alpha: typeIR ~~ typeIR_key
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:47:1-58:72:
    rule expression-set-subtype: TC typeIR_key |- expression as simpleKeysetExpression : typedExpressionIR_cast as simpleKeysetExpressionIR
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( set < [typeIR] > as typeIR _ctk ) = typedExpressionIR)
-      -- if Type_alpha: typeIR ~~ typeIR_key does not hold
-      -- if Cast_impl: typeIR -> typeIR_key holds
+      -- relassert Type_alpha:/ typeIR ~~ typeIR_key
+      -- relassert Cast_impl: typeIR -> typeIR_key
       -- if (typeIR_cast = set < [typeIR_key] > as typeIR)
       -- if (typedExpressionIR_cast = ( typeIR_cast ) typedExpressionIR as expressionIR # ( typeIR_cast dyn ))
 
@@ -11572,7 +11572,7 @@ relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpres
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( typeIR _ctk ) = typedExpressionIR)
       -- if ~$is_set_typeIR(typeIR)
-      -- if Cast_impl: typeIR -> typeIR_key holds
+      -- relassert Cast_impl: typeIR -> typeIR_key
       -- if (typeIR_cast = set < [typeIR_key] > as typeIR)
       -- if (typedExpressionIR_cast = ( typeIR_cast ) typedExpressionIR as expressionIR # ( typeIR_cast dyn ))
 
@@ -11818,7 +11818,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey @ s
       -- if (TBLC.mode = noprilpm n)
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( typeIR ctk ) = typedExpressionIR)
-      -- if Cast_impl: typeIR -> typeIR_key holds
+      -- relassert Cast_impl: typeIR -> typeIR_key
       -- if (typeIR_set = set < [typeIR_key] > as typeIR)
       -- if (typedExpressionIR_set = ( typeIR_set ) typedExpressionIR as expressionIR # ( typeIR_set ctk ))
 
@@ -11827,7 +11827,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey @ s
       -- if (nameIR_matchkind =/= "lpm")
       -- rel Expr_ok: local TC |- expression : typedExpressionIR
       -- if (_expressionIR # ( typeIR ctk ) = typedExpressionIR)
-      -- if Cast_impl: typeIR -> typeIR_key holds
+      -- relassert Cast_impl: typeIR -> typeIR_key
       -- if (typeIR_set = set < [typeIR_key] > as typeIR)
       -- if (typedExpressionIR_set = ( typeIR_set ) typedExpressionIR as expressionIR # ( typeIR_set ctk ))
 
@@ -11839,7 +11839,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey @ s
       -- if (?((typedExpressionIR_l_cast, typedExpressionIR_r_cast)) = $coerce_binary(typedExpressionIR_l, typedExpressionIR_r))
       -- if (?((typedExpressionIR_l_reduced, typedExpressionIR_r_reduced)) = $reduce_serenum_binary(typedExpressionIR_l_cast, typedExpressionIR_r_cast, $compat_mask))
       -- if (_expressionIR # ( typeIR_reduced ctk_r_reduced ) = typedExpressionIR_r_reduced)
-      -- if Cast_impl: typeIR_reduced -> typeIR_key holds
+      -- relassert Cast_impl: typeIR_reduced -> typeIR_key
       -- if (ctk_r_reduced = lctk)
       -- rel Eval_static: local TC |- typedExpressionIR_r_reduced ~> value_r
       -- if (i_r = $to_number(value_r))
@@ -11852,7 +11852,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey @ s
       -- if (?((typedExpressionIR_l_cast, typedExpressionIR_r_cast)) = $coerce_binary(typedExpressionIR_l, typedExpressionIR_r))
       -- if (?((typedExpressionIR_l_reduced, typedExpressionIR_r_reduced)) = $reduce_serenum_binary(typedExpressionIR_l_cast, typedExpressionIR_r_cast, $compat_mask))
       -- if (_expressionIR # ( typeIR_reduced ctk_r_reduced ) = typedExpressionIR_r_reduced)
-      -- if Cast_impl: typeIR_reduced -> typeIR_key holds
+      -- relassert Cast_impl: typeIR_reduced -> typeIR_key
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:329:1-348:45:
    rule range-range: TC TBLC |- (typeIR_key, "range") @ expression_l .. expression_r : nolpm typedExpressionIR_l_reduced .. typedExpressionIR_r_reduced
@@ -11861,7 +11861,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey @ s
       -- if (?((typedExpressionIR_l_cast, typedExpressionIR_r_cast)) = $coerce_binary(typedExpressionIR_l, typedExpressionIR_r))
       -- if (?((typedExpressionIR_l_reduced, typedExpressionIR_r_reduced)) = $reduce_serenum_binary(typedExpressionIR_l_cast, typedExpressionIR_r_cast, $compat_range))
       -- if (_expressionIR # ( typeIR_reduced ctk_r_reduced ) = typedExpressionIR_r_reduced)
-      -- if Cast_impl: typeIR_reduced -> typeIR_key holds
+      -- relassert Cast_impl: typeIR_reduced -> typeIR_key
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:352:1-355:31:
    rule default-lpm: TC TBLC |- (typeIR_key, "lpm") @ default : lpm n default
@@ -11965,7 +11965,7 @@ relation Expr_lvalue_ok: cursor typingContext |- typedExpressionIR
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:69:1-79:68:
    rule accessExpressionIR-memberAccessExpressionIR-stack: p TC |- typedExpressionIR_base as memberAccessBaseIR . nameIR as expressionIR # ( _typeIR _ctk )
-      -- if Expr_lvalue_ok: p TC |- typedExpressionIR_base holds
+      -- relassert Expr_lvalue_ok: p TC |- typedExpressionIR_base
       -- if (_expressionIR # ( typeIR_base _ctk' ) = typedExpressionIR_base)
       -- if (typeIR [ _nat ] as typeIR = $canon(typeIR_base))
       -- if ((nameIR = "next") \/ (nameIR = "last"))
@@ -11973,17 +11973,17 @@ relation Expr_lvalue_ok: cursor typingContext |- typedExpressionIR
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:81:1-86:52:
    rule accessExpressionIR-memberAccessExpressionIR-non-stack: p TC |- typedExpressionIR_base as memberAccessBaseIR . nameIR as expressionIR # ( _typeIR _ctk )
-      -- if Expr_lvalue_ok: p TC |- typedExpressionIR_base holds
+      -- relassert Expr_lvalue_ok: p TC |- typedExpressionIR_base
       -- if (_expressionIR # ( typeIR_base _ctk' ) = typedExpressionIR_base)
       -- if ~$is_headerStackTypeIR($canon(typeIR_base))
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:88:1-90:52:
    rule accessExpressionIR-indexAccessExpressionIR: p TC |- typedExpressionIR_base [ typedExpressionIR_index ] as expressionIR # ( _typeIR _ctk )
-      -- if Expr_lvalue_ok: p TC |- typedExpressionIR_base holds
+      -- relassert Expr_lvalue_ok: p TC |- typedExpressionIR_base
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:92:1-95:52:
    rule accessExpressionIR-indexAccessExpressionIR-bitslice: p TC |- typedExpressionIR_base [ typedExpressionIR_hi : typedExpressionIR_lo ] as expressionIR # ( _typeIR _ctk )
-      -- if Expr_lvalue_ok: p TC |- typedExpressionIR_base holds
+      -- relassert Expr_lvalue_ok: p TC |- typedExpressionIR_base
 
 ;; ../../../../../spectec/specs/p4-old/5.15.2-typing-call-inference.spectec:6:1-7:12:
 syntax infer = 
@@ -12168,15 +12168,15 @@ def $merge_constraint'(constraint, constraint, tid*, constraint) : constraint =
    clause 4(constraint_pre, constraint_post, tid_h :: tid_t*{}, constraint) = $merge_constraint'(constraint_pre, constraint_post, tid_t*{}, constraint_updated)
       -- if (?(known as typeIR_pre) = $find_map<tid, infer>(constraint_pre, tid_h))
       -- if (?(known as typeIR_post) = $find_map<tid, infer>(constraint_post, tid_h))
-      -- if Cast_impl: typeIR_pre -> typeIR_post holds
+      -- relassert Cast_impl: typeIR_pre -> typeIR_post
       -- if (constraint_updated = $update_map<tid, infer>(constraint, tid_h, known as typeIR_post))
 
    ;; ../../../../../spectec/specs/p4-old/5.15.2-typing-call-inference.spectec:328:1-339:72:
    clause 5(constraint_pre, constraint_post, tid_h :: tid_t*{}, constraint) = $merge_constraint'(constraint_pre, constraint_post, tid_t*{}, constraint_updated)
       -- if (?(known as typeIR_pre) = $find_map<tid, infer>(constraint_pre, tid_h))
       -- if (?(known as typeIR_post) = $find_map<tid, infer>(constraint_post, tid_h))
-      -- if Cast_impl: typeIR_pre -> typeIR_post does not hold
-      -- if Cast_impl: typeIR_post -> typeIR_pre holds
+      -- relassert Cast_impl:/ typeIR_pre -> typeIR_post
+      -- relassert Cast_impl: typeIR_post -> typeIR_pre
       -- if (constraint_updated = $update_map<tid, infer>(constraint, tid_h, known as typeIR_pre))
 
 ;; ../../../../../spectec/specs/p4-old/5.15.2-typing-call-inference.spectec:36:1-36:61:

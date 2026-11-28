@@ -10,7 +10,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 0] → Run_prog
   [ 0]     int x = 5 ; bool y = x <= 10
   [ 1]   → Run_prog/
-  [ 1]     | -- if Check_prog: |- command holds
+  [ 1]     | -- relassert Check_prog: |- command
   [ 1]   → Check_prog
   [ 1]       int x = 5 ; bool y = x <= 10
   [ 2]     → Check_prog/

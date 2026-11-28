@@ -240,7 +240,7 @@ The full AL report annotates the spec with a count for each instruction.
   
   relation Run_prog:
         rule :
-   145: ####         -- if Check_prog: |- command holds
+   145: ####         -- relassert Check_prog: |- command
    146: ####/####     -- rel Eval_prog: |- command -| env
         ####          |- command -| env
   Typecheck succeeded

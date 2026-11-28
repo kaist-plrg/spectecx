@@ -49,9 +49,7 @@ and string_of_clauses clauses =
 and string_of_instr instr =
   match instr.it with
   | RelI call -> "rel " ^ string_of_relcall call
-  | RelAssertI { call; expect } ->
-      "if " ^ string_of_relcall call
-      ^ if expect then " holds" else " does not hold"
+  | RelAssertI { call; expect } -> string_of_relassert call ~expect
   | IfI { cond; _ } -> "if " ^ string_of_exp cond
   | OtherwiseI -> "otherwise"
   | LetI (exp_l, exp_r) ->
