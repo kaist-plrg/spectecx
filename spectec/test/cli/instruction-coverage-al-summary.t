@@ -257,3 +257,8 @@ The summary lists the AL instructions that never succeeded.
     Run_prog/:
       rel Eval_prog: |- command -| env
   Typecheck succeeded
+
+The relation assertion `Check_prog` in `Run_prog` holds during the eval run. The summary excludes relation assertions from its counts of if instructions.
+
+  $ spectec impty eval --spec $SPEC -p $HELLO --color never --instruction-coverage.level summary | grep 'if instructions'
+  60 if instructions: succeeded 21/60 (35.00%), failed 23/60 (38.33%), neither 22/60 (36.67%), total 44/120 (36.67%)
