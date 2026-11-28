@@ -253,7 +253,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_prog/:
       rel Eval_command: [] |- command -| env
     Run_prog/:
-      if Check_prog: |- command holds
+      relassert Check_prog: |- command
     Run_prog/:
       rel Eval_prog: |- command -| env
   Typecheck succeeded

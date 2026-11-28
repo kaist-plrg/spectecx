@@ -324,6 +324,13 @@ and string_of_args args =
   | [] -> ""
   | args -> "(" ^ String.concat ", " (List.map string_of_arg args) ^ ")"
 
+(* Relation calls *)
+
+let string_of_relcall_parts ?(expect = true) ~relid notexp =
+  string_of_relid relid
+  ^ (if expect then ": " else ":/ ")
+  ^ string_of_notexp notexp
+
 (* Rules *)
 
 let rec string_of_rule rule =
@@ -352,15 +359,15 @@ and string_of_clauses clauses =
 
 (* Premises *)
 
-and string_of_relcall { relid; notexp } =
-  string_of_relid relid ^ ": " ^ string_of_notexp notexp
+and string_of_relcall { relid; notexp } = string_of_relcall_parts ~relid notexp
+
+and string_of_relassert { relid; notexp } ~expect =
+  "relassert " ^ string_of_relcall_parts ~expect ~relid notexp
 
 and string_of_prem prem =
   match prem.it with
   | RelPr call -> "rel " ^ string_of_relcall call
-  | RelAssertPr { call; expect } ->
-      "if " ^ string_of_relcall call
-      ^ if expect then " holds" else " does not hold"
+  | RelAssertPr { call; expect } -> string_of_relassert call ~expect
   | IfPr cond -> "if " ^ string_of_exp cond
   | ElsePr -> "otherwise"
   | IterPr (({ it = IterPr _; _ } as prem), iter) ->

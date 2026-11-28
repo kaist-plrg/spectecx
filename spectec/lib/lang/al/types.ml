@@ -45,9 +45,9 @@ and origin =
   | Input_sidecondition       (* Checks for variables bound by inputs or
                                  arguments. *)
 and instr' =
-  | RelI of relcall                 (* id `:` notexp *)
+  | RelI of relcall                 (* `rel` id `:` notexp *)
   | RelAssertI of { call : relcall; expect : bool }
-                                   (* `if` id `:` notexp `holds` when expect, else `does not hold` *)
+                                   (* `relassert` id `:` notexp when expect, else `relassert` id `:/` notexp *)
   | IfI of { cond : exp; role : if_role }  (* `if` exp *)
   | OtherwiseI                     (* `otherwise` *)
   | LetI of exp * exp              (* `let` exp `=` exp *)
