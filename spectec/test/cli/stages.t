@@ -99,17 +99,16 @@ The PL declaration includes the builtin's result type, as in IL.
 
   $ spectec annotate --locations not.spectec
   ;; not.spectec:1:1-2:17:
-  relation Not: bool |- %
-  
-  1. Case analysis on bool
-  
-    1. Case (% = true)
-  
-      1. Result in false
-  
-    2. Case (% = false)
-  
-      1. Result in true
+  relation Not: bool |- % {
+    case bool {
+      % = true {
+        output false
+      }
+      % = false {
+        output true
+      }
+    }
+  }
 
   $ cat > lookup.spectec <<'EOF'
   > syntax pair<K, V> = K -> V
@@ -129,22 +128,19 @@ The PL declaration includes the builtin's result type, as in IL.
   
   syntax map<K, V> = pair<K, V>*
   
-  dec $lookup<K, V>(pair<K, V>*, K_query)
-  
-  1. Case analysis on pair<K, V>*
-  
-    1. Case (% matches [])
-  
-      1. Return ?()
-  
-    2. Case (let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = % matches _ :: _)
-  
-      1. If ((K_h = K_query)), then
-  
-        1. Return ?(V_h)
-  
-  2. Otherwise,
-  
-    1. Check let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*
-  
-      1. Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
+  dec $lookup<K, V>(pair<K, V>*, K_query) {
+    case pair<K, V>* {
+      % matches [] {
+        return ?()
+      }
+      let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = % in {
+        if (K_h = K_query) {
+          return ?(V_h)
+        }
+      }
+    }
+  } otherwise {
+    if let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>* in {
+      return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
+    }
+  }
