@@ -225,21 +225,11 @@ and string_of_elseblock_opt ?(level = 0) ?(index = 0) elseblock_opt =
 
 let string_of_relinput (mixop, inputs) exps_input =
   let exps_input = List.combine inputs exps_input in
-  let _, rendered =
-    List.fold_left
-      (fun (arg_idx, acc) mixeme ->
-        match mixeme with
-        | Il.Mixfix.Atom atom -> (arg_idx, acc ^ string_of_atom atom)
-        | Il.Mixfix.Arg () ->
-            let s =
-              match List.assoc_opt arg_idx exps_input with
-              | Some exp_input -> string_of_exp exp_input
-              | None -> "%"
-            in
-            (arg_idx + 1, acc ^ s))
-      (0, "") mixop
-  in
-  rendered
+  List.init (Il.Mixfix.arity mixop) (fun idx ->
+      match List.assoc_opt idx exps_input with
+      | Some exp_input -> string_of_nested_exp exp_input
+      | None -> "%")
+  |> Il.Mixfix.assemble ~pad_brackets:true ~string_of_atom mixop
 
 let string_of_defined_rel (relid, sig_, exps_match, block, elseblock_opt) =
   string_of_relid relid ^ ": "

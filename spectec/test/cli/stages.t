@@ -99,7 +99,7 @@ The PL declaration includes the builtin's result type, as in IL.
 
   $ spectec annotate --locations not.spectec
   ;; not.spectec:1:1-2:17:
-  relation Not: bool|-%
+  relation Not: bool |- %
   
   1. Case analysis on bool
   
