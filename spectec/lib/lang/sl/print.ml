@@ -256,9 +256,14 @@ let rec string_of_def ?(locations = false) def =
   match def.it with
   | TypD (typid, tparams, deftyp) ->
       Il.Print.string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp)
+  (* SL holds input patterns but no relation type, so the printer marks each
+     output with %. *)
   | RelD (relid, mode, block, elseblock_opt) ->
       "relation " ^ string_of_relid relid ^ ": "
-      ^ Il.Mode.render_inputs ~sep:", " ~string_of_arg:string_of_exp mode
+      ^ Il.Mode.render ~pad_brackets:true ~string_of_atom
+          ~string_of_in:string_of_nested_exp
+          ~string_of_out:(fun () -> "%")
+          mode
       ^ "\n\n" ^ string_of_block block
       ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
   | BuiltinDecD (defid, tparams, args_input, typ) ->
