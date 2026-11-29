@@ -13,16 +13,16 @@ The full AL report annotates the spec with a count for each instruction.
   38 rel instructions
   60 if instructions: succeeded 12/60 (20.00%), failed 11/60 (18.33%), neither 40/60 (66.67%), total 23/120 (19.17%)
   
-  def $lookup:
-        clause 0:
+  dec $lookup:
+        def 0:
      0: ####/   1     if pair<K, V>* matches []
         ####          ?()
-        clause 1:
+        def 1:
      1:    1/####     if pair<K, V>* matches _ :: _
      2:    1         let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
      3:    1/####     if (K_h = K_query)
            1          ?(V_h)
-        clause 2:
+        def 2:
      4: ####/####     if pair<K, V>* matches _ :: _
      5: ####         let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
      6: ####         otherwise

@@ -367,6 +367,8 @@ let string_of_relcall_parts ?(expect = true) ~relid notexp =
 let string_of_rule_header rulename =
   if rulename = "" then "rule" else "rule " ^ rulename
 
+let string_of_clause_header idx = "def " ^ string_of_int idx
+
 (* Keep this recursive group separate so the expression printers accept any
    annotation. *)
 let rec string_of_rule rule =
@@ -385,11 +387,13 @@ and string_of_clause idx clause =
   let { args; body; prems } = clause.it in
   ";; "
   ^ Location.to_string clause.at
-  ^ ":\n   clause " ^ string_of_int idx ^ string_of_args args ^ " = "
-  ^ string_of_exp body ^ string_of_prems prems
+  ^ ":\n   "
+  ^ string_of_clause_header idx
+  ^ string_of_args args ^ " = " ^ string_of_exp body ^ string_of_prems prems
 
 and string_of_clauses clauses =
   String.concat ""
+    (* The elaborator appends clauses in EL source order. *)
     (List.mapi
        (fun idx clause -> "\n\n   " ^ string_of_clause idx clause)
        clauses)
@@ -434,8 +438,8 @@ let rec string_of_def def =
       "builtin dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_params params ^ " : " ^ string_of_typ typ
   | DecD { defid; tparams; params; typ; clauses } ->
-      "def " ^ string_of_defid defid ^ string_of_tparams tparams
-      ^ string_of_params params ^ " : " ^ string_of_typ typ ^ " ="
+      "dec " ^ string_of_defid defid ^ string_of_tparams tparams
+      ^ string_of_params params ^ " : " ^ string_of_typ typ
       ^ string_of_clauses clauses
 
 and string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)

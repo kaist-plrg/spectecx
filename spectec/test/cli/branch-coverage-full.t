@@ -59,10 +59,10 @@ annotations, not just the uncovered ones:
   
   -- Functions --
   
-  def $lookup: (1/3 = 33.33%)
-    ####  clause 0
-       2  clause 1
-    ####  clause 2
+  dec $lookup: (1/3 = 33.33%)
+    ####  def 0
+       2  def 1
+    ####  def 2
   
   [
     _ID y -> _BOOL true,
