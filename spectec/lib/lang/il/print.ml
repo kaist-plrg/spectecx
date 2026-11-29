@@ -252,7 +252,9 @@ let rec string_of_exp exp =
       "(" ^ string_of_exp exp_l ^ " " ^ string_of_cmpop cmpop ^ " "
       ^ string_of_exp exp_r ^ ")"
   | UpCastE (typ, exp) -> string_of_exp exp ^ " as " ^ string_of_typ typ
-  | DownCastE (typ, exp) -> string_of_exp exp ^ " as " ^ string_of_typ typ
+  (* as! follows Swift's cast spelling because a down cast assumes the value
+     has the target type. *)
+  | DownCastE (typ, exp) -> string_of_exp exp ^ " as! " ^ string_of_typ typ
   | SubE (exp, typ) -> string_of_exp exp ^ " <: " ^ string_of_typ typ
   | MatchE (exp, pattern) ->
       string_of_exp exp ^ " matches " ^ string_of_pattern pattern

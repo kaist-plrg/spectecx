@@ -126,7 +126,7 @@ module Expression = struct
     | BinE of binop * optyp * 'ann t * 'ann t  (* exp binop exp *)
     | CmpE of cmpop * optyp * 'ann t * 'ann t  (* exp cmpop exp *)
     | UpCastE of typ * 'ann t                  (* exp as typ *)
-    | DownCastE of typ * 'ann t                (* exp as typ *)
+    | DownCastE of typ * 'ann t                (* exp as! typ *)
     | SubE of 'ann t * typ                     (* exp `<:` typ *)
     | MatchE of 'ann t * pattern               (* exp `matches` pattern *)
     | TupleE of 'ann t list                    (* `(` exp* `)` *)

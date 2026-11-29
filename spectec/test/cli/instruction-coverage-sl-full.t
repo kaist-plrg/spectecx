@@ -32,7 +32,7 @@ instruction. It also shows how often each case guard held or failed.
   relation Check_expr:
      4/####   Case analysis on expr
      2/   2      Case (% <: literal):
-     2            (Let literal be expr as literal)
+     2            (Let literal be expr as! literal)
      2/####         Case analysis on literal
      2/####            Case (% matches `_NUM %`):
      2                  (Let i be literal)
@@ -41,7 +41,7 @@ instruction. It also shows how often each case guard held or failed.
   ####                  (Let b be literal)
   ####                    Result in bool
      1/   1      Case (% <: id):
-     1            (Let x be expr as id)
+     1            (Let x be expr as! id)
      1              (Let type? be $lookup<id, type>(tenv, x))
      1/####           If (type? matches (_)), then
      1                  (Let ?(t) be type?)
@@ -113,7 +113,7 @@ instruction. It also shows how often each case guard held or failed.
   relation Eval_expr:
      4/####   Case analysis on expr
      2/   2      Case (% <: literal):
-     2            (Let literal be expr as literal)
+     2            (Let literal be expr as! literal)
      2/####         Case analysis on literal
      2/####            Case (% matches `_NUM %`):
      2                  (Let i be literal)
@@ -122,7 +122,7 @@ instruction. It also shows how often each case guard held or failed.
   ####                  (Let b be literal)
   ####                    Result in b
      1/   1      Case (% <: id):
-     1            (Let x be expr as id)
+     1            (Let x be expr as! id)
      1              (Let value? be $lookup<id, value>(env, x))
      1/####           If (value? matches (_)), then
      1                  (Let ?(v) be value?)
