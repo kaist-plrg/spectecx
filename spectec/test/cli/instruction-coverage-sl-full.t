@@ -17,7 +17,7 @@ instruction. It also shows how often each case guard held or failed.
   36 rel instructions
   32 if and case instructions: succeeded 16/32 (50.00%), failed 0/32 (0.00%), neither 16/32 (50.00%), total 16/64 (25.00%)
   
-  def $lookup:
+  dec $lookup:
      2/####   Case analysis on pair<K, V>*
   ####/   2      Case (% matches []):
   ####            Return ?()

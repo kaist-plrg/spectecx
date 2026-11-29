@@ -262,7 +262,7 @@ module M : Instrumentation_api.Handler.S = struct
             List.iter (print_instr "  ") block;
             Option.iter (List.iter (print_instr "  ")) elseblock_opt
         | Sl.DecD (id, _, _, block, elseblock_opt) ->
-            Format.fprintf !fmt "\ndef $%s:\n" id.it;
+            Format.fprintf !fmt "\ndec $%s:\n" id.it;
             List.iter (print_instr "  ") block;
             Option.iter (List.iter (print_instr "  ")) elseblock_opt
         | Sl.TypD _ | Sl.BuiltinDecD _ -> ())
