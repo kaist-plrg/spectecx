@@ -144,3 +144,75 @@ The PL declaration includes the builtin's result type, as in IL.
       return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
     }
   }
+
+The PL printer groups the alternatives of an SL block in `try { } or { }`. It prints a binding guard as the `let` line the guard includes. An option binding takes the form `if let ?(x) = e in`.
+
+  $ spectec annotate ../../specs/impty/base/spec.spectec | sed -n '/^relation Check_expr/,/^}/p;/^relation Run_prog/,/^}/p'
+  relation Check_expr: tenv |- expr : % {
+    case expr {
+      let literal = % as? literal in {
+        case literal {
+          let _NUM i = % in {
+            output INT
+          }
+          let _BOOL b = % in {
+            output BOOL
+          }
+        }
+      }
+      let x = % as? id in {
+        if let ?(t) = $lookup<id, type>(tenv, x) in {
+          output t
+        }
+      }
+      let '!' e = % in {
+        rel Check_expr: tenv |- e : type
+        if type matches BOOL {
+          output BOOL
+        } else phantom#1
+      }
+      let e_l '+' e_r = % in {
+        rel Check_expr: tenv |- e_l : type
+        if type matches INT {
+          rel Check_expr: tenv |- e_r : type'
+          if type' matches INT {
+            output INT
+          } else phantom#2
+        } else phantom#3
+      }
+      let e_l '<=' e_r = % in {
+        rel Check_expr: tenv |- e_l : type
+        if type matches INT {
+          rel Check_expr: tenv |- e_r : type'
+          if type' matches INT {
+            output BOOL
+          } else phantom#4
+        } else phantom#5
+      }
+      let e_l '&&' e_r = % in {
+        rel Check_expr: tenv |- e_l : type
+        if type matches BOOL {
+          rel Check_expr: tenv |- e_r : type'
+          if type' matches BOOL {
+            output BOOL
+          } else phantom#6
+        } else phantom#7
+      }
+    }
+  }
+  relation Run_prog: |- command -| % {
+    relassert Check_prog: |- command {
+      rel Eval_prog: |- command -| env
+      output env
+    } else phantom#22
+  }
+
+The PL printer combines a match check and its binding in `if let p = e in`.
+
+  $ spectec annotate ../../specs/impty/base/spec.spectec | grep -m1 'if let _BOOL'
+        if let _BOOL b_e = literal in {
+
+The PL printer combines a subtype check and its binding in `if let x = e as? t in`.
+
+  $ spectec annotate ../../specs/impty/closure/spec.spectec | grep -m1 'if let literal ='
+        if let literal = value as? literal in {
