@@ -19,32 +19,32 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 2]         []
   [ 2]         INT _ID x '=' _NUM 5 ';' BOOL _ID y '=' _ID x '<=' _NUM 10
   [ 3]       → Check_command/skip
-  [ 3]         | if command matches `SKIP`
+  [ 3]         | if command matches SKIP
   [ 3]       ← Check_command/skip [fail]
   [ 3]       → Check_command/decl
-  [ 3]         | if command matches `% % = %`
+  [ 3]         | if command matches _ _ '=' _
   [ 3]       ← Check_command/decl [fail]
   [ 3]       → Check_command/assign
-  [ 3]         | if command matches `% = %`
+  [ 3]         | if command matches _ '=' _
   [ 3]       ← Check_command/assign [fail]
   [ 3]       → Check_command/ite
-  [ 3]         | if command matches `IF % THEN % ELSE % END`
+  [ 3]         | if command matches IF _ THEN _ ELSE _ END
   [ 3]       ← Check_command/ite [fail]
   [ 3]       → Check_command/while
-  [ 3]         | if command matches `WHILE % DO % END`
+  [ 3]         | if command matches WHILE _ DO _ END
   [ 3]       ← Check_command/while [fail]
   [ 3]       → Check_command/seq
-  [ 3]         | if command matches `% ; %`
+  [ 3]         | if command matches _ ';' _
   [ 3]         | let c_1 ';' c_2 = command
   [ 3]         | rel Check_command: tenv |- c_1 -| tenv_1
   [ 3]       → Check_command
   [ 3]           []
   [ 3]           INT _ID x '=' _NUM 5
   [ 4]         → Check_command/skip
-  [ 4]           | if command matches `SKIP`
+  [ 4]           | if command matches SKIP
   [ 4]         ← Check_command/skip [fail]
   [ 4]         → Check_command/decl
-  [ 4]           | if command matches `% % = %`
+  [ 4]           | if command matches _ _ '=' _
   [ 4]           | let t x '=' e = command
   [ 4]           | rel Check_expr: tenv |- e : type
   [ 4]         → Check_expr
@@ -53,7 +53,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]           → Check_expr/num
   [ 5]             | if expr <: literal
   [ 5]             | let literal = expr as! literal
-  [ 5]             | if literal matches `_NUM %`
+  [ 5]             | if literal matches _NUM _
   [ 5]             | let _NUM i = literal
   [ 5]           ← Check_expr/num [ok]
   [ 4]         ← Check_expr [ok]
@@ -67,10 +67,10 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 3]           [ _ID x -> INT ]
   [ 3]           BOOL _ID y '=' _ID x '<=' _NUM 10
   [ 4]         → Check_command/skip
-  [ 4]           | if command matches `SKIP`
+  [ 4]           | if command matches SKIP
   [ 4]         ← Check_command/skip [fail]
   [ 4]         → Check_command/decl
-  [ 4]           | if command matches `% % = %`
+  [ 4]           | if command matches _ _ '=' _
   [ 4]           | let t x '=' e = command
   [ 4]           | rel Check_expr: tenv |- e : type
   [ 4]         → Check_expr
@@ -86,13 +86,13 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]             | if expr <: id
   [ 5]           ← Check_expr/id [fail]
   [ 5]           → Check_expr/not
-  [ 5]             | if expr matches `! %`
+  [ 5]             | if expr matches '!' _
   [ 5]           ← Check_expr/not [fail]
   [ 5]           → Check_expr/add
-  [ 5]             | if expr matches `% + %`
+  [ 5]             | if expr matches _ '+' _
   [ 5]           ← Check_expr/add [fail]
   [ 5]           → Check_expr/leq
-  [ 5]             | if expr matches `% <= %`
+  [ 5]             | if expr matches _ '<=' _
   [ 5]             | let e_l '<=' e_r = expr
   [ 5]             | rel Check_expr: tenv |- e_l : type
   [ 5]           → Check_expr
@@ -121,12 +121,12 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 7]               ← $lookup
   [ 6]             ← $lookup
   [ 6]                 Some(INT)
-  [ 6]               | if type? matches (_)
+  [ 6]               | if type? matches ?(_)
   [ 6]               | let ?(t) = type?
   [ 6]             ← Check_expr/id [ok]
   [ 5]           ← Check_expr [ok]
   [ 5]               INT
-  [ 5]             | if type matches `INT`
+  [ 5]             | if type matches INT
   [ 5]             | rel Check_expr: tenv |- e_r : type'
   [ 5]           → Check_expr
   [ 5]               [ _ID x -> INT ]
@@ -134,12 +134,12 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             → Check_expr/num
   [ 6]               | if expr <: literal
   [ 6]               | let literal = expr as! literal
-  [ 6]               | if literal matches `_NUM %`
+  [ 6]               | if literal matches _NUM _
   [ 6]               | let _NUM i = literal
   [ 6]             ← Check_expr/num [ok]
   [ 5]           ← Check_expr [ok]
   [ 5]               INT
-  [ 5]             | if type' matches `INT`
+  [ 5]             | if type' matches INT
   [ 5]           ← Check_expr/leq [ok]
   [ 4]         ← Check_expr [ok]
   [ 4]             BOOL
@@ -161,38 +161,38 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 2]         []
   [ 2]         INT _ID x '=' _NUM 5 ';' BOOL _ID y '=' _ID x '<=' _NUM 10
   [ 3]       → Eval_command/skip
-  [ 3]         | if command matches `SKIP`
+  [ 3]         | if command matches SKIP
   [ 3]       ← Eval_command/skip [fail]
   [ 3]       → Eval_command/decl
-  [ 3]         | if command matches `% % = %`
+  [ 3]         | if command matches _ _ '=' _
   [ 3]       ← Eval_command/decl [fail]
   [ 3]       → Eval_command/assign
-  [ 3]         | if command matches `% = %`
+  [ 3]         | if command matches _ '=' _
   [ 3]       ← Eval_command/assign [fail]
   [ 3]       → Eval_command/ite-true
-  [ 3]         | if command matches `IF % THEN % ELSE % END`
+  [ 3]         | if command matches IF _ THEN _ ELSE _ END
   [ 3]       ← Eval_command/ite-true [fail]
   [ 3]       → Eval_command/ite-false
-  [ 3]         | if command matches `IF % THEN % ELSE % END`
+  [ 3]         | if command matches IF _ THEN _ ELSE _ END
   [ 3]       ← Eval_command/ite-false [fail]
   [ 3]       → Eval_command/while-false
-  [ 3]         | if command matches `WHILE % DO % END`
+  [ 3]         | if command matches WHILE _ DO _ END
   [ 3]       ← Eval_command/while-false [fail]
   [ 3]       → Eval_command/while-true
-  [ 3]         | if command matches `WHILE % DO % END`
+  [ 3]         | if command matches WHILE _ DO _ END
   [ 3]       ← Eval_command/while-true [fail]
   [ 3]       → Eval_command/seq
-  [ 3]         | if command matches `% ; %`
+  [ 3]         | if command matches _ ';' _
   [ 3]         | let c_1 ';' c_2 = command
   [ 3]         | rel Eval_command: env |- c_1 -| env_1
   [ 3]       → Eval_command
   [ 3]           []
   [ 3]           INT _ID x '=' _NUM 5
   [ 4]         → Eval_command/skip
-  [ 4]           | if command matches `SKIP`
+  [ 4]           | if command matches SKIP
   [ 4]         ← Eval_command/skip [fail]
   [ 4]         → Eval_command/decl
-  [ 4]           | if command matches `% % = %`
+  [ 4]           | if command matches _ _ '=' _
   [ 4]           | let t x '=' e = command
   [ 4]           | rel Eval_expr: env |- e ==> v
   [ 4]         → Eval_expr
@@ -201,7 +201,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]           → Eval_expr/num
   [ 5]             | if expr <: literal
   [ 5]             | let literal = expr as! literal
-  [ 5]             | if literal matches `_NUM %`
+  [ 5]             | if literal matches _NUM _
   [ 5]             | let _NUM i = literal
   [ 5]           ← Eval_expr/num [ok]
   [ 4]         ← Eval_expr [ok]
@@ -214,10 +214,10 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 3]           [ _ID x -> _NUM 5 ]
   [ 3]           BOOL _ID y '=' _ID x '<=' _NUM 10
   [ 4]         → Eval_command/skip
-  [ 4]           | if command matches `SKIP`
+  [ 4]           | if command matches SKIP
   [ 4]         ← Eval_command/skip [fail]
   [ 4]         → Eval_command/decl
-  [ 4]           | if command matches `% % = %`
+  [ 4]           | if command matches _ _ '=' _
   [ 4]           | let t x '=' e = command
   [ 4]           | rel Eval_expr: env |- e ==> v
   [ 4]         → Eval_expr
@@ -233,13 +233,13 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]             | if expr <: id
   [ 5]           ← Eval_expr/id [fail]
   [ 5]           → Eval_expr/not
-  [ 5]             | if expr matches `! %`
+  [ 5]             | if expr matches '!' _
   [ 5]           ← Eval_expr/not [fail]
   [ 5]           → Eval_expr/add
-  [ 5]             | if expr matches `% + %`
+  [ 5]             | if expr matches _ '+' _
   [ 5]           ← Eval_expr/add [fail]
   [ 5]           → Eval_expr/leq
-  [ 5]             | if expr matches `% <= %`
+  [ 5]             | if expr matches _ '<=' _
   [ 5]             | let e_l '<=' e_r = expr
   [ 5]             | rel Eval_expr: env |- e_l ==> literal
   [ 5]           → Eval_expr
@@ -268,12 +268,12 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 7]               ← $lookup
   [ 6]             ← $lookup
   [ 6]                 Some(_NUM 5)
-  [ 6]               | if value? matches (_)
+  [ 6]               | if value? matches ?(_)
   [ 6]               | let ?(v) = value?
   [ 6]             ← Eval_expr/id [ok]
   [ 5]           ← Eval_expr [ok]
   [ 5]               _NUM 5
-  [ 5]             | if literal matches `_NUM %`
+  [ 5]             | if literal matches _NUM _
   [ 5]             | let _NUM i_l = literal
   [ 5]             | rel Eval_expr: env |- e_r ==> literal'
   [ 5]           → Eval_expr
@@ -282,12 +282,12 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             → Eval_expr/num
   [ 6]               | if expr <: literal
   [ 6]               | let literal = expr as! literal
-  [ 6]               | if literal matches `_NUM %`
+  [ 6]               | if literal matches _NUM _
   [ 6]               | let _NUM i = literal
   [ 6]             ← Eval_expr/num [ok]
   [ 5]           ← Eval_expr [ok]
   [ 5]               _NUM 10
-  [ 5]             | if literal' matches `_NUM %`
+  [ 5]             | if literal' matches _NUM _
   [ 5]             | let _NUM i_r = literal'
   [ 5]             | let b = (i_l <= i_r)
   [ 5]           ← Eval_expr/leq [ok]

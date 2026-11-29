@@ -27,55 +27,55 @@ instruction and case that never succeeded, including nested entries.
     lookup:
       Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
     Check_expr:
-      Case (% matches `_BOOL %`)
+      Case (% matches _BOOL _)
     Check_expr:
       (Let _BOOL b be literal)
     Check_expr:
       Result in BOOL
     Check_expr:
-      Case (% matches `! %`)
+      Case (% matches '!' _)
     Check_expr:
       (Let '!' e be expr)
     Check_expr:
       (Check_expr: tenv |- e : type)
     Check_expr:
-      If (type matches `BOOL`), then
+      If (type matches BOOL), then
     Check_expr:
       Result in BOOL
     Check_expr:
-      Case (% matches `% + %`)
+      Case (% matches _ '+' _)
     Check_expr:
       (Let e_l '+' e_r be expr)
     Check_expr:
       (Check_expr: tenv |- e_l : type)
     Check_expr:
-      If (type matches `INT`), then
+      If (type matches INT), then
     Check_expr:
       (Check_expr: tenv |- e_r : type')
     Check_expr:
-      If (type' matches `INT`), then
+      If (type' matches INT), then
     Check_expr:
       Result in INT
     Check_expr:
-      Case (% matches `% && %`)
+      Case (% matches _ '&&' _)
     Check_expr:
       (Let e_l '&&' e_r be expr)
     Check_expr:
       (Check_expr: tenv |- e_l : type)
     Check_expr:
-      If (type matches `BOOL`), then
+      If (type matches BOOL), then
     Check_expr:
       (Check_expr: tenv |- e_r : type')
     Check_expr:
-      If (type' matches `BOOL`), then
+      If (type' matches BOOL), then
     Check_expr:
       Result in BOOL
     Check_command:
-      Case (% matches `SKIP`)
+      Case (% matches SKIP)
     Check_command:
       Result in tenv
     Check_command:
-      Case (% matches `% = %`)
+      Case (% matches _ '=' _)
     Check_command:
       (Let x '=' e be command)
     Check_command:
@@ -85,13 +85,13 @@ instruction and case that never succeeded, including nested entries.
     Check_command:
       Result in tenv
     Check_command:
-      Case (% matches `IF % THEN % ELSE % END`)
+      Case (% matches IF _ THEN _ ELSE _ END)
     Check_command:
       (Let IF e THEN c_1 ELSE c_2 END be command)
     Check_command:
       (Check_expr: tenv |- e : type)
     Check_command:
-      If (type matches `BOOL`), then
+      If (type matches BOOL), then
     Check_command:
       (Check_command: tenv |- c_1 -| tenv_1)
     Check_command:
@@ -99,31 +99,31 @@ instruction and case that never succeeded, including nested entries.
     Check_command:
       Result in tenv
     Check_command:
-      Case (% matches `WHILE % DO % END`)
+      Case (% matches WHILE _ DO _ END)
     Check_command:
       (Let WHILE e DO c END be command)
     Check_command:
       (Check_expr: tenv |- e : type)
     Check_command:
-      If (type matches `BOOL`), then
+      If (type matches BOOL), then
     Check_command:
       (Check_command: tenv |- c -| tenv_1)
     Check_command:
       Result in tenv
     Eval_expr:
-      Case (% matches `_BOOL %`)
+      Case (% matches _BOOL _)
     Eval_expr:
       (Let _BOOL b be literal)
     Eval_expr:
       Result in _BOOL b
     Eval_expr:
-      Case (% matches `! %`)
+      Case (% matches '!' _)
     Eval_expr:
       (Let '!' e be expr)
     Eval_expr:
       (Eval_expr: env |- e ==> literal)
     Eval_expr:
-      If (literal matches `_BOOL %`), then
+      If (literal matches _BOOL _), then
     Eval_expr:
       (Let _BOOL b_e be literal)
     Eval_expr:
@@ -131,19 +131,19 @@ instruction and case that never succeeded, including nested entries.
     Eval_expr:
       Result in _BOOL b
     Eval_expr:
-      Case (% matches `% + %`)
+      Case (% matches _ '+' _)
     Eval_expr:
       (Let e_l '+' e_r be expr)
     Eval_expr:
       (Eval_expr: env |- e_l ==> literal)
     Eval_expr:
-      If (literal matches `_NUM %`), then
+      If (literal matches _NUM _), then
     Eval_expr:
       (Let _NUM i_l be literal)
     Eval_expr:
       (Eval_expr: env |- e_r ==> literal')
     Eval_expr:
-      If (literal' matches `_NUM %`), then
+      If (literal' matches _NUM _), then
     Eval_expr:
       (Let _NUM i_r be literal')
     Eval_expr:
@@ -151,19 +151,19 @@ instruction and case that never succeeded, including nested entries.
     Eval_expr:
       Result in _NUM i
     Eval_expr:
-      Case (% matches `% && %`)
+      Case (% matches _ '&&' _)
     Eval_expr:
       (Let e_l '&&' e_r be expr)
     Eval_expr:
       (Eval_expr: env |- e_l ==> literal)
     Eval_expr:
-      If (literal matches `_BOOL %`), then
+      If (literal matches _BOOL _), then
     Eval_expr:
       (Let _BOOL b_l be literal)
     Eval_expr:
       (Eval_expr: env |- e_r ==> literal')
     Eval_expr:
-      If (literal' matches `_BOOL %`), then
+      If (literal' matches _BOOL _), then
     Eval_expr:
       (Let _BOOL b_r be literal')
     Eval_expr:
@@ -171,11 +171,11 @@ instruction and case that never succeeded, including nested entries.
     Eval_expr:
       Result in _BOOL b
     Eval_command:
-      Case (% matches `SKIP`)
+      Case (% matches SKIP)
     Eval_command:
       Result in env
     Eval_command:
-      Case (% matches `% = %`)
+      Case (% matches _ '=' _)
     Eval_command:
       (Let x '=' e be command)
     Eval_command:
@@ -183,7 +183,7 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       Result in (x -> v) :: env
     Eval_command:
-      Case (% matches `IF % THEN % ELSE % END`)
+      Case (% matches IF _ THEN _ ELSE _ END)
     Eval_command:
       (Let IF e THEN c_1 ELSE c_2 END be command)
     Eval_command:
@@ -203,7 +203,7 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       Result in env_2
     Eval_command:
-      Case (% matches `WHILE % DO % END`)
+      Case (% matches WHILE _ DO _ END)
     Eval_command:
       (Let WHILE e DO c END be command)
     Eval_command:

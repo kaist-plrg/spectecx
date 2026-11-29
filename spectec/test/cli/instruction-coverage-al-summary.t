@@ -29,45 +29,45 @@ The summary lists the AL instructions that never succeeded.
     Check_expr/boollit:
       let literal = expr as! literal
     Check_expr/boollit:
-      if literal matches `_BOOL %`
+      if literal matches _BOOL _
     Check_expr/boollit:
       let _BOOL b = literal
     Check_expr/not:
-      if expr matches `! %`
+      if expr matches '!' _
     Check_expr/not:
       let '!' e = expr
     Check_expr/not:
       rel Check_expr: tenv |- e : type
     Check_expr/not:
-      if type matches `BOOL`
+      if type matches BOOL
     Check_expr/add:
-      if expr matches `% + %`
+      if expr matches _ '+' _
     Check_expr/add:
       let e_l '+' e_r = expr
     Check_expr/add:
       rel Check_expr: tenv |- e_l : type
     Check_expr/add:
-      if type matches `INT`
+      if type matches INT
     Check_expr/add:
       rel Check_expr: tenv |- e_r : type'
     Check_expr/add:
-      if type' matches `INT`
+      if type' matches INT
     Check_expr/and:
-      if expr matches `% && %`
+      if expr matches _ '&&' _
     Check_expr/and:
       let e_l '&&' e_r = expr
     Check_expr/and:
       rel Check_expr: tenv |- e_l : type
     Check_expr/and:
-      if type matches `BOOL`
+      if type matches BOOL
     Check_expr/and:
       rel Check_expr: tenv |- e_r : type'
     Check_expr/and:
-      if type' matches `BOOL`
+      if type' matches BOOL
     Check_command/skip:
-      if command matches `SKIP`
+      if command matches SKIP
     Check_command/assign:
-      if command matches `% = %`
+      if command matches _ '=' _
     Check_command/assign:
       let x '=' e = command
     Check_command/assign:
@@ -75,25 +75,25 @@ The summary lists the AL instructions that never succeeded.
     Check_command/assign:
       if ($lookup<id, type>(tenv, x) = ?(t))
     Check_command/ite:
-      if command matches `IF % THEN % ELSE % END`
+      if command matches IF _ THEN _ ELSE _ END
     Check_command/ite:
       let IF e THEN c_1 ELSE c_2 END = command
     Check_command/ite:
       rel Check_expr: tenv |- e : type
     Check_command/ite:
-      if type matches `BOOL`
+      if type matches BOOL
     Check_command/ite:
       rel Check_command: tenv |- c_1 -| tenv_1
     Check_command/ite:
       rel Check_command: tenv |- c_2 -| tenv_2
     Check_command/while:
-      if command matches `WHILE % DO % END`
+      if command matches WHILE _ DO _ END
     Check_command/while:
       let WHILE e DO c END = command
     Check_command/while:
       rel Check_expr: tenv |- e : type
     Check_command/while:
-      if type matches `BOOL`
+      if type matches BOOL
     Check_command/while:
       rel Check_command: tenv |- c -| tenv_1
     Eval_expr/num:
@@ -101,7 +101,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/num:
       let literal = expr as! literal
     Eval_expr/num:
-      if literal matches `_NUM %`
+      if literal matches _NUM _
     Eval_expr/num:
       let _NUM i = literal
     Eval_expr/boollit:
@@ -109,7 +109,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/boollit:
       let literal = expr as! literal
     Eval_expr/boollit:
-      if literal matches `_BOOL %`
+      if literal matches _BOOL _
     Eval_expr/boollit:
       let _BOOL b = literal
     Eval_expr/id:
@@ -119,91 +119,91 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/id:
       let value? = $lookup<id, value>(env, x)
     Eval_expr/id:
-      if value? matches (_)
+      if value? matches ?(_)
     Eval_expr/id:
       let ?(v) = value?
     Eval_expr/not:
-      if expr matches `! %`
+      if expr matches '!' _
     Eval_expr/not:
       let '!' e = expr
     Eval_expr/not:
       rel Eval_expr: env |- e ==> literal
     Eval_expr/not:
-      if literal matches `_BOOL %`
+      if literal matches _BOOL _
     Eval_expr/not:
       let _BOOL b_e = literal
     Eval_expr/not:
       let b = ~b_e
     Eval_expr/add:
-      if expr matches `% + %`
+      if expr matches _ '+' _
     Eval_expr/add:
       let e_l '+' e_r = expr
     Eval_expr/add:
       rel Eval_expr: env |- e_l ==> literal
     Eval_expr/add:
-      if literal matches `_NUM %`
+      if literal matches _NUM _
     Eval_expr/add:
       let _NUM i_l = literal
     Eval_expr/add:
       rel Eval_expr: env |- e_r ==> literal'
     Eval_expr/add:
-      if literal' matches `_NUM %`
+      if literal' matches _NUM _
     Eval_expr/add:
       let _NUM i_r = literal'
     Eval_expr/add:
       let i = (i_l + i_r)
     Eval_expr/leq:
-      if expr matches `% <= %`
+      if expr matches _ '<=' _
     Eval_expr/leq:
       let e_l '<=' e_r = expr
     Eval_expr/leq:
       rel Eval_expr: env |- e_l ==> literal
     Eval_expr/leq:
-      if literal matches `_NUM %`
+      if literal matches _NUM _
     Eval_expr/leq:
       let _NUM i_l = literal
     Eval_expr/leq:
       rel Eval_expr: env |- e_r ==> literal'
     Eval_expr/leq:
-      if literal' matches `_NUM %`
+      if literal' matches _NUM _
     Eval_expr/leq:
       let _NUM i_r = literal'
     Eval_expr/leq:
       let b = (i_l <= i_r)
     Eval_expr/and:
-      if expr matches `% && %`
+      if expr matches _ '&&' _
     Eval_expr/and:
       let e_l '&&' e_r = expr
     Eval_expr/and:
       rel Eval_expr: env |- e_l ==> literal
     Eval_expr/and:
-      if literal matches `_BOOL %`
+      if literal matches _BOOL _
     Eval_expr/and:
       let _BOOL b_l = literal
     Eval_expr/and:
       rel Eval_expr: env |- e_r ==> literal'
     Eval_expr/and:
-      if literal' matches `_BOOL %`
+      if literal' matches _BOOL _
     Eval_expr/and:
       let _BOOL b_r = literal'
     Eval_expr/and:
       let b = (b_l /\ b_r)
     Eval_command/skip:
-      if command matches `SKIP`
+      if command matches SKIP
     Eval_command/decl:
-      if command matches `% % = %`
+      if command matches _ _ '=' _
     Eval_command/decl:
       let t x '=' e = command
     Eval_command/decl:
       rel Eval_expr: env |- e ==> v
     Eval_command/assign:
-      if command matches `% = %`
+      if command matches _ '=' _
     Eval_command/assign:
       let x '=' e = command
     Eval_command/assign:
       rel Eval_expr: env |- e ==> v
     Eval_command/ite-true:
-      if command matches `IF % THEN % ELSE % END`
+      if command matches IF _ THEN _ ELSE _ END
     Eval_command/ite-true:
       let IF e THEN c_1 ELSE c_2 END = command
     Eval_command/ite-true:
@@ -213,7 +213,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_command/ite-true:
       rel Eval_command: env |- c_1 -| env_1
     Eval_command/ite-false:
-      if command matches `IF % THEN % ELSE % END`
+      if command matches IF _ THEN _ ELSE _ END
     Eval_command/ite-false:
       let IF e THEN c_1 ELSE c_2 END = command
     Eval_command/ite-false:
@@ -223,7 +223,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_command/ite-false:
       rel Eval_command: env |- c_2 -| env_2
     Eval_command/while-false:
-      if command matches `WHILE % DO % END`
+      if command matches WHILE _ DO _ END
     Eval_command/while-false:
       let WHILE e DO c END = command
     Eval_command/while-false:
@@ -231,7 +231,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_command/while-false:
       if (literal = (_BOOL false))
     Eval_command/while-true:
-      if command matches `WHILE % DO % END`
+      if command matches WHILE _ DO _ END
     Eval_command/while-true:
       let WHILE e DO c END = command
     Eval_command/while-true:
@@ -243,7 +243,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_command/while-true:
       rel Eval_command: env_1 |- (WHILE e DO c END) -| env_2
     Eval_command/seq:
-      if command matches `% ; %`
+      if command matches _ ';' _
     Eval_command/seq:
       let c_1 ';' c_2 = command
     Eval_command/seq:

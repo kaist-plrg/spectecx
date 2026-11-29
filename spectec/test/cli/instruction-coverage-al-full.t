@@ -32,86 +32,86 @@ The full AL report annotates the spec with a count for each instruction.
         rule num:
      7:    2/   2     if expr <: literal
      8:    2         let literal = expr as! literal
-     9:    2/####     if literal matches `_NUM %`
+     9:    2/####     if literal matches _NUM _
     10:    2         let _NUM i = literal
            2          tenv |- expr : INT
         rule boollit:
     11: ####/   2     if expr <: literal
     12: ####         let literal = expr as! literal
-    13: ####/####     if literal matches `_BOOL %`
+    13: ####/####     if literal matches _BOOL _
     14: ####         let _BOOL b = literal
         ####          tenv |- expr : BOOL
         rule id:
     15:    1/   1     if expr <: id
     16:    1         let x = expr as! id
     17:    1         let type? = $lookup<id, type>(tenv, x)
-    18:    1/####     if type? matches (_)
+    18:    1/####     if type? matches ?(_)
     19:    1         let ?(t) = type?
            1          tenv |- expr : t
         rule not:
-    20: ####/   1     if expr matches `! %`
+    20: ####/   1     if expr matches '!' _
     21: ####         let '!' e = expr
     22: ####/####     rel Check_expr: tenv |- e : type
-    23: ####/####     if type matches `BOOL`
+    23: ####/####     if type matches BOOL
         ####          tenv |- expr : BOOL
         rule add:
-    24: ####/   1     if expr matches `% + %`
+    24: ####/   1     if expr matches _ '+' _
     25: ####         let e_l '+' e_r = expr
     26: ####/####     rel Check_expr: tenv |- e_l : type
-    27: ####/####     if type matches `INT`
+    27: ####/####     if type matches INT
     28: ####/####     rel Check_expr: tenv |- e_r : type'
-    29: ####/####     if type' matches `INT`
+    29: ####/####     if type' matches INT
         ####          tenv |- expr : INT
         rule leq:
-    30:    1/####     if expr matches `% <= %`
+    30:    1/####     if expr matches _ '<=' _
     31:    1         let e_l '<=' e_r = expr
     32:    1/####     rel Check_expr: tenv |- e_l : type
-    33:    1/####     if type matches `INT`
+    33:    1/####     if type matches INT
     34:    1/####     rel Check_expr: tenv |- e_r : type'
-    35:    1/####     if type' matches `INT`
+    35:    1/####     if type' matches INT
            1          tenv |- expr : BOOL
         rule and:
-    36: ####/####     if expr matches `% && %`
+    36: ####/####     if expr matches _ '&&' _
     37: ####         let e_l '&&' e_r = expr
     38: ####/####     rel Check_expr: tenv |- e_l : type
-    39: ####/####     if type matches `BOOL`
+    39: ####/####     if type matches BOOL
     40: ####/####     rel Check_expr: tenv |- e_r : type'
-    41: ####/####     if type' matches `BOOL`
+    41: ####/####     if type' matches BOOL
         ####          tenv |- expr : BOOL
   
   relation Check_command:
         rule skip:
-    42: ####/   3     if command matches `SKIP`
+    42: ####/   3     if command matches SKIP
         ####          tenv |- command -| tenv
         rule decl:
-    43:    2/   1     if command matches `% % = %`
+    43:    2/   1     if command matches _ _ '=' _
     44:    2         let t x '=' e = command
     45:    2/####     rel Check_expr: tenv |- e : type
     46:    2/####     if (type = t)
            2          tenv |- command -| ((x -> t) :: tenv)
         rule assign:
-    47: ####/   1     if command matches `% = %`
+    47: ####/   1     if command matches _ '=' _
     48: ####         let x '=' e = command
     49: ####/####     rel Check_expr: tenv |- e : t
     50: ####/####     if ($lookup<id, type>(tenv, x) = ?(t))
         ####          tenv |- command -| tenv
         rule ite:
-    51: ####/   1     if command matches `IF % THEN % ELSE % END`
+    51: ####/   1     if command matches IF _ THEN _ ELSE _ END
     52: ####         let IF e THEN c_1 ELSE c_2 END = command
     53: ####/####     rel Check_expr: tenv |- e : type
-    54: ####/####     if type matches `BOOL`
+    54: ####/####     if type matches BOOL
     55: ####/####     rel Check_command: tenv |- c_1 -| tenv_1
     56: ####/####     rel Check_command: tenv |- c_2 -| tenv_2
         ####          tenv |- command -| tenv
         rule while:
-    57: ####/   1     if command matches `WHILE % DO % END`
+    57: ####/   1     if command matches WHILE _ DO _ END
     58: ####         let WHILE e DO c END = command
     59: ####/####     rel Check_expr: tenv |- e : type
-    60: ####/####     if type matches `BOOL`
+    60: ####/####     if type matches BOOL
     61: ####/####     rel Check_command: tenv |- c -| tenv_1
         ####          tenv |- command -| tenv
         rule seq:
-    62:    1/####     if command matches `% ; %`
+    62:    1/####     if command matches _ ';' _
     63:    1         let c_1 ';' c_2 = command
     64:    1/####     rel Check_command: tenv |- c_1 -| tenv_1
     65:    1/####     rel Check_command: tenv_1 |- c_2 -| tenv_2
@@ -126,100 +126,100 @@ The full AL report annotates the spec with a count for each instruction.
         rule num:
     67: ####/####     if expr <: literal
     68: ####         let literal = expr as! literal
-    69: ####/####     if literal matches `_NUM %`
+    69: ####/####     if literal matches _NUM _
     70: ####         let _NUM i = literal
         ####          env |- expr ==> (_NUM i)
         rule boollit:
     71: ####/####     if expr <: literal
     72: ####         let literal = expr as! literal
-    73: ####/####     if literal matches `_BOOL %`
+    73: ####/####     if literal matches _BOOL _
     74: ####         let _BOOL b = literal
         ####          env |- expr ==> (_BOOL b)
         rule id:
     75: ####/####     if expr <: id
     76: ####         let x = expr as! id
     77: ####         let value? = $lookup<id, value>(env, x)
-    78: ####/####     if value? matches (_)
+    78: ####/####     if value? matches ?(_)
     79: ####         let ?(v) = value?
         ####          env |- expr ==> v
         rule not:
-    80: ####/####     if expr matches `! %`
+    80: ####/####     if expr matches '!' _
     81: ####         let '!' e = expr
     82: ####/####     rel Eval_expr: env |- e ==> literal
-    83: ####/####     if literal matches `_BOOL %`
+    83: ####/####     if literal matches _BOOL _
     84: ####         let _BOOL b_e = literal
     85: ####         let b = ~b_e
         ####          env |- expr ==> (_BOOL b)
         rule add:
-    86: ####/####     if expr matches `% + %`
+    86: ####/####     if expr matches _ '+' _
     87: ####         let e_l '+' e_r = expr
     88: ####/####     rel Eval_expr: env |- e_l ==> literal
-    89: ####/####     if literal matches `_NUM %`
+    89: ####/####     if literal matches _NUM _
     90: ####         let _NUM i_l = literal
     91: ####/####     rel Eval_expr: env |- e_r ==> literal'
-    92: ####/####     if literal' matches `_NUM %`
+    92: ####/####     if literal' matches _NUM _
     93: ####         let _NUM i_r = literal'
     94: ####         let i = (i_l + i_r)
         ####          env |- expr ==> (_NUM i)
         rule leq:
-    95: ####/####     if expr matches `% <= %`
+    95: ####/####     if expr matches _ '<=' _
     96: ####         let e_l '<=' e_r = expr
     97: ####/####     rel Eval_expr: env |- e_l ==> literal
-    98: ####/####     if literal matches `_NUM %`
+    98: ####/####     if literal matches _NUM _
     99: ####         let _NUM i_l = literal
    100: ####/####     rel Eval_expr: env |- e_r ==> literal'
-   101: ####/####     if literal' matches `_NUM %`
+   101: ####/####     if literal' matches _NUM _
    102: ####         let _NUM i_r = literal'
    103: ####         let b = (i_l <= i_r)
         ####          env |- expr ==> (_BOOL b)
         rule and:
-   104: ####/####     if expr matches `% && %`
+   104: ####/####     if expr matches _ '&&' _
    105: ####         let e_l '&&' e_r = expr
    106: ####/####     rel Eval_expr: env |- e_l ==> literal
-   107: ####/####     if literal matches `_BOOL %`
+   107: ####/####     if literal matches _BOOL _
    108: ####         let _BOOL b_l = literal
    109: ####/####     rel Eval_expr: env |- e_r ==> literal'
-   110: ####/####     if literal' matches `_BOOL %`
+   110: ####/####     if literal' matches _BOOL _
    111: ####         let _BOOL b_r = literal'
    112: ####         let b = (b_l /\ b_r)
         ####          env |- expr ==> (_BOOL b)
   
   relation Eval_command:
         rule skip:
-   113: ####/####     if command matches `SKIP`
+   113: ####/####     if command matches SKIP
         ####          env |- command -| env
         rule decl:
-   114: ####/####     if command matches `% % = %`
+   114: ####/####     if command matches _ _ '=' _
    115: ####         let t x '=' e = command
    116: ####/####     rel Eval_expr: env |- e ==> v
         ####          env |- command -| ((x -> v) :: env)
         rule assign:
-   117: ####/####     if command matches `% = %`
+   117: ####/####     if command matches _ '=' _
    118: ####         let x '=' e = command
    119: ####/####     rel Eval_expr: env |- e ==> v
         ####          env |- command -| ((x -> v) :: env)
         rule ite-true:
-   120: ####/####     if command matches `IF % THEN % ELSE % END`
+   120: ####/####     if command matches IF _ THEN _ ELSE _ END
    121: ####         let IF e THEN c_1 ELSE c_2 END = command
    122: ####/####     rel Eval_expr: env |- e ==> literal
    123: ####/####     if (literal = (_BOOL true))
    124: ####/####     rel Eval_command: env |- c_1 -| env_1
         ####          env |- command -| env_1
         rule ite-false:
-   125: ####/####     if command matches `IF % THEN % ELSE % END`
+   125: ####/####     if command matches IF _ THEN _ ELSE _ END
    126: ####         let IF e THEN c_1 ELSE c_2 END = command
    127: ####/####     rel Eval_expr: env |- e ==> literal
    128: ####/####     if (literal = (_BOOL false))
    129: ####/####     rel Eval_command: env |- c_2 -| env_2
         ####          env |- command -| env_2
         rule while-false:
-   130: ####/####     if command matches `WHILE % DO % END`
+   130: ####/####     if command matches WHILE _ DO _ END
    131: ####         let WHILE e DO c END = command
    132: ####/####     rel Eval_expr: env |- e ==> literal
    133: ####/####     if (literal = (_BOOL false))
         ####          env |- command -| env
         rule while-true:
-   134: ####/####     if command matches `WHILE % DO % END`
+   134: ####/####     if command matches WHILE _ DO _ END
    135: ####         let WHILE e DO c END = command
    136: ####/####     rel Eval_expr: env |- e ==> literal
    137: ####/####     if (literal = (_BOOL true))
@@ -227,7 +227,7 @@ The full AL report annotates the spec with a count for each instruction.
    139: ####/####     rel Eval_command: env_1 |- (WHILE e DO c END) -| env_2
         ####          env |- command -| env_2
         rule seq:
-   140: ####/####     if command matches `% ; %`
+   140: ####/####     if command matches _ ';' _
    141: ####         let c_1 ';' c_2 = command
    142: ####/####     rel Eval_command: env |- c_1 -| env_1
    143: ####/####     rel Eval_command: env_1 |- c_2 -| env_2
