@@ -429,7 +429,10 @@ and string_of_prems prems =
 let string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp) =
   match deftyp.it with
   | OpaqueT -> "opaque syntax " ^ string_of_typid typid
-  | PlainT _ | StructT _ | VariantT _ ->
+  | VariantT _ ->
+      "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " ="
+      ^ string_of_deftyp deftyp
+  | PlainT _ | StructT _ ->
       "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " = "
       ^ string_of_deftyp deftyp
 

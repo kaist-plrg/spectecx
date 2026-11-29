@@ -41,7 +41,7 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   > EOF
 
   $ spectec annotate lookup.spectec
-  syntax pair<K, V> = 
+  syntax pair<K, V> =
      | K -> V (from pair<K, V>)
   
   syntax map<K, V> = pair<K, V>*
