@@ -175,12 +175,16 @@ and string_of_cmpop = function
 
 and string_of_pattern pattern =
   match pattern with
-  | CaseP mixop -> string_of_mixop mixop
+  | CaseP mixop ->
+      Mixfix.render ~pad_brackets:true ~string_of_atom
+        ~string_of_arg:(fun () -> "_")
+        mixop
   | ListP `Cons -> "_ :: _"
-  | ListP (`Fixed len) -> Format.asprintf "[ _/%d ]" len
+  | ListP (`Fixed len) ->
+      "[" ^ String.concat ", " (List.init len (fun _ -> "_")) ^ "]"
   | ListP `Nil -> "[]"
-  | OptP `Some -> "(_)"
-  | OptP `None -> "()"
+  | OptP `Some -> "?(_)"
+  | OptP `None -> "?()"
 
 (* Parameters *)
 
