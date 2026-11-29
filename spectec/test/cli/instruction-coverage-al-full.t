@@ -31,19 +31,19 @@ The full AL report annotates the spec with a count for each instruction.
   relation Check_expr:
         rule num:
      7:    2/   2     if expr <: literal
-     8:    2         let literal = expr as literal
+     8:    2         let literal = expr as! literal
      9:    2/####     if literal matches `_NUM %`
     10:    2         let i = literal
            2          tenv |- expr : int
         rule boollit:
     11: ####/   2     if expr <: literal
-    12: ####         let literal = expr as literal
+    12: ####         let literal = expr as! literal
     13: ####/####     if literal matches `_BOOL %`
     14: ####         let b = literal
         ####          tenv |- expr : bool
         rule id:
     15:    1/   1     if expr <: id
-    16:    1         let x = expr as id
+    16:    1         let x = expr as! id
     17:    1         let type? = $lookup<id, type>(tenv, x)
     18:    1/####     if type? matches (_)
     19:    1         let ?(t) = type?
@@ -125,19 +125,19 @@ The full AL report annotates the spec with a count for each instruction.
   relation Eval_expr:
         rule num:
     67: ####/####     if expr <: literal
-    68: ####         let literal = expr as literal
+    68: ####         let literal = expr as! literal
     69: ####/####     if literal matches `_NUM %`
     70: ####         let i = literal
         ####          env |- expr ==> i
         rule boollit:
     71: ####/####     if expr <: literal
-    72: ####         let literal = expr as literal
+    72: ####         let literal = expr as! literal
     73: ####/####     if literal matches `_BOOL %`
     74: ####         let b = literal
         ####          env |- expr ==> b
         rule id:
     75: ####/####     if expr <: id
-    76: ####         let x = expr as id
+    76: ####         let x = expr as! id
     77: ####         let value? = $lookup<id, value>(env, x)
     78: ####/####     if value? matches (_)
     79: ####         let ?(v) = value?

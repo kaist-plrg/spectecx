@@ -27,7 +27,7 @@ The summary lists the AL instructions that never succeeded.
     Check_expr/boollit:
       if expr <: literal
     Check_expr/boollit:
-      let literal = expr as literal
+      let literal = expr as! literal
     Check_expr/boollit:
       if literal matches `_BOOL %`
     Check_expr/boollit:
@@ -99,7 +99,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/num:
       if expr <: literal
     Eval_expr/num:
-      let literal = expr as literal
+      let literal = expr as! literal
     Eval_expr/num:
       if literal matches `_NUM %`
     Eval_expr/num:
@@ -107,7 +107,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/boollit:
       if expr <: literal
     Eval_expr/boollit:
-      let literal = expr as literal
+      let literal = expr as! literal
     Eval_expr/boollit:
       if literal matches `_BOOL %`
     Eval_expr/boollit:
@@ -115,7 +115,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/id:
       if expr <: id
     Eval_expr/id:
-      let x = expr as id
+      let x = expr as! id
     Eval_expr/id:
       let value? = $lookup<id, value>(env, x)
     Eval_expr/id:

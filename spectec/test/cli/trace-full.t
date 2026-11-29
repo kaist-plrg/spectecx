@@ -52,7 +52,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 4]             5
   [ 5]           → Check_expr/num
   [ 5]             | if expr <: literal
-  [ 5]             | let literal = expr as literal
+  [ 5]             | let literal = expr as! literal
   [ 5]             | if literal matches `_NUM %`
   [ 5]             | let i = literal
   [ 5]           ← Check_expr/num [ok]
@@ -106,7 +106,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             ← Check_expr/boollit [fail]
   [ 6]             → Check_expr/id
   [ 6]               | if expr <: id
-  [ 6]               | let x = expr as id
+  [ 6]               | let x = expr as! id
   [ 6]               | let type? = $lookup<id, type>(tenv, x)
   [ 6]             → $lookup
   [ 6]                 [ x -> int ]
@@ -133,7 +133,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]               10
   [ 6]             → Check_expr/num
   [ 6]               | if expr <: literal
-  [ 6]               | let literal = expr as literal
+  [ 6]               | let literal = expr as! literal
   [ 6]               | if literal matches `_NUM %`
   [ 6]               | let i = literal
   [ 6]             ← Check_expr/num [ok]
@@ -200,7 +200,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 4]             5
   [ 5]           → Eval_expr/num
   [ 5]             | if expr <: literal
-  [ 5]             | let literal = expr as literal
+  [ 5]             | let literal = expr as! literal
   [ 5]             | if literal matches `_NUM %`
   [ 5]             | let i = literal
   [ 5]           ← Eval_expr/num [ok]
@@ -253,7 +253,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             ← Eval_expr/boollit [fail]
   [ 6]             → Eval_expr/id
   [ 6]               | if expr <: id
-  [ 6]               | let x = expr as id
+  [ 6]               | let x = expr as! id
   [ 6]               | let value? = $lookup<id, value>(env, x)
   [ 6]             → $lookup
   [ 6]                 [ x -> 5 ]
@@ -281,7 +281,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 5]               10
   [ 6]             → Eval_expr/num
   [ 6]               | if expr <: literal
-  [ 6]               | let literal = expr as literal
+  [ 6]               | let literal = expr as! literal
   [ 6]               | if literal matches `_NUM %`
   [ 6]               | let i = literal
   [ 6]             ← Eval_expr/num [ok]
