@@ -1,4 +1,5 @@
 open Common.Annotated
+open Common.Print
 open Types
 
 (* Numbers *)
@@ -106,7 +107,7 @@ let string_of_targs targs = Il.Print.string_of_targs targs
 
 (* Path conditions *)
 
-let string_of_pid pid = Format.asprintf "Phantom#%d" pid
+let string_of_pid pid = "phantom#" ^ string_of_int pid
 
 let string_of_phantom phantom =
   let pid, _ = phantom in
@@ -124,9 +125,9 @@ let rec string_of_pathcond pathcond =
         (string_of_iterexps iterexps)
   | PlainC exp -> "(" ^ string_of_exp exp ^ ")"
   | RelAssertC { call = { relid; notexp }; expect } ->
-      Format.asprintf "(%s: %s %s)" (string_of_relid relid)
-        (string_of_notexp notexp)
-        (if expect then "holds" else "does not hold")
+      "(relassert "
+      ^ Il.Print.string_of_relcall_parts ~expect ~relid notexp
+      ^ ")"
 
 let string_of_pathconds pathconds =
   List.map string_of_pathcond pathconds |> String.concat " /\\ "
@@ -135,118 +136,105 @@ let string_of_pathconds pathconds =
 
 let string_of_guard guard =
   match guard with
-  | BoolG b -> string_of_bool b
+  | BoolG true -> "%"
+  | BoolG false -> "~%"
   | CmpG (cmpop, _, exp) ->
-      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_nested_exp exp ^ ")"
-  | SubG typ -> "(% <: " ^ string_of_typ typ ^ ")"
-  | MatchG pattern -> "(% matches " ^ string_of_pattern pattern ^ ")"
-  | MemG exp -> "(% <- " ^ string_of_nested_exp exp ^ ")"
-
-let rec string_of_case ?(level = 0) ?(index = 0) case =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent index in
-  let guard, instrs = case in
-  Format.asprintf "%sCase %s\n\n%s" order (string_of_guard guard)
-    (string_of_instrs ~level:(level + 1) instrs)
-
-and string_of_cases ?(level = 0) cases =
-  cases
-  |> List.mapi (fun idx case -> string_of_case ~level ~index:(idx + 1) case)
-  |> String.concat "\n\n"
+      "% " ^ string_of_cmpop cmpop ^ " " ^ string_of_nested_exp exp
+  | SubG typ -> "% <: " ^ string_of_typ typ
+  | MatchG pattern -> "% matches " ^ string_of_pattern pattern
+  | MemG exp -> "% <- " ^ string_of_nested_exp exp
 
 (* Instructions *)
 
-and string_of_instr ?(short = false) ?(level = 0) ?(index = 0) instr =
-  if short then string_of_instr_short instr
-  else string_of_instr_full ~level ~index instr
+let string_of_relcall { relid; notexp } =
+  Il.Print.string_of_relcall_parts ~relid notexp
 
-and string_of_instr_short instr =
+(* An SL or PL instruction contains its iteration, so its keyword stays
+   outside the iteration's parentheses. *)
+let string_of_iterated line ~string_of_iterations ~iterations =
+  match iterations with
+  | [] -> line
+  | _ -> "(" ^ line ^ ")" ^ string_of_iterations iterations
+
+let string_of_iterated_cond exp_cond ~iterexps =
+  match iterexps with
+  | [] -> string_of_exp exp_cond
+  | _ -> Il.Print.string_of_iterated_body exp_cond ^ string_of_iterexps iterexps
+
+let string_of_instr_header instr =
   match instr.it with
-  | RelI { call = { relid; notexp }; iterinstrs; block = _ } ->
-      Format.asprintf "(%s: %s)%s" (string_of_relid relid)
-        (string_of_notexp notexp)
-        (string_of_iterinstrs iterinstrs)
+  | RelI { call; iterinstrs; block = _ } ->
+      "rel "
+      ^ string_of_iterated (string_of_relcall call)
+          ~string_of_iterations:string_of_iterinstrs ~iterations:iterinstrs
   | RelAssertI { call = { relid; notexp }; expect; iterexps; _ } ->
-      Format.asprintf "If (%s: %s %s)%s, then" (string_of_relid relid)
-        (string_of_notexp notexp)
-        (if expect then "holds" else "does not hold")
-        (string_of_iterexps iterexps)
+      "relassert "
+      ^ string_of_iterated
+          (Il.Print.string_of_relcall_parts ~expect ~relid notexp)
+          ~string_of_iterations:string_of_iterexps ~iterations:iterexps
   | IfI (exp_cond, iterexps, _, _) ->
-      Format.asprintf "If (%s)%s, then" (string_of_exp exp_cond)
-        (string_of_iterexps iterexps)
-  | CaseI (exp, _, _) ->
-      Format.asprintf "Case analysis on %s" (string_of_exp exp)
+      "if " ^ string_of_iterated_cond exp_cond ~iterexps
+  | CaseI (exp, _, _) -> "case " ^ string_of_exp exp
   | LetI (exp_l, exp_r, iterinstrs, _) ->
-      Format.asprintf "(Let %s be %s)%s" (string_of_exp exp_l)
-        (string_of_exp exp_r)
-        (string_of_iterinstrs iterinstrs)
-  | ResultI [] -> "The relation holds"
-  | ResultI exps -> Format.asprintf "Result in %s" (string_of_exps ", " exps)
-  | ReturnI exp -> Format.asprintf "Return %s" (string_of_exp exp)
-  | DebugI (exp, _) -> Format.asprintf "Debug: %s" (string_of_exp exp)
+      "let "
+      ^ string_of_iterated
+          (string_of_exp exp_l ^ " = " ^ string_of_exp exp_r)
+          ~string_of_iterations:string_of_iterinstrs ~iterations:iterinstrs
+  | ResultI [] -> "holds"
+  | ResultI exps -> "output " ^ string_of_exps ", " exps
+  | ReturnI exp -> "return " ^ string_of_exp exp
+  | DebugI (exp, _) -> "debug " ^ string_of_exp exp
 
-and string_of_instr_full ~level ~index instr =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent index in
-  let header = string_of_instr_short instr in
-  let string_of_else = function
-    | Some phantom -> "\n\n" ^ order ^ "Else " ^ string_of_phantom phantom
-    | None -> ""
-  in
-  match instr.it with
-  | RelI _ | LetI _ | DebugI _ ->
-      fst (string_of_instr_with_next ~level ~index instr)
-  | RelAssertI { block = instrs_then; phantom = phantom_opt; _ }
-  | IfI (_, _, instrs_then, phantom_opt) ->
-      Format.asprintf "%s%s\n\n%s%s" order header
-        (string_of_instrs ~level:(level + 1) instrs_then)
-        (string_of_else phantom_opt)
-  | CaseI (_, cases, phantom_opt) ->
-      Format.asprintf "%s%s\n\n%s%s" order header
-        (string_of_cases ~level:(level + 1) cases)
-        (string_of_else phantom_opt)
-  | ResultI _ | ReturnI _ -> order ^ header
-
-and string_of_instr_with_next ?(level = 0) ~(index : int) instr =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent index in
-  match instr.it with
-  | LetI (_, _, _, block) | RelI { block; _ } ->
-      let block, next = string_of_instrs_from ~level ~index:(index + 1) block in
-      ( Format.asprintf "%s%s\n\n%s" order (string_of_instr_short instr) block,
-        next )
-  | DebugI (_, instr_body) ->
-      let body, next =
-        string_of_instr_with_next ~level ~index:(index + 1) instr_body
-      in
-      ( Format.asprintf "%s%s\n\n%s" order (string_of_instr_short instr) body,
-        next )
-  | _ -> (string_of_instr ~level ~index instr, index + 1)
-
-and string_of_instrs_from ?(level = 0) ~(index : int) instrs =
-  List.fold_left
-    (fun (strings, index) instr ->
-      let string, index = string_of_instr_with_next ~level ~index instr in
-      (strings @ [ string ], index))
-    ([], index) instrs
-  |> fun (strings, index) -> (String.concat "\n\n" strings, index)
-
-and string_of_instrs ?(level = 0) instrs =
-  fst (string_of_instrs_from ~level ~index:1 instrs)
-
-and string_of_block ?(level = 0) ?(index = 0) block =
-  fst (string_of_instrs_from ~level ~index:(index + 1) block)
-
-and string_of_elseblock ?(level = 0) ?(index = 0) elseblock =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent (index + 1) in
-  Format.asprintf "%sOtherwise\n\n%s" order
-    (string_of_instrs ~level:(level + 1) elseblock)
-
-and string_of_elseblock_opt ?(level = 0) ?(index = 0) elseblock_opt =
-  match elseblock_opt with
+let string_of_else phantom_opt =
+  match phantom_opt with
+  | Some phantom -> " else " ^ string_of_phantom phantom
   | None -> ""
-  | Some elseblock -> "\n\n" ^ string_of_elseblock ~level ~index elseblock
+
+(* An SL block lists alternatives, so a let or rel body needs braces when
+   another alternative follows. *)
+let rec lines_of_instr ~level ~is_last instr =
+  let line = indent level ^ string_of_instr_header instr in
+  match instr.it with
+  (* in follows the iteration's parentheses because the binding's block runs
+     once, outside the iteration. *)
+  | (RelI { block; _ } | LetI (_, _, _, block)) when is_last ->
+      (line ^ " in") :: lines_of_block ~level block
+  | RelI { block; _ } | LetI (_, _, _, block) ->
+      ((line ^ " in {") :: lines_of_block ~level:(level + 1) block)
+      @ [ indent level ^ "}" ]
+  | RelAssertI { block; phantom; _ } | IfI (_, _, block, phantom) ->
+      ((line ^ " {") :: lines_of_block ~level:(level + 1) block)
+      @ [ indent level ^ "}" ^ string_of_else phantom ]
+  | CaseI (_, cases, phantom) ->
+      ((line ^ " {") :: List.concat_map (lines_of_case ~level:(level + 1)) cases)
+      @ [ indent level ^ "}" ^ string_of_else phantom ]
+  | DebugI (_, instr_next) -> line :: lines_of_instr ~level ~is_last instr_next
+  | ResultI _ | ReturnI _ -> [ line ]
+
+and lines_of_case ~level (guard, block) =
+  (indent level ^ string_of_guard guard ^ " {")
+  :: lines_of_block ~level:(level + 1) block
+  @ [ indent level ^ "}" ]
+
+and lines_of_block ~level block =
+  match block with
+  | [] -> []
+  | [ instr ] -> lines_of_instr ~level ~is_last:true instr
+  | instr :: block ->
+      lines_of_instr ~level ~is_last:false instr @ lines_of_block ~level block
+
+let string_of_block ?(level = 0) block =
+  String.concat "\n" (lines_of_block ~level block)
+
+let string_of_blocks block ~elseblock:elseblock_opt =
+  " {\n"
+  ^ string_of_block ~level:1 block
+  ^ "\n}"
+  ^
+  match elseblock_opt with
+  | Some elseblock ->
+      " otherwise {\n" ^ string_of_block ~level:1 elseblock ^ "\n}"
+  | None -> ""
 
 (* Definitions *)
 
@@ -264,15 +252,14 @@ let rec string_of_def ?(locations = false) def =
           ~string_of_in:string_of_nested_exp
           ~string_of_out:(fun () -> "%")
           mode
-      ^ "\n\n" ^ string_of_block block
-      ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
+      ^ string_of_blocks block ~elseblock:elseblock_opt
   | BuiltinDecD (defid, tparams, args_input, typ) ->
       "builtin dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_args args_input ^ " : " ^ string_of_typ typ
   | DecD (defid, tparams, args_input, block, elseblock_opt) ->
       "dec " ^ string_of_defid defid ^ string_of_tparams tparams
-      ^ string_of_args args_input ^ "\n\n" ^ string_of_block block
-      ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
+      ^ string_of_args args_input
+      ^ string_of_blocks block ~elseblock:elseblock_opt
 
 and string_of_defs ?(locations = false) defs =
   String.concat "\n\n" (List.map (string_of_def ~locations) defs)
