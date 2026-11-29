@@ -6381,7 +6381,7 @@ dec $specialize_constructorTypeDefIR(CONSTRUCTOR < typeParameterIR_expl* ',' typ
 
 3. Else Phantom#97
 
-relation Type_alpha: typeIR'', typeIR'''
+relation Type_alpha: typeIR'' ~~ typeIR'''
 
 1. Case analysis on typeIR''
 
@@ -6915,7 +6915,7 @@ relation Type_alpha: typeIR'', typeIR'''
 
 2. Else Phantom#172
 
-relation ParameterType_alpha: _annotationList direction typeIR_a _id _parameterInitializerOptIR, _annotationList' direction' typeIR_b _id' _parameterInitializerOptIR'
+relation ParameterType_alpha: (_annotationList direction typeIR_a _id _parameterInitializerOptIR) ~~ (_annotationList' direction' typeIR_b _id' _parameterInitializerOptIR')
 
 1. If ((direction = direction')), then
 
@@ -6927,7 +6927,7 @@ relation ParameterType_alpha: _annotationList direction typeIR_a _id _parameterI
 
 1. Else Phantom#174
 
-relation ExternMethodType_alpha: externMethodTypeIR, externMethodTypeIR'
+relation ExternMethodType_alpha: externMethodTypeIR ~~ externMethodTypeIR'
 
 1. Case analysis on externMethodTypeIR
 
@@ -6979,7 +6979,7 @@ relation ExternMethodType_alpha: externMethodTypeIR, externMethodTypeIR'
 
     2. Else Phantom#182
 
-relation ExternMethodTypeDef_alpha: externMethodTypeDefIR_a, externMethodTypeDefIR_b
+relation ExternMethodTypeDef_alpha: externMethodTypeDefIR_a ~~ externMethodTypeDefIR_b
 
 1. (Let (typeParameterIR_expl_a*, typeParameterIR_impl_a*) be $typeParameterListIR_of_callableTypeDefIR(externMethodTypeDefIR_a as callableTypeDefIR))
 
@@ -19000,7 +19000,7 @@ dec $tableEntry_lpm_prefix'(value, n_prefix')
 
 1. Else Phantom#964
 
-relation Type_wf: B, typeIR''
+relation Type_wf: B |- typeIR''
 
 1. Case analysis on typeIR''
 
@@ -19350,7 +19350,7 @@ relation Type_wf: B, typeIR''
 
     2. Else Phantom#1007
 
-relation TypeDef_wf: B, typeDefIR
+relation TypeDef_wf: B |- typeDefIR
 
 1. (Let (typeParameterIR_expl*, typeParameterIR_impl*) be $typeParameterListIR_of_typeDefIR(typeDefIR))
 
@@ -19370,7 +19370,7 @@ relation TypeDef_wf: B, typeDefIR
 
 3. Else Phantom#1009
 
-relation ParameterType_wf: B, _annotationList' direction typeIR _id parameterInitializerOptIR'
+relation ParameterType_wf: B |- (_annotationList' direction typeIR _id parameterInitializerOptIR')
 
 1. (Let parameterInitializerIR? be parameterInitializerOptIR')
 
@@ -19424,7 +19424,7 @@ relation ParameterType_wf: B, _annotationList' direction typeIR _id parameterIni
 
 3. Else Phantom#1019
 
-relation ReturnType_wf: B, typeIR_ret
+relation ReturnType_wf: B |- typeIR_ret
 
 1. If (Type_wf: B |- typeIR_ret holds), then
 
@@ -19438,7 +19438,7 @@ relation ReturnType_wf: B, typeIR_ret
 
 1. Else Phantom#1021
 
-relation CallableType_wf: B, callableTypeIR
+relation CallableType_wf: B |- callableTypeIR
 
 1. Case analysis on callableTypeIR
 
@@ -19612,7 +19612,7 @@ relation CallableType_wf: B, callableTypeIR
 
     2. The relation holds
 
-relation CallableTypeDef_wf: B, callableTypeDefIR
+relation CallableTypeDef_wf: B |- callableTypeDefIR
 
 1. (Let (typeParameterIR_expl*, typeParameterIR_impl*) be $typeParameterListIR_of_callableTypeDefIR(callableTypeDefIR))
 
@@ -19632,7 +19632,7 @@ relation CallableTypeDef_wf: B, callableTypeDefIR
 
 3. Else Phantom#1047
 
-relation ConstructorParameterType_wf: B, constructorParameterIR
+relation ConstructorParameterType_wf: B |- constructorParameterIR
 
 1. (Let _annotationList direction _typeIR _id _parameterInitializerOptIR be constructorParameterIR)
 
@@ -19646,7 +19646,7 @@ relation ConstructorParameterType_wf: B, constructorParameterIR
 
 2. Else Phantom#1049
 
-relation ConstructorType_wf: B, CONSTRUCTOR ( parameterIR'* ) ':' typeIR_object
+relation ConstructorType_wf: B |- (CONSTRUCTOR ( parameterIR'* ) ':' typeIR_object)
 
 1. If (ConstructorParameterType_wf: B |- parameterIR' holds)*{<- parameterIR'*}, then
 
@@ -19752,7 +19752,7 @@ relation ConstructorType_wf: B, CONSTRUCTOR ( parameterIR'* ) ':' typeIR_object
 
 3. Else Phantom#1065
 
-relation ConstructorTypeDef_wf: B, constructorTypeDefIR
+relation ConstructorTypeDef_wf: B |- constructorTypeDefIR
 
 1. (Let CONSTRUCTOR < typeParameterIR_expl* ',' typeParameterIR_impl* > ( parameterIR* ) ':' typeIR_object be constructorTypeDefIR)
 
@@ -21216,11 +21216,11 @@ dec $definable_constructor(typeIR'')
 
   1. Return false
 
-relation ExternFunctionCall_eval_lctk: typingContext, nameIR, nameIR'*
+relation ExternFunctionCall_eval_lctk: typingContext |- nameIR ( nameIR'* ) ~> %
 
 
 
-relation Expr_eval_lctk: p, TC, expressionIR '#' _expressionNoteIR'
+relation Expr_eval_lctk: p TC |- (expressionIR '#' _expressionNoteIR') ~> %
 
 1. Case analysis on expressionIR
 
@@ -21824,7 +21824,7 @@ relation Expr_eval_lctk: p, TC, expressionIR '#' _expressionNoteIR'
 
 7. Else Phantom#1121
 
-relation Argument_eval_lctk: p, TC, argumentIR
+relation Argument_eval_lctk: p TC |- argumentIR ~> %
 
 1. Case analysis on argumentIR
 
@@ -21846,7 +21846,7 @@ relation Argument_eval_lctk: p, TC, argumentIR
 
 1. Else Phantom#1122
 
-relation Type_ok: p, TC, typeOrVoid
+relation Type_ok: p TC |- typeOrVoid : % '#' %
 
 1. Case analysis on typeOrVoid
 
@@ -22158,7 +22158,7 @@ relation Type_ok: p, TC, typeOrVoid
 
     3. Result in (TUPLE < typeIR_arg* >) as typeIR, typeId_fresh*
 
-relation TypeParameterListOpt_ok: p, TC_0, typeParameterListOpt
+relation TypeParameterListOpt_ok: p TC_0 |- typeParameterListOpt : % %
 
 1. (Let typeParameter* be $flatten_typeParameterListOpt(typeParameterListOpt))
 
@@ -22168,7 +22168,7 @@ relation TypeParameterListOpt_ok: p, TC_0, typeParameterListOpt
 
 4. Result in TC_1, typeId*
 
-relation TypeArgument_ok: p, TC, typeArgument
+relation TypeArgument_ok: p TC |- typeArgument : % '#' %
 
 1. Case analysis on typeArgument
 
@@ -22214,7 +22214,7 @@ relation TypeArgument_ok: p, TC, typeArgument
 
 2. Else Phantom#1151
 
-relation TypeArguments_ok: p, TC, typeArgument*
+relation TypeArguments_ok: p TC |- typeArgument* : % '#' %
 
 1. Case analysis on typeArgument*
 
@@ -22234,7 +22234,7 @@ relation TypeArguments_ok: p, TC, typeArgument*
 
     5. Result in typeArgumentIR_h :: typeArgumentIR_t*, typeId_impl*
 
-relation TypeArgumentList_ok: p, TC, typeArgumentList
+relation TypeArgumentList_ok: p TC |- typeArgumentList : % '#' %
 
 1. (Let typeArgument* be $flatten_typeArgumentList(typeArgumentList))
 
@@ -22246,7 +22246,7 @@ syntax castResult =
    | OK typeIR*
    | FAIL
 
-relation Cast_expl: typeIR_a, typeIR_b
+relation Cast_expl: typeIR_a -> typeIR_b : %
 
 1. (Let typeIR_a_unroll be $unroll_typeIR(typeIR_a))
 
@@ -22266,7 +22266,7 @@ relation Cast_expl: typeIR_a, typeIR_b
 
 4. Else Phantom#1153
 
-relation Cast_expl_neq: typeIR''''', typeIR''''''
+relation Cast_expl_neq: typeIR''''' -> typeIR'''''' : %
 
 1. Case analysis on typeIR'''''
 
@@ -22912,7 +22912,7 @@ relation Cast_expl_neq: typeIR''''', typeIR''''''
 
   1. Result in FAIL
 
-relation Cast_impl: typeIR_a, typeIR_b
+relation Cast_impl: typeIR_a -> typeIR_b : %
 
 1. (Let typeIR_a_unroll be $unroll_typeIR(typeIR_a))
 
@@ -22932,7 +22932,7 @@ relation Cast_impl: typeIR_a, typeIR_b
 
 4. Else Phantom#1155
 
-relation Cast_impl_neq: typeIR''''', typeIR''''''
+relation Cast_impl_neq: typeIR''''' -> typeIR'''''' : %
 
 1. Case analysis on typeIR'''''
 
@@ -23412,7 +23412,7 @@ relation Cast_impl_neq: typeIR''''', typeIR''''''
 
   1. Result in FAIL
 
-relation Expr_ok: p, TC, expression'''
+relation Expr_ok: p TC |- expression''' : %
 
 1. Case analysis on expression'''
 
@@ -25018,7 +25018,7 @@ relation Expr_ok: p, TC, expression'''
 
 2. Else Phantom#1271
 
-relation Argument_ok: p, TC, argument
+relation Argument_ok: p TC |- argument : %
 
 1. Case analysis on argument
 
@@ -25052,7 +25052,7 @@ relation Argument_ok: p, TC, argument
 
     1. Result in '_'
 
-relation ArgumentList_ok: p, TC, argumentList
+relation ArgumentList_ok: p TC |- argumentList : %
 
 1. (Let argument* be $flatten_argumentList(argumentList))
 
@@ -25060,7 +25060,7 @@ relation ArgumentList_ok: p, TC, argumentList
 
 3. Result in argumentIR*
 
-relation Lvalue_ok: p, TC, lvalue
+relation Lvalue_ok: p TC |- lvalue : %
 
 1. Case analysis on lvalue
 
@@ -25464,7 +25464,7 @@ relation Lvalue_ok: p, TC, lvalue
 
 1. Else Phantom#1308
 
-relation Stmt_ok: p', TC', statement''
+relation Stmt_ok: p' TC' |- statement'' : % %
 
 1. Case analysis on statement''
 
@@ -25976,7 +25976,7 @@ relation Stmt_ok: p', TC', statement''
 
 2. Else Phantom#1348
 
-relation BlockElementStmt_ok: TC_0, blockElementStatement
+relation BlockElementStmt_ok: TC_0 |- blockElementStatement : % %
 
 1. Case analysis on blockElementStatement
 
@@ -26004,7 +26004,7 @@ relation BlockElementStmt_ok: TC_0, blockElementStatement
 
     3. Result in TC_1, statementIR as blockElementStatementIR
 
-relation BlockElementStmtList_ok: TC_0, blockElementStatementList
+relation BlockElementStmtList_ok: TC_0 |- blockElementStatementList : % %
 
 1. (Let blockElementStatement* be $flatten_blockElementStatementList(blockElementStatementList))
 
@@ -26012,7 +26012,7 @@ relation BlockElementStmtList_ok: TC_0, blockElementStatementList
 
 3. Result in TC_1, blockElementStatementIR*
 
-relation Block_ok: TC_0, annotationList { blockElementStatementList }
+relation Block_ok: TC_0 |- (annotationList { blockElementStatementList }) : % %
 
 1. (BlockElementStmtList_ok: TC_0 |- blockElementStatementList : TC_1 blockElementStatementIR*)
 
@@ -26020,7 +26020,7 @@ relation Block_ok: TC_0, annotationList { blockElementStatementList }
 
 3. Result in TC_1, blockStatementIR
 
-relation Parameter_ok: p, TC, annotationList direction type name initializerOpt
+relation Parameter_ok: p TC |- (annotationList direction type name initializerOpt) : % '#' %
 
 1. Case analysis on initializerOpt
 
@@ -26098,7 +26098,7 @@ relation Parameter_ok: p, TC, annotationList direction type name initializerOpt
 
     4. Else Phantom#1353
 
-relation ParameterList_ok: p, TC_0, parameterList
+relation ParameterList_ok: p TC_0 |- parameterList : % % '#' %
 
 1. (Let parameter* be $flatten_parameterList(parameterList))
 
@@ -26108,7 +26108,7 @@ relation ParameterList_ok: p, TC_0, parameterList
 
 4. Result in TC_1, parameterIR*, typeId_fresh*
 
-relation ConstructorParameterListOpt_ok: TC_0, constructorParameterListOpt
+relation ConstructorParameterListOpt_ok: TC_0 |- constructorParameterListOpt : % % '#' %
 
 1. (Let constructorParameter* be $flatten_constructorParameterListOpt(constructorParameterListOpt))
 
@@ -26158,7 +26158,7 @@ dec $constructorId_of_externConstructorPrototype(_annotationList typeIdentifier 
 
 1. Return $callableId(typeIdentifier as name, parameterList)
 
-relation ExternMethod_ok: TC_0, typeId_extern, externMethodPrototype
+relation ExternMethod_ok: TC_0 typeId_extern |- externMethodPrototype : %
 
 1. Case analysis on externMethodPrototype
 
@@ -26230,7 +26230,7 @@ relation ExternMethod_ok: TC_0, typeId_extern, externMethodPrototype
 
     4. Else Phantom#1359
 
-relation ExternConstructor_ok: TC_0, typeId_extern, annotationList typeIdentifier ( parameterList ) ';'
+relation ExternConstructor_ok: TC_0 typeId_extern |- (annotationList typeIdentifier ( parameterList ) ';') : %
 
 1. (Let nameIR be $name(typeIdentifier as name))
 
@@ -26272,7 +26272,7 @@ relation ExternConstructor_ok: TC_0, typeId_extern, annotationList typeIdentifie
 
 2. Else Phantom#1364
 
-relation ParserSelect_ok: TC_0, nameIR_state*, SELECT ( expressionList_key ) { selectCaseList }
+relation ParserSelect_ok: TC_0 nameIR_state* |- (SELECT ( expressionList_key ) { selectCaseList }) : %
 
 1. (Let expression_key* be $flatten_expressionList(expressionList_key))
 
@@ -26294,7 +26294,7 @@ relation ParserSelect_ok: TC_0, nameIR_state*, SELECT ( expressionList_key ) { s
 
 5. Else Phantom#1365
 
-relation ParserTransition_ok: TC_0, nameIR_state*, transitionStatement
+relation ParserTransition_ok: TC_0 nameIR_state* |- transitionStatement : %
 
 1. Case analysis on transitionStatement
 
@@ -26330,7 +26330,7 @@ relation ParserTransition_ok: TC_0, nameIR_state*, transitionStatement
 
         3. Result in TRANSITION (selectExpressionIR as stateExpressionIR)
 
-relation ParserStmt_ok: TC', parserStatement
+relation ParserStmt_ok: TC' |- parserStatement : % %
 
 1. Case analysis on parserStatement
 
@@ -26446,7 +26446,7 @@ relation ParserStmt_ok: TC', parserStatement
 
         4. Else Phantom#1373
 
-relation ParserBlockElementStmt_ok: TC_0, parserBlockElementStatement
+relation ParserBlockElementStmt_ok: TC_0 |- parserBlockElementStatement : % %
 
 1. Case analysis on parserBlockElementStatement
 
@@ -26474,7 +26474,7 @@ relation ParserBlockElementStmt_ok: TC_0, parserBlockElementStatement
 
     3. Result in TC_1, parserStatementIR as parserBlockElementStatementIR
 
-relation ParserBlockElementStmtList_ok: TC_0, parserBlockElementStatementList
+relation ParserBlockElementStmtList_ok: TC_0 |- parserBlockElementStatementList : % %
 
 1. (Let parserBlockElementStatement* be $flatten_parserBlockElementStatementList(parserBlockElementStatementList))
 
@@ -26482,7 +26482,7 @@ relation ParserBlockElementStmtList_ok: TC_0, parserBlockElementStatementList
 
 3. Result in TC_1, parserBlockElementStatementIR*
 
-relation ParserBlock_ok: TC_0, annotationList { parserBlockElementStatementList }
+relation ParserBlock_ok: TC_0 |- (annotationList { parserBlockElementStatementList }) : % %
 
 1. (ParserBlockElementStmtList_ok: TC_0 |- parserBlockElementStatementList : TC_1 parserBlockElementStatementIR*)
 
@@ -26490,7 +26490,7 @@ relation ParserBlock_ok: TC_0, annotationList { parserBlockElementStatementList 
 
 3. Result in TC_1, parserBlockStatementIR
 
-relation ParserState_ok: TC_0, nameIR_state*, parserState
+relation ParserState_ok: TC_0 nameIR_state* |- parserState : %
 
 1. (Let annotationList STATE name { parserBlockElementStatementList transitionStatement } be parserState)
 
@@ -26508,7 +26508,7 @@ relation ParserState_ok: TC_0, nameIR_state*, parserState
 
 8. Result in parserStateIR
 
-relation ParserStateList_ok: TC, parserStateList
+relation ParserStateList_ok: TC |- parserStateList : %
 
 1. (Let parserState* be $flatten_parserStateList(parserStateList))
 
@@ -26534,7 +26534,7 @@ relation ParserStateList_ok: TC, parserStateList
 
 4. Else Phantom#1376
 
-relation ParserLocalDecl_ok: TC_0, parserLocalDeclaration
+relation ParserLocalDecl_ok: TC_0 |- parserLocalDeclaration : % %
 
 1. Case analysis on parserLocalDeclaration
 
@@ -26592,7 +26592,7 @@ relation ParserLocalDecl_ok: TC_0, parserLocalDeclaration
 
     3. Else Phantom#1379
 
-relation ParserLocalDeclList_ok: TC_0, parserLocalDeclarationList
+relation ParserLocalDeclList_ok: TC_0 |- parserLocalDeclarationList : % %
 
 1. (Let parserLocalDeclaration* be $flatten_parserLocalDeclarationList(parserLocalDeclarationList))
 
@@ -26600,7 +26600,7 @@ relation ParserLocalDeclList_ok: TC_0, parserLocalDeclarationList
 
 3. Result in TC_1, parserLocalDeclarationIR*
 
-relation TableKey_ok: TC, TBLC_0, expression ':' name_matchkind annotationList ';'
+relation TableKey_ok: TC TBLC_0 |- (expression ':' name_matchkind annotationList ';') : % %
 
 1. (Expr_ok: LOCAL TC |- expression : typedExpressionIR)
 
@@ -26630,7 +26630,7 @@ relation TableKey_ok: TC, TBLC_0, expression ':' name_matchkind annotationList '
 
 3. Else Phantom#1382
 
-relation TableKeys_ok: TC, TBLC', tableKey*
+relation TableKeys_ok: TC TBLC' |- tableKey* : % %
 
 1. Case analysis on tableKey*
 
@@ -26648,7 +26648,7 @@ relation TableKeys_ok: TC, TBLC', tableKey*
 
     4. Result in TBLC_2, tableKeyIR_h :: tableKeyIR_t*
 
-relation Call_action_partial_ok: TC, parameterIR*, argumentIR*
+relation Call_action_partial_ok: TC |- parameterIR* '@' argumentIR* : % ',' % '@' %
 
 1. (Let (parameterIR_data*, parameterIR_control*) be $split_dataplane_parameters(parameterIR*))
 
@@ -26666,7 +26666,7 @@ relation Call_action_partial_ok: TC, parameterIR*, argumentIR*
 
 2. Else Phantom#1384
 
-relation TableAction_ok: TC, TBLC_0, annotationList tableActionReference ';'
+relation TableAction_ok: TC TBLC_0 |- (annotationList tableActionReference ';') : % %
 
 1. Case analysis on tableActionReference
 
@@ -26740,7 +26740,7 @@ relation TableAction_ok: TC, TBLC_0, annotationList tableActionReference ';'
 
     4. Else Phantom#1389
 
-relation TableActions_ok: TC, TBLC', tableAction*
+relation TableActions_ok: TC TBLC' |- tableAction* : % %
 
 1. Case analysis on tableAction*
 
@@ -26758,7 +26758,7 @@ relation TableActions_ok: TC, TBLC', tableAction*
 
     4. Result in TBLC_2, tableActionIR_h :: tableActionIR_t*
 
-relation Call_action_default_ok: TC, parameterIR*, argumentIR*
+relation Call_action_default_ok: TC |- parameterIR* '@' argumentIR* : % ',' % '@' %
 
 1. (Let (parameterIR_data*, parameterIR_control*) be $split_dataplane_parameters(parameterIR*))
 
@@ -26772,7 +26772,7 @@ relation Call_action_default_ok: TC, parameterIR*, argumentIR*
 
 3. Else Phantom#1390
 
-relation TableDefaultAction_ok: TC, TBLC, '=' expression
+relation TableDefaultAction_ok: TC TBLC |- ('=' expression) : %
 
 1. Case analysis on expression
 
@@ -26830,7 +26830,7 @@ relation TableDefaultAction_ok: TC, TBLC, '=' expression
 
 1. Else Phantom#1396
 
-relation TableEntry_keyset_ok: TC, TBLC, keysetExpression
+relation TableEntry_keyset_ok: TC TBLC |- keysetExpression : % %
 
 1. Case analysis on keysetExpression
 
@@ -27046,7 +27046,7 @@ relation TableEntry_keyset_ok: TC, TBLC, keysetExpression
 
 2. Else Phantom#1418
 
-relation TableEntry_action_ok: TC, TBLC, tableActionReference
+relation TableEntry_action_ok: TC TBLC |- tableActionReference : %
 
 1. Case analysis on tableActionReference
 
@@ -27090,7 +27090,7 @@ relation TableEntry_action_ok: TC, TBLC, tableActionReference
 
     4. Else Phantom#1421
 
-relation TableEntry_priority_ok: TC, tableEntryPriority
+relation TableEntry_priority_ok: TC |- tableEntryPriority : %
 
 1. Case analysis on tableEntryPriority
 
@@ -27128,7 +27128,7 @@ relation TableEntry_priority_ok: TC, tableEntryPriority
 
     3. Else Phantom#1424
 
-relation TableEntry_ok: TC, TBLC, tableEntry
+relation TableEntry_ok: TC TBLC |- tableEntry : % %
 
 1. Case analysis on tableEntry
 
@@ -27164,7 +27164,7 @@ relation TableEntry_ok: TC, TBLC, tableEntry
 
     7. Result in TBLS, tableEntryIR
 
-relation TableProperty_ok: TC, TBLC_0', tableProperty
+relation TableProperty_ok: TC TBLC_0' |- tableProperty : % %
 
 1. Case analysis on tableProperty
 
@@ -27346,7 +27346,7 @@ relation TableProperty_ok: TC, TBLC_0', tableProperty
 
     8. Else Phantom#1440
 
-relation TableProperties_ok: TC, TBLC', tableProperty*
+relation TableProperties_ok: TC TBLC' |- tableProperty* : % %
 
 1. Case analysis on tableProperty*
 
@@ -27364,7 +27364,7 @@ relation TableProperties_ok: TC, TBLC', tableProperty*
 
     4. Result in TBLC_2, tablePropertyIR_h :: tablePropertyIR_t*
 
-relation Table_ok: TC, tableProperty*
+relation Table_ok: TC |- tableProperty* : % %
 
 1. If ((|$filter_<tableProperty>(tableProperty*, $is_tableKeysProperty(tableProperty)*{<- tableProperty*})| <= 1)), then
 
@@ -27424,7 +27424,7 @@ relation Table_ok: TC, tableProperty*
 
 1. Else Phantom#1448
 
-relation TableType_ok: TC_0, TBLC, name
+relation TableType_ok: TC_0 TBLC |- name : % %
 
 1. (Let nameIR be $name(name))
 
@@ -27450,7 +27450,7 @@ relation TableType_ok: TC_0, TBLC, name
 
 12. Result in TC_1, typeIR_table
 
-relation ControlLocalDecl_ok: TC_0, controlLocalDeclaration
+relation ControlLocalDecl_ok: TC_0 |- controlLocalDeclaration : % %
 
 1. Case analysis on controlLocalDeclaration
 
@@ -27512,7 +27512,7 @@ relation ControlLocalDecl_ok: TC_0, controlLocalDeclaration
 
     2. Else Phantom#1449
 
-relation ControlLocalDeclList_ok: TC_0, controlLocalDeclarationList
+relation ControlLocalDeclList_ok: TC_0 |- controlLocalDeclarationList : % %
 
 1. (Let controlLocalDeclaration* be $flatten_controlLocalDeclarationList(controlLocalDeclarationList))
 
@@ -27520,7 +27520,7 @@ relation ControlLocalDeclList_ok: TC_0, controlLocalDeclarationList
 
 3. Result in TC_1, controlLocalDeclarationIR*
 
-relation VarDecl_ok: p, TC_0, annotationList type name initializerOpt ';'
+relation VarDecl_ok: p TC_0 |- (annotationList type name initializerOpt ';') : % %
 
 1. Case analysis on initializerOpt
 
@@ -27584,7 +27584,7 @@ relation VarDecl_ok: p, TC_0, annotationList type name initializerOpt ';'
 
     3. Else Phantom#1456
 
-relation ConstDecl_ok: p, TC_0, annotationList CONST type name ('=' expression_value) ';'
+relation ConstDecl_ok: p TC_0 |- (annotationList CONST type name ('=' expression_value) ';') : % %
 
 1. (Type_ok: p TC_0 |- (type as typeOrVoid) : typeIR '#' typeId*)
 
@@ -27620,7 +27620,7 @@ relation ConstDecl_ok: p, TC_0, annotationList CONST type name ('=' expression_v
 
 2. Else Phantom#1460
 
-relation InstDecl_ok: p, TC_0, instantiation
+relation InstDecl_ok: p TC_0 |- instantiation : % %
 
 1. Case analysis on instantiation
 
@@ -27672,7 +27672,7 @@ relation InstDecl_ok: p, TC_0, instantiation
 
     2. Else Phantom#1462
 
-relation FuncDecl_ok: p, TC_0, annotationList (typeOrVoid name typeParameterListOpt ( parameterList )) blockStatement
+relation FuncDecl_ok: p TC_0 |- (annotationList (typeOrVoid name typeParameterListOpt ( parameterList )) blockStatement) : % %
 
 1. (TypeParameterListOpt_ok: LOCAL TC_0 |- typeParameterListOpt : TC_1 typeId_expl*)
 
@@ -27710,7 +27710,7 @@ relation FuncDecl_ok: p, TC_0, annotationList (typeOrVoid name typeParameterList
 
 3. Else Phantom#1465
 
-relation ActionDecl_ok: p, TC_0, annotationList ACTION name ( parameterList ) blockStatement
+relation ActionDecl_ok: p TC_0 |- (annotationList ACTION name ( parameterList ) blockStatement) : % %
 
 1. If ($has_at_most_one_name_annotation(annotationList)), then
 
@@ -27744,7 +27744,7 @@ relation ActionDecl_ok: p, TC_0, annotationList ACTION name ( parameterList ) bl
 
 1. Else Phantom#1468
 
-relation Decl_ok: TC_0, declaration
+relation Decl_ok: TC_0 |- declaration : % %
 
 1. Case analysis on declaration
 
@@ -28406,7 +28406,7 @@ relation Decl_ok: TC_0, declaration
 
     9. Else Phantom#1509
 
-relation Decls_ok: TC', declaration*
+relation Decls_ok: TC' |- declaration* : % %
 
 1. Case analysis on declaration*
 
@@ -28424,7 +28424,7 @@ relation Decls_ok: TC', declaration*
 
     4. Result in TC_2, declarationIR_h :: declarationIR_t*
 
-relation Program_ok: p4program
+relation Program_ok: |- p4program : %
 
 1. (Let declaration* be $flatten_p4program(p4program))
 
@@ -28438,7 +28438,7 @@ syntax actctxt =
    | ACTION
    | NOACTION
 
-relation Call_convention_expr_ok: p, TC, actctxt, _annotationList direction typeIR_param _id _parameterInitializerOptIR, typedExpressionIR_arg
+relation Call_convention_expr_ok: p TC actctxt |- (_annotationList direction typeIR_param _id _parameterInitializerOptIR) '@' typedExpressionIR_arg : %
 
 1. If (direction matches IN), then
 
@@ -28522,7 +28522,7 @@ relation Call_convention_expr_ok: p, TC, actctxt, _annotationList direction type
 
     1. Else Phantom#1520
 
-relation Call_convention_arg_ok: p, TC, actctxt, parameterIR, argumentIR
+relation Call_convention_arg_ok: p TC actctxt |- parameterIR '@' argumentIR : %
 
 1. Case analysis on argumentIR
 
@@ -28564,7 +28564,7 @@ relation Call_convention_arg_ok: p, TC, actctxt, parameterIR, argumentIR
 
     2. Else Phantom#1522
 
-relation Call_convention_ok: p, TC, actctxt, parameterIR*, argumentIR*
+relation Call_convention_ok: p TC actctxt |- parameterIR* '@' argumentIR* : %
 
 1. Case analysis on parameterIR*
 
@@ -28628,7 +28628,7 @@ dec $is_static_assert_callableTypeIR(callableTypeIR')
 
   1. Return false
 
-relation CallableTarget_ok: p, TC, callableTarget'
+relation CallableTarget_ok: p TC |- callableTarget' : %
 
 1. Case analysis on callableTarget'
 
@@ -28688,7 +28688,7 @@ relation CallableTarget_ok: p, TC, callableTarget'
 
 2. Else Phantom#1527
 
-relation CallableTarget_lvalue_ok: p, TC, lvalue
+relation CallableTarget_lvalue_ok: p TC |- lvalue : %
 
 1. (Let expression be $lvalue_as_expression(lvalue))
 
@@ -28696,7 +28696,7 @@ relation CallableTarget_lvalue_ok: p, TC, lvalue
 
 3. Result in callableTargetIR
 
-relation CallableType_ok: p, TC, callableTargetIR'', typeArgumentIR*, argumentIR''*
+relation CallableType_ok: p TC |- callableTargetIR'' < typeArgumentIR* > ( argumentIR''* ) : % < '#' % > ( '#' % '#' % )
 
 1. Case analysis on callableTargetIR''
 
@@ -29102,7 +29102,7 @@ relation CallableType_ok: p, TC, callableTargetIR'', typeArgumentIR*, argumentIR
 
 1. Else Phantom#1572
 
-relation Call_ok: p, TC, callableTypeIR, typeArgumentIR*, typeId'*, argumentIR*, id_default'*, id_optional'*
+relation Call_ok: p TC |- callableTypeIR < typeArgumentIR* '#' typeId'* > ( argumentIR* '#' id_default'* '#' id_optional'* ) : % < % > ( % )
 
 1. Case analysis on callableTypeIR
 
@@ -29356,7 +29356,7 @@ relation Call_ok: p, TC, callableTypeIR, typeArgumentIR*, typeId'*, argumentIR*,
 
     2. Else Phantom#1596
 
-relation ConstructorType_ok: p, TC, prefixedNameIR < typeArgumentIR''* >, argumentIR*
+relation ConstructorType_ok: p TC |- (prefixedNameIR < typeArgumentIR''* >) ( argumentIR* ) : % < '#' % > ( '#' % '#' % )
 
 1. If ($find_typeDef_t(p, TC, prefixedNameIR) matches ?()), then
 
@@ -29434,7 +29434,7 @@ syntax instctxt =
    | NAMED
    | ANON
 
-relation Inst_ok: p, TC, instctxt, constructorTypeIR, typeArgumentIR*, typeId_infer*, argumentIR*, id_default*, id_optional*
+relation Inst_ok: p TC instctxt |- constructorTypeIR < typeArgumentIR* '#' typeId_infer* > ( argumentIR* '#' id_default* '#' id_optional* ) : % < % > ( % )
 
 1. (Let CONSTRUCTOR ( parameterIR* ) ':' typeIR_object be constructorTypeIR)
 
@@ -30582,7 +30582,7 @@ dec $is_concrete_extern_object''(externMethodTypeDefIR)
 
   1. Return false
 
-relation Parameters_ok: p, TC, parameter*
+relation Parameters_ok: p TC |- parameter* : % '#' %
 
 1. Case analysis on parameter*
 
@@ -30604,7 +30604,7 @@ relation Parameters_ok: p, TC, parameter*
 
     6. Result in parameterIR*, typeId_fresh*
 
-relation ForUpdateStmt_ok: TC, forUpdateStatement
+relation ForUpdateStmt_ok: TC |- forUpdateStatement : %
 
 1. Case analysis on forUpdateStatement
 
@@ -30654,7 +30654,7 @@ relation ForUpdateStmt_ok: TC, forUpdateStatement
 
     3. Else Phantom#1620
 
-relation ForUpdateStmtList_ok: TC, forUpdateStatementList
+relation ForUpdateStmtList_ok: TC |- forUpdateStatementList : %
 
 1. (Let forUpdateStatement* be $flatten_forUpdateStatementList(forUpdateStatementList))
 
@@ -30662,7 +30662,7 @@ relation ForUpdateStmtList_ok: TC, forUpdateStatementList
 
 3. Result in forUpdateStatementIR*
 
-relation ForInitStmt_ok: TC_0', forInitStatement
+relation ForInitStmt_ok: TC_0' |- forInitStatement : % %
 
 1. Case analysis on forInitStatement
 
@@ -30736,7 +30736,7 @@ relation ForInitStmt_ok: TC_0', forInitStatement
 
     3. Result in TC_0', forUpdateStatementIR as forInitStatementIR
 
-relation ForInitStmts_ok: TC', forInitStatement*
+relation ForInitStmts_ok: TC' |- forInitStatement* : % %
 
 1. Case analysis on forInitStatement*
 
@@ -30754,7 +30754,7 @@ relation ForInitStmts_ok: TC', forInitStatement*
 
     4. Result in TC_2, forInitStatementIR_h :: forInitStatementIR_t*
 
-relation ForInitStmtList_ok: TC_0, forInitStatementList
+relation ForInitStmtList_ok: TC_0 |- forInitStatementList : % %
 
 1. (Let forInitStatement* be $flatten_forInitStatementList(forInitStatementList))
 
@@ -30762,7 +30762,7 @@ relation ForInitStmtList_ok: TC_0, forInitStatementList
 
 3. Result in TC_1, forInitStatementIR*
 
-relation ForCollectionExpr_ok: TC, typeIR_var, forCollectionExpression
+relation ForCollectionExpr_ok: TC typeIR_var |- forCollectionExpression : %
 
 1. Case analysis on forCollectionExpression
 
@@ -30930,7 +30930,7 @@ dec $check_switchLabelIR_default(switchLabelIR*)
 
         1. Return $check_switchLabelIR_default(switchLabelIR_t*)
 
-relation SwitchLabel_table_ok: TC, typeId_table, switchLabel
+relation SwitchLabel_table_ok: TC typeId_table |- switchLabel : %
 
 1. Case analysis on switchLabel
 
@@ -30978,7 +30978,7 @@ relation SwitchLabel_table_ok: TC, typeId_table, switchLabel
 
 1. Else Phantom#1639
 
-relation SwitchCase_table_ok: TC_0, typeId_table, switchCase
+relation SwitchCase_table_ok: TC_0 typeId_table |- switchCase : % %
 
 1. Case analysis on switchCase
 
@@ -31004,7 +31004,7 @@ relation SwitchCase_table_ok: TC_0, typeId_table, switchCase
 
     4. Result in TC_0, switchCaseIR
 
-relation SwitchCases_table_ok: TC', typeId_table, switchCase*
+relation SwitchCases_table_ok: TC' typeId_table |- switchCase* : % %
 
 1. Case analysis on switchCase*
 
@@ -31022,7 +31022,7 @@ relation SwitchCases_table_ok: TC', typeId_table, switchCase*
 
     4. Result in TC_2, switchCaseIR_h :: switchCaseIR_t*
 
-relation SwitchCaseList_table_ok: TC_0, typeId_table, switchCaseList
+relation SwitchCaseList_table_ok: TC_0 typeId_table |- switchCaseList : % %
 
 1. (Let switchCase* be $flatten_switchCaseList(switchCaseList))
 
@@ -31030,7 +31030,7 @@ relation SwitchCaseList_table_ok: TC_0, typeId_table, switchCaseList
 
 3. Result in TC_1, switchCaseIR*
 
-relation Switch_table_ok: TC_0, typeId_table_enum, switchCaseList
+relation Switch_table_ok: TC_0 |- SWITCH ( typeId_table_enum ) { switchCaseList } : % %
 
 1. (Let typeId_table be $strip_prefix($strip_suffix(typeId_table_enum, ")"), "action_list("))
 
@@ -31038,7 +31038,7 @@ relation Switch_table_ok: TC_0, typeId_table_enum, switchCaseList
 
 3. Result in TC_1, switchCaseIR*
 
-relation SwitchLabel_general_ok: TC, _typeIR', switchLabel
+relation SwitchLabel_general_ok: TC _typeIR' |- switchLabel : %
 
 1. Case analysis on switchLabel
 
@@ -31070,7 +31070,7 @@ relation SwitchLabel_general_ok: TC, _typeIR', switchLabel
 
     5. Else Phantom#1641
 
-relation SwitchCase_general_ok: TC_0, typeIR_switch, switchCase
+relation SwitchCase_general_ok: TC_0 typeIR_switch |- switchCase : % %
 
 1. Case analysis on switchCase
 
@@ -31096,7 +31096,7 @@ relation SwitchCase_general_ok: TC_0, typeIR_switch, switchCase
 
     4. Result in TC_0, switchCaseIR
 
-relation SwitchCases_general_ok: TC_0, typeIR_switch, switchCase*
+relation SwitchCases_general_ok: TC_0 typeIR_switch |- switchCase* : % %
 
 1. Case analysis on switchCase*
 
@@ -31114,7 +31114,7 @@ relation SwitchCases_general_ok: TC_0, typeIR_switch, switchCase*
 
     4. Result in TC_2, switchCaseIR_h :: switchCaseIR_t*
 
-relation SwitchCaseList_general_ok: TC_0, typeIR_switch, switchCaseList
+relation SwitchCaseList_general_ok: TC_0 typeIR_switch |- switchCaseList : % %
 
 1. (Let switchCase* be $flatten_switchCaseList(switchCaseList))
 
@@ -31162,7 +31162,7 @@ dec $compat_switch(typeIR'')
 
   1. Return false
 
-relation Switch_general_ok: TC_0, typedExpressionIR_switch, switchCaseList
+relation Switch_general_ok: TC_0 |- SWITCH ( typedExpressionIR_switch ) { switchCaseList } : % %
 
 1. (Let typeIR_switch be $type_of_typedExpressionIR(typedExpressionIR_switch))
 
@@ -31174,7 +31174,7 @@ relation Switch_general_ok: TC_0, typedExpressionIR_switch, switchCaseList
 
 2. Else Phantom#1642
 
-relation BlockElementStmts_ok: TC', blockElementStatement*
+relation BlockElementStmts_ok: TC' |- blockElementStatement* : % %
 
 1. Case analysis on blockElementStatement*
 
@@ -31192,7 +31192,7 @@ relation BlockElementStmts_ok: TC', blockElementStatement*
 
     4. Result in TC_2, blockElementStatementIR_h :: blockElementStatementIR_t*
 
-relation InstDecl_non_objectInitializer_ok: p, TC_0, annotationList, prefixedTypeName, typeArgumentList, argumentList, name
+relation InstDecl_non_objectInitializer_ok: p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name ';' : % %
 
 1. If ($has_at_most_one_name_annotation(annotationList)), then
 
@@ -31228,7 +31228,7 @@ relation InstDecl_non_objectInitializer_ok: p, TC_0, annotationList, prefixedTyp
 
 1. Else Phantom#1644
 
-relation ObjectDecl_ok: p, TC_0, typeFrame, externMethodTypeDefEnv, objectDeclaration
+relation ObjectDecl_ok: p TC_0 typeFrame externMethodTypeDefEnv |- objectDeclaration : % % %
 
 1. Case analysis on objectDeclaration
 
@@ -31300,7 +31300,7 @@ relation ObjectDecl_ok: p, TC_0, typeFrame, externMethodTypeDefEnv, objectDeclar
 
     7. Else Phantom#1649
 
-relation ObjectDecls_ok: p, TC, typeFrame', externMethodTypeDefEnv', objectDeclaration*
+relation ObjectDecls_ok: p TC typeFrame' externMethodTypeDefEnv' |- objectDeclaration* : % % %
 
 1. Case analysis on objectDeclaration*
 
@@ -31318,7 +31318,7 @@ relation ObjectDecls_ok: p, TC, typeFrame', externMethodTypeDefEnv', objectDecla
 
     4. Result in typeFrame_2, externMethodTypeDefEnv_2, objectDeclarationIR_h :: objectDeclarationIR_t*
 
-relation ObjectDeclList_ok: p, TC, objectDeclarationList
+relation ObjectDeclList_ok: p TC |- objectDeclarationList : % % %
 
 1. (Let objectDeclaration* be $flatten_objectDeclarationList(objectDeclarationList))
 
@@ -31368,7 +31368,7 @@ dec $subst_externMethodTypeDefEnv(externMethodTypeDefEnv_extern, set<pair<callab
 
 3. Else Phantom#1654
 
-relation InstDecl_objectInitializer_ok: p, TC_0, annotationList, prefixedTypeName, typeArgumentList, argumentList, name, objectDeclarationList
+relation InstDecl_objectInitializer_ok: p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name '=' { objectDeclarationList } ';' : % %
 
 1. If ($has_at_most_one_name_annotation(annotationList)), then
 
@@ -31450,7 +31450,7 @@ dec $constructorTypeDef_of_externConstructorPrototypeIR(typeParameterListIR_expl
 
 3. Return constructorTypeDefIR
 
-relation Enum_serializable_field_ok: TC_0, nameIR_enum, typeIR, name '=' expression
+relation Enum_serializable_field_ok: TC_0 nameIR_enum typeIR |- (name '=' expression) : % %
 
 1. (Expr_ok: BLOCK TC_0 |- expression : typedExpressionIR)
 
@@ -31476,7 +31476,7 @@ relation Enum_serializable_field_ok: TC_0, nameIR_enum, typeIR, name '=' express
 
 3. Else Phantom#1661
 
-relation Enum_serializable_fields_ok: TC', nameIR_enum, typeIR, namedExpression*
+relation Enum_serializable_fields_ok: TC' nameIR_enum typeIR |- namedExpression* : % %
 
 1. Case analysis on namedExpression*
 
@@ -31496,7 +31496,7 @@ relation Enum_serializable_fields_ok: TC', nameIR_enum, typeIR, namedExpression*
 
     5. Result in TC_2, namedValueIR*
 
-relation Enum_serializable_fieldList_ok: TC_0, nameIR_enum, typeIR, namedExpressionList
+relation Enum_serializable_fieldList_ok: TC_0 nameIR_enum typeIR |- namedExpressionList : % %
 
 1. (Let namedExpression* be $flatten_namedExpressionList(namedExpressionList))
 
@@ -31504,7 +31504,7 @@ relation Enum_serializable_fieldList_ok: TC_0, nameIR_enum, typeIR, namedExpress
 
 3. Result in TC_1, namedValueIR*
 
-relation SelectCase_keyset_simple_ok: TC, typeIR_key, simpleKeysetExpression
+relation SelectCase_keyset_simple_ok: TC typeIR_key |- simpleKeysetExpression : %
 
 1. Case analysis on simpleKeysetExpression
 
@@ -31720,7 +31720,7 @@ dec $compat_mask(typeIR'', typeIR''')
 
   1. Return false
 
-relation SelectCase_keyset_ok: TC, typeIR'*, keysetExpression
+relation SelectCase_keyset_ok: TC typeIR'* |- keysetExpression : %
 
 1. Case analysis on typeIR'*
 
@@ -31944,7 +31944,7 @@ relation SelectCase_keyset_ok: TC, typeIR'*, keysetExpression
 
 3. Else Phantom#1691
 
-relation SelectCase_ok: TC, nameIR_state*, typeIR_key*, keysetExpression ':' name ';'
+relation SelectCase_ok: TC nameIR_state* typeIR_key* |- (keysetExpression ':' name ';') : %
 
 1. (SelectCase_keyset_ok: TC typeIR_key* |- keysetExpression : keysetExpressionIR)
 
@@ -31956,7 +31956,7 @@ relation SelectCase_ok: TC, nameIR_state*, typeIR_key*, keysetExpression ':' nam
 
 3. Else Phantom#1692
 
-relation ParserBlockElementStmts_ok: TC', parserBlockElementStatement*
+relation ParserBlockElementStmts_ok: TC' |- parserBlockElementStatement* : % %
 
 1. Case analysis on parserBlockElementStatement*
 
@@ -31974,7 +31974,7 @@ relation ParserBlockElementStmts_ok: TC', parserBlockElementStatement*
 
     4. Result in TC_2, parserBlockElementStatementIR_h :: parserBlockElementStatementIR_t*
 
-relation ParserLocalDecls_ok: TC', parserLocalDeclaration*
+relation ParserLocalDecls_ok: TC' |- parserLocalDeclaration* : % %
 
 1. Case analysis on parserLocalDeclaration*
 
@@ -32284,7 +32284,7 @@ dec $is_table_application(typedExpressionIR)
 
 3. Return typeIR_unroll <: tableMetadataStructTypeIR
 
-relation TableEntry_keyset_simple_ok: TC, TBLC, typeIR_key ':' text', simpleKeysetExpression
+relation TableEntry_keyset_simple_ok: TC TBLC |- (typeIR_key ':' text') '@' simpleKeysetExpression : % %
 
 1. Case analysis on text'
 
@@ -32610,7 +32610,7 @@ dec $is_singleton_list_expression(expression)
 
   1. Return false
 
-relation TableEntry_keysets_simple_ok: TC, TBLC, TBLS', matchKey*, simpleKeysetExpression*
+relation TableEntry_keysets_simple_ok: TC TBLC TBLS' |- matchKey* '@' simpleKeysetExpression* : % %
 
 1. Case analysis on matchKey*
 
@@ -32736,7 +32736,7 @@ dec $insert_NoAction_tablePropertyIR(TBLC', tablePropertyIR*)
 
         2. Return (TBLC_1, tablePropertyIR_h :: tablePropertyIR_t_updated*)
 
-relation ControlLocalDecls_ok: TC', controlLocalDeclaration*
+relation ControlLocalDecls_ok: TC' |- controlLocalDeclaration* : % %
 
 1. Case analysis on controlLocalDeclaration*
 
@@ -34398,7 +34398,7 @@ dec $subst_type_i(cursor, IC, typeIR)
 
     5. Return typeIR_subst
 
-relation Expr_inst: p, IC, STO', expressionIR '#' _expressionNoteIR'
+relation Expr_inst: p IC STO' |- (expressionIR '#' _expressionNoteIR') : % %
 
 1. Case analysis on expressionIR
 
@@ -34916,7 +34916,7 @@ relation Expr_inst: p, IC, STO', expressionIR '#' _expressionNoteIR'
 
     3. Result in STO_1, value
 
-relation Exprs_inst: p, IC, STO', typedExpressionIR*
+relation Exprs_inst: p IC STO' |- typedExpressionIR* : % %
 
 1. Case analysis on typedExpressionIR*
 
@@ -34934,7 +34934,7 @@ relation Exprs_inst: p, IC, STO', typedExpressionIR*
 
     4. Result in STO_2, value_h :: value_t*
 
-relation Argument_inst: p, IC, STO_0, argumentIR
+relation Argument_inst: p IC STO_0 |- argumentIR : % %
 
 1. Case analysis on argumentIR
 
@@ -34956,7 +34956,7 @@ relation Argument_inst: p, IC, STO_0, argumentIR
 
 1. Else Phantom#1812
 
-relation DirectApplicationStmt_inst: p, IC, STO_0, constructorTargetIR '.' APPLY ( argumentListIR ) ';'
+relation DirectApplicationStmt_inst: p IC STO_0 |- (constructorTargetIR '.' APPLY ( argumentListIR ) ';') : % % %
 
 1. (Let prefixedNameIR < typeArgumentListIR > be constructorTargetIR)
 
@@ -34988,7 +34988,7 @@ relation DirectApplicationStmt_inst: p, IC, STO_0, constructorTargetIR '.' APPLY
 
 15. Result in STO_2, constantDeclarationIR, callStatementIR
 
-relation Stmt_inst: p', IC', STO', statementIR''
+relation Stmt_inst: p' IC' STO' |- statementIR'' : % % %
 
 1. Case analysis on statementIR''
 
@@ -35138,7 +35138,7 @@ relation Stmt_inst: p', IC', STO', statementIR''
 
 2. Else Phantom#1816
 
-relation BlockElementStmt_inst: IC_0', STO_0', blockElementStatementIR
+relation BlockElementStmt_inst: IC_0' STO_0' |- blockElementStatementIR : % % %
 
 1. Case analysis on blockElementStatementIR
 
@@ -35164,7 +35164,7 @@ relation BlockElementStmt_inst: IC_0', STO_0', blockElementStatementIR
 
     3. Result in IC_1, STO_1, statementIR_inst as blockElementStatementIR
 
-relation BlockElementStmtList_inst: IC', STO', blockElementStatementIR*
+relation BlockElementStmtList_inst: IC' STO' |- blockElementStatementIR* : % % %
 
 1. Case analysis on blockElementStatementIR*
 
@@ -35182,13 +35182,13 @@ relation BlockElementStmtList_inst: IC', STO', blockElementStatementIR*
 
     4. Result in IC_2, STO_2, blockElementStatementIR_h_inst :: blockElementStatementIR_t_inst*
 
-relation Block_inst: IC_0, STO_0, annotationList { blockElementStatementListIR }
+relation Block_inst: IC_0 STO_0 |- (annotationList { blockElementStatementListIR }) : % % %
 
 1. (BlockElementStmtList_inst: IC_0 STO_0 |- blockElementStatementListIR : IC_1 STO_1 blockElementStatementListIR_inst)
 
 2. Result in IC_1, STO_1, annotationList { blockElementStatementListIR_inst }
 
-relation ExternMethod_inst: IC_0, externMethodPrototypeIR
+relation ExternMethod_inst: IC_0 |- externMethodPrototypeIR : %
 
 1. Case analysis on externMethodPrototypeIR
 
@@ -35216,7 +35216,7 @@ relation ExternMethod_inst: IC_0, externMethodPrototypeIR
 
     5. Result in IC_1
 
-relation ExternMethods_inst: IC', externMethodPrototypeIR*
+relation ExternMethods_inst: IC' |- externMethodPrototypeIR* : %
 
 1. Case analysis on externMethodPrototypeIR*
 
@@ -35234,7 +35234,7 @@ relation ExternMethods_inst: IC', externMethodPrototypeIR*
 
     4. Result in IC_2
 
-relation ParserStmt_inst: IC_0', STO_0, parserStatementIR
+relation ParserStmt_inst: IC_0' STO_0 |- parserStatementIR : % % %
 
 1. Case analysis on parserStatementIR
 
@@ -35326,7 +35326,7 @@ relation ParserStmt_inst: IC_0', STO_0, parserStatementIR
 
         4. Result in IC_0', STO_2, (IF ( typedExpressionIR_cond ) parserStatementIR_then_inst ELSE parserStatementIR_else_inst) as parserStatementIR
 
-relation ParserBlockElementStmt_inst: IC_0', STO_0', parserBlockElementStatementIR
+relation ParserBlockElementStmt_inst: IC_0' STO_0' |- parserBlockElementStatementIR : % % %
 
 1. Case analysis on parserBlockElementStatementIR
 
@@ -35352,7 +35352,7 @@ relation ParserBlockElementStmt_inst: IC_0', STO_0', parserBlockElementStatement
 
     3. Result in IC_1, STO_1, parserStatementIR_inst as parserBlockElementStatementIR
 
-relation ParserBlockElementStmtList_inst: IC', STO', parserBlockElementStatementIR*
+relation ParserBlockElementStmtList_inst: IC' STO' |- parserBlockElementStatementIR* : % % %
 
 1. Case analysis on parserBlockElementStatementIR*
 
@@ -35370,13 +35370,13 @@ relation ParserBlockElementStmtList_inst: IC', STO', parserBlockElementStatement
 
     4. Result in IC_2, STO_2, parserBlockElementStatementIR_h_inst :: parserBlockElementStatementIR_t_inst*
 
-relation ParserBlock_inst: IC_0, STO_0, annotationList { parserBlockElementStatementListIR }
+relation ParserBlock_inst: IC_0 STO_0 |- (annotationList { parserBlockElementStatementListIR }) : % % %
 
 1. (ParserBlockElementStmtList_inst: IC_0 STO_0 |- parserBlockElementStatementListIR : IC_1 STO_1 parserBlockElementStatementListIR_inst)
 
 2. Result in IC_1, STO_1, annotationList { parserBlockElementStatementListIR_inst }
 
-relation ParserState_inst: IC_0, STO_0, parserStateIR
+relation ParserState_inst: IC_0 STO_0 |- parserStateIR : % %
 
 1. (Let annotationList STATE nameIR { parserBlockElementStatementListIR transitionStatementIR } be parserStateIR)
 
@@ -35392,7 +35392,7 @@ relation ParserState_inst: IC_0, STO_0, parserStateIR
 
 7. Result in IC_4, STO_1
 
-relation ParserStates_inst: IC', STO', parserStateIR*
+relation ParserStates_inst: IC' STO' |- parserStateIR* : % %
 
 1. Case analysis on parserStateIR*
 
@@ -35410,7 +35410,7 @@ relation ParserStates_inst: IC', STO', parserStateIR*
 
     4. Result in IC_2, STO_2
 
-relation ParserLocalDecl_inst: IC_0', STO', parserLocalDeclarationIR
+relation ParserLocalDecl_inst: IC_0' STO' |- parserLocalDeclarationIR : % % %
 
 1. Case analysis on parserLocalDeclarationIR
 
@@ -35470,7 +35470,7 @@ relation ParserLocalDecl_inst: IC_0', STO', parserLocalDeclarationIR
 
     3. Else Phantom#1821
 
-relation ParserLocalDecls_inst: IC', STO', parserLocalDeclarationIR*
+relation ParserLocalDecls_inst: IC' STO' |- parserLocalDeclarationIR* : % % %
 
 1. Case analysis on parserLocalDeclarationIR*
 
@@ -35488,7 +35488,7 @@ relation ParserLocalDecls_inst: IC', STO', parserLocalDeclarationIR*
 
     4. Result in IC_2, STO_2, parserLocalDeclarationIR_h_inst :: parserLocalDeclarationIR_t_inst*
 
-relation TableAction_inst: IC, STO, annotationList tableActionReferenceIR '#' ( parameterListIR ',' parameterListIR_control ) ';'
+relation TableAction_inst: IC STO |- (annotationList tableActionReferenceIR '#' ( parameterListIR ',' parameterListIR_control ) ';') : % %
 
 1. (Let prefixedNameIR _controlPlaneNameIR ( argumentListIR ) be tableActionReferenceIR)
 
@@ -35514,7 +35514,7 @@ relation TableAction_inst: IC, STO, annotationList tableActionReferenceIR '#' ( 
 
 3. Else Phantom#1823
 
-relation TableActions_inst: IC, STO', tableActionIR*
+relation TableActions_inst: IC STO' |- tableActionIR* : % %
 
 1. Case analysis on tableActionIR*
 
@@ -35532,7 +35532,7 @@ relation TableActions_inst: IC, STO', tableActionIR*
 
     4. Result in STO_1, tableActionIR_h_inst :: tableActionIR_t_inst*
 
-relation TableProperty_inst: IC, STO', tablePropertyIR
+relation TableProperty_inst: IC STO' |- tablePropertyIR : % %
 
 1. Case analysis on tablePropertyIR
 
@@ -35590,7 +35590,7 @@ relation TableProperty_inst: IC, STO', tablePropertyIR
 
         3. Result in STO', tableCustomPropertyIR_inst as tablePropertyIR
 
-relation TableProperties_inst: IC, STO', tablePropertyIR*
+relation TableProperties_inst: IC STO' |- tablePropertyIR* : % %
 
 1. Case analysis on tablePropertyIR*
 
@@ -35608,7 +35608,7 @@ relation TableProperties_inst: IC, STO', tablePropertyIR*
 
     4. Result in STO_2, tablePropertyIR_h_inst :: tablePropertyIR_t_inst*
 
-relation ControlLocalDecl_inst: IC_0', STO', controlLocalDeclarationIR
+relation ControlLocalDecl_inst: IC_0' STO' |- controlLocalDeclarationIR : % % %
 
 1. Case analysis on controlLocalDeclarationIR
 
@@ -35676,7 +35676,7 @@ relation ControlLocalDecl_inst: IC_0', STO', controlLocalDeclarationIR
 
     9. Else Phantom#1824
 
-relation ControlLocalDecls_inst: IC', STO', controlLocalDeclarationIR*
+relation ControlLocalDecls_inst: IC' STO' |- controlLocalDeclarationIR* : % % %
 
 1. Case analysis on controlLocalDeclarationIR*
 
@@ -35706,13 +35706,13 @@ relation ControlLocalDecls_inst: IC', STO', controlLocalDeclarationIR*
 
         3. Result in IC_2, STO_2, controlLocalDeclarationIR_h_inst :: controlLocalDeclarationIR_t_inst*
 
-relation ConstDecl_inst: p, IC_0, annotationList CONST typeIR nameIR ('=' _VALUE value) ';'
+relation ConstDecl_inst: p IC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : %
 
 1. (Let IC_1 be $add_var_i(p, IC_0, nameIR, value))
 
 2. Result in IC_1
 
-relation InstDecl_inst: p, IC_0, STO_0, annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';'
+relation InstDecl_inst: p IC_0 STO_0 |- (annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';') : % % %
 
 1. (Let prefixedNameIR < typeArgumentListIR > be constructorTargetIR)
 
@@ -35770,7 +35770,7 @@ relation InstDecl_inst: p, IC_0, STO_0, annotationList typeIR constructorTargetI
 
 9. Else Phantom#1826
 
-relation FuncDecl_inst: p, IC_0, annotationList (typeIR nameIR < typeParameterListIR_expl ',' typeParameterListIR_impl > ( parameterListIR )) blockStatementIR
+relation FuncDecl_inst: p IC_0 |- (annotationList (typeIR nameIR < typeParameterListIR_expl ',' typeParameterListIR_impl > ( parameterListIR )) blockStatementIR) : %
 
 1. (Let callableId be $callableId_IR(nameIR, parameterListIR))
 
@@ -35782,7 +35782,7 @@ relation FuncDecl_inst: p, IC_0, annotationList (typeIR nameIR < typeParameterLi
 
 5. Result in IC_1
 
-relation ActionDecl_inst: p, IC_0, annotationList ACTION nameIR ( parameterListIR ) blockStatementIR
+relation ActionDecl_inst: p IC_0 |- (annotationList ACTION nameIR ( parameterListIR ) blockStatementIR) : %
 
 1. (Let nameIR_controlPlane be $controlPlaneName_of_action(IC_0.PATH, annotationList, nameIR))
 
@@ -35794,7 +35794,7 @@ relation ActionDecl_inst: p, IC_0, annotationList ACTION nameIR ( parameterListI
 
 5. Result in IC_1
 
-relation Decl_inst: IC_0, STO', declarationIR
+relation Decl_inst: IC_0 STO' |- declarationIR : % %
 
 1. Case analysis on declarationIR
 
@@ -36132,7 +36132,7 @@ relation Decl_inst: IC_0, STO', declarationIR
 
     8. Result in IC_2, STO'
 
-relation Decls_inst: IC', STO', declarationIR*
+relation Decls_inst: IC' STO' |- declarationIR* : % %
 
 1. Case analysis on declarationIR*
 
@@ -36150,7 +36150,7 @@ relation Decls_inst: IC', STO', declarationIR*
 
     4. Result in IC_2, STO_2
 
-relation Program_inst: p4program
+relation Program_inst: |- p4program : % %
 
 1. (Program_ok: |- p4program : (declarationIR* ';'))
 
@@ -36162,7 +36162,7 @@ relation Program_inst: p4program
 
 5. Result in IC_1.GLOBAL, STO_1
 
-relation Copy_in_arg_inst: STO_0, p_caller, IC_caller, argumentIR, p_callee, IC_callee_0, id
+relation Copy_in_arg_inst: STO_0 p_caller IC_caller argumentIR '@' p_callee IC_callee_0 id ~> % %
 
 1. (Let IC_caller_inner be $enter_path_i(IC_caller, id))
 
@@ -36172,7 +36172,7 @@ relation Copy_in_arg_inst: STO_0, p_caller, IC_caller, argumentIR, p_callee, IC_
 
 4. Result in STO_1, IC_callee_1
 
-relation Copy_in_inst: STO', p_caller, IC_caller, argumentIR*, p_callee, IC_callee', id*
+relation Copy_in_inst: STO' p_caller IC_caller argumentIR* '@' p_callee IC_callee' id* ~> % %
 
 1. Case analysis on argumentIR*
 
@@ -36200,7 +36200,7 @@ relation Copy_in_inst: STO', p_caller, IC_caller, argumentIR*, p_callee, IC_call
 
     2. Else Phantom#1831
 
-relation Copy_in_arg_inst_default: STO_0', p_caller, IC_caller, p_callee, IC_callee_0, parameterIR
+relation Copy_in_arg_inst_default: STO_0' p_caller IC_caller '@' p_callee IC_callee_0 parameterIR ~> % %
 
 1. (Let _annotationList _direction _typeIR id parameterInitializerOptIR be parameterIR)
 
@@ -36232,7 +36232,7 @@ relation Copy_in_arg_inst_default: STO_0', p_caller, IC_caller, p_callee, IC_cal
 
 2. Else Phantom#1832
 
-relation Copy_in_inst_default: STO', p_caller, IC_caller, p_callee, IC_callee', parameterIR*
+relation Copy_in_inst_default: STO' p_caller IC_caller '@' p_callee IC_callee' parameterIR* ~> % %
 
 1. Case analysis on parameterIR*
 
@@ -36250,7 +36250,7 @@ relation Copy_in_inst_default: STO', p_caller, IC_caller, p_callee, IC_callee', 
 
     4. Result in STO_2, IC_callee_2
 
-relation Constructor_inst: p, IC, prefixedNameIR, typeArgumentIR''*, argumentIR*
+relation Constructor_inst: p IC |- prefixedNameIR < typeArgumentIR''* > ( argumentIR* ) : % < % > ( '#' % '#' % )
 
 1. If ($find_typeDef_i(p, IC, prefixedNameIR) matches ?()), then
 
@@ -36318,7 +36318,7 @@ relation Constructor_inst: p, IC, prefixedNameIR, typeArgumentIR''*, argumentIR*
 
 4. Else Phantom#1841
 
-relation Constructor_call: p, IC, STO_0, constructorDef, typeArgumentIR*, argumentIR*, id_default*, id_optional*
+relation Constructor_call: p IC STO_0 |- constructorDef < typeArgumentIR* > ( argumentIR* '#' id_default* '#' id_optional* ) : % %
 
 1. Case analysis on constructorDef
 
@@ -36480,7 +36480,7 @@ relation Constructor_call: p, IC, STO_0, constructorDef, typeArgumentIR*, argume
 
     13. Result in STO_2, object_package
 
-relation SwitchCase_inst: p, IC, STO_0', switchCaseIR
+relation SwitchCase_inst: p IC STO_0' |- switchCaseIR : % %
 
 1. Case analysis on switchCaseIR
 
@@ -36504,7 +36504,7 @@ relation SwitchCase_inst: p, IC, STO_0', switchCaseIR
 
     2. Result in STO_0', switchLabelIR ':'
 
-relation SwitchCases_inst: p, IC, STO', switchCaseIR*
+relation SwitchCases_inst: p IC STO' |- switchCaseIR* : % %
 
 1. Case analysis on switchCaseIR*
 
@@ -36554,7 +36554,7 @@ dec $merge_externMethodDefEnvs(externMethodDefEnv, set<pair<callableId, callable
 
 3. Else Phantom#1848
 
-relation ObjectDecl_inst: IC_0, STO', objectDeclarationIR
+relation ObjectDecl_inst: IC_0 STO' |- objectDeclarationIR : % %
 
 1. Case analysis on objectDeclarationIR
 
@@ -36574,7 +36574,7 @@ relation ObjectDecl_inst: IC_0, STO', objectDeclarationIR
 
     3. Result in IC_1, STO_1
 
-relation ObjectDecls_inst: IC', STO', objectDeclarationIR*
+relation ObjectDecls_inst: IC' STO' |- objectDeclarationIR* : % %
 
 1. Case analysis on objectDeclarationIR*
 
@@ -37416,7 +37416,7 @@ syntax expressionResult =
    | EXIT
    | REJECT errorValue
 
-relation Expr_eval: p, EC', ARCH', expressionIR '#' _expressionNoteIR'
+relation Expr_eval: p EC' ARCH' |- (expressionIR '#' _expressionNoteIR') : % % %
 
 1. Case analysis on expressionIR
 
@@ -38239,7 +38239,7 @@ syntax expressionListResult =
    | EXIT
    | REJECT errorValue
 
-relation Exprs_eval: p, EC', ARCH', typedExpressionIR*
+relation Exprs_eval: p EC' ARCH' |- typedExpressionIR* : % % %
 
 1. Case analysis on typedExpressionIR*
 
@@ -38286,7 +38286,7 @@ syntax keysetExpressionResult =
    | EXIT
    | REJECT errorValue
 
-relation Eval_keyset: EC_0, ARCH_0, keysetExpressionIR
+relation Eval_keyset: EC_0 ARCH_0 |- keysetExpressionIR : % % %
 
 1. (Let simpleKeysetExpressionListIR be $flatten_keysetExpressionIR(keysetExpressionIR))
 
@@ -38294,7 +38294,7 @@ relation Eval_keyset: EC_0, ARCH_0, keysetExpressionIR
 
 3. Result in EC_1, ARCH_1, keysetExpressionResult
 
-relation Argument_eval: p, EC_0, ARCH_0, argumentIR
+relation Argument_eval: p EC_0 ARCH_0 |- argumentIR : % % %
 
 1. Case analysis on argumentIR
 
@@ -38321,7 +38321,7 @@ syntax storageReferenceResult =
    | EXIT
    | REJECT errorValue
 
-relation Argument_eval_lvalue: p, EC_0', ARCH_0', argumentIR
+relation Argument_eval_lvalue: p EC_0' ARCH_0' |- argumentIR : % % %
 
 1. Case analysis on argumentIR
 
@@ -38367,7 +38367,7 @@ relation Argument_eval_lvalue: p, EC_0', ARCH_0', argumentIR
 
     1. Result in EC_0', ARCH_0', (_CONT ?()) as storageReferenceResult
 
-relation Lvalue_eval: p, EC', ARCH', lvalueIR '#' _lvalueNoteIR
+relation Lvalue_eval: p EC' ARCH' |- (lvalueIR '#' _lvalueNoteIR) : % % %
 
 1. Case analysis on lvalueIR
 
@@ -38577,7 +38577,7 @@ relation Lvalue_eval: p, EC', ARCH', lvalueIR '#' _lvalueNoteIR
 
     3. Result in EC_1, ARCH_1, storageReferenceResult
 
-relation Lvalue_read: p, EC', ARCH, storageReference''
+relation Lvalue_read: p EC' ARCH |- storageReference'' : %
 
 1. Case analysis on storageReference''
 
@@ -38835,7 +38835,7 @@ relation Lvalue_read: p, EC', ARCH, storageReference''
 
         3. Result in value
 
-relation Lvalue_write: p, EC_0, ARCH, storageReference'', value
+relation Lvalue_write: p EC_0 ARCH |- storageReference'' := value : %
 
 1. Case analysis on storageReference''
 
@@ -39108,7 +39108,7 @@ syntax statementResult =
    | BREAK
    | CONTINUE
 
-relation Stmt_eval: p', EC', ARCH', statementIR''
+relation Stmt_eval: p' EC' ARCH' |- statementIR'' : % % %
 
 1. Case analysis on statementIR''
 
@@ -39496,7 +39496,7 @@ relation Stmt_eval: p', EC', ARCH', statementIR''
 
 2. Else Phantom#1993
 
-relation BlockElementStmt_eval: EC_0, ARCH', blockElementStatementIR
+relation BlockElementStmt_eval: EC_0 ARCH' |- blockElementStatementIR : % % %
 
 1. Case analysis on blockElementStatementIR
 
@@ -39524,7 +39524,7 @@ relation BlockElementStmt_eval: EC_0, ARCH', blockElementStatementIR
 
     3. Result in EC_1, ARCH_1, statementResult
 
-relation BlockElementStmtList_eval: EC', ARCH', blockElementStatementIR*
+relation BlockElementStmtList_eval: EC' ARCH' |- blockElementStatementIR* : % % %
 
 1. Case analysis on blockElementStatementIR*
 
@@ -39558,7 +39558,7 @@ relation BlockElementStmtList_eval: EC', ARCH', blockElementStatementIR*
 
     4. Else Phantom#1996
 
-relation Block_eval: EC_0, ARCH_0, annotationList { blockElementStatementListIR }
+relation Block_eval: EC_0 ARCH_0 |- (annotationList { blockElementStatementListIR }) : % % %
 
 1. (BlockElementStmtList_eval: EC_0 ARCH_0 |- blockElementStatementListIR : EC_1 ARCH_1 statementResult)
 
@@ -39568,7 +39568,7 @@ syntax parserStatementResult =
    | _EMPTY
    | REJECT errorValue
 
-relation ParserStmt_eval: EC_0', ARCH_0', parserStatementIR
+relation ParserStmt_eval: EC_0' ARCH_0' |- parserStatementIR : % % %
 
 1. Case analysis on parserStatementIR
 
@@ -39720,7 +39720,7 @@ relation ParserStmt_eval: EC_0', ARCH_0', parserStatementIR
 
 1. Else Phantom#2007
 
-relation ParserBlockElementStmt_eval: EC_0, ARCH', parserBlockElementStatementIR
+relation ParserBlockElementStmt_eval: EC_0 ARCH' |- parserBlockElementStatementIR : % % %
 
 1. Case analysis on parserBlockElementStatementIR
 
@@ -39766,7 +39766,7 @@ relation ParserBlockElementStmt_eval: EC_0, ARCH', parserBlockElementStatementIR
 
     3. Result in EC_1, ARCH_1, parserStatementResult
 
-relation ParserBlockElementStmtList_eval: EC', ARCH', parserBlockElementStatementIR*
+relation ParserBlockElementStmtList_eval: EC' ARCH' |- parserBlockElementStatementIR* : % % %
 
 1. Case analysis on parserBlockElementStatementIR*
 
@@ -39800,7 +39800,7 @@ relation ParserBlockElementStmtList_eval: EC', ARCH', parserBlockElementStatemen
 
     4. Else Phantom#2012
 
-relation ParserBlock_eval: EC_0, ARCH_0, annotationList { parserBlockElementStatementListIR }
+relation ParserBlock_eval: EC_0 ARCH_0 |- (annotationList { parserBlockElementStatementListIR }) : % % %
 
 1. (ParserBlockElementStmtList_eval: EC_0 ARCH_0 |- parserBlockElementStatementListIR : EC_1 ARCH_1 parserStatementResult)
 
@@ -39811,7 +39811,7 @@ syntax transitionResult =
    | REJECT errorValue
    | STATE id
 
-relation ParserSelect_eval: EC_0, ARCH_0, selectExpressionIR
+relation ParserSelect_eval: EC_0 ARCH_0 |- selectExpressionIR : % % %
 
 1. (Let SELECT ( typedExpressionIR_key* ) { selectCaseListIR } be selectExpressionIR)
 
@@ -39861,7 +39861,7 @@ relation ParserSelect_eval: EC_0, ARCH_0, selectExpressionIR
 
 3. Else Phantom#2013
 
-relation ParserTransition_eval: EC', ARCH', TRANSITION stateExpressionIR
+relation ParserTransition_eval: EC' ARCH' |- (TRANSITION stateExpressionIR) : % % %
 
 1. Case analysis on stateExpressionIR
 
@@ -39897,7 +39897,7 @@ relation ParserTransition_eval: EC', ARCH', TRANSITION stateExpressionIR
 
     3. Result in EC_1, ARCH_1, transitionResult
 
-relation ParserState_eval: EC_0, ARCH_0, parserStateIR
+relation ParserState_eval: EC_0 ARCH_0 |- parserStateIR : % % %
 
 1. (Let annotationList STATE nameIR { parserBlockElementStatementListIR transitionStatementIR } be parserStateIR)
 
@@ -39929,7 +39929,7 @@ relation ParserState_eval: EC_0, ARCH_0, parserStateIR
 
     2. Else Phantom#2016
 
-relation ParserState_trans: EC_0, ARCH_0, nameIR
+relation ParserState_trans: EC_0 ARCH_0 |- TRANSITION nameIR : % % %
 
 1. (Let parserStateIR'? be $find_parserState_e(EC_0, nameIR))
 
@@ -39969,7 +39969,7 @@ relation ParserState_trans: EC_0, ARCH_0, nameIR
 
 syntax parserDeclarationResult = parserStatementResult
 
-relation ParserLocalDecl_eval: EC_0, ARCH', parserLocalDeclarationIR
+relation ParserLocalDecl_eval: EC_0 ARCH' |- parserLocalDeclarationIR : % % %
 
 1. Case analysis on parserLocalDeclarationIR
 
@@ -40009,7 +40009,7 @@ relation ParserLocalDecl_eval: EC_0, ARCH', parserLocalDeclarationIR
 
 1. Else Phantom#2021
 
-relation ParserLocalDecls_eval: EC', ARCH', parserLocalDeclarationIR*
+relation ParserLocalDecls_eval: EC' ARCH' |- parserLocalDeclarationIR* : % % %
 
 1. Case analysis on parserLocalDeclarationIR*
 
@@ -40043,7 +40043,7 @@ syntax tableResult =
    | EXIT
    | RETURN value?
 
-relation Table_eval: EC_0, ARCH_0, typeId, TBL
+relation Table_eval: EC_0 ARCH_0 |- typeId TBL : % % %
 
 1. (Let KEY '=' { tableKeyListIR } be TBL.KEYS)
 
@@ -40125,7 +40125,7 @@ syntax controlBodyResult =
    | EXIT
    | RETURN value?
 
-relation ControlBody_eval: EC_0, ARCH_0, controlBodyIR
+relation ControlBody_eval: EC_0 ARCH_0 |- controlBodyIR : % % %
 
 1. (Block_eval: EC_0 ARCH_0 |- controlBodyIR : EC_1 ARCH_1 statementResult)
 
@@ -40163,7 +40163,7 @@ syntax controlLocalDeclarationResult =
    | _EMPTY
    | EXIT
 
-relation ControlLocalDecl_eval: EC_0, ARCH', controlLocalDeclarationIR
+relation ControlLocalDecl_eval: EC_0 ARCH' |- controlLocalDeclarationIR : % % %
 
 1. Case analysis on controlLocalDeclarationIR
 
@@ -40207,7 +40207,7 @@ relation ControlLocalDecl_eval: EC_0, ARCH', controlLocalDeclarationIR
 
 1. Else Phantom#2034
 
-relation ControlLocalDecls_eval: EC', ARCH', controlLocalDeclarationIR*
+relation ControlLocalDecls_eval: EC' ARCH' |- controlLocalDeclarationIR* : % % %
 
 1. Case analysis on controlLocalDeclarationIR*
 
@@ -40250,7 +40250,7 @@ syntax declarationResult =
    | EXIT
    | REJECT errorValue
 
-relation VarDecl_eval: p, EC_0, ARCH', annotationList typeIR nameIR initializerOptIR' ';'
+relation VarDecl_eval: p EC_0 ARCH' |- (annotationList typeIR nameIR initializerOptIR' ';') : % % %
 
 1. (Let initializerIR? be initializerOptIR')
 
@@ -40290,7 +40290,7 @@ relation VarDecl_eval: p, EC_0, ARCH', annotationList typeIR nameIR initializerO
 
 3. Else Phantom#2038
 
-relation ConstDecl_eval: p, EC_0, annotationList CONST typeIR nameIR ('=' _VALUE value) ';'
+relation ConstDecl_eval: p EC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : %
 
 1. (Let EC_1 be $add_var_e(p, EC_0, _BARE nameIR, value))
 
@@ -40301,7 +40301,7 @@ syntax calleeResult =
    | EXIT
    | REJECT errorValue
 
-relation Callee_eval: p, EC', ARCH', callableTargetIR'', argumentListIR'
+relation Callee_eval: p EC' ARCH' |- callableTargetIR'' < '_' > ( argumentListIR' ) : % % %
 
 1. Case analysis on callableTargetIR''
 
@@ -40948,7 +40948,7 @@ syntax copyInArgumentResult =
    | EXIT
    | REJECT errorValue
 
-relation Copy_in_arg: ARCH_0, p_caller, EC_caller_0, _annotationList direction typeIR nameIR _parameterInitializerOptIR, p_callee, EC_callee_0, argumentIR
+relation Copy_in_arg: ARCH_0 |- p_caller EC_caller_0 (_annotationList direction typeIR nameIR _parameterInitializerOptIR) '@' p_callee EC_callee_0 argumentIR ~> % % % '#' %
 
 1. If (((direction = _EMPTY) \/ (direction = IN))), then
 
@@ -41033,7 +41033,7 @@ syntax copyInResult =
    | EXIT
    | REJECT errorValue
 
-relation Copy_in: p_shared, ARCH', p_caller, EC_caller', parameterIR*, p_callee, EC_callee_0, argumentIR*
+relation Copy_in: p_shared ARCH' |- p_caller EC_caller' parameterIR* '@' p_callee EC_callee_0 argumentIR* ~> % % % '#' %
 
 1. Case analysis on parameterIR*
 
@@ -41089,7 +41089,7 @@ relation Copy_in: p_shared, ARCH', p_caller, EC_caller', parameterIR*, p_callee,
 
     2. Else Phantom#2116
 
-relation Copy_in_default: parameterIR*, p_callee, EC_callee_0
+relation Copy_in_default: parameterIR* '@' p_callee EC_callee_0 ~> %
 
 1. (Let _annotationList _direction _typeIR nameIR parameterInitializerOptIR be parameterIR)*{<- parameterIR* | -> _annotationList*, _direction*, _typeIR*, nameIR*, parameterInitializerOptIR*}
 
@@ -41109,7 +41109,7 @@ relation Copy_in_default: parameterIR*, p_callee, EC_callee_0
 
 2. Else Phantom#2118
 
-relation Copy_out_argument: ARCH, p_caller, EC_caller_0', _annotationList direction typeIR nameIR _parameterInitializerOptIR, p_callee, EC_callee, storageReference''?
+relation Copy_out_argument: ARCH |- p_caller EC_caller_0' (_annotationList direction typeIR nameIR _parameterInitializerOptIR) '@' p_callee EC_callee storageReference''? ~> %
 
 1. Case analysis on storageReference''?
 
@@ -41141,7 +41141,7 @@ relation Copy_out_argument: ARCH, p_caller, EC_caller_0', _annotationList direct
 
     2. Else Phantom#2121
 
-relation Copy_out: p_shared, ARCH, p_caller, EC_caller_0, parameterListIR, p_callee, EC_callee, storageReference?*
+relation Copy_out: p_shared ARCH |- p_caller EC_caller_0 parameterListIR '@' p_callee EC_callee storageReference?* ~> %
 
 1. (Let EC_caller_1 be $copy_e(p_shared, EC_callee, EC_caller_0))
 
@@ -41149,7 +41149,7 @@ relation Copy_out: p_shared, ARCH, p_caller, EC_caller_0, parameterListIR, p_cal
 
 3. Result in EC_caller_2
 
-relation Call_eval: p, EC_0', ARCH_0', callee, typeArgumentListIR', argumentListIR'
+relation Call_eval: p EC_0' ARCH_0' |- callee '@' < typeArgumentListIR' > ( argumentListIR' ) : % % %
 
 1. (Let typeArgumentIR* be typeArgumentListIR')
 
@@ -41951,13 +41951,13 @@ relation Call_eval: p, EC_0', ARCH_0', callee, typeArgumentListIR', argumentList
 
 8. Else Phantom#2176
 
-relation ExternFunctionCall_eval: EC_0, ARCH_0, nameIR, nameIR_param*
+relation ExternFunctionCall_eval: EC_0 ARCH_0 |- nameIR ( nameIR_param* ) : % % %
 
 1. (Let (EC_1, ARCH_1, callResult) be $eval_extern_function_call(EC_0, ARCH_0, nameIR, nameIR_param*))
 
 2. Result in EC_1, ARCH_1, callResult
 
-relation ExternMethodCall_eval: EC_0, ARCH_0, objectId, nameIR, nameIR_param*
+relation ExternMethodCall_eval: EC_0 ARCH_0 |- objectId '.' nameIR ( nameIR_param* ) : % % %
 
 1. (Let (EC_1, ARCH_1, callResult) be $eval_extern_method_call(EC_0, ARCH_0, objectId, nameIR, nameIR_param*))
 
@@ -42066,7 +42066,7 @@ syntax simpleKeysetExpressionResult =
    | EXIT
    | REJECT errorValue
 
-relation Eval_keyset_simple: EC_0', ARCH_0', simpleKeysetExpressionIR
+relation Eval_keyset_simple: EC_0' ARCH_0' |- simpleKeysetExpressionIR : % % %
 
 1. Case analysis on simpleKeysetExpressionIR
 
@@ -42202,7 +42202,7 @@ relation Eval_keyset_simple: EC_0', ARCH_0', simpleKeysetExpressionIR
 
 2. Else Phantom#2190
 
-relation Eval_keysets_simple: EC', ARCH', simpleKeysetExpressionIR*
+relation Eval_keysets_simple: EC' ARCH' |- simpleKeysetExpressionIR* : % % %
 
 1. Case analysis on simpleKeysetExpressionIR*
 
@@ -42246,7 +42246,7 @@ relation Eval_keysets_simple: EC', ARCH', simpleKeysetExpressionIR*
 
             3. Result in EC_2, ARCH_2, keysetExpressionResult''
 
-relation ForUpdateStmt_eval: EC_0, ARCH_0, forUpdateStatementIR
+relation ForUpdateStmt_eval: EC_0 ARCH_0 |- forUpdateStatementIR : % % %
 
 1. Case analysis on forUpdateStatementIR
 
@@ -42266,7 +42266,7 @@ relation ForUpdateStmt_eval: EC_0, ARCH_0, forUpdateStatementIR
 
     3. Result in EC_1, ARCH_1, statementResult
 
-relation ForUpdateStmts_eval: EC', ARCH', forUpdateStatementIR*
+relation ForUpdateStmts_eval: EC' ARCH' |- forUpdateStatementIR* : % % %
 
 1. Case analysis on forUpdateStatementIR*
 
@@ -42306,7 +42306,7 @@ relation ForUpdateStmts_eval: EC', ARCH', forUpdateStatementIR*
 
     3. Else Phantom#2193
 
-relation ForInitStmt_eval: EC_0, ARCH', forInitStatementIR
+relation ForInitStmt_eval: EC_0 ARCH' |- forInitStatementIR : % % %
 
 1. Case analysis on forInitStatementIR
 
@@ -42360,7 +42360,7 @@ relation ForInitStmt_eval: EC_0, ARCH', forInitStatementIR
 
     3. Result in EC_1, ARCH_1, statementResult
 
-relation ForInitStmts_eval: EC', ARCH', forInitStatementIR*
+relation ForInitStmts_eval: EC' ARCH' |- forInitStatementIR* : % % %
 
 1. Case analysis on forInitStatementIR*
 
@@ -42396,7 +42396,7 @@ relation ForInitStmts_eval: EC', ARCH', forInitStatementIR*
 
     3. Else Phantom#2197
 
-relation ForThreeClauseStmt_eval: EC_0, ARCH_0, typedExpressionIR, statementIR, forUpdateStatementListIR
+relation ForThreeClauseStmt_eval: EC_0 ARCH_0 |- typedExpressionIR statementIR forUpdateStatementListIR : % % %
 
 1. (Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 expressionResult)
 
@@ -42478,7 +42478,7 @@ relation ForThreeClauseStmt_eval: EC_0, ARCH_0, typedExpressionIR, statementIR, 
 
 3. Else Phantom#2205
 
-relation ForCollectionExpr_eval: EC_0, ARCH_0, forCollectionExpressionIR
+relation ForCollectionExpr_eval: EC_0 ARCH_0 |- forCollectionExpressionIR : % % %
 
 1. Case analysis on forCollectionExpressionIR
 
@@ -42596,7 +42596,7 @@ dec $values_of_setValue(SET < typeIR >, setValue)
 
 1. Else Phantom#2210
 
-relation ForInStmt_eval: EC', ARCH', nameIR, value*, statementIR
+relation ForInStmt_eval: EC' ARCH' |- nameIR value* statementIR : % % %
 
 1. Case analysis on value*
 
@@ -42646,7 +42646,7 @@ relation ForInStmt_eval: EC', ARCH', nameIR, value*, statementIR
 
     5. Else Phantom#2213
 
-relation Switch_table_eval: EC_0, ARCH_0, id_enum, switchCaseIR*
+relation Switch_table_eval: EC_0 ARCH_0 |- SWITCH ( id_enum ) { switchCaseIR* } : % % %
 
 1. (SwitchCases_table_eval: id_enum |- switchCaseIR* : blockStatementIR?)
 
@@ -42692,7 +42692,7 @@ dec $match_switchLabelIR_table(id, switchLabelIR')
 
   1. Return false
 
-relation SwitchCases_table_eval: id, switchCaseIR*
+relation SwitchCases_table_eval: id |- switchCaseIR* : %
 
 1. Case analysis on switchCaseIR*
 
@@ -42774,7 +42774,7 @@ dec $is_non_fallthrough_switchCaseIR(switchCaseIR)
 
     2. Return false
 
-relation Switch_general_eval: EC_0, ARCH_0, value, switchCaseIR*
+relation Switch_general_eval: EC_0 ARCH_0 |- SWITCH ( value ) { switchCaseIR* } : % % %
 
 1. (SwitchCases_general_eval: LOCAL EC_0 ARCH_0 value |- switchCaseIR* : EC_1 ARCH_1 blockStatementIR?)
 
@@ -42792,7 +42792,7 @@ relation Switch_general_eval: EC_0, ARCH_0, value, switchCaseIR*
 
     3. Result in EC_2, ARCH_2, statementResult
 
-relation SwitchLabel_general_eval: cursor, EC_0, ARCH_0, switchLabelIR
+relation SwitchLabel_general_eval: cursor EC_0 ARCH_0 |- switchLabelIR : % % %
 
 1. If (cursor matches LOCAL), then
 
@@ -42832,7 +42832,7 @@ dec $match_switchLabelIR_general(value'', value''')
 
 2. Else Phantom#2220
 
-relation SwitchCases_general_eval: cursor, EC_0, ARCH_0, value, switchCaseIR*
+relation SwitchCases_general_eval: cursor EC_0 ARCH_0 value |- switchCaseIR* : % % %
 
 1. If (cursor matches LOCAL), then
 
@@ -42922,7 +42922,7 @@ syntax selectCaseMatchResult =
    | _CONT nameIR?
    | REJECT errorValue
 
-relation SelectCase_match: EC_0, ARCH_0, value_key*, keysetExpressionIR ':' nameIR ';'
+relation SelectCase_match: EC_0 ARCH_0 value_key* |- (keysetExpressionIR ':' nameIR ';') : % % %
 
 1. (Eval_keyset: EC_0 ARCH_0 |- keysetExpressionIR : EC_1 ARCH_1 keysetExpressionResult)
 
@@ -42950,7 +42950,7 @@ relation SelectCase_match: EC_0, ARCH_0, value_key*, keysetExpressionIR ':' name
 
 2. Else Phantom#2227
 
-relation SelectCases_match: EC', ARCH', value_key*, selectCaseIR*
+relation SelectCases_match: EC' ARCH' value_key* |- selectCaseIR* : % % %
 
 1. Case analysis on selectCaseIR*
 
@@ -42999,7 +42999,7 @@ syntax tableKeyResult =
    | _CONT tableKeyValue
    | EXIT
 
-relation TableKey_eval: EC_0, ARCH_0, typedExpressionIR '#' _nameIR ':' nameIR _annotationList ';'
+relation TableKey_eval: EC_0 ARCH_0 |- (typedExpressionIR '#' _nameIR ':' nameIR _annotationList ';') : % % %
 
 1. (Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 expressionResult)
 
@@ -43029,7 +43029,7 @@ syntax tableKeysResult =
    | _CONT tableKeyValue*
    | EXIT
 
-relation TableKeys_eval: EC', ARCH', tableKeyIR*
+relation TableKeys_eval: EC' ARCH' |- tableKeyIR* : % % %
 
 1. Case analysis on tableKeyIR*
 
@@ -43110,7 +43110,7 @@ syntax tableMatchResult =
    | _CONT tableMatch?
    | EXIT
 
-relation TableMatch_eval: EC_0, ARCH_0, tableKeyValue*, tableEntryIR
+relation TableMatch_eval: EC_0 ARCH_0 |- tableKeyValue* '@' tableEntryIR : % % %
 
 1. (Let _constOptIR tableEntryPriorityIR? keysetExpressionIR ':' tableActionReferenceIR _annotationList ';' be tableEntryIR)
 
@@ -43154,7 +43154,7 @@ syntax tableMatchesResult =
    | _CONT tableMatch*
    | EXIT
 
-relation TableMatches_eval: EC', ARCH', tableKeyValue*, tableEntryIR*
+relation TableMatches_eval: EC' ARCH' |- tableKeyValue* '@' tableEntryIR* : % % %
 
 1. Case analysis on tableEntryIR*
 
@@ -43310,7 +43310,7 @@ dec $select_action(TBL, tableMatch''*)
 
 2. Else Phantom#2247
 
-relation Copy_out_inner: ARCH, p_caller, EC_caller', parameterIR*, p_callee, EC_callee, storageReference?*
+relation Copy_out_inner: ARCH |- p_caller EC_caller' parameterIR* '@' p_callee EC_callee storageReference?* ~> %
 
 1. Case analysis on parameterIR*
 
@@ -43342,7 +43342,7 @@ syntax actionResult =
    | EXIT
    | RETURN value?
 
-relation ActionBody_eval: EC_0, ARCH_0, blockStatementIR
+relation ActionBody_eval: EC_0 ARCH_0 |- blockStatementIR : % % %
 
 1. (Block_eval: EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 statementResult)
 
@@ -43380,7 +43380,7 @@ syntax definedFunctionResult =
    | EXIT
    | RETURN value?
 
-relation DefinedFunctionBody_eval: EC_0, ARCH_0, blockStatementIR
+relation DefinedFunctionBody_eval: EC_0 ARCH_0 |- blockStatementIR : % % %
 
 1. (Block_eval: EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 statementResult)
 
@@ -43418,7 +43418,7 @@ builtin dec $eval_extern_function_call(evalContext, arch, nameIR, nameIR'*) : (e
 
 builtin dec $eval_extern_method_call(evalContext, arch, objectId, nameIR, nameIR'*) : (evalContext, arch, callResult)
 
-relation Var_init: EC_0, typeIR, nameIR
+relation Var_init: EC_0 |- typeIR nameIR : %
 
 1. (Let value be $default(typeIR))
 
@@ -43426,7 +43426,7 @@ relation Var_init: EC_0, typeIR, nameIR
 
 3. Result in EC_1
 
-relation Extern_init: EC, ARCH_0, nameIR_extern, nameIR
+relation Extern_init: EC ARCH_0 |- nameIR_extern nameIR : %
 
 1. (Let IC be {PATH [], GLOBAL EC.GLOBAL, BLOCK EC.BLOCK, LOCAL EC.LOCAL})
 
@@ -43456,7 +43456,7 @@ relation Extern_init: EC, ARCH_0, nameIR_extern, nameIR
 
 3. Else Phantom#2259
 
-relation Program_init: p4program
+relation Program_init: |- p4program : % %
 
 1. (Program_inst: |- p4program : globalEvalLayer STO)
 
@@ -43702,7 +43702,7 @@ dec $needs_priority_tableKeysPropertyIR(KEY '=' { tableKeyIR* })
 
 2. Return $exists_((nameIR_matchKind = "ternary")*{<- nameIR_matchKind*})
 
-relation TableObject_create_entry_key: EC, (nameIR_key, text, typeIR), tableKeyInterface*
+relation TableObject_create_entry_key: EC |- (nameIR_key, text, typeIR) '@' tableKeyInterface* : %
 
 1. Case analysis on text
 
@@ -44056,7 +44056,7 @@ relation TableObject_create_entry_key: EC, (nameIR_key, text, typeIR), tableKeyI
 
 1. Else Phantom#2295
 
-relation TableObject_create_entry_keys: _evalContext', (nameIR, nameIR, typeIR)*, _tableKeysetInterface'
+relation TableObject_create_entry_keys: _evalContext' |- (nameIR, nameIR, typeIR)* '@' _tableKeysetInterface' : %
 
 1. If ((nameIR, nameIR, typeIR)* matches []), then
 
@@ -44092,7 +44092,7 @@ dec $key_interface_of_tableObject(TABLE typeId { frame TBL })
 
 3. Return (nameIR_key, nameIR_matchKind, typeIR)*{<- nameIR_key*, nameIR_matchKind*, typeIR*}
 
-relation TableObject_create_entry_keyset: EC, KEY '=' { tableKeyIR* }, tableKeyInterface*
+relation TableObject_create_entry_keyset: EC |- (KEY '=' { tableKeyIR* }) '@' tableKeyInterface* : %
 
 1. (Let (nameIR_key, nameIR_matchKind, typeIR) be $interface_of_tableKeyIR(tableKeyIR))*{<- tableKeyIR* | -> nameIR_key*, nameIR_matchKind*, typeIR*}
 
@@ -44250,7 +44250,7 @@ dec $find_tableActionIR_unqualified'(tableActionIR*, nameIR)
 
     4. Else Phantom#2308
 
-relation TableObject_create_entry_action: EC, ACTIONS '=' { tableActionIR* }, (nameIR_action_update, tableActionArgumentInterface_update*)
+relation TableObject_create_entry_action: EC |- (ACTIONS '=' { tableActionIR* }) '@' (nameIR_action_update, tableActionArgumentInterface_update*) : %
 
 1. (Let (nameIR, tableActionIR)? be $find_tableActionIR_qualified(tableActionIR*, nameIR_action_update))
 
@@ -44312,7 +44312,7 @@ relation TableObject_create_entry_action: EC, ACTIONS '=' { tableActionIR* }, (n
 
 3. Else Phantom#2313
 
-relation TableObject_add_entry: EC', TABLE typeId { frame TBL }, tableEntryPriorityInterface', tableKeysetInterface', tableActionInterface'
+relation TableObject_add_entry: EC' |- (TABLE typeId { frame TBL }) '@' tableEntryPriorityInterface' ',' tableKeysetInterface' ',' tableActionInterface' : %
 
 1. (Let tableEntryPriorityOptIR be $tableObject_create_entry_priority(tableEntryPriorityInterface'))
 
@@ -44336,7 +44336,7 @@ relation TableObject_add_entry: EC', TABLE typeId { frame TBL }, tableEntryPrior
 
   1. Result in ?()
 
-relation TableObject_add_default_action: EC, TABLE typeId { frame TBL }, tableActionInterface
+relation TableObject_add_default_action: EC |- (TABLE typeId { frame TBL }) '@' tableActionInterface : %
 
 1. (Let _annotationList constIR? DEFAULT_ACTION '=' _tableActionReferenceIR ';' be TBL.DEFAULT_ACTION)
 
@@ -44352,7 +44352,7 @@ relation TableObject_add_default_action: EC, TABLE typeId { frame TBL }, tableAc
 
 2. Else Phantom#2314
 
-relation EBPF_init: p4program
+relation EBPF_init: |- p4program : % %
 
 1. (Program_init: |- p4program : EC STO)
 
@@ -44360,7 +44360,7 @@ relation EBPF_init: p4program
 
 3. Result in EC, ARCH
 
-relation EBPF_init_packet_in: EC_0, ARCH_0, objectState_packet_in
+relation EBPF_init_packet_in: EC_0 ARCH_0 |- objectState_packet_in : % %
 
 1. (Extern_init: EC_0 ARCH_0 |- "packet_in" "packet_in" : ARCH_1)
 
@@ -44388,7 +44388,7 @@ relation EBPF_init_packet_in: EC_0, ARCH_0, objectState_packet_in
 
 4. Else Phantom#2316
 
-relation EBPF_init_globals: EC_0, ARCH
+relation EBPF_init_globals: EC_0 ARCH |- %
 
 1. (Let object'? be $find_object_e(ARCH, ["main"]))
 
@@ -44576,7 +44576,7 @@ dec $eBPF_setup_filter_callee(EC, ARCH, typedExpressionIR_main)
 
 2. Else Phantom#2335
 
-relation EBPF_parse: EC_0, ARCH_0
+relation EBPF_parse: EC_0 ARCH_0 |- % % %
 
 1. (Let argumentIR_packet_in be $eBPF_setup_packet_in_argument(EC_0))
 
@@ -44612,7 +44612,7 @@ relation EBPF_parse: EC_0, ARCH_0
 
 8. Else Phantom#2337
 
-relation EBPF_filter: EC_0, ARCH_0
+relation EBPF_filter: EC_0 ARCH_0 |- % % %
 
 1. (Let argumentIR_headers be $eBPF_setup_headers_argument(ARCH_0))
 
