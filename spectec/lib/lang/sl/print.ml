@@ -1,5 +1,4 @@
 open Common.Annotated
-module Location = Common.Location
 open Types
 
 (* Numbers *)
@@ -247,8 +246,8 @@ and string_of_elseblock_opt ?(level = 0) ?(index = 0) elseblock_opt =
 
 (* Definitions *)
 
-let rec string_of_def def =
-  ";; " ^ Location.to_string def.at ^ ":\n"
+let rec string_of_def ?(locations = false) def =
+  Il.Print.string_of_location_line ~locations ~indent:"" def.at
   ^
   match def.it with
   | TypD (typid, tparams, deftyp) ->
@@ -266,8 +265,9 @@ let rec string_of_def def =
       ^ string_of_args args_input ^ "\n\n" ^ string_of_block block
       ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
 
-and string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)
+and string_of_defs ?(locations = false) defs =
+  String.concat "\n\n" (List.map (string_of_def ~locations) defs)
 
 (* Spec *)
 
-let string_of_spec spec = string_of_defs spec
+let string_of_spec ?(locations = false) spec = string_of_defs ~locations spec

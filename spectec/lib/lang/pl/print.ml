@@ -259,7 +259,9 @@ let string_of_defined_dec (defid, tparams, args, block, elseblock_opt) =
 
 (* Definitions *)
 
-let string_of_def def =
+let string_of_def ?(locations = false) def =
+  Il.Print.string_of_location_line ~locations ~indent:"" def.node.at
+  ^
   match def.node.it with
   | TypD (id, tparams, deftyp) ->
       Il.Print.string_of_typ_def ~string_of_deftyp (id, tparams, deftyp)
@@ -270,5 +272,7 @@ let string_of_def def =
   | DecD (id, tparams, args, block, elseblock_opt) ->
       "def " ^ string_of_defined_dec (id, tparams, args, block, elseblock_opt)
 
-let string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)
-let string_of_spec spec = string_of_defs spec
+let string_of_defs ?(locations = false) defs =
+  String.concat "\n\n" (List.map (string_of_def ~locations) defs)
+
+let string_of_spec ?(locations = false) spec = string_of_defs ~locations spec
