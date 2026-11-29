@@ -16,13 +16,13 @@ The summary lists the AL instructions that never succeeded.
   60 if instructions: succeeded 12/60 (20.00%), failed 11/60 (18.33%), neither 40/60 (66.67%), total 23/120 (19.17%)
   
   Never succeeded:
-    lookup/clause/0:
+    $lookup/0:
       if pair<K, V>* matches []
-    lookup/clause/2:
+    $lookup/2:
       if pair<K, V>* matches _ :: _
-    lookup/clause/2:
+    $lookup/2:
       let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
-    lookup/clause/2:
+    $lookup/2:
       otherwise
     Check_expr/boollit:
       if expr <: literal

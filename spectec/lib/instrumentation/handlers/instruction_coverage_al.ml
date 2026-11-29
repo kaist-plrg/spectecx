@@ -237,8 +237,8 @@ module M : Instrumentation_api.Handler.S = struct
                           (Hashtbl.mem State.instrs_succeeded (instr_key instr))
                       then
                         uncovered :=
-                          ( id.it,
-                            Format.sprintf "clause/%d" idx,
+                          ( "$" ^ id.it,
+                            string_of_int idx,
                             Print.string_of_instr instr )
                           :: !uncovered)
                     instrs)
@@ -315,14 +315,15 @@ module M : Instrumentation_api.Handler.S = struct
                 print_instrs "    " result_str instrs)
               rules
         | DecD { defid = id; clauses; _ } ->
-            Format.fprintf !fmt "\ndef $%s:\n" id.it;
+            Format.fprintf !fmt "\ndec $%s:\n" id.it;
             List.iteri
               (fun idx clause ->
                 let { body; instrs; _ } = clause.it in
                 let result_str =
                   Il.Print.string_of_exp body |> normalize_whitespace
                 in
-                Format.fprintf !fmt "      clause %d:\n" idx;
+                Format.fprintf !fmt "      %s:\n"
+                  (Il.Print.string_of_clause_header idx);
                 print_instrs "    " result_str instrs)
               clauses
         | _ -> ())

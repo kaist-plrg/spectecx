@@ -8,24 +8,24 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
 
   $ spectec elab flip.spectec
   ;; flip.spectec:1:1-1:23:
-  def $flip(bool) : bool =
+  dec $flip(bool) : bool
   
      ;; flip.spectec:2:1-2:24:
-     clause 0(true) = false
+     def 0(true) = false
   
      ;; flip.spectec:3:1-3:24:
-     clause 1(false) = true
+     def 1(false) = true
 
   $ spectec algo flip.spectec
   ;; flip.spectec:1:1-1:23:
-  def $flip(bool) : bool =
+  dec $flip(bool) : bool
   
      ;; flip.spectec:2:1-2:24:
-     clause 0(bool) = false
+     def 0(bool) = false
         if (bool = true)
   
      ;; flip.spectec:3:1-3:24:
-     clause 1(bool) = true
+     def 1(bool) = true
         if (bool = false)
 
   $ cat > lookup.spectec <<'EOF'
