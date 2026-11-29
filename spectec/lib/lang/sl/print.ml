@@ -190,31 +190,54 @@ let string_of_else phantom_opt =
   | Some phantom -> " else " ^ string_of_phantom phantom
   | None -> ""
 
+let lines_of_braced ~level ~lines_of_block ~header ~opening ~closing block =
+  ((indent level ^ header ^ opening) :: lines_of_block ~level:(level + 1) block)
+  @ [ indent level ^ closing ]
+
+let lines_of_case ~level ~string_of_guard ~lines_of_block (guard, block) =
+  lines_of_braced ~level ~lines_of_block ~header:(string_of_guard guard)
+    ~opening:" {" ~closing:"}" block
+
+let lines_of_case_analysis ~level ~string_of_guard ~lines_of_block ~header
+    ~phantom cases =
+  (indent level ^ header ^ " {")
+  :: List.concat_map
+       (lines_of_case ~level:(level + 1) ~string_of_guard ~lines_of_block)
+       cases
+  @ [ indent level ^ "}" ^ string_of_else phantom ]
+
+let string_of_blocks ~lines_of_block block ~elseblock:elseblock_opt =
+  let string_of_block block =
+    String.concat "\n" (lines_of_block ~level:1 block)
+  in
+  " {\n" ^ string_of_block block ^ "\n}"
+  ^
+  match elseblock_opt with
+  | Some elseblock -> " otherwise {\n" ^ string_of_block elseblock ^ "\n}"
+  | None -> ""
+
 (* An SL block lists alternatives, so a let or rel body needs braces when
    another alternative follows. *)
 let rec lines_of_instr ~level ~is_last instr =
-  let line = indent level ^ string_of_instr_header instr in
+  let header = string_of_instr_header instr in
+  let line = indent level ^ header in
+  let lines_of_braced = lines_of_braced ~level ~lines_of_block ~header in
   match instr.it with
   (* in follows the iteration's parentheses because the binding's block runs
      once, outside the iteration. *)
   | (RelI { block; _ } | LetI (_, _, _, block)) when is_last ->
       (line ^ " in") :: lines_of_block ~level block
   | RelI { block; _ } | LetI (_, _, _, block) ->
-      ((line ^ " in {") :: lines_of_block ~level:(level + 1) block)
-      @ [ indent level ^ "}" ]
+      lines_of_braced ~opening:" in {" ~closing:"}" block
   | RelAssertI { block; phantom; _ } | IfI (_, _, block, phantom) ->
-      ((line ^ " {") :: lines_of_block ~level:(level + 1) block)
-      @ [ indent level ^ "}" ^ string_of_else phantom ]
+      lines_of_braced ~opening:" {"
+        ~closing:("}" ^ string_of_else phantom)
+        block
   | CaseI (_, cases, phantom) ->
-      ((line ^ " {") :: List.concat_map (lines_of_case ~level:(level + 1)) cases)
-      @ [ indent level ^ "}" ^ string_of_else phantom ]
+      lines_of_case_analysis ~level ~string_of_guard ~lines_of_block ~header
+        ~phantom cases
   | DebugI (_, instr_next) -> line :: lines_of_instr ~level ~is_last instr_next
   | ResultI _ | ReturnI _ -> [ line ]
-
-and lines_of_case ~level (guard, block) =
-  (indent level ^ string_of_guard guard ^ " {")
-  :: lines_of_block ~level:(level + 1) block
-  @ [ indent level ^ "}" ]
 
 and lines_of_block ~level block =
   match block with
@@ -225,16 +248,6 @@ and lines_of_block ~level block =
 
 let string_of_block ?(level = 0) block =
   String.concat "\n" (lines_of_block ~level block)
-
-let string_of_blocks block ~elseblock:elseblock_opt =
-  " {\n"
-  ^ string_of_block ~level:1 block
-  ^ "\n}"
-  ^
-  match elseblock_opt with
-  | Some elseblock ->
-      " otherwise {\n" ^ string_of_block ~level:1 elseblock ^ "\n}"
-  | None -> ""
 
 (* Definitions *)
 
@@ -252,14 +265,14 @@ let rec string_of_def ?(locations = false) def =
           ~string_of_in:string_of_nested_exp
           ~string_of_out:(fun () -> "%")
           mode
-      ^ string_of_blocks block ~elseblock:elseblock_opt
+      ^ string_of_blocks ~lines_of_block block ~elseblock:elseblock_opt
   | BuiltinDecD (defid, tparams, args_input, typ) ->
       "builtin dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_args args_input ^ " : " ^ string_of_typ typ
   | DecD (defid, tparams, args_input, block, elseblock_opt) ->
       "dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_args args_input
-      ^ string_of_blocks block ~elseblock:elseblock_opt
+      ^ string_of_blocks ~lines_of_block block ~elseblock:elseblock_opt
 
 and string_of_defs ?(locations = false) defs =
   String.concat "\n\n" (List.map (string_of_def ~locations) defs)
