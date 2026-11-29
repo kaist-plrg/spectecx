@@ -369,9 +369,13 @@ let string_of_relcall_parts ?(expect = true) ~relid notexp =
 
 (* Rules *)
 
+let string_of_rule_header rulename =
+  if rulename = "" then "rule" else "rule " ^ rulename
+
 let rec string_of_rule rule =
   let { ruleid; concl; prems } = rule.it in
-  ";; " ^ Location.to_string rule.at ^ ":\n   rule " ^ string_of_ruleid ruleid
+  ";; " ^ Location.to_string rule.at ^ ":\n   "
+  ^ string_of_rule_header (string_of_ruleid ruleid)
   ^ ": " ^ string_of_notexp concl ^ string_of_prems prems
 
 and string_of_rules rules =

@@ -30,7 +30,7 @@ annotations, not just the uncovered ones:
        2  rule num
   
   relation Check_prog: (1/1 = 100.00%)
-       1  rule 
+       1  rule
   
   relation Eval_command: (2/8 = 25.00%)
     ####  rule assign
@@ -52,10 +52,10 @@ annotations, not just the uncovered ones:
        2  rule num
   
   relation Eval_prog: (1/1 = 100.00%)
-       1  rule 
+       1  rule
   
   relation Run_prog: (1/1 = 100.00%)
-       1  rule 
+       1  rule
   
   -- Functions --
   

@@ -310,7 +310,8 @@ module M : Instrumentation_api.Handler.S = struct
                 let result_str =
                   Il.Print.string_of_notexp concl |> normalize_whitespace
                 in
-                Format.fprintf !fmt "      rule %s:\n" rule_id.it;
+                Format.fprintf !fmt "      %s:\n"
+                  (Il.Print.string_of_rule_header rule_id.it);
                 print_instrs "    " result_str instrs)
               rules
         | DecD { defid = id; clauses; _ } ->

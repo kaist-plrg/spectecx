@@ -177,7 +177,8 @@ module M : Instrumentation_api.Handler.S = struct
                 Hashtbl.find_opt State.rules_hit (rel, r)
                 |> Option.value ~default:0
               in
-              Format.fprintf !fmt "  %s  rule %s\n" (format_count count) r)
+              Format.fprintf !fmt "  %s  %s\n" (format_count count)
+                (Il.Print.string_of_rule_header r))
             rules;
           Format.fprintf !fmt "\n")
         rules_by_rel);
