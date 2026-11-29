@@ -30,7 +30,7 @@ The header has two fields, so each iteration runs twice. The trace shows the sec
   [ 3]       ← repetition 2 of 2 [ok]
   $ awk '/→ repetition 2 of 2/ { p = 1 } p { print } /← repetition 2 of 2/ && ++n == 2 { exit }' sl.txt
   [ 3]       → repetition 2 of 2
-  [ 4]         | (Type_ok: BLOCK TC_1 |- (type_f as typeOrVoid) : typeIR_f '#' typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
+  [ 4]         | rel (Type_ok: BLOCK TC_1 |- (type_f as typeOrVoid) : typeIR_f '#' typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
   [ 4]         → Type_ok
   [ 4]             BLOCK
   [ 4]             { CONTROL CONT; LOOP OUT; GLOBAL { CONSTRUCTOR { [] }; TYPE { [] }; CALLABLE { [] }; FRAME { [] }...
@@ -40,10 +40,10 @@ The header has two fields, so each iteration runs twice. The trace shows the sec
   [ 4]             []
   [ 3]       ← repetition 2 of 2 [ok]
   [ 3]       → repetition 1 of 2
-  [ 4]         | If (typeId'* matches [])*{<- typeId'**}, then
+  [ 4]         | if (typeId'* matches [])*{<- typeId'**}
   [ 3]       ← repetition 1 of 2 [ok]
   [ 3]       → repetition 2 of 2
-  [ 4]         | If (typeId'* matches [])*{<- typeId'**}, then
+  [ 4]         | if (typeId'* matches [])*{<- typeId'**}
   [ 3]       ← repetition 2 of 2 [ok]
   $ awk '/→ repetition 2 of 2/ { p = 1 } p { print } /← repetition 2 of 2/ && ++n == 2 { exit }' pl.txt
   [ 3]       → repetition 2 of 2

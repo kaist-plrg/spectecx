@@ -52,7 +52,7 @@ end
 
 let string_of_instr : Instrumentation_api.Event.instr -> string = function
   | AlInstr instr -> Al.Print.string_of_instr instr
-  | SlInstr instr -> Sl.Print.string_of_instr ~short:true instr
+  | SlInstr instr -> Sl.Print.string_of_instr_header instr
   | PlInstr instr -> Pl.Print.string_of_instr ~short:true instr
 
 module M : Instrumentation_api.Handler.S = struct

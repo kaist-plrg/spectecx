@@ -156,11 +156,11 @@ type def = def' located
 and def' =
   (* `syntax` id `<` list(tparam, `,`) `>` `=` deftyp *)
   | TypD of id * tparam list * deftyp
-  (* `relation` id `:` mode `:` instr* *)
+  (* `relation` id `:` mode `{` instr* `}` (`otherwise` `{` instr* `}`)? *)
   | RelD of id * (exp, unit) Il.Mode.t * block * elseblock option
   (* `builtin` `dec` id `<` list(tparam, `,`) `>` list(arg, `,`) `:` typ *)
   | BuiltinDecD of id * tparam list * arg list * typ
-  (* `dec` id `<` list(tparam, `,`) `>` list(param, `,`) `:` typ instr* *)
+  (* `dec` id `<` list(tparam, `,`) `>` list(arg, `,`) `{` instr* `}` (`otherwise` `{` instr* `}`)? *)
   | DecD of id * tparam list * arg list * block * elseblock option
 
 (* Spec *)

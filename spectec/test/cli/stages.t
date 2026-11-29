@@ -84,17 +84,16 @@
 
   $ spectec struct --locations not.spectec
   ;; not.spectec:1:1-2:17:
-  relation Not: bool |- %
-  
-  1. Case analysis on bool
-  
-    1. Case (% = true)
-  
-      1. Result in false
-  
-    2. Case (% = false)
-  
-      1. Result in true
+  relation Not: bool |- % {
+    case bool {
+      % = true {
+        output false
+      }
+      % = false {
+        output true
+      }
+    }
+  }
 
   $ spectec annotate --locations not.spectec
   ;; not.spectec:1:1-2:17:

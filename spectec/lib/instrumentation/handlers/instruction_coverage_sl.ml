@@ -58,12 +58,10 @@ module State = struct
     Hashtbl.replace tbl key (count + 1)
 end
 
-let instr_header instr = Sl.Print.string_of_instr ~short:true instr
-
 (* SL instructions have no identifiers, so coverage uses their locations and
    headers (the printed instructions without their child blocks). *)
 let instr_key instr =
-  let content = instr_header instr |> normalize_whitespace in
+  let content = Sl.Print.string_of_instr_header instr |> normalize_whitespace in
   (instr.at, content)
 
 let is_fallible instr =
@@ -194,13 +192,13 @@ module M : Instrumentation_api.Handler.S = struct
     let rec visit id instr =
       let key = instr_key instr in
       if not (Hashtbl.mem State.instrs_succeeded key) then
-        add id (instr_header instr);
+        add id (Sl.Print.string_of_instr_header instr);
       match instr.it with
       | Sl.CaseI (_, cases, _) ->
           List.iteri
             (fun case_idx (guard, instrs) ->
               if not (Hashtbl.mem State.cases_matched (key, case_idx)) then
-                add id ("Case " ^ Sl.Print.string_of_guard guard);
+                add id (Sl.Print.string_of_guard guard);
               List.iter (visit id) instrs)
             cases
       | _ -> List.iter (List.iter (visit id)) (blocks_of_instr instr)
@@ -234,14 +232,14 @@ module M : Instrumentation_api.Handler.S = struct
 
   let rec print_instr indent instr =
     let max_len = max 40 (80 - String.length indent) in
-    let content = instr_header instr |> summarize ~max_len in
+    let content = Sl.Print.string_of_instr_header instr |> summarize ~max_len in
     Format.fprintf !fmt "%s %s%s\n" (fmt_counts instr) indent content;
     match instr.it with
     | Sl.CaseI (_, cases, _) ->
         let key = instr_key instr in
         List.iteri
           (fun case_idx (guard, instrs) ->
-            Format.fprintf !fmt "%s/%s  %s  Case %s:\n"
+            Format.fprintf !fmt "%s/%s  %s  %s:\n"
               (format_count (count_of State.cases_matched (key, case_idx)))
               (format_count (count_of State.cases_failed (key, case_idx)))
               indent
