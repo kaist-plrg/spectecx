@@ -1,7 +1,6 @@
 open Il.Print
 open Types
 open Common.Annotated
-module Location = Common.Location
 
 (* Iterations *)
 
@@ -13,32 +12,30 @@ let string_of_iterinstrs iterinstrs =
 
 (* Rules *)
 
-let rec string_of_rule rule =
+let rec string_of_rule ?(locations = false) rule =
   let { ruleid; concl; instrs } = rule.it in
-  ";; " ^ Location.to_string rule.at ^ ":\n   "
+  string_of_location_line ~locations ~indent:"   " rule.at
   ^ string_of_rule_header (string_of_ruleid ruleid)
   ^ ": " ^ string_of_notexp concl ^ string_of_instrs instrs
 
-and string_of_rules rules =
+and string_of_rules ~locations rules =
   String.concat ""
-    (List.map (fun rule -> "\n\n   " ^ string_of_rule rule) rules)
+    (List.map (fun rule -> "\n\n   " ^ string_of_rule ~locations rule) rules)
 
 (* Clause *)
 
-and string_of_clause idx clause =
+and string_of_clause ?(locations = false) idx clause =
   let { args; body; instrs } = clause.it in
-  ";; "
-  ^ Location.to_string clause.at
-  ^ ":\n   "
+  string_of_location_line ~locations ~indent:"   " clause.at
   ^ string_of_clause_header idx
   ^ string_of_args args ^ " = " ^ string_of_exp body ^ string_of_instrs instrs
 
-and string_of_clauses clauses =
+and string_of_clauses ~locations clauses =
   String.concat ""
     (* The algo pass drops clauses only on error, so each printed list position
        equals its EL clause number on a successful run. *)
     (List.mapi
-       (fun idx clause -> "\n\n   " ^ string_of_clause idx clause)
+       (fun idx clause -> "\n\n   " ^ string_of_clause ~locations idx clause)
        clauses)
 
 (* Instructions *)
@@ -63,25 +60,26 @@ and string_of_instrs instrs =
 
 (* Definitions *)
 
-let rec string_of_def def =
-  ";; " ^ Location.to_string def.at ^ ":\n"
+let rec string_of_def ?(locations = false) def =
+  string_of_location_line ~locations ~indent:"" def.at
   ^
   match def.it with
   | TypD { synid; tparams; deftyp } ->
       string_of_typ_def ~string_of_deftyp (synid, tparams, deftyp)
   | RelD { relid; reltyp; rules } ->
       "relation " ^ string_of_relid relid ^ ": " ^ string_of_reltyp reltyp
-      ^ string_of_rules rules
+      ^ string_of_rules ~locations rules
   | BuiltinDecD { defid; tparams; params; typ; _ } ->
       "builtin dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_params params ^ " : " ^ string_of_typ typ
   | DecD { defid; tparams; params; typ; clauses } ->
       "dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_params params ^ " : " ^ string_of_typ typ
-      ^ string_of_clauses clauses
+      ^ string_of_clauses ~locations clauses
 
-and string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)
+and string_of_defs ?(locations = false) defs =
+  String.concat "\n\n" (List.map (string_of_def ~locations) defs)
 
 (* Spec *)
 
-let string_of_spec spec = string_of_defs spec
+let string_of_spec ?(locations = false) spec = string_of_defs ~locations spec

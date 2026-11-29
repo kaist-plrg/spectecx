@@ -7,24 +7,18 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   > EOF
 
   $ spectec elab flip.spectec
-  ;; flip.spectec:1:1-1:23:
   dec $flip(bool) : bool
   
-     ;; flip.spectec:2:1-2:24:
      def 0(true) = false
   
-     ;; flip.spectec:3:1-3:24:
      def 1(false) = true
 
   $ spectec algo flip.spectec
-  ;; flip.spectec:1:1-1:23:
   dec $flip(bool) : bool
   
-     ;; flip.spectec:2:1-2:24:
      def 0(bool) = false
         if (bool = true)
   
-     ;; flip.spectec:3:1-3:24:
      def 1(bool) = true
         if (bool = false)
 

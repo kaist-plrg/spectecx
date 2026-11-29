@@ -367,6 +367,15 @@ let string_of_relcall_parts ?(expect = true) ~relid notexp =
   ^ (if expect then ": " else ":/ ")
   ^ string_of_notexp notexp
 
+(* Locations *)
+
+let string_of_location_line ~locations ~indent (at : Location.t) =
+  if not locations then ""
+  else
+    match at with
+    | Unknown -> ""
+    | File _ | Span _ -> ";; " ^ Location.to_string at ^ ":\n" ^ indent
+
 (* Rules *)
 
 let string_of_rule_header rulename =
@@ -374,32 +383,30 @@ let string_of_rule_header rulename =
 
 let string_of_clause_header idx = "def " ^ string_of_int idx
 
-let rec string_of_rule rule =
+let rec string_of_rule ?(locations = false) rule =
   let { ruleid; concl; prems } = rule.it in
-  ";; " ^ Location.to_string rule.at ^ ":\n   "
+  string_of_location_line ~locations ~indent:"   " rule.at
   ^ string_of_rule_header (string_of_ruleid ruleid)
   ^ ": " ^ string_of_notexp concl ^ string_of_prems prems
 
-and string_of_rules rules =
+and string_of_rules ~locations rules =
   String.concat ""
-    (List.map (fun rule -> "\n\n   " ^ string_of_rule rule) rules)
+    (List.map (fun rule -> "\n\n   " ^ string_of_rule ~locations rule) rules)
 
 (* Clause *)
 
-and string_of_clause idx clause =
+and string_of_clause ?(locations = false) idx clause =
   let { args; body; prems } = clause.it in
-  ";; "
-  ^ Location.to_string clause.at
-  ^ ":\n   "
+  string_of_location_line ~locations ~indent:"   " clause.at
   ^ string_of_clause_header idx
   ^ string_of_args args ^ " = " ^ string_of_exp body ^ string_of_prems prems
 
-and string_of_clauses clauses =
+and string_of_clauses ~locations clauses =
   String.concat ""
     (* Elaboration appends clauses in EL source order, so their list positions
        give the printed clause numbers. *)
     (List.mapi
-       (fun idx clause -> "\n\n   " ^ string_of_clause idx clause)
+       (fun idx clause -> "\n\n   " ^ string_of_clause ~locations idx clause)
        clauses)
 
 (* Premises *)
@@ -433,28 +440,29 @@ let string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp) =
   | VariantT _ -> header ^ " =" ^ string_of_deftyp deftyp
   | PlainT _ | StructT _ -> header ^ " = " ^ string_of_deftyp deftyp
 
-let rec string_of_def def =
-  ";; " ^ Location.to_string def.at ^ ":\n"
+let rec string_of_def ?(locations = false) def =
+  string_of_location_line ~locations ~indent:"" def.at
   ^
   match def.it with
   | TypD { synid; tparams; deftyp } ->
       string_of_typ_def ~string_of_deftyp (synid, tparams, deftyp)
   | RelD { relid; reltyp; rules } ->
       "relation " ^ string_of_relid relid ^ ": " ^ string_of_reltyp reltyp
-      ^ string_of_rules rules
+      ^ string_of_rules ~locations rules
   | BuiltinDecD { defid; tparams; params; typ; _ } ->
       "builtin dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_params params ^ " : " ^ string_of_typ typ
   | DecD { defid; tparams; params; typ; clauses } ->
       "dec " ^ string_of_defid defid ^ string_of_tparams tparams
       ^ string_of_params params ^ " : " ^ string_of_typ typ
-      ^ string_of_clauses clauses
+      ^ string_of_clauses ~locations clauses
 
-and string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)
+and string_of_defs ?(locations = false) defs =
+  String.concat "\n\n" (List.map (string_of_def ~locations) defs)
 
 (* Spec *)
 
-let string_of_spec spec = string_of_defs spec
+let string_of_spec ?(locations = false) spec = string_of_defs ~locations spec
 
 (* Values as an indented tree *)
 
