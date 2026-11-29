@@ -10,23 +10,23 @@ dec $ite<X>(bool, X_t, X_f)
 
     1. Return X_f
 
-builtin dec $sum_nat(nat*)
+builtin dec $sum_nat(nat*) : nat
 
-builtin dec $max_nat(nat*)
+builtin dec $max_nat(nat*) : nat
 
-builtin dec $min_nat(nat*)
+builtin dec $min_nat(nat*) : nat
 
-builtin dec $sum_int(int*)
+builtin dec $sum_int(int*) : int
 
-builtin dec $max_int(int*)
+builtin dec $max_int(int*) : int
 
-builtin dec $min_int(int*)
+builtin dec $min_int(int*) : int
 
-builtin dec $text_to_int(text)
+builtin dec $text_to_int(text) : int
 
-builtin dec $int_to_text(int)
+builtin dec $int_to_text(int) : text
 
-builtin dec $split_text(text, text')
+builtin dec $split_text(text, text') : text*
 
 dec $concat_text(text*)
 
@@ -112,11 +112,11 @@ dec $replace_text_except'(n_len'', n_len''', t, t_old, t_new)
 
 2. Else Phantom#6
 
-builtin dec $strip_prefix(text, text')
+builtin dec $strip_prefix(text, text') : text
 
-builtin dec $strip_suffix(text, text')
+builtin dec $strip_suffix(text, text') : text
 
-builtin dec $strip_all_whitespace(text)
+builtin dec $strip_all_whitespace(text) : text
 
 dec $starts_with(t, t_prefix)
 
@@ -298,11 +298,11 @@ dec $repeat_<X>(X, nat')
 
     2. Else Phantom#10
 
-builtin dec $rev_<X>(X*)
+builtin dec $rev_<X>(X*) : X*
 
-builtin dec $concat_<X>(X**)
+builtin dec $concat_<X>(X**) : X*
 
-builtin dec $partition_<X>(X*, nat)
+builtin dec $partition_<X>(X*, nat) : (X*, X*)
 
 dec $filter_<X>(X*, bool*)
 
@@ -336,11 +336,11 @@ dec $filter_<X>(X*, bool*)
 
     2. Else Phantom#12
 
-builtin dec $assoc_<X, Y>(X, (X, Y)*)
+builtin dec $assoc_<X, Y>(X, (X, Y)*) : Y?
 
-builtin dec $sort_<X>((nat, X)*)
+builtin dec $sort_<X>((nat, X)*) : (nat, X)*
 
-builtin dec $distinct_<K>(K*)
+builtin dec $distinct_<K>(K*) : bool
 
 syntax set<K> =
    | { K* }
@@ -353,17 +353,17 @@ dec $in_set<K>(K, { K_e* })
 
 1. Return K <- K_e*
 
-builtin dec $intersect_set<K>(set<K>, set<K>')
+builtin dec $intersect_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $union_set<K>(set<K>, set<K>')
+builtin dec $union_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $unions_set<K>(set<K>*)
+builtin dec $unions_set<K>(set<K>*) : set<K>
 
-builtin dec $diff_set<K>(set<K>, set<K>')
+builtin dec $diff_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $sub_set<K>(set<K>, set<K>')
+builtin dec $sub_set<K>(set<K>, set<K>') : bool
 
-builtin dec $eq_set<K>(set<K>, set<K>')
+builtin dec $eq_set<K>(set<K>, set<K>') : bool
 
 syntax pair<K, V> =
    | K ':' V
@@ -382,15 +382,15 @@ dec $codom_map<K, V>({ (K ':' V)*{<- K*, V*} })
 
 1. Return { V* }
 
-builtin dec $find_map<K, V>(map<K, V>, K)
+builtin dec $find_map<K, V>(map<K, V>, K) : V?
 
-builtin dec $find_maps<K, V>(map<K, V>*, K)
+builtin dec $find_maps<K, V>(map<K, V>*, K) : V?
 
-builtin dec $add_map<K, V>(map<K, V>, K, V)
+builtin dec $add_map<K, V>(map<K, V>, K, V) : map<K, V>
 
-builtin dec $adds_map<K, V>(map<K, V>, K*, V*)
+builtin dec $adds_map<K, V>(map<K, V>, K*, V*) : map<K, V>
 
-builtin dec $update_map<K, V>(map<K, V>, K, V)
+builtin dec $update_map<K, V>(map<K, V>, K, V) : map<K, V>
 
 dec $extend_map<K, V>({ (K_a ':' V_a)*{<- K_a*, V_a*} }, { (K_b ':' V_b)*{<- K_b*, V_b*} })
 
@@ -3177,7 +3177,7 @@ syntax id = nameIR
 
 syntax typeId = nameIR
 
-builtin dec $fresh_typeId
+builtin dec $fresh_typeId : typeId
 
 dec $fresh_typeIds(nat')
 
@@ -3420,21 +3420,21 @@ syntax value =
    | TABLE_ENUM typeId '.' nameIR
    | TABLE_STRUCT typeId { HIT boolValue ';' MISS boolValue ';' ACTION_RUN tableMetadataEnumValue ';' }
 
-builtin dec $bitstr_to_int(int, int')
+builtin dec $bitstr_to_int(int, int') : int
 
-builtin dec $int_to_bitstr(int, int')
+builtin dec $int_to_bitstr(int, int') : int
 
 syntax bit = bool
 
 syntax bits = bit*
 
-builtin dec $bits_to_int_unsigned(bits)
+builtin dec $bits_to_int_unsigned(bits) : int
 
-builtin dec $bits_to_int_signed(bits)
+builtin dec $bits_to_int_signed(bits) : int
 
-builtin dec $int_to_bits_unsigned(nat, int)
+builtin dec $int_to_bits_unsigned(nat, int) : bits
 
-builtin dec $int_to_bits_signed(nat, int)
+builtin dec $int_to_bits_signed(nat, int) : bits
 
 dec $int_of_integerValue(integerValue)
 
@@ -7122,25 +7122,25 @@ dec $joins_ctk(ctk''*)
 
 2. Else Phantom#194
 
-builtin dec $pow2(nat)
+builtin dec $pow2(nat) : int
 
-builtin dec $shl(int, int')
+builtin dec $shl(int, int') : int
 
-builtin dec $shr(int, int')
+builtin dec $shr(int, int') : int
 
-builtin dec $shr_arith(int, int', int'')
+builtin dec $shr_arith(int, int', int'') : int
 
-builtin dec $bneg(int)
+builtin dec $bneg(int) : int
 
-builtin dec $band(int, int')
+builtin dec $band(int, int') : int
 
-builtin dec $bxor(int, int')
+builtin dec $bxor(int, int') : int
 
-builtin dec $bor(int, int')
+builtin dec $bor(int, int') : int
 
-builtin dec $bitacc(int, int', int'')
+builtin dec $bitacc(int, int', int'') : int
 
-builtin dec $bitacc_replace(int, int', int'', int''')
+builtin dec $bitacc_replace(int, int', int'', int''') : int
 
 dec $un_op(unop, value)
 
@@ -33816,7 +33816,7 @@ opaque syntax objectState
 
 syntax externMethodDefEnv = map<callableId, externMethodDef>
 
-builtin dec $init_objectState(nameIR, typeIR*, id*, value*)
+builtin dec $init_objectState(nameIR, typeIR*, id*, value*) : objectState
 
 syntax externObject =
    | EXTERN typeId < theta > { objectState frame externMethodDefEnv }
@@ -37234,7 +37234,7 @@ dec $subst_type_e(cursor, EC, typeIR)
 
 opaque syntax archState
 
-builtin dec $init_archState
+builtin dec $init_archState : archState
 
 syntax arch = {STATE archState, STORE store}
 
@@ -43414,9 +43414,9 @@ relation DefinedFunctionBody_eval: EC_0, ARCH_0, blockStatementIR
 
 2. Else Phantom#2256
 
-builtin dec $eval_extern_function_call(evalContext, arch, nameIR, nameIR'*)
+builtin dec $eval_extern_function_call(evalContext, arch, nameIR, nameIR'*) : (evalContext, arch, callResult)
 
-builtin dec $eval_extern_method_call(evalContext, arch, objectId, nameIR, nameIR'*)
+builtin dec $eval_extern_method_call(evalContext, arch, objectId, nameIR, nameIR'*) : (evalContext, arch, callResult)
 
 relation Var_init: EC_0, typeIR, nameIR
 

@@ -121,7 +121,7 @@
   
   syntax map<K, V> = pair<K, V>*
   
-  def $lookup<K, V>(pair<K, V>*, K_query)
+  dec $lookup<K, V>(pair<K, V>*, K_query)
   
   1. Case analysis on pair<K, V>*
   

@@ -1,10 +1,10 @@
-builtin dec $sum(nat*)
+builtin dec $sum(nat*) : nat
 
-builtin dec $max(nat*)
+builtin dec $max(nat*) : nat
 
-builtin dec $min(nat*)
+builtin dec $min(nat*) : nat
 
-builtin dec $int_to_text(int)
+builtin dec $int_to_text(int) : text
 
 dec $concat_text(text*)
 
@@ -20,9 +20,9 @@ dec $concat_text(text*)
 
     2. Return t_h ++ $concat_text(t_t*)
 
-builtin dec $strip_prefix(text, text')
+builtin dec $strip_prefix(text, text') : text
 
-builtin dec $strip_suffix(text, text')
+builtin dec $strip_suffix(text, text') : text
 
 dec $init_(nat')
 
@@ -64,15 +64,15 @@ dec $repeat_<X>(X, nat')
 
     2. Else Phantom#1
 
-builtin dec $rev_<X>(X*)
+builtin dec $rev_<X>(X*) : X*
 
-builtin dec $concat_<X>(X**)
+builtin dec $concat_<X>(X**) : X*
 
-builtin dec $partition_<X>(X*, nat)
+builtin dec $partition_<X>(X*, nat) : (X*, X*)
 
-builtin dec $assoc_<X, Y>(X, (X, Y)*)
+builtin dec $assoc_<X, Y>(X, (X, Y)*) : Y?
 
-builtin dec $distinct_<K>(K*)
+builtin dec $distinct_<K>(K*) : bool
 
 syntax set<K> =
    | { K* }
@@ -85,17 +85,17 @@ dec $in_set<K>(K, { K_e* })
 
 1. Return K <- K_e*
 
-builtin dec $intersect_set<K>(set<K>, set<K>')
+builtin dec $intersect_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $union_set<K>(set<K>, set<K>')
+builtin dec $union_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $unions_set<K>(set<K>*)
+builtin dec $unions_set<K>(set<K>*) : set<K>
 
-builtin dec $diff_set<K>(set<K>, set<K>')
+builtin dec $diff_set<K>(set<K>, set<K>') : set<K>
 
-builtin dec $sub_set<K>(set<K>, set<K>')
+builtin dec $sub_set<K>(set<K>, set<K>') : bool
 
-builtin dec $eq_set<K>(set<K>, set<K>')
+builtin dec $eq_set<K>(set<K>, set<K>') : bool
 
 syntax pair<K, V> =
    | K ':' V
@@ -110,15 +110,15 @@ dec $dom_map<K, V>({ (K ':' V)*{<- K*, V*} })
 
 1. Return { K* }
 
-builtin dec $find_map<K, V>(map<K, V>, K)
+builtin dec $find_map<K, V>(map<K, V>, K) : V?
 
-builtin dec $find_maps<K, V>(map<K, V>*, K)
+builtin dec $find_maps<K, V>(map<K, V>*, K) : V?
 
-builtin dec $add_map<K, V>(map<K, V>, K, V)
+builtin dec $add_map<K, V>(map<K, V>, K, V) : map<K, V>
 
-builtin dec $adds_map<K, V>(map<K, V>, K*, V*)
+builtin dec $adds_map<K, V>(map<K, V>, K*, V*) : map<K, V>
 
-builtin dec $update_map<K, V>(map<K, V>, K, V)
+builtin dec $update_map<K, V>(map<K, V>, K, V) : map<K, V>
 
 syntax trailingCommaOpt =
    | _EMPTY
@@ -2392,7 +2392,7 @@ syntax id = text
 
 syntax tid = id
 
-builtin dec $fresh_tid
+builtin dec $fresh_tid : tid
 
 dec $fresh_tids(nat')
 
@@ -2658,9 +2658,9 @@ syntax value =
    | TABLE_STRUCT tid { fieldValue* }
    | '!' oid
 
-builtin dec $to_int(int, int')
+builtin dec $to_int(int, int') : int
 
-builtin dec $to_bitstr(int, int')
+builtin dec $to_bitstr(int, int') : int
 
 dec $to_number(value)
 
@@ -5679,23 +5679,23 @@ dec $joins_ctk(ctk''*)
 
 2. Else Phantom#178
 
-builtin dec $pow2(nat)
+builtin dec $pow2(nat) : int
 
-builtin dec $shl(int, int')
+builtin dec $shl(int, int') : int
 
-builtin dec $shr(int, int')
+builtin dec $shr(int, int') : int
 
-builtin dec $shr_arith(int, int', int'')
+builtin dec $shr_arith(int, int', int'') : int
 
-builtin dec $bneg(int)
+builtin dec $bneg(int) : int
 
-builtin dec $band(int, int')
+builtin dec $band(int, int') : int
 
-builtin dec $bxor(int, int')
+builtin dec $bxor(int, int') : int
 
-builtin dec $bor(int, int')
+builtin dec $bor(int, int') : int
 
-builtin dec $bitacc(int, int', int'')
+builtin dec $bitacc(int, int', int'') : int
 
 dec $un_bnot(value)
 
@@ -5883,7 +5883,7 @@ dec $bin_plus(value, value')
 
 1. Else Phantom#193
 
-builtin dec $bin_satplus(value, value')
+builtin dec $bin_satplus(value, value') : value
 
 dec $bin_minus(value, value')
 
@@ -5947,7 +5947,7 @@ dec $bin_minus(value, value')
 
 1. Else Phantom#200
 
-builtin dec $bin_satminus(value, value')
+builtin dec $bin_satminus(value, value') : value
 
 dec $bin_mul(value, value')
 

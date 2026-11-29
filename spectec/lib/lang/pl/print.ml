@@ -249,8 +249,9 @@ let string_of_defined_rel (relid, sig_, exps_match, block, elseblock_opt) =
 
 (* Functions *)
 
-let string_of_builtin_dec (defid, tparams, args) =
+let string_of_builtin_dec (defid, tparams, args, typ) =
   string_of_defid defid ^ string_of_tparams tparams ^ string_of_args args
+  ^ " : " ^ string_of_typ typ
 
 let string_of_defined_dec (defid, tparams, args, block, elseblock_opt) =
   string_of_defid defid ^ string_of_tparams tparams ^ string_of_args args
@@ -267,10 +268,10 @@ let string_of_def ?(locations = false) def =
       Il.Print.string_of_typ_def ~string_of_deftyp (id, tparams, deftyp)
   | RelD (id, sig_, exps, block, elseblock_opt) ->
       "relation " ^ string_of_defined_rel (id, sig_, exps, block, elseblock_opt)
-  | BuiltinDecD (id, tparams, args, _) ->
-      "builtin def " ^ string_of_builtin_dec (id, tparams, args)
+  | BuiltinDecD (id, tparams, args, typ) ->
+      "builtin dec " ^ string_of_builtin_dec (id, tparams, args, typ)
   | DecD (id, tparams, args, block, elseblock_opt) ->
-      "def " ^ string_of_defined_dec (id, tparams, args, block, elseblock_opt)
+      "dec " ^ string_of_defined_dec (id, tparams, args, block, elseblock_opt)
 
 let string_of_defs ?(locations = false) defs =
   String.concat "\n\n" (List.map (string_of_def ~locations) defs)

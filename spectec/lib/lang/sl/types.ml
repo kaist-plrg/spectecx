@@ -158,7 +158,7 @@ and def' =
   | TypD of id * tparam list * deftyp
   (* `relation` id `:` mode `:` instr* *)
   | RelD of id * (exp, unit) Il.Mode.t * block * elseblock option
-  (* `builtin` `dec` id `<` list(tparam, `,`) `>` list(arg, `,`) *)
+  (* `builtin` `dec` id `<` list(tparam, `,`) `>` list(arg, `,`) `:` typ *)
   | BuiltinDecD of id * tparam list * arg list * typ
   (* `dec` id `<` list(tparam, `,`) `>` list(param, `,`) `:` typ instr* *)
   | DecD of id * tparam list * arg list * block * elseblock option
