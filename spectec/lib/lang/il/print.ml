@@ -76,12 +76,13 @@ and string_of_reltyp reltyp =
     ~string_of_out:(fun typ -> "(% : " ^ string_of_typ typ ^ ")")
     reltyp.it
 
-and string_of_deftyp deftyp =
+and string_of_deftyp ?(string_of_typcase = string_of_typcase) deftyp =
   match deftyp.it with
   | OpaqueT -> "opaque"
   | PlainT typ -> string_of_typ typ
   | StructT typfields -> "{" ^ string_of_typfields ", " typfields ^ "}"
-  | VariantT typcases -> "\n   | " ^ string_of_typcases "\n   | " typcases
+  | VariantT typcases ->
+      "\n   | " ^ String.concat "\n   | " (List.map string_of_typcase typcases)
 
 and string_of_typfield typfield =
   let atom, typ = typfield in

@@ -117,7 +117,7 @@
 
   $ spectec annotate lookup.spectec
   syntax pair<K, V> =
-     | K -> V (from pair<K, V>)
+     | K -> V
   
   syntax map<K, V> = pair<K, V>*
   

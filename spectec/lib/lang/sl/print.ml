@@ -39,14 +39,18 @@ let string_of_var var = Il.Print.string_of_var var
 let string_of_typ typ = Il.Print.string_of_typ typ
 let string_of_typs sep typs = Il.Print.string_of_typs sep typs
 let string_of_nottyp nottyp = Il.Print.string_of_nottyp nottyp
-let string_of_deftyp deftyp = Il.Print.string_of_deftyp deftyp
 let string_of_typfield typfield = Il.Print.string_of_typfield typfield
 
 let string_of_typfields sep typfields =
   Il.Print.string_of_typfields sep typfields
 
-let string_of_typcase typcase = Il.Print.string_of_typcase typcase
-let string_of_typcases sep typcases = Il.Print.string_of_typcases sep typcases
+let string_of_typcase (typcase : Il.typcase) = string_of_nottyp typcase.notation
+
+let string_of_typcases sep typcases =
+  String.concat sep (List.map string_of_typcase typcases)
+
+let string_of_deftyp deftyp =
+  Il.Print.string_of_deftyp ~string_of_typcase deftyp
 
 (* Values *)
 
