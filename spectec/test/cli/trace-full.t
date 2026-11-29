@@ -116,7 +116,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 7]               ← $lookup
   [ 7]               → $lookup/1
   [ 7]                 | if pair<K, V>* matches _ :: _
-  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
+  [ 7]                 | let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
   [ 7]                 | if (K_h = K_query)
   [ 7]               ← $lookup
   [ 6]             ← $lookup
@@ -263,7 +263,7 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 7]               ← $lookup
   [ 7]               → $lookup/1
   [ 7]                 | if pair<K, V>* matches _ :: _
-  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
+  [ 7]                 | let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
   [ 7]                 | if (K_h = K_query)
   [ 7]               ← $lookup
   [ 6]             ← $lookup

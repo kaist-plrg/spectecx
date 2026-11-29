@@ -65,6 +65,7 @@ let string_of_cmpop cmpop = Il.Print.string_of_cmpop cmpop
 (* Expressions *)
 
 let string_of_exp exp = Il.Print.string_of_exp exp
+let string_of_nested_exp exp = Il.Print.string_of_nested_exp exp
 let string_of_exps sep exps = Il.Print.string_of_exps sep exps
 let string_of_notexp notexp = Il.Print.string_of_notexp notexp
 let string_of_iterexp iterexp = Il.Print.string_of_iterexp iterexp
@@ -133,10 +134,10 @@ let string_of_guard guard =
   match guard with
   | BoolG b -> string_of_bool b
   | CmpG (cmpop, _, exp) ->
-      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_exp exp ^ ")"
+      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_nested_exp exp ^ ")"
   | SubG typ -> "(% <: " ^ string_of_typ typ ^ ")"
   | MatchG pattern -> "(% matches " ^ string_of_pattern pattern ^ ")"
-  | MemG exp -> "(% <- " ^ string_of_exp exp ^ ")"
+  | MemG exp -> "(% <- " ^ string_of_nested_exp exp ^ ")"
 
 let rec string_of_case ?(level = 0) ?(index = 0) case =
   let indent = String.make (level * 2) ' ' in

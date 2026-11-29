@@ -23,9 +23,9 @@ instruction and case that never succeeded, including nested entries.
     lookup:
       If (pair<K, V>* matches _ :: _), then
     lookup:
-      (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
+      (Let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*)
     lookup:
-      Return $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
+      Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
     Check_expr:
       Case (% matches `_BOOL %`)
     Check_expr:
@@ -181,7 +181,7 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       (Eval_expr: env |- e ==> v)
     Eval_command:
-      Result in x -> v :: env
+      Result in (x -> v) :: env
     Eval_command:
       Case (% matches `IF % THEN % ELSE % END`)
     Eval_command:
@@ -219,7 +219,7 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       (Eval_command: env |- c -| env_1)
     Eval_command:
-      (Eval_command: env_1 |- while e do c end -| env_2)
+      (Eval_command: env_1 |- (while e do c end) -| env_2)
     Eval_command:
       Result in env_2
   [

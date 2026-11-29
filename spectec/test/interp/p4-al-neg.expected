@@ -361,7 +361,7 @@ application of rule Program_ok/ failed
                                                     └── application of rule BlockElementStmt_ok/statement failed
                                                         └── invocation of relation Stmt_ok failed
                                                             └── application of rule Stmt_ok/conditionalStatement/else failed
-                                                                └── condition (bool as typeIR = $unroll_typeIR(typeIR_cond)) was not met
+                                                                └── condition ((bool as typeIR) = $unroll_typeIR(typeIR_cond)) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/const.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/const.p4
@@ -593,7 +593,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                     └── application of rule Expr_ok/recordExpression/multiple-default failed
                                                                                                                                                                         └── invocation of relation Expr_ok failed
                                                                                                                                                                             ├── application of rule Expr_ok/sequenceExpression/non-default failed
-                                                                                                                                                                            │   └── condition ~... as expression <- expression_e* was not met
+                                                                                                                                                                            │   └── condition ~((... as expression) <- expression_e*) was not met
                                                                                                                                                                             └── application of rule Expr_ok/sequenceExpression/default failed
                                                                                                                                                                                 └── condition expression' <: defaultExpression was not met
 
@@ -617,7 +617,7 @@ application of rule Program_ok/ failed
                                                     ├── application of rule Stmt_ok/switchStatement/table failed
                                                     │   └── condition $check_switchLabelIR_default(switchLabelIR*) was not met
                                                     └── application of rule Stmt_ok/switchStatement/general failed
-                                                        └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                        └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/default-param.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/default-param.p4
@@ -899,7 +899,7 @@ application of rule Program_ok/ failed
                                                     ├── application of rule Stmt_ok/switchStatement/table failed
                                                     │   └── condition $distinct_<switchLabelIR>(switchLabelIR*) was not met
                                                     └── application of rule Stmt_ok/switchStatement/general failed
-                                                        └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                        └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/enumCast.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/enumCast.p4
@@ -1013,7 +1013,7 @@ application of rule Program_ok/ failed
                                     └── application of rule CallableType_wf/controlApplyMethodTypeIR failed
                                         └── invocation of relation ParameterType_wf failed
                                             └── application of rule ParameterType_wf/non-default failed
-                                                └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/extract.p4
 Excluding file: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/extract.p4
@@ -1053,7 +1053,7 @@ application of rule Program_ok/ failed
                                                                                                     └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                                         └── invocation of relation ReturnType_wf failed
                                                                                                             └── application of rule ReturnType_wf/ failed
-                                                                                                                └── condition ((~(typeIR_unroll = int as typeIR) /\ ~typeIR_unroll <: synthesizedTypeIR) /\ ~typeIR_unroll <: objectTypeIR) was not met
+                                                                                                                └── condition (((~(typeIR_unroll = (int as typeIR))) /\ (~(typeIR_unroll <: synthesizedTypeIR))) /\ (~(typeIR_unroll <: objectTypeIR))) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/function1_e.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/function1_e.p4
@@ -1103,7 +1103,7 @@ application of rule Program_ok/ failed
             └── application of rule Decl_ok/functionDeclaration failed
                 └── invocation of relation FuncDecl_ok failed
                     └── application of rule FuncDecl_ok/ failed
-                        └── condition ((TC_5.control = ret) \/ (typeIR_ret = void as typeIR)) was not met
+                        └── condition ((TC_5.control = ret) \/ (typeIR_ret = (void as typeIR))) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/function_e2.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/function_e2.p4
@@ -1457,7 +1457,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │                                               └── application of rule SwitchLabel_table_ok/expressionNonBrace-prefixedNonTypeName failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │                                                   └── condition varTypeIR? matches (_) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule Stmt_ok/switchStatement/general failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/init-entries-error1-bmv2.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/init-entries-error1-bmv2.p4
@@ -1747,7 +1747,7 @@ application of rule Program_ok/ failed
                                                                                                             │                       ├── application of rule TableProperty_ok/priority/priority-delta failed
                                                                                                             │                       │   └── condition ("priority_delta" = $tableCustomName(tableCustomName)) was not met
                                                                                                             │                       ├── application of rule TableProperty_ok/size-and-others/size failed
-                                                                                                            │                       │   └── condition (typeIR_unroll <: integerTypeIR /\ ~typeIR_unroll <: varBitTypeIR) was not met
+                                                                                                            │                       │   └── condition ((typeIR_unroll <: integerTypeIR) /\ (~(typeIR_unroll <: varBitTypeIR))) was not met
                                                                                                             │                       └── application of rule TableProperty_ok/size-and-others/others failed
                                                                                                             │                           └── condition ((((nameIR =/= "default_action") /\ (nameIR =/= "size")) /\ (nameIR =/= "largest_priority_wins")) /\ (nameIR =/= "priority_delta")) was not met
                                                                                                             └── application of rule Table_ok/one-default-action failed
@@ -1795,7 +1795,7 @@ application of rule Program_ok/ failed
                                                                                                             │       │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                             │       │                           └── invocation of relation ParameterType_wf failed
                                                                                                             │       │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                            │       │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                            │       │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                             │       ├── application of rule ConstructorType_wf/parserObjectTypeIR failed
                                                                                                             │       │   └── invocation of relation Type_wf failed
                                                                                                             │       │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1805,7 +1805,7 @@ application of rule Program_ok/ failed
                                                                                                             │       │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                             │       │                           └── invocation of relation ParameterType_wf failed
                                                                                                             │       │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                            │       │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                            │       │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                             │       ├── application of rule ConstructorType_wf/controlObjectTypeIR failed
                                                                                                             │       │   └── invocation of relation Type_wf failed
                                                                                                             │       │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1815,7 +1815,7 @@ application of rule Program_ok/ failed
                                                                                                             │       │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                             │       │                           └── invocation of relation ParameterType_wf failed
                                                                                                             │       │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                            │       │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                            │       │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                             │       ├── application of rule ConstructorType_wf/tableObjectTypeIR failed
                                                                                                             │       │   └── invocation of relation Type_wf failed
                                                                                                             │       │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1825,7 +1825,7 @@ application of rule Program_ok/ failed
                                                                                                             │       │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                             │       │                           └── invocation of relation ParameterType_wf failed
                                                                                                             │       │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                            │       │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                            │       │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                             │       └── application of rule ConstructorType_wf/packageObjectTypeIR failed
                                                                                                             │           └── invocation of relation Type_wf failed
                                                                                                             │               └── application of rule Type_wf/externObjectTypeIR failed
@@ -1835,7 +1835,7 @@ application of rule Program_ok/ failed
                                                                                                             │                               └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                             │                                   └── invocation of relation ParameterType_wf failed
                                                                                                             │                                       └── application of rule ParameterType_wf/non-default failed
-                                                                                                            │                                           └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                            │                                           └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                             └── application of rule Inst_ok/non-package failed
                                                                                                                 └── invocation of relation ConstructorType_wf failed
                                                                                                                     ├── application of rule ConstructorType_wf/externObjectTypeIR failed
@@ -1847,7 +1847,7 @@ application of rule Program_ok/ failed
                                                                                                                     │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                                     │                           └── invocation of relation ParameterType_wf failed
                                                                                                                     │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                                    │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                    │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                                     ├── application of rule ConstructorType_wf/parserObjectTypeIR failed
                                                                                                                     │   └── invocation of relation Type_wf failed
                                                                                                                     │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1857,7 +1857,7 @@ application of rule Program_ok/ failed
                                                                                                                     │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                                     │                           └── invocation of relation ParameterType_wf failed
                                                                                                                     │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                                    │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                    │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                                     ├── application of rule ConstructorType_wf/controlObjectTypeIR failed
                                                                                                                     │   └── invocation of relation Type_wf failed
                                                                                                                     │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1867,7 +1867,7 @@ application of rule Program_ok/ failed
                                                                                                                     │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                                     │                           └── invocation of relation ParameterType_wf failed
                                                                                                                     │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                                    │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                    │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                                     ├── application of rule ConstructorType_wf/tableObjectTypeIR failed
                                                                                                                     │   └── invocation of relation Type_wf failed
                                                                                                                     │       └── application of rule Type_wf/externObjectTypeIR failed
@@ -1877,7 +1877,7 @@ application of rule Program_ok/ failed
                                                                                                                     │                       └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                                     │                           └── invocation of relation ParameterType_wf failed
                                                                                                                     │                               └── application of rule ParameterType_wf/non-default failed
-                                                                                                                    │                                   └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                    │                                   └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                                     └── application of rule ConstructorType_wf/packageObjectTypeIR failed
                                                                                                                         └── invocation of relation Type_wf failed
                                                                                                                             └── application of rule Type_wf/externObjectTypeIR failed
@@ -1887,7 +1887,7 @@ application of rule Program_ok/ failed
                                                                                                                                             └── application of rule CallableType_wf/externMethodTypeIR/non-abstract failed
                                                                                                                                                 └── invocation of relation ParameterType_wf failed
                                                                                                                                                     └── application of rule ParameterType_wf/non-default failed
-                                                                                                                                                        └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                                                        └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue1331.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue1331.p4
@@ -2840,9 +2840,9 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               ├── application of rule Expr_ok/binaryExpression-divmod/rhs-non-lctk failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               │   └── condition binop <- [/, %] was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               ├── application of rule Expr_ok/binaryExpression-shift/rhs-fixbit failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            │       │               │   └── condition ((typeIR_l_reduced = int as typeIR) => (ctk_r_reduced = lctk)) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            │       │               │   └── condition ((typeIR_l_reduced = (int as typeIR)) => (ctk_r_reduced = lctk)) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               ├── application of rule Expr_ok/binaryExpression-shift/rhs-non-fixbit failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            │       │               │   └── condition ~$unroll_typeIR(typeIR_r_reduced) <: fixedBitTypeIR was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            │       │               │   └── condition ~($unroll_typeIR(typeIR_r_reduced) <: fixedBitTypeIR) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               ├── application of rule Expr_ok/binaryExpression-equality failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               │   └── condition binop <- [==, !=] was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │       │               ├── application of rule Expr_ok/binaryExpression-comparison failed
@@ -3256,7 +3256,7 @@ application of rule Program_ok/ failed
                                                                                     │               └── application of rule CallableType_wf/definedFunctionTypeIR failed
                                                                                     │                   └── invocation of relation ReturnType_wf failed
                                                                                     │                       └── application of rule ReturnType_wf/ failed
-                                                                                    │                           └── condition ((~(typeIR_unroll = int as typeIR) /\ ~typeIR_unroll <: synthesizedTypeIR) /\ ~typeIR_unroll <: objectTypeIR) was not met
+                                                                                    │                           └── condition (((~(typeIR_unroll = (int as typeIR))) /\ (~(typeIR_unroll <: synthesizedTypeIR))) /\ (~(typeIR_unroll <: objectTypeIR))) was not met
                                                                                     └── application of rule Expr_ok/callExpression-callable/non-typeArgumentList failed
                                                                                         └── invocation of relation Call_ok failed
                                                                                             └── application of rule Call_ok/definedFunctionTypeIR failed
@@ -3264,7 +3264,7 @@ application of rule Program_ok/ failed
                                                                                                     └── application of rule CallableType_wf/definedFunctionTypeIR failed
                                                                                                         └── invocation of relation ReturnType_wf failed
                                                                                                             └── application of rule ReturnType_wf/ failed
-                                                                                                                └── condition ((~(typeIR_unroll = int as typeIR) /\ ~typeIR_unroll <: synthesizedTypeIR) /\ ~typeIR_unroll <: objectTypeIR) was not met
+                                                                                                                └── condition (((~(typeIR_unroll = (int as typeIR))) /\ (~(typeIR_unroll <: synthesizedTypeIR))) /\ (~(typeIR_unroll <: objectTypeIR))) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2267.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2267.p4
@@ -3451,9 +3451,9 @@ application of rule Program_ok/ failed
                                                                                                                                                     ├── application of rule Expr_ok/binaryExpression-equality failed
                                                                                                                                                     │   └── invocation of relation Expr_ok failed
                                                                                                                                                     │       ├── application of rule Expr_ok/callExpression-callable/non-typeArgumentList-static_assert failed
-                                                                                                                                                    │       │   └── condition (typeIR_ret =/= void as typeIR) was not met
+                                                                                                                                                    │       │   └── condition (typeIR_ret =/= (void as typeIR)) was not met
                                                                                                                                                     │       └── application of rule Expr_ok/callExpression-callable/non-typeArgumentList failed
-                                                                                                                                                    │           └── condition (typeIR_ret =/= void as typeIR) was not met
+                                                                                                                                                    │           └── condition (typeIR_ret =/= (void as typeIR)) was not met
                                                                                                                                                     ├── application of rule Expr_ok/binaryExpression-comparison failed
                                                                                                                                                     │   └── condition binop <- [<=, >=, <, >] was not met
                                                                                                                                                     ├── application of rule Expr_ok/binaryExpression-bitwise failed
@@ -3647,7 +3647,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     └── application of rule CallableType_wf/actionTypeIR failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         └── invocation of relation ParameterType_wf failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule ParameterType_wf/non-default failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2373.p4
 Excluding file: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2373.p4
@@ -3999,7 +3999,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             ├── application of rule Stmt_ok/switchStatement/table failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             │   └── condition $check_switchLabelIR_default(switchLabelIR*) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule Stmt_ok/switchStatement/general failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2544_recursive.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue2544_recursive.p4
@@ -4251,7 +4251,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule TableAction_ok/prefixedNonTypeName-argumentList failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 └── invocation of relation Call_action_partial_ok failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     └── application of rule Call_action_partial_ok/ failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        └── condition $forall_(~$is_table_application(typedExpressionIR_sub)*{<- typedExpressionIR_sub*}) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        └── condition $forall_((~$is_table_application(typedExpressionIR_sub))*{<- typedExpressionIR_sub*}) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3045-1.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3045-1.p4
@@ -5292,7 +5292,7 @@ application of rule Program_ok/ failed
                                     └── application of rule CallableType_wf/externMethodTypeIR/abstract failed
                                         └── invocation of relation ReturnType_wf failed
                                             └── application of rule ReturnType_wf/ failed
-                                                └── condition ((~(typeIR_unroll = int as typeIR) /\ ~typeIR_unroll <: synthesizedTypeIR) /\ ~typeIR_unroll <: objectTypeIR) was not met
+                                                └── condition (((~(typeIR_unroll = (int as typeIR))) /\ (~(typeIR_unroll <: synthesizedTypeIR))) /\ (~(typeIR_unroll <: objectTypeIR))) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3282.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3282.p4
@@ -5465,9 +5465,9 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule BlockElementStmt_ok/statement failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 └── invocation of relation Stmt_ok failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     ├── application of rule Stmt_ok/switchStatement/table failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    │   └── condition (TC_0.local.kind = control_apply_method as localKind) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    │   └── condition (TC_0.local.kind = (control_apply_method as localKind)) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     └── application of rule Stmt_ok/switchStatement/general failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        └── condition (TC_0.local.kind = control_apply_method as localKind) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        └── condition (TC_0.local.kind = (control_apply_method as localKind)) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3304.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3304.p4
@@ -5747,7 +5747,7 @@ application of rule Program_ok/ failed
                                                                                     ├── application of rule Expr_ok/memberAccessExpression-expression/headerStack-size failed
                                                                                     │   └── condition ("size" = $name(member)) was not met
                                                                                     ├── application of rule Expr_ok/memberAccessExpression-expression/headerStack-lastIndex failed
-                                                                                    │   └── condition (((p = block) /\ (TC.block.kind = parser)) \/ ((p = local) /\ (TC.local.kind = parser_state as localKind))) was not met
+                                                                                    │   └── condition (((p = block) /\ (TC.block.kind = parser)) \/ ((p = local) /\ (TC.local.kind = (parser_state as localKind)))) was not met
                                                                                     ├── application of rule Expr_ok/memberAccessExpression-expression/headerStack-last failed
                                                                                     │   └── condition ("last" = $name(member)) was not met
                                                                                     ├── application of rule Expr_ok/memberAccessExpression-expression/headerStack-next failed
@@ -5867,7 +5867,7 @@ application of rule Program_ok/ failed
                                                                                     │                               └── application of rule SwitchCase_table_ok/blockStatement failed
                                                                                     │                                   └── invocation of relation SwitchLabel_table_ok failed
                                                                                     └── application of rule Stmt_ok/switchStatement/general failed
-                                                                                        └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                                                        └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3613.p4
 Excluding file: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3613.p4
@@ -5906,7 +5906,7 @@ application of rule Program_ok/ failed
                                                                             │                               └── application of rule SwitchCase_table_ok/blockStatement failed
                                                                             │                                   └── invocation of relation SwitchLabel_table_ok failed
                                                                             └── application of rule Stmt_ok/switchStatement/general failed
-                                                                                └── condition ~$unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR was not met
+                                                                                └── condition ~($unroll_typeIR(typeIR_switch) <: tableMetadataEnumTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3623-2.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3623-2.p4
@@ -6169,7 +6169,7 @@ application of rule Program_ok/ failed
                                             └── application of rule Type_wf/controlObjectTypeIR failed
                                                 └── invocation of relation ParameterType_wf failed
                                                     └── application of rule ParameterType_wf/non-default failed
-                                                        └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                        └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3808-1.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3808-1.p4
@@ -6213,7 +6213,7 @@ application of rule Program_ok/ failed
                                                                                     └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                         └── invocation of relation ParameterType_wf failed
                                                                                             └── application of rule ParameterType_wf/non-default failed
-                                                                                                └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3813.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue3813.p4
@@ -6891,7 +6891,7 @@ application of rule Program_ok/ failed
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue4140.p4
 error: invocation of function $add_var_t(p, TC_0, nameIR, typeIR_object ctk ?()) failed
 application of clause add_var_t(cursor, TC, id, varTypeIR) failed
-└── condition ((id = "main") => typeIR_unroll <: packageObjectTypeIR) was not met
+└── condition ((id = "main") => (typeIR_unroll <: packageObjectTypeIR)) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue4142.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue4142.p4
@@ -7137,7 +7137,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     │               └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     │                   └── invocation of relation ParameterType_wf failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     │                       └── application of rule ParameterType_wf/non-default failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    │                           └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    │                           └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     └── application of rule Stmt_ok/callStatement/callStatement-no-typeArgumentList failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         └── invocation of relation Call_ok failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule Call_ok/externFunctionTypeIR failed
@@ -7145,7 +7145,7 @@ application of rule Program_ok/ failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         └── invocation of relation ParameterType_wf failed
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             └── application of rule ParameterType_wf/non-default failed
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue600.p4
 Excluding file: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue600.p4
@@ -7192,7 +7192,7 @@ application of rule Program_ok/ failed
                                                                             │               └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                             │                   └── invocation of relation ParameterType_wf failed
                                                                             │                       └── application of rule ParameterType_wf/non-default failed
-                                                                            │                           └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                            │                           └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                                             └── application of rule Stmt_ok/callStatement/callStatement-no-typeArgumentList failed
                                                                                 └── invocation of relation Call_ok failed
                                                                                     └── application of rule Call_ok/externFunctionTypeIR failed
@@ -7200,7 +7200,7 @@ application of rule Program_ok/ failed
                                                                                             └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                                 └── invocation of relation ParameterType_wf failed
                                                                                                     └── application of rule ParameterType_wf/non-default failed
-                                                                                                        └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                                        └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue774-1.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/issue774-1.p4
@@ -7767,7 +7767,7 @@ application of rule Program_ok/ failed
                                                             │                       └── application of rule Call_convention_expr_ok/directionless/non-action failed
                                                             │                           └── condition typedExpressionIR? matches (_) was not met
                                                             └── application of rule Inst_ok/non-package failed
-                                                                └── condition ~typeIR_object_unroll <: packageObjectTypeIR was not met
+                                                                └── condition ~(typeIR_object_unroll <: packageObjectTypeIR) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/multicast-bmv2.p4
 Excluding file: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/multicast-bmv2.p4
@@ -7800,20 +7800,20 @@ application of rule Program_ok/ failed
                                                                                     ├── application of rule Stmt_ok/assignmentStatement/eq failed
                                                                                     │   └── invocation of relation Expr_ok failed
                                                                                     │       └── application of rule Expr_ok/ternaryExpression failed
-                                                                                    │           └── condition (bool as typeIR = $unroll_typeIR(typeIR_cond)) was not met
+                                                                                    │           └── condition ((bool as typeIR) = $unroll_typeIR(typeIR_cond)) was not met
                                                                                     └── application of rule Stmt_ok/assignmentStatement/compound failed
                                                                                         └── condition (assignop =/= =) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/named-fail.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/named-fail.p4
 error: invocation of function $find_overloaded<callableTypeDefIR>(callableTypeDefEnv, callTargetKey, $parameterListIR_of_callableTypeDefIR) failed
-application of clause find_overloaded({ callableId : V*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
+application of clause find_overloaded({ (callableId : V)*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
 └── condition id? matches (_) was not met
-application of clause find_overloaded({ callableId : V*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
+application of clause find_overloaded({ (callableId : V)*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
 └── condition id? matches (_) was not met
-application of clause find_overloaded({ callableId : V*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
+application of clause find_overloaded({ (callableId : V)*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
 └── condition (id_arg? = ?()) was not met
-application of clause find_overloaded({ callableId : V*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
+application of clause find_overloaded({ (callableId : V)*{<- V*, callableId*} }, nameIR_f ( id_arg?* ), $get_parameterListIR) failed
 └── condition (id_arg? = ?()) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/named-fail1.p4
@@ -7956,7 +7956,7 @@ application of rule Program_ok/ failed
                                                             ├── application of rule Stmt_ok/assignmentStatement/eq failed
                                                             │   └── invocation of relation Lvalue_ok failed
                                                             │       ├── application of rule Lvalue_ok/memberAccess/headerStackTypeIR-next-last failed
-                                                            │       │   └── condition (((p = block) /\ (TC.block.kind = parser)) \/ ((p = local) /\ (TC.local.kind = parser_state as localKind))) was not met
+                                                            │       │   └── condition (((p = block) /\ (TC.block.kind = parser)) \/ ((p = local) /\ (TC.local.kind = (parser_state as localKind)))) was not met
                                                             │       ├── application of rule Lvalue_ok/memberAccess/structTypeIR failed
                                                             │       │   └── condition typeIR' <: structTypeIR was not met
                                                             │       ├── application of rule Lvalue_ok/memberAccess/headerTypeIR failed
@@ -8978,9 +8978,9 @@ application of rule Program_ok/ failed
                                                                     │                       ├── application of rule Expr_ok/binaryExpression-divmod/rhs-non-lctk failed
                                                                     │                       │   └── condition binop <- [/, %] was not met
                                                                     │                       ├── application of rule Expr_ok/binaryExpression-shift/rhs-fixbit failed
-                                                                    │                       │   └── condition ((typeIR_l_reduced = int as typeIR) => (ctk_r_reduced = lctk)) was not met
+                                                                    │                       │   └── condition ((typeIR_l_reduced = (int as typeIR)) => (ctk_r_reduced = lctk)) was not met
                                                                     │                       ├── application of rule Expr_ok/binaryExpression-shift/rhs-non-fixbit failed
-                                                                    │                       │   └── condition ~$unroll_typeIR(typeIR_r_reduced) <: fixedBitTypeIR was not met
+                                                                    │                       │   └── condition ~($unroll_typeIR(typeIR_r_reduced) <: fixedBitTypeIR) was not met
                                                                     │                       ├── application of rule Expr_ok/binaryExpression-equality failed
                                                                     │                       │   └── condition binop <- [==, !=] was not met
                                                                     │                       ├── application of rule Expr_ok/binaryExpression-comparison failed
@@ -9569,7 +9569,7 @@ application of rule Program_ok/ failed
                                                                             ├── application of rule Type_ok/headerStackType failed
                                                                             │   └── condition (lctk = $ctk_of_typedExpressionIR(typedExpressionIR_size)) was not met
                                                                             └── application of rule Type_ok/arrayType failed
-                                                                                └── condition ~(typeIR_base' <: headerTypeIR \/ typeIR_base' <: headerUnionTypeIR) was not met
+                                                                                └── condition ~((typeIR_base' <: headerTypeIR) \/ (typeIR_base' <: headerUnionTypeIR)) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/stack2.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/stack2.p4
@@ -9645,7 +9645,7 @@ application of rule Program_ok/ failed
                                                                                                                                                             ├── application of rule Type_ok/headerStackType failed
                                                                                                                                                             │   └── condition (lctk = $ctk_of_typedExpressionIR(typedExpressionIR_size)) was not met
                                                                                                                                                             └── application of rule Type_ok/arrayType failed
-                                                                                                                                                                └── condition ~(typeIR_base' <: headerTypeIR \/ typeIR_base' <: headerUnionTypeIR) was not met
+                                                                                                                                                                └── condition ~((typeIR_base' <: headerTypeIR) \/ (typeIR_base' <: headerUnionTypeIR)) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/stack_e.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/stack_e.p4
@@ -9699,7 +9699,7 @@ application of rule Program_ok/ failed
                             └── application of rule CallableType_wf/externFunctionTypeIR failed
                                 └── invocation of relation ParameterType_wf failed
                                     └── application of rule ParameterType_wf/non-default failed
-                                        └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                        └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/string-e1.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/string-e1.p4
@@ -9741,7 +9741,7 @@ application of rule Program_ok/ failed
                                                             │               └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                             │                   └── invocation of relation ParameterType_wf failed
                                                             │                       └── application of rule ParameterType_wf/non-default failed
-                                                            │                           └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                            │                           └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
                                                             └── application of rule Stmt_ok/callStatement/callStatement-no-typeArgumentList failed
                                                                 └── invocation of relation Call_ok failed
                                                                     └── application of rule Call_ok/externFunctionTypeIR failed
@@ -9749,7 +9749,7 @@ application of rule Program_ok/ failed
                                                                             └── application of rule CallableType_wf/externFunctionTypeIR failed
                                                                                 └── invocation of relation ParameterType_wf failed
                                                                                     └── application of rule ParameterType_wf/non-default failed
-                                                                                        └── condition ((((typeIR_unroll = int as typeIR) \/ typeIR_unroll <: stringTypeIR) \/ typeIR_unroll <: objectTypeIR) => (direction = )) was not met
+                                                                                        └── condition ((((typeIR_unroll = (int as typeIR)) \/ (typeIR_unroll <: stringTypeIR)) \/ (typeIR_unroll <: objectTypeIR)) => (direction = )) was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/struct_e.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/struct_e.p4
@@ -11440,7 +11440,7 @@ application of clause subst_externMethodTypeDefEnv(externMethodTypeDefEnv_extern
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/virtual5.p4
 Expected typechecker failure: ../../../../../spectec/testdata/interp/p4/p4c/p4_16_errors/virtual5.p4
-error: invocation of function $subst_externMethodTypeDefEnv(externMethodTypeDefEnv_extern_subst, { callableId_init_t : externMethodTypeDefIR_init_t*{<- callableId_init_t*, externMethodTypeDefIR_init_t*} }) failed
+error: invocation of function $subst_externMethodTypeDefEnv(externMethodTypeDefEnv_extern_subst, { (callableId_init_t : externMethodTypeDefIR_init_t)*{<- callableId_init_t*, externMethodTypeDefIR_init_t*} }) failed
 application of clause subst_externMethodTypeDefEnv(externMethodTypeDefEnv_extern, { pair<callableId, externMethodTypeDefIR>* }) failed
 └── condition (callableId, externMethodTypeDefIR)? matches (_) was not met
 
