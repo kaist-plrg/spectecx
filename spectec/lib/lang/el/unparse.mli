@@ -53,6 +53,10 @@ val string_of_plaintyp : plaintyp -> string
 val string_of_nottyp : nottyp -> string
 val string_of_deftyp : deftyp -> string
 val string_of_exp : exp -> string
+
+(** Print the expression on one line, regardless of its length. *)
+val string_of_exp_flat : exp -> string
+
 val string_of_path : path -> string
 val string_of_param : param -> string
 val string_of_tparam : tparam -> string
