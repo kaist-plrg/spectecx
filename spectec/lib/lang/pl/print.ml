@@ -261,11 +261,8 @@ let string_of_defined_dec (defid, tparams, args, block, elseblock_opt) =
 
 let string_of_def def =
   match def.node.it with
-  | TypD (id, _, { it = Il.OpaqueT; _ }) ->
-      "opaque syntax " ^ string_of_typid id
   | TypD (id, tparams, deftyp) ->
-      "syntax " ^ string_of_typid id ^ string_of_tparams tparams ^ " = "
-      ^ string_of_deftyp deftyp
+      Il.Print.string_of_typ_def ~string_of_deftyp (id, tparams, deftyp)
   | RelD (id, sig_, exps, block, elseblock_opt) ->
       "relation " ^ string_of_defined_rel (id, sig_, exps, block, elseblock_opt)
   | BuiltinDecD (id, tparams, args, _) ->
