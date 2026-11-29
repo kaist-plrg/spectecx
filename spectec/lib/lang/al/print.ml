@@ -5,15 +5,8 @@ module Location = Common.Location
 
 (* Iterations *)
 
-let string_of_iterinstr iterinstr =
-  let iter, vars = iterexp_of_iterinstr iterinstr in
-  let vars =
-    List.sort
-      (fun (var_a : Il.var) (var_b : Il.var) ->
-        String.compare var_a.varid.it var_b.varid.it)
-      vars
-  in
-  string_of_iterexp (iter, vars)
+let string_of_iterinstr { iter; vars_input; vars_output } =
+  string_of_iteration iter ~vars_input ~vars_output
 
 let string_of_iterinstrs iterinstrs =
   iterinstrs |> List.map string_of_iterinstr |> String.concat ""

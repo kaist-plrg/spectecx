@@ -107,22 +107,22 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             → Check_expr/id
   [ 6]               | if expr <: id
   [ 6]               | let x = expr as id
-  [ 6]               | let type?{type <- type?} = $lookup<id, type>(tenv, x)
+  [ 6]               | let type? = $lookup<id, type>(tenv, x)
   [ 6]             → $lookup
   [ 6]                 [ x -> int ]
   [ 6]                 x
   [ 7]               → $lookup/0
-  [ 7]                 | if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches []
+  [ 7]                 | if pair<K, V>* matches []
   [ 7]               ← $lookup
   [ 7]               → $lookup/1
-  [ 7]                 | if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _
-  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = pair<K, V>*{pair<K, V> <- pair<K, V>*}
+  [ 7]                 | if pair<K, V>* matches _ :: _
+  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
   [ 7]                 | if (K_h = K_query)
   [ 7]               ← $lookup
   [ 6]             ← $lookup
   [ 6]                 Some(int)
-  [ 6]               | if type?{type <- type?} matches (_)
-  [ 6]               | let ?(t) = type?{type <- type?}
+  [ 6]               | if type? matches (_)
+  [ 6]               | let ?(t) = type?
   [ 6]             ← Check_expr/id [ok]
   [ 5]           ← Check_expr [ok]
   [ 5]               int
@@ -254,22 +254,22 @@ The full trace includes instructions and function clauses. Repetition lines are 
   [ 6]             → Eval_expr/id
   [ 6]               | if expr <: id
   [ 6]               | let x = expr as id
-  [ 6]               | let value?{value <- value?} = $lookup<id, value>(env, x)
+  [ 6]               | let value? = $lookup<id, value>(env, x)
   [ 6]             → $lookup
   [ 6]                 [ x -> 5 ]
   [ 6]                 x
   [ 7]               → $lookup/0
-  [ 7]                 | if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches []
+  [ 7]                 | if pair<K, V>* matches []
   [ 7]               ← $lookup
   [ 7]               → $lookup/1
-  [ 7]                 | if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _
-  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = pair<K, V>*{pair<K, V> <- pair<K, V>*}
+  [ 7]                 | if pair<K, V>* matches _ :: _
+  [ 7]                 | let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
   [ 7]                 | if (K_h = K_query)
   [ 7]               ← $lookup
   [ 6]             ← $lookup
   [ 6]                 Some(5)
-  [ 6]               | if value?{value <- value?} matches (_)
-  [ 6]               | let ?(v) = value?{value <- value?}
+  [ 6]               | if value? matches (_)
+  [ 6]               | let ?(v) = value?
   [ 6]             ← Eval_expr/id [ok]
   [ 5]           ← Eval_expr [ok]
   [ 5]               5

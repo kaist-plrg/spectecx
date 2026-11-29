@@ -46,15 +46,15 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   
   syntax map<K, V> = pair<K, V>*
   
-  def $lookup<K, V>(pair<K, V>*{pair<K, V> <- pair<K, V>*}, K_query)
+  def $lookup<K, V>(pair<K, V>*, K_query)
   
-  1. Case analysis on pair<K, V>*{pair<K, V> <- pair<K, V>*}
+  1. Case analysis on pair<K, V>*
   
     1. Case (% matches [])
   
       1. Return ?()
   
-    2. Case (let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = % matches _ :: _)
+    2. Case (let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = % matches _ :: _)
   
       1. If ((K_h = K_query)), then
   
@@ -64,8 +64,8 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   
     1. Otherwise
   
-      1. If (pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _), then
+      1. If (pair<K, V>* matches _ :: _), then
   
-        1. (Let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} be pair<K, V>*{pair<K, V> <- pair<K, V>*})
+        1. (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
   
-        2. Return $lookup<K, V>(K_t -> V_t*{K_t <- K_t*, V_t <- V_t*}, K_query)
+        2. Return $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)

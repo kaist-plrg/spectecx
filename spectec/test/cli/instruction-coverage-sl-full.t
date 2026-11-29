@@ -18,16 +18,16 @@ instruction. It also shows how often each case guard held or failed.
   32 if and case instructions: succeeded 16/32 (50.00%), failed 0/32 (0.00%), neither 16/32 (50.00%), total 16/64 (25.00%)
   
   def $lookup:
-     2/####   Case analysis on pair<K, V>*{pair<K, V> <- pair<K, V>*}
+     2/####   Case analysis on pair<K, V>*
   ####/   2      Case (% matches []):
   ####            Return ?()
      2/####      Case (% matches _ :: _):
-     2            (Let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} be pair<K, V>*...
+     2            (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
      2/####         If ((K_h = K_query)), then
      2                Return ?(V_h)
-  ####/####   If (pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _), then
-  ####          (Let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} be pair<K, V>*{p...
-  ####            Return $lookup<K, V>(K_t -> V_t*{K_t <- K_t*, V_t <- V_t*}, K_query)
+  ####/####   If (pair<K, V>* matches _ :: _), then
+  ####          (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
+  ####            Return $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
   
   relation Check_expr:
      4/####   Case analysis on expr
@@ -42,9 +42,9 @@ instruction. It also shows how often each case guard held or failed.
   ####                    Result in bool
      1/   1      Case (% <: id):
      1            (Let x be expr as id)
-     1              (Let type?{type <- type?} be $lookup<id, type>(tenv, x))
-     1/####           If (type?{type <- type?} matches (_)), then
-     1                  (Let ?(t) be type?{type <- type?})
+     1              (Let type? be $lookup<id, type>(tenv, x))
+     1/####           If (type? matches (_)), then
+     1                  (Let ?(t) be type?)
      1                    Result in t
   ####/   1      Case (% matches `! %`):
   ####            (Let ! e be expr)
@@ -123,9 +123,9 @@ instruction. It also shows how often each case guard held or failed.
   ####                    Result in b
      1/   1      Case (% <: id):
      1            (Let x be expr as id)
-     1              (Let value?{value <- value?} be $lookup<id, value>(env, x))
-     1/####           If (value?{value <- value?} matches (_)), then
-     1                  (Let ?(v) be value?{value <- value?})
+     1              (Let value? be $lookup<id, value>(env, x))
+     1/####           If (value? matches (_)), then
+     1                  (Let ?(v) be value?)
      1                    Result in v
   ####/   1      Case (% matches `! %`):
   ####            (Let ! e be expr)

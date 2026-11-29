@@ -69,12 +69,8 @@ let string_of_exps sep exps = Il.Print.string_of_exps sep exps
 let string_of_notexp notexp = Il.Print.string_of_notexp notexp
 let string_of_iterexp iterexp = Il.Print.string_of_iterexp iterexp
 let string_of_iterexps iterexps = Il.Print.string_of_iterexps iterexps
-
-let string_of_iterinstr (iterinstr : iterinstr) =
-  Il.Print.string_of_iter iterinstr.iter
-
-let string_of_iterinstrs iterinstrs =
-  iterinstrs |> List.map string_of_iterinstr |> String.concat ""
+let string_of_iterinstr iterinstr = Al.Print.string_of_iterinstr iterinstr
+let string_of_iterinstrs iterinstrs = Al.Print.string_of_iterinstrs iterinstrs
 
 (* Patterns *)
 

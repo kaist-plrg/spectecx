@@ -21,11 +21,11 @@ instruction and case that never succeeded, including nested entries.
     lookup:
       Return ?()
     lookup:
-      If (pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _), then
+      If (pair<K, V>* matches _ :: _), then
     lookup:
-      (Let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} be pair<K, V>*{pair<K, V> <- pair<K, V>*})
+      (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
     lookup:
-      Return $lookup<K, V>(K_t -> V_t*{K_t <- K_t*, V_t <- V_t*}, K_query)
+      Return $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
     Check_expr:
       Case (% matches `_BOOL %`)
     Check_expr:

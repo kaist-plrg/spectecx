@@ -232,6 +232,9 @@ and string_of_hints hints = String.concat "" (List.map string_of_hint hints)
 
 (* Expressions *)
 
+let rec is_var exp =
+  match exp.it with VarE _ -> true | IterE (exp, _) -> is_var exp | _ -> false
+
 (* The definitions of string_of_rule, string_of_clause and string_of_prem fix
    expression annotations to unit and must stay separate from string_of_exp
    so Pl.Print can pass expressions annotated with Annot.hints. *)
@@ -278,6 +281,9 @@ let rec string_of_exp exp =
       ^ string_of_exp exp_f ^ "]"
   | CallE (defid, targs, args) ->
       string_of_defid defid ^ string_of_targs targs ^ string_of_args args
+  (* An iteration over a variable can only name that variable's list. *)
+  | IterE (exp, (iter, _)) when is_var exp ->
+      string_of_exp exp ^ string_of_iter iter
   | IterE (exp, iterexp) -> string_of_exp exp ^ string_of_iterexp iterexp
 
 and string_of_exps sep exps = String.concat sep (List.map string_of_exp exps)
@@ -286,16 +292,25 @@ and string_of_notexp notexp =
   Mixfix.render ~pad_brackets:true ~string_of_atom ~string_of_arg:string_of_exp
     notexp
 
-and string_of_iterexp iterexp =
-  let iter, vars = iterexp in
-  string_of_iter iter ^ "{"
-  ^ String.concat ", "
-      (List.map
-         (fun var ->
-           string_of_var var ^ " <- "
-           ^ string_of_var { var with iters = var.iters @ [ iter ] })
-         vars)
-  ^ "}"
+(* Iterated expressions record no list direction, even in binding patterns. *)
+and string_of_iterexp (iter, vars) =
+  string_of_iteration iter ~vars_input:vars ~vars_output:[]
+
+and string_of_iteration iter ~vars_input ~vars_output =
+  let string_of_lists arrow vars =
+    match vars with
+    | [] -> []
+    | vars ->
+        let string_of_list_var var =
+          string_of_var { var with iters = var.iters @ [ iter ] }
+        in
+        [ arrow ^ " " ^ String.concat ", " (List.map string_of_list_var vars) ]
+  in
+  match string_of_lists "<-" vars_input @ string_of_lists "->" vars_output with
+  (* Elaboration leaves iteration lists empty. Dimension analysis fills them
+     when IL becomes AL. *)
+  | [] -> string_of_iter iter
+  | groups -> string_of_iter iter ^ "{" ^ String.concat " | " groups ^ "}"
 
 and string_of_iterexps iterexps =
   iterexps |> List.map string_of_iterexp |> String.concat ""
