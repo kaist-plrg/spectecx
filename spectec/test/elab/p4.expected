@@ -260,7 +260,7 @@ builtin dec $sort_<X>((nat, X)*) : (nat, X)*
 builtin dec $distinct_<K>(K*) : bool
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:218:17-218:25:
-syntax set<K> = 
+syntax set<K> =
    | { K* } (from set<K>)
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:220:1-220:27:
@@ -294,7 +294,7 @@ builtin dec $sub_set<K>(set<K>, set<K>) : bool
 builtin dec $eq_set<K>(set<K>, set<K>) : bool
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:252:21-252:28:
-syntax pair<K, V> = 
+syntax pair<K, V> =
    | K ':' V (from pair<K, V>)
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:254:20-254:35:
@@ -359,35 +359,35 @@ dec $modulo_42(nat) : nat
       -- if (?(n_result) = $modulo(n, 42))
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:6:1-7:8:
-syntax trailingCommaOpt = 
+syntax trailingCommaOpt =
    | _EMPTY (from trailingCommaOpt)
    | ',' (from trailingCommaOpt)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:14:1-15:10:
-syntax booleanLiteral = 
+syntax booleanLiteral =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:22:1-24:35:
-syntax integerLiteral = 
+syntax integerLiteral =
    | D int (from integerLiteral) hint(print %)
    | nat W int (from integerLiteral) hint(print %#W#%)
    | nat S int (from integerLiteral) hint(print %#S#%)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:30:24-30:58:
-syntax stringLiteral = 
+syntax stringLiteral =
    | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:43:21-43:29:
-syntax identifier = 
+syntax identifier =
    | _ID text (from identifier)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:44:25-44:34:
-syntax typeIdentifier = 
+syntax typeIdentifier =
    | _TID text (from typeIdentifier)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:51:1-53:30:
-syntax nonTypeName = 
+syntax nonTypeName =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -398,7 +398,7 @@ syntax nonTypeName =
    | PRIORITY (from nonTypeName)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:56:1-57:24:
-syntax prefixedNonTypeName = 
+syntax prefixedNonTypeName =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -413,12 +413,12 @@ syntax prefixedNonTypeName =
 syntax typeName = typeIdentifier
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:66:1-67:22:
-syntax prefixedTypeName = 
+syntax prefixedTypeName =
    | _TID text (from typeIdentifier)
    | _TID '.' typeName (from prefixedTypeName)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:74:1-76:36:
-syntax tableCustomName = 
+syntax tableCustomName =
    | _ID text (from identifier)
    | _TID text (from typeIdentifier)
    | APPLY (from tableCustomName)
@@ -427,7 +427,7 @@ syntax tableCustomName =
    | PRIORITY (from tableCustomName)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:83:1-85:9:
-syntax name = 
+syntax name =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -440,7 +440,7 @@ syntax name =
    | LIST (from name)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:88:1-89:22:
-syntax nameList = 
+syntax nameList =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -466,14 +466,14 @@ dec $flatten_nameList(nameList) : name*
 syntax member = name
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:103:20-103:45:
-syntax direction = 
+syntax direction =
    | _EMPTY (from direction)
    | IN (from direction)
    | OUT (from direction)
    | INOUT (from direction)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:116:1-127:34:
-syntax baseType = 
+syntax baseType =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -488,29 +488,29 @@ syntax baseType =
    | VARBIT < ( expression ) > (from baseType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:135:26-135:65:
-syntax specializedType = 
+syntax specializedType =
    | prefixedTypeName < typeArgumentList > (from specializedType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:138:1-139:20:
-syntax namedType = 
+syntax namedType =
    | _TID text (from typeIdentifier)
    | _TID '.' typeName (from prefixedTypeName)
    | prefixedTypeName < typeArgumentList > (from specializedType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:147:20-147:41:
-syntax arrayType = 
+syntax arrayType =
    | type [ expression ] (from arrayType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:155:19-155:42:
-syntax listType = 
+syntax listType =
    | LIST < typeArgument > (from listType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:161:20-161:48:
-syntax tupleType = 
+syntax tupleType =
    | TUPLE < typeArgumentList > (from tupleType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:168:1-172:14:
-syntax type = 
+syntax type =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -531,7 +531,7 @@ syntax type =
    | TUPLE < typeArgumentList > (from tupleType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:175:1-177:15:
-syntax typeOrVoid = 
+syntax typeOrVoid =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -557,7 +557,7 @@ syntax typeOrVoid =
 syntax typeParameter = name
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:186:1-187:40:
-syntax typeParameterList = 
+syntax typeParameterList =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -580,7 +580,7 @@ dec $flatten_typeParameterList(typeParameterList) : typeParameter*
    def 1(typeParameterList ',' typeParameter) = $flatten_typeParameterList(typeParameterList) ++ [typeParameter]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:196:1-197:28:
-syntax typeParameterListOpt = 
+syntax typeParameterListOpt =
    | _EMPTY (from typeParameterListOpt)
    | < typeParameterList > (from typeParameterListOpt)
 
@@ -594,16 +594,16 @@ dec $flatten_typeParameterListOpt(typeParameterListOpt) : typeParameter*
    def 1(< typeParameterList >) = $flatten_typeParameterList(typeParameterList)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:212:3-212:52:
-syntax parameter = 
+syntax parameter =
    | annotationList direction type name initializerOpt (from parameter)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:215:1-216:40:
-syntax nonEmptyParameterList = 
+syntax nonEmptyParameterList =
    | annotationList direction type name initializerOpt (from parameter)
    | nonEmptyParameterList ',' parameter (from nonEmptyParameterList)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:219:1-220:26:
-syntax parameterList = 
+syntax parameterList =
    | _EMPTY (from parameterList)
    | annotationList direction type name initializerOpt (from parameter)
    | nonEmptyParameterList ',' parameter (from nonEmptyParameterList)
@@ -627,7 +627,7 @@ syntax constructorParameter = parameter
 syntax constructorParameterList = parameterList
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:238:1-239:24:
-syntax constructorParameterListOpt = 
+syntax constructorParameterListOpt =
    | _EMPTY (from constructorParameterListOpt)
    | ( parameterList ) (from constructorParameterListOpt)
 
@@ -641,11 +641,11 @@ dec $flatten_constructorParameterListOpt(constructorParameterListOpt) : construc
    def 1(( parameterList )) = $flatten_parameterList(parameterList)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:252:26-252:45:
-syntax namedExpression = 
+syntax namedExpression =
    | name '=' expression (from namedExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:255:1-256:44:
-syntax namedExpressionList = 
+syntax namedExpressionList =
    | name '=' expression (from namedExpression)
    | namedExpressionList ',' namedExpression (from namedExpressionList)
 
@@ -659,7 +659,7 @@ dec $flatten_namedExpressionList(namedExpressionList) : namedExpression*
    def 1(namedExpressionList ',' namedExpression) = $flatten_namedExpressionList(namedExpressionList) ++ [namedExpression]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:273:1-275:18:
-syntax literalExpression = 
+syntax literalExpression =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -668,7 +668,7 @@ syntax literalExpression =
    | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:282:1-283:9:
-syntax referenceExpression = 
+syntax referenceExpression =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -681,22 +681,22 @@ syntax referenceExpression =
    | THIS (from referenceExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:289:28-289:33:
-syntax defaultExpression = 
+syntax defaultExpression =
    | '...' (from defaultExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:297:15-297:36:
-syntax unop = 
+syntax unop =
    | '!' (from unop)
    | '~' (from unop)
    | '-' (from unop)
    | '+' (from unop)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:299:26-299:41:
-syntax unaryExpression = 
+syntax unaryExpression =
    | unop expression (from unaryExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:302:1-304:41:
-syntax binop = 
+syntax binop =
    | '*' (from binop)
    | '/' (from binop)
    | '%' (from binop)
@@ -720,101 +720,101 @@ syntax binop =
    | '||' (from binop)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:306:27-306:54:
-syntax binaryExpression = 
+syntax binaryExpression =
    | expression binop expression (from binaryExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:309:3-309:38:
-syntax binaryExpressionNonBrace = 
+syntax binaryExpressionNonBrace =
    | expressionNonBrace binop expression (from binaryExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:312:3-312:43:
-syntax ternaryExpression = 
+syntax ternaryExpression =
    | expression '?' expression ':' expression (from ternaryExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:315:3-315:51:
-syntax ternaryExpressionNonBrace = 
+syntax ternaryExpressionNonBrace =
    | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:321:25-321:46:
-syntax castExpression = 
+syntax castExpression =
    | ( type ) expression (from castExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:329:34-329:39:
-syntax invalidHeaderExpression = 
+syntax invalidHeaderExpression =
    | '{#}' (from invalidHeaderExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:332:1-332:61:
-syntax sequenceOrRecordExpression = 
+syntax sequenceOrRecordExpression =
    | { sequenceOrRecordElementExpression trailingCommaOpt } (from sequenceOrRecordExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:335:1-336:31:
-syntax dataExpression = 
+syntax dataExpression =
    | '{#}' (from invalidHeaderExpression)
    | { sequenceOrRecordElementExpression trailingCommaOpt } (from sequenceOrRecordExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:345:3-345:19:
-syntax errorAccessExpression = 
+syntax errorAccessExpression =
    | ERROR '.' member (from errorAccessExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:348:3-348:30:
-syntax memberAccessExpression = 
+syntax memberAccessExpression =
    | memberAccessBase '.' member (from memberAccessExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:351:3-351:30:
-syntax indexAccessExpression = 
+syntax indexAccessExpression =
    | expression [ expression ] (from indexAccessExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:353:18-353:28:
-syntax sliceop = 
+syntax sliceop =
    | ':' (from sliceop)
    | '+:' (from sliceop)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:356:3-356:49:
-syntax sliceAccessExpression = 
+syntax sliceAccessExpression =
    | expression [ expression sliceop expression ] (from sliceAccessExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:359:1-362:26:
-syntax accessExpression = 
+syntax accessExpression =
    | ERROR '.' member (from errorAccessExpression)
    | memberAccessBase '.' member (from memberAccessExpression)
    | expression [ expression ] (from indexAccessExpression)
    | expression [ expression sliceop expression ] (from sliceAccessExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:365:3-365:38:
-syntax memberAccessExpressionNonBrace = 
+syntax memberAccessExpressionNonBrace =
    | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:368:3-368:38:
-syntax indexAccessExpressionNonBrace = 
+syntax indexAccessExpressionNonBrace =
    | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:371:3-371:57:
-syntax sliceAccessExpressionNonBrace = 
+syntax sliceAccessExpressionNonBrace =
    | expressionNonBrace [ expression sliceop expression ] (from sliceAccessExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:374:1-377:34:
-syntax accessExpressionNonBrace = 
+syntax accessExpressionNonBrace =
    | ERROR '.' member (from errorAccessExpression)
    | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
    | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
    | expressionNonBrace [ expression sliceop expression ] (from sliceAccessExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:391:1-392:65:
-syntax callExpression = 
+syntax callExpression =
    | callTarget ( argumentList ) (from callExpression)
    | callableTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:395:1-396:73:
-syntax callExpressionNonBrace = 
+syntax callExpressionNonBrace =
    | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
    | callableTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:402:34-402:50:
-syntax parenthesizedExpression = 
+syntax parenthesizedExpression =
    | ( expression ) (from parenthesizedExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:409:1-419:28:
-syntax expression = 
+syntax expression =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -847,7 +847,7 @@ syntax expression =
    | ( expression ) (from parenthesizedExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:423:1-425:34:
-syntax expressionList = 
+syntax expressionList =
    | _EMPTY (from expressionList)
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
@@ -894,7 +894,7 @@ dec $flatten_expressionList(expressionList) : expression*
    def 2(expressionList ',' expression) = $flatten_expressionList(expressionList) ++ [expression]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:435:1-436:15:
-syntax memberAccessBase = 
+syntax memberAccessBase =
    | _TID text (from typeIdentifier)
    | _TID '.' typeName (from prefixedTypeName)
    | TRUE (from booleanLiteral)
@@ -932,14 +932,14 @@ syntax memberAccessBase =
 syntax sequenceElementExpression = expressionList
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:441:1-444:58:
-syntax recordElementExpression = 
+syntax recordElementExpression =
    | name '=' expression (from recordElementExpression)
    | name '=' expression ',' '...' (from recordElementExpression)
    | name '=' expression ',' namedExpressionList (from recordElementExpression)
    | name '=' expression ',' namedExpressionList ',' '...' (from recordElementExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:447:1-448:28:
-syntax sequenceOrRecordElementExpression = 
+syntax sequenceOrRecordElementExpression =
    | _EMPTY (from expressionList)
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
@@ -984,7 +984,7 @@ syntax callableTarget = expression
 syntax constructorTarget = namedType
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:454:1-455:22:
-syntax callTarget = 
+syntax callTarget =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1020,7 +1020,7 @@ syntax callTarget =
    | prefixedTypeName < typeArgumentList > (from specializedType)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:462:1-470:28:
-syntax expressionNonBrace = 
+syntax expressionNonBrace =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1050,7 +1050,7 @@ syntax expressionNonBrace =
    | ( expression ) (from parenthesizedExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:473:1-474:23:
-syntax memberAccessBaseNonBrace = 
+syntax memberAccessBaseNonBrace =
    | _TID text (from typeIdentifier)
    | _TID '.' typeName (from prefixedTypeName)
    | TRUE (from booleanLiteral)
@@ -1085,7 +1085,7 @@ syntax memberAccessBaseNonBrace =
 syntax callableTargetNonBrace = expressionNonBrace
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:479:1-480:22:
-syntax callTargetNonBrace = 
+syntax callTargetNonBrace =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1232,7 +1232,7 @@ dec $expression_as_expressionNonBrace(expression) : expressionNonBrace
    def 14(parenthesizedExpression as expression) = parenthesizedExpression as expressionNonBrace
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:581:1-585:8:
-syntax simpleKeysetExpression = 
+syntax simpleKeysetExpression =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1269,7 +1269,7 @@ syntax simpleKeysetExpression =
    | '_' (from simpleKeysetExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:588:1-589:58:
-syntax simpleKeysetExpressionList = 
+syntax simpleKeysetExpressionList =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1316,7 +1316,7 @@ dec $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList) : simpleKeys
    def 1(simpleKeysetExpressionList ',' simpleKeysetExpression) = $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList) ++ [simpleKeysetExpression]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:602:1-606:64:
-syntax tupleKeysetExpression = 
+syntax tupleKeysetExpression =
    | ( expression '&&&' expression ) (from tupleKeysetExpression)
    | ( expression '..' expression ) (from tupleKeysetExpression)
    | ( DEFAULT ) (from tupleKeysetExpression)
@@ -1324,7 +1324,7 @@ syntax tupleKeysetExpression =
    | ( simpleKeysetExpression ',' simpleKeysetExpressionList ) (from tupleKeysetExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:609:1-610:26:
-syntax keysetExpression = 
+syntax keysetExpression =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1366,7 +1366,7 @@ syntax keysetExpression =
    | ( simpleKeysetExpression ',' simpleKeysetExpressionList ) (from tupleKeysetExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:617:1-619:8:
-syntax realTypeArgument = 
+syntax realTypeArgument =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -1389,7 +1389,7 @@ syntax realTypeArgument =
    | '_' (from realTypeArgument)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:622:1-623:46:
-syntax realTypeArgumentList = 
+syntax realTypeArgumentList =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -1422,7 +1422,7 @@ dec $flatten_realTypeArgumentList(realTypeArgumentList) : realTypeArgument*
    def 1(realTypeArgumentList ',' realTypeArgument) = $flatten_realTypeArgumentList(realTypeArgumentList) ++ [realTypeArgument]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:632:1-633:16:
-syntax typeArgument = 
+syntax typeArgument =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -1453,7 +1453,7 @@ syntax typeArgument =
    | PRIORITY (from nonTypeName)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:636:1-638:38:
-syntax typeArgumentList = 
+syntax typeArgumentList =
    | _EMPTY (from typeArgumentList)
    | BOOL (from baseType)
    | ERROR (from baseType)
@@ -1498,7 +1498,7 @@ dec $flatten_typeArgumentList(typeArgumentList) : typeArgument*
    def 2(typeArgumentList ',' typeArgument) = $flatten_typeArgumentList(typeArgumentList) ++ [typeArgument]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:652:1-655:8:
-syntax argument = 
+syntax argument =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1534,7 +1534,7 @@ syntax argument =
    | '_' (from argument)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:658:1-659:38:
-syntax argumentListNonEmpty = 
+syntax argumentListNonEmpty =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1571,7 +1571,7 @@ syntax argumentListNonEmpty =
    | argumentListNonEmpty ',' argument (from argumentListNonEmpty)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:662:1-663:25:
-syntax argumentList = 
+syntax argumentList =
    | _EMPTY (from argumentList)
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
@@ -1621,7 +1621,7 @@ dec $flatten_argumentList(argumentList) : argument*
    def 2((argumentListNonEmpty ',' argument) as argumentList) = $flatten_argumentList(argumentListNonEmpty as argumentList) ++ [argument]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:677:1-681:17:
-syntax lvalue = 
+syntax lvalue =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -1690,11 +1690,11 @@ dec $expression_as_lvalue(expression) : lvalue?
       -- if (?(lvalue) = $expression_as_lvalue(expression))
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:726:25-726:28:
-syntax emptyStatement = 
+syntax emptyStatement =
    | ';' (from emptyStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:733:1-735:39:
-syntax assignop = 
+syntax assignop =
    | '=' (from assignop)
    | '+=' (from assignop)
    | '-=' (from assignop)
@@ -1710,7 +1710,7 @@ syntax assignop =
    | '|=' (from assignop)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:737:30-737:60:
-syntax assignmentStatement = 
+syntax assignmentStatement =
    | lvalue assignop expression ';' (from assignmentStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:739:1-740:59:
@@ -1757,47 +1757,47 @@ dec $assignop_as_binop(assignop) : binop?
       -- otherwise
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:761:1-762:57:
-syntax callStatement = 
+syntax callStatement =
    | lvalue ( argumentList ) ';' (from callStatement)
    | lvalue < typeArgumentList > ( argumentList ) ';' (from callStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:768:37-768:79:
-syntax directApplicationStatement = 
+syntax directApplicationStatement =
    | namedType '.' APPLY ( argumentList ) ';' (from directApplicationStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:775:1-776:26:
-syntax returnStatement = 
+syntax returnStatement =
    | RETURN ';' (from returnStatement)
    | RETURN expression ';' (from returnStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:782:24-782:32:
-syntax exitStatement = 
+syntax exitStatement =
    | EXIT ';' (from exitStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:790:25-790:71:
-syntax blockStatement = 
+syntax blockStatement =
    | annotationList { blockElementStatementList } (from blockStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:799:1-800:49:
-syntax conditionalStatement = 
+syntax conditionalStatement =
    | IF ( expression ) statement (from conditionalStatement)
    | IF ( expression ) statement ELSE statement (from conditionalStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:809:1-811:31:
-syntax forUpdateStatement = 
+syntax forUpdateStatement =
    | lvalue ( argumentList ) (from forUpdateStatement)
    | lvalue < typeArgumentList > ( argumentList ) (from forUpdateStatement)
    | lvalue assignop expression (from forUpdateStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:814:1-815:58:
-syntax forUpdateStatementListNonEmpty = 
+syntax forUpdateStatementListNonEmpty =
    | lvalue ( argumentList ) (from forUpdateStatement)
    | lvalue < typeArgumentList > ( argumentList ) (from forUpdateStatement)
    | lvalue assignop expression (from forUpdateStatement)
    | forUpdateStatementListNonEmpty ',' forUpdateStatement (from forUpdateStatementListNonEmpty)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:818:1-819:35:
-syntax forUpdateStatementList = 
+syntax forUpdateStatementList =
    | _EMPTY (from forUpdateStatementList)
    | lvalue ( argumentList ) (from forUpdateStatement)
    | lvalue < typeArgumentList > ( argumentList ) (from forUpdateStatement)
@@ -1817,14 +1817,14 @@ dec $flatten_forUpdateStatementList(forUpdateStatementList) : forUpdateStatement
    def 2((forUpdateStatementListNonEmpty ',' forUpdateStatement) as forUpdateStatementList) = $flatten_forUpdateStatementList(forUpdateStatementListNonEmpty as forUpdateStatementList) ++ [forUpdateStatement]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:832:1-833:23:
-syntax forInitStatement = 
+syntax forInitStatement =
    | annotationList type name initializerOpt (from forInitStatement)
    | lvalue ( argumentList ) (from forUpdateStatement)
    | lvalue < typeArgumentList > ( argumentList ) (from forUpdateStatement)
    | lvalue assignop expression (from forUpdateStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:836:1-837:54:
-syntax forInitStatementListNonEmpty = 
+syntax forInitStatementListNonEmpty =
    | annotationList type name initializerOpt (from forInitStatement)
    | lvalue ( argumentList ) (from forUpdateStatement)
    | lvalue < typeArgumentList > ( argumentList ) (from forUpdateStatement)
@@ -1832,7 +1832,7 @@ syntax forInitStatementListNonEmpty =
    | forInitStatementListNonEmpty ',' forInitStatement (from forInitStatementListNonEmpty)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:840:1-841:33:
-syntax forInitStatementList = 
+syntax forInitStatementList =
    | _EMPTY (from forInitStatementList)
    | annotationList type name initializerOpt (from forInitStatement)
    | lvalue ( argumentList ) (from forUpdateStatement)
@@ -1853,7 +1853,7 @@ dec $flatten_forInitStatementList(forInitStatementList) : forInitStatement*
    def 2((forInitStatementListNonEmpty ',' forInitStatement) as forInitStatementList) = $flatten_forInitStatementList(forInitStatementListNonEmpty as forInitStatementList) ++ [forInitStatement]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:852:1-853:31:
-syntax forCollectionExpression = 
+syntax forCollectionExpression =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -1887,13 +1887,13 @@ syntax forCollectionExpression =
    | expression '..' expression (from forCollectionExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:856:1-861:82:
-syntax forStatement = 
+syntax forStatement =
    | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement (from forStatement)
    | annotationList FOR ( type name IN forCollectionExpression ) statement (from forStatement)
    | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement (from forStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:868:1-869:23:
-syntax switchLabel = 
+syntax switchLabel =
    | DEFAULT (from switchLabel)
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
@@ -1924,12 +1924,12 @@ syntax switchLabel =
    | ( expression ) (from parenthesizedExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:872:1-873:20:
-syntax switchCase = 
+syntax switchCase =
    | switchLabel ':' blockStatement (from switchCase)
    | switchLabel ':' (from switchCase)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:876:1-877:30:
-syntax switchCaseList = 
+syntax switchCaseList =
    | _EMPTY (from switchCaseList)
    | switchCaseList switchCase (from switchCaseList)
 
@@ -1943,19 +1943,19 @@ dec $flatten_switchCaseList(switchCaseList) : switchCase*
    def 1(switchCaseList switchCase) = $flatten_switchCaseList(switchCaseList) ++ [switchCase]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:885:26-885:70:
-syntax switchStatement = 
+syntax switchStatement =
    | SWITCH ( expression ) { switchCaseList } (from switchStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:891:25-891:34:
-syntax breakStatement = 
+syntax breakStatement =
    | BREAK ';' (from breakStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:893:28-893:40:
-syntax continueStatement = 
+syntax continueStatement =
    | CONTINUE ';' (from continueStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:900:1-911:20:
-syntax statement = 
+syntax statement =
    | ';' (from emptyStatement)
    | lvalue assignop expression ';' (from assignmentStatement)
    | lvalue ( argumentList ) ';' (from callStatement)
@@ -1975,24 +1975,24 @@ syntax statement =
    | SWITCH ( expression ) { switchCaseList } (from switchStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:921:22-921:36:
-syntax initializer = 
+syntax initializer =
    | '=' expression (from initializer)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:924:3-924:49:
-syntax constantDeclaration = 
+syntax constantDeclaration =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:927:1-928:16:
-syntax initializerOpt = 
+syntax initializerOpt =
    | _EMPTY (from initializerOpt)
    | '=' expression (from initializer)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:931:3-931:46:
-syntax variableDeclaration = 
+syntax variableDeclaration =
    | annotationList type name initializerOpt ';' (from variableDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:934:1-936:14:
-syntax blockElementStatement = 
+syntax blockElementStatement =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
    | annotationList type name initializerOpt ';' (from variableDeclaration)
    | ';' (from emptyStatement)
@@ -2014,7 +2014,7 @@ syntax blockElementStatement =
    | SWITCH ( expression ) { switchCaseList } (from switchStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:939:1-940:52:
-syntax blockElementStatementList = 
+syntax blockElementStatementList =
    | _EMPTY (from blockElementStatementList)
    | blockElementStatementList blockElementStatement (from blockElementStatementList)
 
@@ -2028,34 +2028,34 @@ dec $flatten_blockElementStatementList(blockElementStatementList) : blockElement
    def 1(blockElementStatementList blockElementStatement) = $flatten_blockElementStatementList(blockElementStatementList) ++ [blockElementStatement]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:956:3-956:59:
-syntax functionPrototype = 
+syntax functionPrototype =
    | typeOrVoid name typeParameterListOpt ( parameterList ) (from functionPrototype)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:959:3-959:50:
-syntax functionDeclaration = 
+syntax functionDeclaration =
    | annotationList functionPrototype blockStatement (from functionDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:966:3-966:64:
-syntax actionDeclaration = 
+syntax actionDeclaration =
    | annotationList ACTION name ( parameterList ) blockStatement (from actionDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:974:28-974:59:
-syntax objectInitializer = 
+syntax objectInitializer =
    | '=' { objectDeclarationList } (from objectInitializer)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:978:1-979:70:
-syntax instantiation = 
+syntax instantiation =
    | annotationList type ( argumentList ) name ';' (from instantiation)
    | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:982:1-983:18:
-syntax objectDeclaration = 
+syntax objectDeclaration =
    | annotationList functionPrototype blockStatement (from functionDeclaration)
    | annotationList type ( argumentList ) name ';' (from instantiation)
    | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:986:1-987:44:
-syntax objectDeclarationList = 
+syntax objectDeclarationList =
    | _EMPTY (from objectDeclarationList)
    | objectDeclarationList objectDeclaration (from objectDeclarationList)
 
@@ -2069,24 +2069,24 @@ dec $flatten_objectDeclarationList(objectDeclarationList) : objectDeclaration*
    def 1(objectDeclarationList objectDeclaration) = $flatten_objectDeclarationList(objectDeclarationList) ++ [objectDeclaration]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1002:27-1002:47:
-syntax errorDeclaration = 
+syntax errorDeclaration =
    | ERROR { nameList } (from errorDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1008:31-1008:73:
-syntax matchKindDeclaration = 
+syntax matchKindDeclaration =
    | MATCH_KIND { nameList trailingCommaOpt } (from matchKindDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1019:1-1020:77:
-syntax enumTypeDeclaration = 
+syntax enumTypeDeclaration =
    | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
    | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1026:20-1026:48:
-syntax typeField = 
+syntax typeField =
    | annotationList type name ';' (from typeField)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1029:1-1030:28:
-syntax typeFieldList = 
+syntax typeFieldList =
    | _EMPTY (from typeFieldList)
    | typeFieldList typeField (from typeFieldList)
 
@@ -2100,19 +2100,19 @@ dec $flatten_typeFieldList(typeFieldList) : typeField*
    def 1(typeFieldList typeField) = $flatten_typeFieldList(typeFieldList) ++ [typeField]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1039:3-1039:70:
-syntax structTypeDeclaration = 
+syntax structTypeDeclaration =
    | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1042:3-1042:70:
-syntax headerTypeDeclaration = 
+syntax headerTypeDeclaration =
    | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1045:3-1045:76:
-syntax headerUnionTypeDeclaration = 
+syntax headerUnionTypeDeclaration =
    | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1048:1-1051:31:
-syntax derivedTypeDeclaration = 
+syntax derivedTypeDeclaration =
    | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
    | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
    | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
@@ -2120,7 +2120,7 @@ syntax derivedTypeDeclaration =
    | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1058:1-1059:27:
-syntax typedef = 
+syntax typedef =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -2146,25 +2146,25 @@ syntax typedef =
    | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1062:1-1063:38:
-syntax typedefDeclaration = 
+syntax typedefDeclaration =
    | annotationList TYPEDEF typedef name ';' (from typedefDeclaration)
    | annotationList TYPE type name ';' (from typedefDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1070:3-1070:46:
-syntax externFunctionDeclaration = 
+syntax externFunctionDeclaration =
    | annotationList EXTERN functionPrototype ';' (from externFunctionDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1073:1-1073:58:
-syntax externConstructorPrototype = 
+syntax externConstructorPrototype =
    | annotationList typeIdentifier ( parameterList ) ';' (from externConstructorPrototype)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1076:1-1077:50:
-syntax externMethodPrototype = 
+syntax externMethodPrototype =
    | annotationList functionPrototype ';' (from externMethodPrototype)
    | annotationList ABSTRACT functionPrototype ';' (from externMethodPrototype)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1080:1-1081:26:
-syntax externConstructorOrMethodPrototype = 
+syntax externConstructorOrMethodPrototype =
    | annotationList typeIdentifier ( parameterList ) ';' (from externConstructorPrototype)
    | annotationList functionPrototype ';' (from externMethodPrototype)
    | annotationList ABSTRACT functionPrototype ';' (from externMethodPrototype)
@@ -2186,7 +2186,7 @@ dec $is_externMethodPrototype(externConstructorOrMethodPrototype) : bool
    def 0(externConstructorOrMethodPrototype) = ~$is_externConstructorPrototype(externConstructorOrMethodPrototype)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1105:1-1107:41:
-syntax externConstructorOrMethodPrototypeList = 
+syntax externConstructorOrMethodPrototypeList =
    | _EMPTY (from externConstructorOrMethodPrototypeList)
    | externConstructorOrMethodPrototypeList externConstructorOrMethodPrototype (from externConstructorOrMethodPrototypeList)
 
@@ -2200,20 +2200,20 @@ dec $flatten_externConstructorOrMethodPrototypeList(externConstructorOrMethodPro
    def 1(externConstructorOrMethodPrototypeList externConstructorOrMethodPrototype) = $flatten_externConstructorOrMethodPrototypeList(externConstructorOrMethodPrototypeList) ++ [externConstructorOrMethodPrototype]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1122:3-1123:70:
-syntax externObjectDeclaration = 
+syntax externObjectDeclaration =
    | annotationList EXTERN nonTypeName typeParameterListOpt { externConstructorOrMethodPrototypeList } (from externObjectDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1126:1-1127:28:
-syntax externDeclaration = 
+syntax externDeclaration =
    | annotationList EXTERN functionPrototype ';' (from externFunctionDeclaration)
    | annotationList EXTERN nonTypeName typeParameterListOpt { externConstructorOrMethodPrototypeList } (from externObjectDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1137:21-1137:50:
-syntax selectCase = 
+syntax selectCase =
    | keysetExpression ':' name ';' (from selectCase)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1140:1-1141:30:
-syntax selectCaseList = 
+syntax selectCaseList =
    | _EMPTY (from selectCaseList)
    | selectCaseList selectCase (from selectCaseList)
 
@@ -2227,21 +2227,21 @@ dec $flatten_selectCaseList(selectCaseList) : selectCase*
    def 1(selectCaseList selectCase) = $flatten_selectCaseList(selectCaseList) ++ [selectCase]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1149:27-1149:75:
-syntax selectExpression = 
+syntax selectExpression =
    | SELECT ( expressionList ) { selectCaseList } (from selectExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1156:1-1157:21:
-syntax stateExpression = 
+syntax stateExpression =
    | name ';' (from stateExpression)
    | SELECT ( expressionList ) { selectCaseList } (from selectExpression)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1160:1-1161:31:
-syntax transitionStatement = 
+syntax transitionStatement =
    | _EMPTY (from transitionStatement)
    | TRANSITION stateExpression (from transitionStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1168:1-1170:21:
-syntax valueSetType = 
+syntax valueSetType =
    | BOOL (from baseType)
    | ERROR (from baseType)
    | MATCH_KIND (from baseType)
@@ -2259,15 +2259,15 @@ syntax valueSetType =
    | _TID '.' typeName (from prefixedTypeName)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1173:3-1173:72:
-syntax valueSetDeclaration = 
+syntax valueSetDeclaration =
    | annotationList VALUE_SET < valueSetType > ( expression ) name ';' (from valueSetDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1180:3-1180:74:
-syntax parserTypeDeclaration = 
+syntax parserTypeDeclaration =
    | annotationList PARSER name typeParameterListOpt ( parameterList ) ';' (from parserTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1189:1-1190:64:
-syntax parserBlockElementStatementList = 
+syntax parserBlockElementStatementList =
    | _EMPTY (from parserBlockElementStatementList)
    | parserBlockElementStatementList parserBlockElementStatement (from parserBlockElementStatementList)
 
@@ -2281,16 +2281,16 @@ dec $flatten_parserBlockElementStatementList(parserBlockElementStatementList) : 
    def 1(parserBlockElementStatementList parserBlockElementStatement) = $flatten_parserBlockElementStatementList(parserBlockElementStatementList) ++ [parserBlockElementStatement]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1204:31-1204:83:
-syntax parserBlockStatement = 
+syntax parserBlockStatement =
    | annotationList { parserBlockElementStatementList } (from parserBlockStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1207:1-1208:61:
-syntax parserConditionalStatement = 
+syntax parserConditionalStatement =
    | IF ( expression ) parserStatement (from parserConditionalStatement)
    | IF ( expression ) parserStatement ELSE parserStatement (from parserConditionalStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1211:1-1216:31:
-syntax parserStatement = 
+syntax parserStatement =
    | ';' (from emptyStatement)
    | lvalue assignop expression ';' (from assignmentStatement)
    | lvalue ( argumentList ) ';' (from callStatement)
@@ -2301,7 +2301,7 @@ syntax parserStatement =
    | IF ( expression ) parserStatement ELSE parserStatement (from parserConditionalStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1219:1-1221:20:
-syntax parserBlockElementStatement = 
+syntax parserBlockElementStatement =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
    | annotationList type name initializerOpt ';' (from variableDeclaration)
    | ';' (from emptyStatement)
@@ -2314,11 +2314,11 @@ syntax parserBlockElementStatement =
    | IF ( expression ) parserStatement ELSE parserStatement (from parserConditionalStatement)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1224:3-1224:86:
-syntax parserState = 
+syntax parserState =
    | annotationList STATE name { parserBlockElementStatementList transitionStatement } (from parserState)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1227:1-1228:32:
-syntax parserStateList = 
+syntax parserStateList =
    | annotationList STATE name { parserBlockElementStatementList transitionStatement } (from parserState)
    | parserStateList parserState (from parserStateList)
 
@@ -2332,7 +2332,7 @@ dec $flatten_parserStateList(parserStateList) : parserState*
    def 1(parserStateList parserState) = $flatten_parserStateList(parserStateList) ++ [parserState]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1237:1-1240:24:
-syntax parserLocalDeclaration = 
+syntax parserLocalDeclaration =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
    | annotationList type ( argumentList ) name ';' (from instantiation)
    | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
@@ -2340,7 +2340,7 @@ syntax parserLocalDeclaration =
    | annotationList VALUE_SET < valueSetType > ( expression ) name ';' (from valueSetDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1243:1-1244:54:
-syntax parserLocalDeclarationList = 
+syntax parserLocalDeclarationList =
    | _EMPTY (from parserLocalDeclarationList)
    | parserLocalDeclarationList parserLocalDeclaration (from parserLocalDeclarationList)
 
@@ -2354,15 +2354,15 @@ dec $flatten_parserLocalDeclarationList(parserLocalDeclarationList) : parserLoca
    def 1(parserLocalDeclarationList parserLocalDeclaration) = $flatten_parserLocalDeclarationList(parserLocalDeclarationList) ++ [parserLocalDeclaration]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1256:3-1258:53:
-syntax parserDeclaration = 
+syntax parserDeclaration =
    | annotationList PARSER name typeParameterListOpt ( parameterList ) constructorParameterListOpt { parserLocalDeclarationList parserStateList } (from parserDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1268:16-1268:21:
-syntax const = 
+syntax const =
    | CONST (from const)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1271:1-1272:10:
-syntax constOpt = 
+syntax constOpt =
    | _EMPTY (from constOpt)
    | CONST (from const)
 
@@ -2376,11 +2376,11 @@ dec $flatten_constOpt(constOpt) : const?
    def 1(const as constOpt) = ?(const)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1283:19-1283:57:
-syntax tableKey = 
+syntax tableKey =
    | expression ':' name annotationList ';' (from tableKey)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1286:1-1287:26:
-syntax tableKeyList = 
+syntax tableKeyList =
    | _EMPTY (from tableKeyList)
    | tableKeyList tableKey (from tableKeyList)
 
@@ -2394,7 +2394,7 @@ dec $flatten_tableKeyList(tableKeyList) : tableKey*
    def 1(tableKeyList tableKey) = $flatten_tableKeyList(tableKeyList) ++ [tableKey]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1300:1-1301:43:
-syntax tableActionReference = 
+syntax tableActionReference =
    | _ID text (from identifier)
    | APPLY (from nonTypeName)
    | KEY (from nonTypeName)
@@ -2407,11 +2407,11 @@ syntax tableActionReference =
    | prefixedNonTypeName ( argumentList ) (from tableActionReference)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1303:22-1303:61:
-syntax tableAction = 
+syntax tableAction =
    | annotationList tableActionReference ';' (from tableAction)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1306:1-1307:32:
-syntax tableActionList = 
+syntax tableActionList =
    | _EMPTY (from tableActionList)
    | tableActionList tableAction (from tableActionList)
 
@@ -2425,17 +2425,17 @@ dec $flatten_tableActionList(tableActionList) : tableAction*
    def 1(tableActionList tableAction) = $flatten_tableActionList(tableActionList) ++ [tableAction]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1320:1-1321:38:
-syntax tableEntryPriority = 
+syntax tableEntryPriority =
    | PRIORITY '=' integerLiteral ':' (from tableEntryPriority)
    | PRIORITY '=' ( expression ) ':' (from tableEntryPriority)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1324:1-1325:74:
-syntax tableEntry = 
+syntax tableEntry =
    | constOpt tableEntryPriority keysetExpression ':' tableActionReference annotationList ';' (from tableEntry)
    | constOpt keysetExpression ':' tableActionReference annotationList ';' (from tableEntry)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1328:1-1329:30:
-syntax tableEntryList = 
+syntax tableEntryList =
    | _EMPTY (from tableEntryList)
    | tableEntryList tableEntry (from tableEntryList)
 
@@ -2449,14 +2449,14 @@ dec $flatten_tableEntryList(tableEntryList) : tableEntry*
    def 1(tableEntryList tableEntry) = $flatten_tableEntryList(tableEntryList) ++ [tableEntry]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1342:1-1345:60:
-syntax tableProperty = 
+syntax tableProperty =
    | KEY '=' { tableKeyList } (from tableProperty)
    | ACTIONS '=' { tableActionList } (from tableProperty)
    | annotationList constOpt ENTRIES '=' { tableEntryList } (from tableProperty)
    | annotationList constOpt tableCustomName initializer ';' (from tableProperty)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1348:1-1349:36:
-syntax tablePropertyList = 
+syntax tablePropertyList =
    | _EMPTY (from tablePropertyList)
    | tablePropertyList tableProperty (from tablePropertyList)
 
@@ -2470,18 +2470,18 @@ dec $flatten_tablePropertyList(tablePropertyList) : tableProperty*
    def 1(tablePropertyList tableProperty) = $flatten_tablePropertyList(tablePropertyList) ++ [tableProperty]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1358:3-1358:52:
-syntax tableDeclaration = 
+syntax tableDeclaration =
    | annotationList TABLE name { tablePropertyList } (from tableDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1365:3-1365:75:
-syntax controlTypeDeclaration = 
+syntax controlTypeDeclaration =
    | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';' (from controlTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1371:22-1371:36:
 syntax controlBody = blockStatement
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1374:1-1378:21:
-syntax controlLocalDeclaration = 
+syntax controlLocalDeclaration =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
    | annotationList type ( argumentList ) name ';' (from instantiation)
    | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
@@ -2490,7 +2490,7 @@ syntax controlLocalDeclaration =
    | annotationList TABLE name { tablePropertyList } (from tableDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1381:1-1382:56:
-syntax controlLocalDeclarationList = 
+syntax controlLocalDeclarationList =
    | _EMPTY (from controlLocalDeclarationList)
    | controlLocalDeclarationList controlLocalDeclaration (from controlLocalDeclarationList)
 
@@ -2504,15 +2504,15 @@ dec $flatten_controlLocalDeclarationList(controlLocalDeclarationList) : controlL
    def 1(controlLocalDeclarationList controlLocalDeclaration) = $flatten_controlLocalDeclarationList(controlLocalDeclarationList) ++ [controlLocalDeclaration]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1394:3-1396:56:
-syntax controlDeclaration = 
+syntax controlDeclaration =
    | annotationList CONTROL name typeParameterListOpt ( parameterList ) constructorParameterListOpt { controlLocalDeclarationList APPLY controlBody } (from controlDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1403:3-1403:75:
-syntax packageTypeDeclaration = 
+syntax packageTypeDeclaration =
    | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1410:1-1414:27:
-syntax typeDeclaration = 
+syntax typeDeclaration =
    | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
    | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
    | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
@@ -2525,7 +2525,7 @@ syntax typeDeclaration =
    | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1421:1-1430:20:
-syntax declaration = 
+syntax declaration =
    | annotationList CONST type name initializer ';' (from constantDeclaration)
    | annotationList type ( argumentList ) name ';' (from instantiation)
    | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
@@ -2549,7 +2549,7 @@ syntax declaration =
    | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1437:1-1454:32:
-syntax annotationToken = 
+syntax annotationToken =
    | UNEXPECTED_TOKEN (from annotationToken)
    | ABSTRACT (from annotationToken)
    | ACTION (from annotationToken)
@@ -2643,24 +2643,24 @@ syntax annotationToken =
    | '@' (from annotationToken)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1457:1-1459:35:
-syntax annotationBody = 
+syntax annotationBody =
    | _EMPTY (from annotationBody)
    | annotationBody ( annotationBody ) (from annotationBody)
    | annotationBody annotationToken (from annotationBody)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1462:3-1462:53:
-syntax structuredAnnotationBody = 
+syntax structuredAnnotationBody =
    | sequenceOrRecordElementExpression trailingCommaOpt (from structuredAnnotationBody)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1465:1-1472:32:
-syntax annotation = 
+syntax annotation =
    | '@' name (from annotation) hint(print "@"#%0)
    | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
    | '@' name [ structuredAnnotationBody ] (from annotation) hint(print "@"#%0#"["#%1#"]")
    | '@' PRAGMA name annotationBody (from annotation) hint(print "@pragma" %0 %1)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1475:1-1476:38:
-syntax annotationListNonEmpty = 
+syntax annotationListNonEmpty =
    | '@' name (from annotation) hint(print "@"#%0)
    | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
    | '@' name [ structuredAnnotationBody ] (from annotation) hint(print "@"#%0#"["#%1#"]")
@@ -2668,7 +2668,7 @@ syntax annotationListNonEmpty =
    | annotationListNonEmpty annotation (from annotationListNonEmpty)
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1479:1-1480:27:
-syntax annotationList = 
+syntax annotationList =
    | _EMPTY (from annotationList)
    | '@' name (from annotation) hint(print "@"#%0)
    | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
@@ -2689,7 +2689,7 @@ dec $flatten_annotationList(annotationList) : annotation*
    def 2((annotationListNonEmpty annotation) as annotationList) = $flatten_annotationList(annotationListNonEmpty as annotationList) ++ [annotation]
 
 ;; ../../../../../spectec/specs/p4/1-p4-surface/1-syntax.spectec:1494:1-1496:18:
-syntax p4program = 
+syntax p4program =
    | _EMPTY (from p4program)
    | p4program declaration (from p4program)
    | p4program ';' (from p4program)
@@ -2707,7 +2707,7 @@ dec $flatten_p4program(p4program) : declaration*
    def 2(p4program ';') = $flatten_p4program(p4program)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:5:17-5:39:
-syntax cursor = 
+syntax cursor =
    | GLOBAL (from cursor)
    | BLOCK (from cursor)
    | LOCAL (from cursor)
@@ -2790,7 +2790,7 @@ dec $fresh_typeIds(nat) : typeId*
       -- if ((n' as int) = (n - 1))
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:65:23-65:39:
-syntax callTargetId = 
+syntax callTargetId =
    | nameIR ( id* ) (from callTargetId)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:66:21-66:33:
@@ -2841,29 +2841,29 @@ dec $objectId_ends_with(objectId, nameIR) : bool
       -- otherwise
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:9:20-9:27:
-syntax boolValue = 
+syntax boolValue =
    | _B bool (from boolValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:10:21-10:37:
-syntax errorValue = 
+syntax errorValue =
    | ERROR '.' nameIR (from errorValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:11:25-11:46:
-syntax matchKindValue = 
+syntax matchKindValue =
    | MATCH_KIND '.' nameIR (from matchKindValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:12:22-12:35:
 syntax stringValue = stringLiteral
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:15:1-16:22:
-syntax integerValue = 
+syntax integerValue =
    | D int (from integerLiteral) hint(print %)
    | nat W int (from integerLiteral) hint(print %#W#%)
    | nat S int (from integerLiteral) hint(print %#S#%)
    | nat '.' nat V int (from integerValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:19:1-23:17:
-syntax baseValue = 
+syntax baseValue =
    | _B bool (from boolValue)
    | ERROR '.' nameIR (from errorValue)
    | MATCH_KIND '.' nameIR (from matchKindValue)
@@ -2874,44 +2874,44 @@ syntax baseValue =
    | nat '.' nat V int (from integerValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:31:20-31:37:
-syntax listValue = 
+syntax listValue =
    | LIST [ value* ] (from listValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:32:21-32:39:
-syntax tupleValue = 
+syntax tupleValue =
    | TUPLE ( value* ) (from tupleValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:33:21-33:39:
-syntax arrayValue = 
+syntax arrayValue =
    | ARRAY [ value* ] (from arrayValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:34:27-34:62:
-syntax headerStackValue = 
+syntax headerStackValue =
    | HEADER_STACK [ value* ( nat ) ] (from headerStackValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:36:21-36:37:
-syntax fieldValue = 
+syntax fieldValue =
    | value nameIR ';' (from fieldValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:38:22-38:53:
-syntax structValue = 
+syntax structValue =
    | STRUCT typeId { fieldValue* } (from structValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:39:22-39:62:
-syntax headerValue = 
+syntax headerValue =
    | HEADER typeId { bool ';' fieldValue* } (from headerValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:40:27-40:64:
-syntax headerUnionValue = 
+syntax headerUnionValue =
    | HEADER_UNION typeId { fieldValue* } (from headerUnionValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:43:1-44:32:
-syntax enumValue = 
+syntax enumValue =
    | typeId '.' nameIR (from enumValue)
    | typeId '.' nameIR '.' value (from enumValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:47:1-54:14:
-syntax dataValue = 
+syntax dataValue =
    | LIST [ value* ] (from listValue)
    | TUPLE ( value* ) (from tupleValue)
    | ARRAY [ value* ] (from arrayValue)
@@ -2923,29 +2923,29 @@ syntax dataValue =
    | typeId '.' nameIR '.' value (from enumValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:60:31-60:43:
-syntax objectReferenceValue = 
+syntax objectReferenceValue =
    | REF objectId (from objectReferenceValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:66:23-66:30:
-syntax defaultValue = 
+syntax defaultValue =
    | DEFAULT (from defaultValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:68:29-68:34:
-syntax invalidHeaderValue = 
+syntax invalidHeaderValue =
    | '{#}' (from invalidHeaderValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:71:1-72:31:
-syntax sequenceValue = 
+syntax sequenceValue =
    | SEQ ( value* ) (from sequenceValue)
    | SEQ ( value* ',' '...' ) (from sequenceValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:75:1-76:39:
-syntax recordValue = 
+syntax recordValue =
    | RECORD { fieldValue* } (from recordValue)
    | RECORD { fieldValue* ',' '...' } (from recordValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:79:1-83:20:
-syntax setValue = 
+syntax setValue =
    | SET { value } (from setValue)
    | SET { value* ( nat ) } (from setValue)
    | SET { value '&&&' value } (from setValue)
@@ -2953,20 +2953,20 @@ syntax setValue =
    | SET { '...' } (from setValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:85:33-85:61:
-syntax tableMetadataEnumValue = 
+syntax tableMetadataEnumValue =
    | TABLE_ENUM typeId '.' nameIR (from tableMetadataEnumValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:88:3-90:66:
-syntax tableMetadataStructValue = 
+syntax tableMetadataStructValue =
    | TABLE_STRUCT typeId { HIT boolValue ';' MISS boolValue ';' ACTION_RUN tableMetadataEnumValue ';' } (from tableMetadataStructValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:93:1-94:29:
-syntax tableMetadataValue = 
+syntax tableMetadataValue =
    | TABLE_ENUM typeId '.' nameIR (from tableMetadataEnumValue)
    | TABLE_STRUCT typeId { HIT boolValue ';' MISS boolValue ';' ACTION_RUN tableMetadataEnumValue ';' } (from tableMetadataStructValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:97:1-102:23:
-syntax synthesizedValue = 
+syntax synthesizedValue =
    | DEFAULT (from defaultValue)
    | '{#}' (from invalidHeaderValue)
    | SEQ ( value* ) (from sequenceValue)
@@ -2982,7 +2982,7 @@ syntax synthesizedValue =
    | TABLE_STRUCT typeId { HIT boolValue ';' MISS boolValue ';' ACTION_RUN tableMetadataEnumValue ';' } (from tableMetadataStructValue)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.1.1-value.spectec:109:1-112:21:
-syntax value = 
+syntax value =
    | _B bool (from boolValue)
    | ERROR '.' nameIR (from errorValue)
    | MATCH_KIND '.' nameIR (from matchKindValue)
@@ -3251,50 +3251,50 @@ dec $write_bits_from_value(value) : bool*
    def 10((typeId '.' id '.' value) as value) = $write_bits_from_value(value)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:12:21-12:25:
-syntax voidTypeIR = 
+syntax voidTypeIR =
    | VOID (from voidTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:13:21-13:25:
-syntax boolTypeIR = 
+syntax boolTypeIR =
    | BOOL (from boolTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:14:22-14:27:
-syntax errorTypeIR = 
+syntax errorTypeIR =
    | ERROR (from errorTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:15:26-15:36:
-syntax matchKindTypeIR = 
+syntax matchKindTypeIR =
    | MATCH_KIND (from matchKindTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:16:23-16:29:
-syntax stringTypeIR = 
+syntax stringTypeIR =
    | STRING (from stringTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:18:20-18:23:
-syntax intTypeIR = 
+syntax intTypeIR =
    | INT (from intTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:19:25-19:38:
-syntax fixedIntTypeIR = 
+syntax fixedIntTypeIR =
    | INT < nat > (from fixedIntTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:20:25-20:38:
-syntax fixedBitTypeIR = 
+syntax fixedBitTypeIR =
    | BIT < nat > (from fixedBitTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:21:23-21:39:
-syntax varBitTypeIR = 
+syntax varBitTypeIR =
    | VARBIT < nat > (from varBitTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:24:1-27:17:
-syntax integerTypeIR = 
+syntax integerTypeIR =
    | INT (from intTypeIR)
    | INT < nat > (from fixedIntTypeIR)
    | BIT < nat > (from fixedBitTypeIR)
    | VARBIT < nat > (from varBitTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:30:1-35:18:
-syntax baseTypeIR = 
+syntax baseTypeIR =
    | VOID (from voidTypeIR)
    | BOOL (from boolTypeIR)
    | ERROR (from errorTypeIR)
@@ -3306,73 +3306,73 @@ syntax baseTypeIR =
    | VARBIT < nat > (from varBitTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:41:21-41:48:
-syntax nameTypeIR = 
+syntax nameTypeIR =
    | _NAME typeId (from nameTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:48:3-49:17:
-syntax typedefTypeIR = 
+syntax typedefTypeIR =
    | TYPEDEF typeId typeIR (from typedefTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:52:3-53:17:
-syntax newTypeIR = 
+syntax newTypeIR =
    | TYPE typeId typeIR (from newTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:56:1-57:14:
-syntax aliasTypeIR = 
+syntax aliasTypeIR =
    | TYPEDEF typeId typeIR (from typedefTypeIR) hint(print %0)
    | TYPE typeId typeIR (from newTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:63:21-63:38:
-syntax listTypeIR = 
+syntax listTypeIR =
    | LIST < typeIR > (from listTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:64:22-64:41:
-syntax tupleTypeIR = 
+syntax tupleTypeIR =
    | TUPLE < typeIR* > (from tupleTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:65:22-65:44:
-syntax arrayTypeIR = 
+syntax arrayTypeIR =
    | ARRAY typeIR [ nat ] (from arrayTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:66:28-66:57:
-syntax headerStackTypeIR = 
+syntax headerStackTypeIR =
    | HEADER_STACK typeIR [ nat ] (from headerStackTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:68:22-68:54:
-syntax fieldTypeIR = 
+syntax fieldTypeIR =
    | annotationList typeIR nameIR ';' (from fieldTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:71:3-72:28:
-syntax structTypeIR = 
+syntax structTypeIR =
    | STRUCT typeId < typeArgumentIR* > { fieldTypeIR* } (from structTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:74:3-75:28:
-syntax headerTypeIR = 
+syntax headerTypeIR =
    | HEADER typeId < typeArgumentIR* > { fieldTypeIR* } (from headerTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:77:3-78:28:
-syntax headerUnionTypeIR = 
+syntax headerUnionTypeIR =
    | HEADER_UNION typeId < typeArgumentIR* > { fieldTypeIR* } (from headerUnionTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:80:23-80:43:
-syntax valueFieldIR = 
+syntax valueFieldIR =
    | nameIR '=' value ';' (from valueFieldIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:83:3-83:43:
-syntax simpleEnumTypeIR = 
+syntax simpleEnumTypeIR =
    | ENUM typeId { nameIR* } (from simpleEnumTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:86:3-86:62:
-syntax serializableEnumTypeIR = 
+syntax serializableEnumTypeIR =
    | ENUM typeId < typeIR > { valueFieldIR* } (from serializableEnumTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:89:1-90:27:
-syntax enumTypeIR = 
+syntax enumTypeIR =
    | ENUM typeId { nameIR* } (from simpleEnumTypeIR) hint(print %0)
    | ENUM typeId < typeIR > { valueFieldIR* } (from serializableEnumTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:93:1-100:15:
-syntax dataTypeIR = 
+syntax dataTypeIR =
    | LIST < typeIR > (from listTypeIR)
    | TUPLE < typeIR* > (from tupleTypeIR)
    | ARRAY typeIR [ nat ] (from arrayTypeIR)
@@ -3387,27 +3387,27 @@ syntax dataTypeIR =
 syntax externMethodTypeDefEnv = map<callableId, externMethodTypeDefIR>
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:114:3-115:28:
-syntax externObjectTypeIR = 
+syntax externObjectTypeIR =
    | EXTERN typeId < typeArgumentIR* > externMethodTypeDefEnv (from externObjectTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:118:3-119:28:
-syntax parserObjectTypeIR = 
+syntax parserObjectTypeIR =
    | PARSER typeId < typeArgumentIR* > ( parameterIR* ) (from parserObjectTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:122:3-123:28:
-syntax controlObjectTypeIR = 
+syntax controlObjectTypeIR =
    | CONTROL typeId < typeArgumentIR* > ( parameterIR* ) (from controlObjectTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:126:3-127:28:
-syntax packageObjectTypeIR = 
+syntax packageObjectTypeIR =
    | PACKAGE typeId < typeArgumentIR* > { typeIR* } (from packageObjectTypeIR) hint(print %0#"<"#%1#">")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:130:3-131:17:
-syntax tableObjectTypeIR = 
+syntax tableObjectTypeIR =
    | TABLE typeId { tableMetadataStructTypeIR } (from tableObjectTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:134:1-138:22:
-syntax objectTypeIR = 
+syntax objectTypeIR =
    | EXTERN typeId < typeArgumentIR* > externMethodTypeDefEnv (from externObjectTypeIR) hint(print %0#"<"#%1#">")
    | PARSER typeId < typeArgumentIR* > ( parameterIR* ) (from parserObjectTypeIR) hint(print %0#"<"#%1#">")
    | CONTROL typeId < typeArgumentIR* > ( parameterIR* ) (from controlObjectTypeIR) hint(print %0#"<"#%1#">")
@@ -3415,42 +3415,42 @@ syntax objectTypeIR =
    | TABLE typeId { tableMetadataStructTypeIR } (from tableObjectTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:144:24-144:31:
-syntax defaultTypeIR = 
+syntax defaultTypeIR =
    | DEFAULT (from defaultTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:146:30-146:44:
-syntax invalidHeaderTypeIR = 
+syntax invalidHeaderTypeIR =
    | HEADER_INVALID (from invalidHeaderTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:149:1-150:32:
-syntax sequenceTypeIR = 
+syntax sequenceTypeIR =
    | SEQ < typeIR* > (from sequenceTypeIR)
    | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:153:1-154:40:
-syntax recordTypeIR = 
+syntax recordTypeIR =
    | RECORD { fieldTypeIR* } (from recordTypeIR)
    | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:156:20-156:36:
-syntax setTypeIR = 
+syntax setTypeIR =
    | SET < typeIR > (from setTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:159:3-160:17:
-syntax tableMetadataEnumTypeIR = 
+syntax tableMetadataEnumTypeIR =
    | TABLE_ENUM typeId { nameIR* } (from tableMetadataEnumTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:163:3-166:17:
-syntax tableMetadataStructTypeIR = 
+syntax tableMetadataStructTypeIR =
    | TABLE_STRUCT typeId { HIT boolTypeIR ';' MISS boolTypeIR ';' ACTION_RUN tableMetadataEnumTypeIR ';' } (from tableMetadataStructTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:169:1-170:30:
-syntax tableMetadataTypeIR = 
+syntax tableMetadataTypeIR =
    | TABLE_ENUM typeId { nameIR* } (from tableMetadataEnumTypeIR) hint(print %0)
    | TABLE_STRUCT typeId { HIT boolTypeIR ';' MISS boolTypeIR ';' ACTION_RUN tableMetadataEnumTypeIR ';' } (from tableMetadataStructTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:173:1-178:24:
-syntax synthesizedTypeIR = 
+syntax synthesizedTypeIR =
    | DEFAULT (from defaultTypeIR)
    | HEADER_INVALID (from invalidHeaderTypeIR)
    | SEQ < typeIR* > (from sequenceTypeIR)
@@ -3462,7 +3462,7 @@ syntax synthesizedTypeIR =
    | TABLE_STRUCT typeId { HIT boolTypeIR ';' MISS boolTypeIR ';' ACTION_RUN tableMetadataEnumTypeIR ';' } (from tableMetadataStructTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.1-type.spectec:185:1-190:22:
-syntax typeIR = 
+syntax typeIR =
    | VOID (from voidTypeIR)
    | BOOL (from boolTypeIR)
    | ERROR (from errorTypeIR)
@@ -3512,22 +3512,22 @@ syntax nameTypeDefIR = nameTypeIR
 syntax aliasTypeDefIR = aliasTypeIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:24:3-24:58:
-syntax structTypeDefIR = 
+syntax structTypeDefIR =
    | STRUCT typeId < typeParameterIR* > { fieldTypeIR* } (from structTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:26:3-26:58:
-syntax headerTypeDefIR = 
+syntax headerTypeDefIR =
    | HEADER typeId < typeParameterIR* > { fieldTypeIR* } (from headerTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:28:3-28:64:
-syntax headerUnionTypeDefIR = 
+syntax headerUnionTypeDefIR =
    | HEADER_UNION typeId < typeParameterIR* > { fieldTypeIR* } (from headerUnionTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:30:24-30:34:
 syntax enumTypeDefIR = enumTypeIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:33:1-36:18:
-syntax dataTypeDefIR = 
+syntax dataTypeDefIR =
    | STRUCT typeId < typeParameterIR* > { fieldTypeIR* } (from structTypeDefIR)
    | HEADER typeId < typeParameterIR* > { fieldTypeIR* } (from headerTypeDefIR)
    | HEADER_UNION typeId < typeParameterIR* > { fieldTypeIR* } (from headerUnionTypeDefIR)
@@ -3535,26 +3535,26 @@ syntax dataTypeDefIR =
    | ENUM typeId < typeIR > { valueFieldIR* } (from serializableEnumTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:43:3-44:27:
-syntax externObjectTypeDefIR = 
+syntax externObjectTypeDefIR =
    | EXTERN typeId < typeParameterIR* ',' typeParameterIR* > externMethodTypeDefEnv (from externObjectTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:47:3-48:23:
-syntax parserObjectTypeDefIR = 
+syntax parserObjectTypeDefIR =
    | PARSER typeId < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) (from parserObjectTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:51:3-52:23:
-syntax controlObjectTypeDefIR = 
+syntax controlObjectTypeDefIR =
    | CONTROL typeId < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) (from controlObjectTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:55:3-56:18:
-syntax packageObjectTypeDefIR = 
+syntax packageObjectTypeDefIR =
    | PACKAGE typeId < typeParameterIR* ',' typeParameterIR* > { typeIR* } (from packageObjectTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:58:31-58:48:
 syntax tableObjectTypeDefIR = tableObjectTypeIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:61:1-65:25:
-syntax objectTypeDefIR = 
+syntax objectTypeDefIR =
    | EXTERN typeId < typeParameterIR* ',' typeParameterIR* > externMethodTypeDefEnv (from externObjectTypeDefIR)
    | PARSER typeId < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) (from parserObjectTypeDefIR)
    | CONTROL typeId < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) (from controlObjectTypeDefIR)
@@ -3562,7 +3562,7 @@ syntax objectTypeDefIR =
    | TABLE typeId { tableMetadataStructTypeIR } (from tableObjectTypeIR) hint(print %0)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.2.2-type-def.spectec:72:1-75:20:
-syntax typeDefIR = 
+syntax typeDefIR =
    | _NAME typeId (from nameTypeIR) hint(print %0)
    | TYPEDEF typeId typeIR (from typedefTypeIR) hint(print %0)
    | TYPE typeId typeIR (from newTypeIR) hint(print %0)
@@ -3974,15 +3974,15 @@ dec $is_polymorphic_typeDefIR(typeDefIR) : bool
    def 0(typeDefIR) = ~$is_monomorphic_typeDefIR(typeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:11:24-11:45:
-syntax initializerIR = 
+syntax initializerIR =
    | '=' typedExpressionIR (from initializerIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:12:32-12:48:
-syntax constantInitializerIR = 
+syntax constantInitializerIR =
    | '=' _VALUE value (from constantInitializerIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:15:1-16:26:
-syntax parameterInitializerIR = 
+syntax parameterInitializerIR =
    | '=' typedExpressionIR (from initializerIR)
    | '=' _VALUE value (from constantInitializerIR)
 
@@ -3990,52 +3990,52 @@ syntax parameterInitializerIR =
 syntax parameterInitializerOptIR = parameterInitializerIR?
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:20:3-21:83:
-syntax parameterIR = 
+syntax parameterIR =
    | annotationList direction typeIR id parameterInitializerOptIR (from parameterIR) hint(prose_fields "annotations" "direction" "type" "name" "default initializer")
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:27:23-27:70:
-syntax actionTypeIR = 
+syntax actionTypeIR =
    | annotationList ACTION nameIR ( parameterIR* ) (from actionTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:33:32-33:77:
-syntax definedFunctionTypeIR = 
+syntax definedFunctionTypeIR =
    | FUNCTION nameIR ( parameterIR* ) ':' typeIR (from definedFunctionTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:35:31-35:83:
-syntax externFunctionTypeIR = 
+syntax externFunctionTypeIR =
    | EXTERN_FUNCTION nameIR ( parameterIR* ) ':' typeIR (from externFunctionTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:38:1-39:25:
-syntax functionTypeIR = 
+syntax functionTypeIR =
    | FUNCTION nameIR ( parameterIR* ) ':' typeIR (from definedFunctionTypeIR)
    | EXTERN_FUNCTION nameIR ( parameterIR* ) ':' typeIR (from externFunctionTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:45:40-45:56:
-syntax builtinIsValidMethodTypeIR = 
+syntax builtinIsValidMethodTypeIR =
    | BUILTIN_IS_VALID (from builtinIsValidMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:46:40-46:57:
-syntax builtinSetValidMethodTypeIR = 
+syntax builtinSetValidMethodTypeIR =
    | BUILTIN_SET_VALID (from builtinSetValidMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:47:40-47:59:
-syntax builtinSetInvalidMethodTypeIR = 
+syntax builtinSetInvalidMethodTypeIR =
    | BUILTIN_SET_INVALID (from builtinSetInvalidMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:48:40-48:58:
-syntax builtinPushFrontMethodTypeIR = 
+syntax builtinPushFrontMethodTypeIR =
    | BUILTIN_PUSH_FRONT (from builtinPushFrontMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:49:40-49:57:
-syntax builtinPopFrontMethodTypeIR = 
+syntax builtinPopFrontMethodTypeIR =
    | BUILTIN_POP_FRONT (from builtinPopFrontMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:50:40-50:55:
-syntax builtinSizeMethodTypeIR = 
+syntax builtinSizeMethodTypeIR =
    | BUILTIN_SIZE_OF (from builtinSizeMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:53:1-58:28:
-syntax builtinMethodTypeIR = 
+syntax builtinMethodTypeIR =
    | BUILTIN_IS_VALID (from builtinIsValidMethodTypeIR)
    | BUILTIN_SET_VALID (from builtinSetValidMethodTypeIR)
    | BUILTIN_SET_INVALID (from builtinSetInvalidMethodTypeIR)
@@ -4065,24 +4065,24 @@ dec $signature_of_builtinMethodTypeIR(builtinMethodTypeIR) : (parameterIR*, type
    def 5(BUILTIN_SIZE_OF as builtinMethodTypeIR) = ([], INT as typeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:72:1-73:64:
-syntax externMethodTypeIR = 
+syntax externMethodTypeIR =
    | EXTERN_METHOD nameIR ( parameterIR* ) ':' typeIR (from externMethodTypeIR)
    | EXTERN_METHOD ABSTRACT nameIR ( parameterIR* ) ':' typeIR (from externMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:75:34-75:65:
-syntax parserApplyMethodTypeIR = 
+syntax parserApplyMethodTypeIR =
    | PARSER_APPLY ( parameterIR* ) (from parserApplyMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:77:35-77:67:
-syntax controlApplyMethodTypeIR = 
+syntax controlApplyMethodTypeIR =
    | CONTROL_APPLY ( parameterIR* ) (from controlApplyMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:79:33-79:74:
-syntax tableApplyMethodTypeIR = 
+syntax tableApplyMethodTypeIR =
    | TABLE_APPLY ':' tableMetadataStructTypeIR (from tableApplyMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:82:1-86:27:
-syntax methodTypeIR = 
+syntax methodTypeIR =
    | BUILTIN_IS_VALID (from builtinIsValidMethodTypeIR)
    | BUILTIN_SET_VALID (from builtinSetValidMethodTypeIR)
    | BUILTIN_SET_INVALID (from builtinSetInvalidMethodTypeIR)
@@ -4096,7 +4096,7 @@ syntax methodTypeIR =
    | TABLE_APPLY ':' tableMetadataStructTypeIR (from tableApplyMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.1-type-callable.spectec:93:1-95:17:
-syntax callableTypeIR = 
+syntax callableTypeIR =
    | annotationList ACTION nameIR ( parameterIR* ) (from actionTypeIR)
    | FUNCTION nameIR ( parameterIR* ) ':' typeIR (from definedFunctionTypeIR)
    | EXTERN_FUNCTION nameIR ( parameterIR* ) ':' typeIR (from externFunctionTypeIR)
@@ -4170,20 +4170,20 @@ dec $is_optional_parameterIR(parameterIR) : bool
 syntax actionTypeDefIR = actionTypeIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:16:3-18:34:
-syntax definedFunctionTypeDefIR = 
+syntax definedFunctionTypeDefIR =
    | FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from definedFunctionTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:21:3-23:34:
-syntax externFunctionTypeDefIR = 
+syntax externFunctionTypeDefIR =
    | EXTERN_FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externFunctionTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:26:1-27:28:
-syntax functionTypeDefIR = 
+syntax functionTypeDefIR =
    | FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from definedFunctionTypeDefIR)
    | EXTERN_FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externFunctionTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:34:1-39:36:
-syntax externMethodTypeDefIR = 
+syntax externMethodTypeDefIR =
    | EXTERN_METHOD nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externMethodTypeDefIR)
    | EXTERN_METHOD ABSTRACT nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externMethodTypeDefIR)
 
@@ -4197,7 +4197,7 @@ syntax controlApplyMethodTypeDefIR = controlApplyMethodTypeIR
 syntax tableApplyMethodTypeDefIR = tableApplyMethodTypeIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:48:1-51:30:
-syntax methodTypeDefIR = 
+syntax methodTypeDefIR =
    | EXTERN_METHOD nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externMethodTypeDefIR)
    | EXTERN_METHOD ABSTRACT nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externMethodTypeDefIR)
    | PARSER_APPLY ( parameterIR* ) (from parserApplyMethodTypeIR)
@@ -4205,7 +4205,7 @@ syntax methodTypeDefIR =
    | TABLE_APPLY ':' tableMetadataStructTypeIR (from tableApplyMethodTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.3.3-type-callable-def.spectec:58:1-60:20:
-syntax callableTypeDefIR = 
+syntax callableTypeDefIR =
    | annotationList ACTION nameIR ( parameterIR* ) (from actionTypeIR)
    | FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from definedFunctionTypeDefIR)
    | EXTERN_FUNCTION nameIR < typeParameterIR* ',' typeParameterIR* > ( parameterIR* ) ':' typeIR (from externFunctionTypeDefIR)
@@ -4348,11 +4348,11 @@ dec $parameterListIR_of_tableApplyMethodTypeDefIR(tableApplyMethodTypeDefIR) : p
 syntax constructorParameterIR = parameterIR
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.4.1-type-constructor.spectec:12:3-12:55:
-syntax constructorTypeIR = 
+syntax constructorTypeIR =
    | CONSTRUCTOR ( constructorParameterIR* ) ':' typeIR (from constructorTypeIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.4.2-type-constructor-def.spectec:6:3-7:45:
-syntax constructorTypeDefIR = 
+syntax constructorTypeDefIR =
    | CONSTRUCTOR < typeParameterIR* ',' typeParameterIR* > ( constructorParameterIR* ) ':' typeIR (from constructorTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.4.3-type-constructor-def-aux.spectec:5:1-7:40:
@@ -5032,7 +5032,7 @@ relation ExternMethodTypeDef_alpha: externMethodTypeDefIR ~~ externMethodTypeDef
       -- relassert ExternMethodType_alpha: externMethodTypeIR_a_subst ~~ externMethodTypeIR_b_subst
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.7-compile-time-known.spectec:5:14-5:30:
-syntax ctk = 
+syntax ctk =
    | LCTK (from ctk)
    | CTK (from ctk)
    | DYN (from ctk)
@@ -6369,7 +6369,7 @@ dec $sizeof_maxSizeInBytes(typeIR) : value
       -- if (n_size = $sizeof_maxSizeInBits'(typeIR))
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:6:1-7:15:
-syntax prefixedNameIR = 
+syntax prefixedNameIR =
    | _BARE nameIR (from prefixedNameIR) hint(print %0)
    | '.' nameIR (from prefixedNameIR)
 
@@ -6413,14 +6413,14 @@ syntax parameterListIR = parameterIR*
 syntax constructorParameterListIR = parameterIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:48:23-48:39:
-syntax namedValueIR = 
+syntax namedValueIR =
    | nameIR '=' value (from namedValueIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:50:27-50:40:
 syntax namedValueListIR = namedValueIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:56:28-56:56:
-syntax namedExpressionIR = 
+syntax namedExpressionIR =
    | nameIR '=' typedExpressionIR (from namedExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:58:32-58:50:
@@ -6436,36 +6436,36 @@ syntax referenceExpressionIR = prefixedNameIR
 syntax defaultExpressionIR = defaultExpression
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:86:28-86:50:
-syntax unaryExpressionIR = 
+syntax unaryExpressionIR =
    | unop typedExpressionIR (from unaryExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:89:3-89:44:
-syntax binaryExpressionIR = 
+syntax binaryExpressionIR =
    | typedExpressionIR binop typedExpressionIR (from binaryExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:92:3-92:64:
-syntax ternaryExpressionIR = 
+syntax ternaryExpressionIR =
    | typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR (from ternaryExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:98:27-98:57:
-syntax castExpressionIR = 
+syntax castExpressionIR =
    | ( typeIR ) typedExpressionIR (from castExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:106:36-106:59:
 syntax invalidHeaderExpressionIR = invalidHeaderExpression
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:109:1-110:46:
-syntax sequenceExpressionIR = 
+syntax sequenceExpressionIR =
    | SEQ { typedExpressionListIR } (from sequenceExpressionIR)
    | SEQ { typedExpressionListIR ',' '...' } (from sequenceExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:113:1-114:49:
-syntax recordExpressionIR = 
+syntax recordExpressionIR =
    | RECORD { namedExpressionListIR } (from recordExpressionIR)
    | RECORD { namedExpressionListIR ',' '...' } (from recordExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:117:1-119:23:
-syntax dataExpressionIR = 
+syntax dataExpressionIR =
    | '{#}' (from invalidHeaderExpression)
    | SEQ { typedExpressionListIR } (from sequenceExpressionIR)
    | SEQ { typedExpressionListIR ',' '...' } (from sequenceExpressionIR)
@@ -6473,30 +6473,30 @@ syntax dataExpressionIR =
    | RECORD { namedExpressionListIR ',' '...' } (from recordExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:128:3-128:19:
-syntax errorAccessExpressionIR = 
+syntax errorAccessExpressionIR =
    | ERROR '.' nameIR (from errorAccessExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:131:3-131:32:
-syntax memberAccessExpressionIR = 
+syntax memberAccessExpressionIR =
    | memberAccessBaseIR '.' nameIR (from memberAccessExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:134:3-134:44:
-syntax indexAccessExpressionIR = 
+syntax indexAccessExpressionIR =
    | typedExpressionIR [ typedExpressionIR ] (from indexAccessExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:137:3-137:70:
-syntax sliceAccessExpressionIR = 
+syntax sliceAccessExpressionIR =
    | typedExpressionIR [ typedExpressionIR sliceop typedExpressionIR ] (from sliceAccessExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:140:1-143:28:
-syntax accessExpressionIR = 
+syntax accessExpressionIR =
    | ERROR '.' nameIR (from errorAccessExpressionIR)
    | memberAccessBaseIR '.' nameIR (from memberAccessExpressionIR)
    | typedExpressionIR [ typedExpressionIR ] (from indexAccessExpressionIR)
    | typedExpressionIR [ typedExpressionIR sliceop typedExpressionIR ] (from sliceAccessExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:154:1-157:27:
-syntax callableTargetIR = 
+syntax callableTargetIR =
    | _BARE nameIR (from prefixedNameIR) hint(print %0)
    | '.' nameIR (from prefixedNameIR)
    | typedExpressionIR '.' nameIR (from callableTargetIR)
@@ -6504,20 +6504,20 @@ syntax callableTargetIR =
    | ( callableTargetIR ) (from callableTargetIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:159:30-159:69:
-syntax constructorTargetIR = 
+syntax constructorTargetIR =
    | prefixedNameIR < typeArgumentListIR > (from constructorTargetIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:162:1-163:67:
-syntax callExpressionIR = 
+syntax callExpressionIR =
    | constructorTargetIR ( argumentListIR ) (from callExpressionIR)
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) (from callExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:169:36-169:59:
-syntax parenthesizedExpressionIR = 
+syntax parenthesizedExpressionIR =
    | ( typedExpressionIR ) (from parenthesizedExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:176:1-186:30:
-syntax expressionIR = 
+syntax expressionIR =
    | TRUE (from booleanLiteral)
    | FALSE (from booleanLiteral)
    | D int (from integerLiteral) hint(print %)
@@ -6545,18 +6545,18 @@ syntax expressionIR =
    | ( typedExpressionIR ) (from parenthesizedExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:188:27-190:54:
-syntax expressionNoteIR = 
+syntax expressionNoteIR =
    | ( typeIR ctk ) (from expressionNoteIR) hint(prose "a pair of type" %0 "and compile-time known-ness" %1) hint(prose_fields "type" "compile-time known-ness")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:193:3-196:41:
-syntax typedExpressionIR = 
+syntax typedExpressionIR =
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:198:32-198:50:
 syntax typedExpressionListIR = typedExpressionIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:201:1-202:22:
-syntax memberAccessBaseIR = 
+syntax memberAccessBaseIR =
    | TYPE prefixedNameIR (from memberAccessBaseIR)
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
 
@@ -6575,7 +6575,7 @@ dec $ctk_of_typedExpressionIR(typedExpressionIR) : ctk
       -- if ((_expressionIR '#' ( _typeIR ctk )) = typedExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:219:1-223:8:
-syntax simpleKeysetExpressionIR = 
+syntax simpleKeysetExpressionIR =
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
    | typedExpressionIR '&&&' typedExpressionIR (from simpleKeysetExpressionIR)
    | typedExpressionIR '..' typedExpressionIR (from simpleKeysetExpressionIR)
@@ -6586,11 +6586,11 @@ syntax simpleKeysetExpressionIR =
 syntax simpleKeysetExpressionListIR = simpleKeysetExpressionIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:227:34-227:68:
-syntax tupleKeysetExpressionIR = 
+syntax tupleKeysetExpressionIR =
    | ( simpleKeysetExpressionListIR ) (from tupleKeysetExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:230:1-231:28:
-syntax keysetExpressionIR = 
+syntax keysetExpressionIR =
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
    | typedExpressionIR '&&&' typedExpressionIR (from simpleKeysetExpressionIR)
    | typedExpressionIR '..' typedExpressionIR (from simpleKeysetExpressionIR)
@@ -6611,7 +6611,7 @@ dec $flatten_keysetExpressionIR(keysetExpressionIR) : simpleKeysetExpressionList
 syntax typeArgumentListIR = typeArgumentIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:253:1-256:8:
-syntax argumentIR = 
+syntax argumentIR =
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
    | nameIR '=' typedExpressionIR (from argumentIR)
    | nameIR '=' '_' (from argumentIR)
@@ -6621,7 +6621,7 @@ syntax argumentIR =
 syntax argumentListIR = argumentIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:265:1-269:24:
-syntax lvalueIR = 
+syntax lvalueIR =
    | _BARE nameIR (from prefixedNameIR) hint(print %0)
    | '.' nameIR (from prefixedNameIR)
    | typedLvalueIR '.' nameIR (from lvalueIR)
@@ -6630,11 +6630,11 @@ syntax lvalueIR =
    | ( typedLvalueIR ) (from lvalueIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:271:23-271:35:
-syntax lvalueNoteIR = 
+syntax lvalueNoteIR =
    | ( typeIR ) (from lvalueNoteIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:273:24-276:37:
-syntax typedLvalueIR = 
+syntax typedLvalueIR =
    | lvalueIR '#' lvalueNoteIR (from typedLvalueIR) hint(print %0) hint(prose %0 "with note" %1) hint(prose_fields "lvalue" "note")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:278:1-279:41:
@@ -6696,19 +6696,19 @@ dec $typedExpressionIR_as_typedLvalueIR(typedExpressionIR) : typedLvalueIR?
 syntax emptyStatementIR = emptyStatement
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:357:3-357:47:
-syntax assignmentStatementIR = 
+syntax assignmentStatementIR =
    | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:364:3-364:69:
-syntax callStatementIR = 
+syntax callStatementIR =
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:371:3-371:57:
-syntax directApplicationStatementIR = 
+syntax directApplicationStatementIR =
    | constructorTargetIR '.' APPLY ( argumentListIR ) ';' (from directApplicationStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:378:1-379:33:
-syntax returnStatementIR = 
+syntax returnStatementIR =
    | RETURN ';' (from returnStatementIR)
    | RETURN typedExpressionIR ';' (from returnStatementIR)
 
@@ -6716,16 +6716,16 @@ syntax returnStatementIR =
 syntax exitStatementIR = exitStatement
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:394:3-394:51:
-syntax blockStatementIR = 
+syntax blockStatementIR =
    | annotationList { blockElementStatementListIR } (from blockStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:403:1-404:60:
-syntax conditionalStatementIR = 
+syntax conditionalStatementIR =
    | IF ( typedExpressionIR ) statementIR (from conditionalStatementIR)
    | IF ( typedExpressionIR ) statementIR ELSE statementIR (from conditionalStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:413:1-414:45:
-syntax forUpdateStatementIR = 
+syntax forUpdateStatementIR =
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) (from forUpdateStatementIR)
    | typedLvalueIR assignop typedExpressionIR (from forUpdateStatementIR)
 
@@ -6733,7 +6733,7 @@ syntax forUpdateStatementIR =
 syntax forUpdateStatementListIR = forUpdateStatementIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:419:1-420:25:
-syntax forInitStatementIR = 
+syntax forInitStatementIR =
    | annotationList typeIR nameIR initializerOptIR (from forInitStatementIR)
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) (from forUpdateStatementIR)
    | typedLvalueIR assignop typedExpressionIR (from forUpdateStatementIR)
@@ -6742,23 +6742,23 @@ syntax forInitStatementIR =
 syntax forInitStatementListIR = forInitStatementIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:425:1-426:45:
-syntax forCollectionExpressionIR = 
+syntax forCollectionExpressionIR =
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
    | typedExpressionIR '..' typedExpressionIR (from forCollectionExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:429:1-437:18:
-syntax forStatementIR = 
+syntax forStatementIR =
    | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR (from forStatementIR)
    | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
    | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:444:1-445:22:
-syntax switchLabelIR = 
+syntax switchLabelIR =
    | DEFAULT (from switchLabelIR)
    | expressionIR '#' expressionNoteIR (from typedExpressionIR) hint(print %0) hint(prose %0 "annotated with" %1) hint(prose_fields "expression" "note")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:448:1-449:22:
-syntax switchCaseIR = 
+syntax switchCaseIR =
    | switchLabelIR ':' blockStatementIR (from switchCaseIR)
    | switchLabelIR ':' (from switchCaseIR)
 
@@ -6775,7 +6775,7 @@ dec $switchLabelIR_of_switchCaseIR(switchCaseIR) : switchLabelIR
 syntax switchCaseListIR = switchCaseIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:459:3-459:56:
-syntax switchStatementIR = 
+syntax switchStatementIR =
    | SWITCH ( typedExpressionIR ) { switchCaseListIR } (from switchStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:465:27-465:41:
@@ -6785,7 +6785,7 @@ syntax breakStatementIR = breakStatement
 syntax continueStatementIR = continueStatement
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:474:1-485:22:
-syntax statementIR = 
+syntax statementIR =
    | ';' (from emptyStatement)
    | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
@@ -6804,18 +6804,18 @@ syntax statementIR =
    | SWITCH ( typedExpressionIR ) { switchCaseListIR } (from switchStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:496:3-496:63:
-syntax constantDeclarationIR = 
+syntax constantDeclarationIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:498:27-498:41:
 syntax initializerOptIR = initializerIR?
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:501:3-501:52:
-syntax variableDeclarationIR = 
+syntax variableDeclarationIR =
    | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:504:1-506:16:
-syntax blockElementStatementIR = 
+syntax blockElementStatementIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
    | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
    | ';' (from emptyStatement)
@@ -6839,30 +6839,30 @@ syntax blockElementStatementIR =
 syntax blockElementStatementListIR = blockElementStatementIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:515:3-516:76:
-syntax functionPrototypeIR = 
+syntax functionPrototypeIR =
    | typeIR nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) (from functionPrototypeIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:519:3-519:54:
-syntax functionDeclarationIR = 
+syntax functionDeclarationIR =
    | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:526:3-526:70:
-syntax actionDeclarationIR = 
+syntax actionDeclarationIR =
    | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR (from actionDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:534:30-534:63:
-syntax objectInitializerIR = 
+syntax objectInitializerIR =
    | '=' { objectDeclarationListIR } (from objectInitializerIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:536:33-536:53:
 syntax objectInitializerOptIR = objectInitializerIR?
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:539:3-543:61:
-syntax instantiationIR = 
+syntax instantiationIR =
    | annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR) hint(prose_fields "annotations" "type" "constructor target" "arguments" "name" "object initializer")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:546:1-547:20:
-syntax objectDeclarationIR = 
+syntax objectDeclarationIR =
    | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
    | annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR) hint(prose_fields "annotations" "type" "constructor target" "arguments" "name" "object initializer")
 
@@ -6879,39 +6879,39 @@ dec $flatten_objectInitializerOptIR(objectInitializerOptIR) : objectDeclarationL
    def 1(?('=' { objectDeclarationListIR })) = objectDeclarationListIR
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:563:29-563:51:
-syntax errorDeclarationIR = 
+syntax errorDeclarationIR =
    | ERROR { nameListIR } (from errorDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:569:33-569:60:
-syntax matchKindDeclarationIR = 
+syntax matchKindDeclarationIR =
    | MATCH_KIND { nameListIR } (from matchKindDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:580:1-581:61:
-syntax enumTypeDeclarationIR = 
+syntax enumTypeDeclarationIR =
    | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
    | annotationList ENUM typeIR nameIR { namedValueListIR } (from enumTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:587:22-587:54:
-syntax typeFieldIR = 
+syntax typeFieldIR =
    | annotationList typeIR nameIR ';' (from typeFieldIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:589:26-589:38:
 syntax typeFieldListIR = typeFieldIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:592:3-593:52:
-syntax structTypeDeclarationIR = 
+syntax structTypeDeclarationIR =
    | annotationList STRUCT nameIR < typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:596:3-597:52:
-syntax headerTypeDeclarationIR = 
+syntax headerTypeDeclarationIR =
    | annotationList HEADER nameIR < typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:600:3-601:52:
-syntax headerUnionTypeDeclarationIR = 
+syntax headerUnionTypeDeclarationIR =
    | annotationList HEADER_UNION nameIR < typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:604:1-607:33:
-syntax derivedTypeDeclarationIR = 
+syntax derivedTypeDeclarationIR =
    | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
    | annotationList ENUM typeIR nameIR { namedValueListIR } (from enumTypeDeclarationIR)
    | annotationList STRUCT nameIR < typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
@@ -6919,7 +6919,7 @@ syntax derivedTypeDeclarationIR =
    | annotationList HEADER_UNION nameIR < typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:614:1-615:29:
-syntax typedefIR = 
+syntax typedefIR =
    | VOID (from voidTypeIR)
    | BOOL (from boolTypeIR)
    | ERROR (from errorTypeIR)
@@ -6962,23 +6962,23 @@ syntax typedefIR =
    | annotationList HEADER_UNION nameIR < typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:618:1-619:42:
-syntax typedefDeclarationIR = 
+syntax typedefDeclarationIR =
    | annotationList TYPEDEF typedefIR nameIR ';' (from typedefDeclarationIR)
    | annotationList TYPE typeIR nameIR ';' (from typedefDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:626:3-626:48:
-syntax externFunctionDeclarationIR = 
+syntax externFunctionDeclarationIR =
    | annotationList EXTERN functionPrototypeIR ';' (from externFunctionDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:629:3-629:80:
-syntax externConstructorPrototypeIR = 
+syntax externConstructorPrototypeIR =
    | annotationList nameIR < ',' typeParameterListIR > ( parameterListIR ) ';' (from externConstructorPrototypeIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:631:43-631:72:
 syntax externConstructorPrototypeListIR = externConstructorPrototypeIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:634:1-635:52:
-syntax externMethodPrototypeIR = 
+syntax externMethodPrototypeIR =
    | annotationList functionPrototypeIR ';' (from externMethodPrototypeIR)
    | annotationList ABSTRACT functionPrototypeIR ';' (from externMethodPrototypeIR)
 
@@ -6986,56 +6986,56 @@ syntax externMethodPrototypeIR =
 syntax externMethodPrototypeListIR = externMethodPrototypeIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:640:3-642:38:
-syntax externObjectDeclarationIR = 
+syntax externObjectDeclarationIR =
    | annotationList EXTERN nameIR < typeParameterListIR ',' > { externConstructorPrototypeListIR externMethodPrototypeListIR } (from externObjectDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:645:1-646:30:
-syntax externDeclarationIR = 
+syntax externDeclarationIR =
    | annotationList EXTERN functionPrototypeIR ';' (from externFunctionDeclarationIR)
    | annotationList EXTERN nameIR < typeParameterListIR ',' > { externConstructorPrototypeListIR externMethodPrototypeListIR } (from externObjectDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:656:23-656:56:
-syntax selectCaseIR = 
+syntax selectCaseIR =
    | keysetExpressionIR ':' nameIR ';' (from selectCaseIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:658:27-658:40:
 syntax selectCaseListIR = selectCaseIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:661:3-661:60:
-syntax selectExpressionIR = 
+syntax selectExpressionIR =
    | SELECT ( typedExpressionListIR ) { selectCaseListIR } (from selectExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:668:1-669:23:
-syntax stateExpressionIR = 
+syntax stateExpressionIR =
    | nameIR ';' (from stateExpressionIR)
    | SELECT ( typedExpressionListIR ) { selectCaseListIR } (from selectExpressionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:671:32-671:60:
-syntax transitionStatementIR = 
+syntax transitionStatementIR =
    | TRANSITION stateExpressionIR (from transitionStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:678:3-678:75:
-syntax valueSetDeclarationIR = 
+syntax valueSetDeclarationIR =
    | annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';' (from valueSetDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:685:3-686:80:
-syntax parserTypeDeclarationIR = 
+syntax parserTypeDeclarationIR =
    | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from parserTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:694:44-694:74:
 syntax parserBlockElementStatementListIR = parserBlockElementStatementIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:697:3-697:57:
-syntax parserBlockStatementIR = 
+syntax parserBlockStatementIR =
    | annotationList { parserBlockElementStatementListIR } (from parserBlockStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:700:1-701:72:
-syntax parserConditionalStatementIR = 
+syntax parserConditionalStatementIR =
    | IF ( typedExpressionIR ) parserStatementIR (from parserConditionalStatementIR)
    | IF ( typedExpressionIR ) parserStatementIR ELSE parserStatementIR (from parserConditionalStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:704:1-709:33:
-syntax parserStatementIR = 
+syntax parserStatementIR =
    | ';' (from emptyStatement)
    | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
    | callableTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
@@ -7045,7 +7045,7 @@ syntax parserStatementIR =
    | IF ( typedExpressionIR ) parserStatementIR ELSE parserStatementIR (from parserConditionalStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:712:1-714:22:
-syntax parserBlockElementStatementIR = 
+syntax parserBlockElementStatementIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
    | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
    | ';' (from emptyStatement)
@@ -7057,14 +7057,14 @@ syntax parserBlockElementStatementIR =
    | IF ( typedExpressionIR ) parserStatementIR ELSE parserStatementIR (from parserConditionalStatementIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:717:3-718:66:
-syntax parserStateIR = 
+syntax parserStateIR =
    | annotationList STATE nameIR { parserBlockElementStatementListIR transitionStatementIR } (from parserStateIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:720:28-720:42:
 syntax parserStateListIR = parserStateIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:723:1-726:26:
-syntax parserLocalDeclarationIR = 
+syntax parserLocalDeclarationIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
    | annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR) hint(prose_fields "annotations" "type" "constructor target" "arguments" "name" "object initializer")
    | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
@@ -7074,7 +7074,7 @@ syntax parserLocalDeclarationIR =
 syntax parserLocalDeclarationListIR = parserLocalDeclarationIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:732:3-735:57:
-syntax parserDeclarationIR = 
+syntax parserDeclarationIR =
    | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from parserDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:745:18-745:23:
@@ -7084,7 +7084,7 @@ syntax constIR = const
 syntax constOptIR = constIR?
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:753:21-753:79:
-syntax tableKeyIR = 
+syntax tableKeyIR =
    | typedExpressionIR '#' nameIR ':' nameIR annotationList ';' (from tableKeyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:755:25-755:36:
@@ -7094,25 +7094,25 @@ syntax tableKeyListIR = tableKeyIR*
 syntax controlPlaneNameIR = nameIR?
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:764:3-764:57:
-syntax tableActionReferenceIR = 
+syntax tableActionReferenceIR =
    | prefixedNameIR controlPlaneNameIR ( argumentListIR ) (from tableActionReferenceIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:767:3-768:54:
-syntax tableActionIR = 
+syntax tableActionIR =
    | annotationList tableActionReferenceIR '#' ( parameterListIR ',' parameterListIR ) ';' (from tableActionIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:770:28-770:42:
 syntax tableActionListIR = tableActionIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:776:31-776:62:
-syntax tableEntryPriorityIR = 
+syntax tableEntryPriorityIR =
    | PRIORITY '=' integerLiteral ':' (from tableEntryPriorityIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:778:34-778:55:
 syntax tableEntryPriorityOptIR = tableEntryPriorityIR?
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:781:3-782:69:
-syntax tableEntryIR = 
+syntax tableEntryIR =
    | constOptIR tableEntryPriorityOptIR keysetExpressionIR ':' tableActionReferenceIR annotationList ';' (from tableEntryIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:784:1-786:38:
@@ -7126,28 +7126,28 @@ dec $tableEntryPriorityOptIR_of_tableEntryIR(tableEntryIR) : tableEntryPriorityO
 syntax tableEntryListIR = tableEntryIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:803:30-803:58:
-syntax tableKeysPropertyIR = 
+syntax tableKeysPropertyIR =
    | KEY '=' { tableKeyListIR } (from tableKeysPropertyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:805:33-805:68:
-syntax tableActionsPropertyIR = 
+syntax tableActionsPropertyIR =
    | ACTIONS '=' { tableActionListIR } (from tableActionsPropertyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:808:3-808:74:
-syntax tableDefaultActionPropertyIR = 
+syntax tableDefaultActionPropertyIR =
    | annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';' (from tableDefaultActionPropertyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:811:3-811:63:
-syntax tableEntriesPropertyIR = 
+syntax tableEntriesPropertyIR =
    | annotationList constOptIR ENTRIES '=' { tableEntryListIR } (from tableEntriesPropertyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:815:1-816:76:
-syntax tableCustomPropertyIR = 
+syntax tableCustomPropertyIR =
    | annotationList constOptIR CUSTOM nameIR initializerIR ';' (from tableCustomPropertyIR)
    | annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';' (from tableCustomPropertyIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:819:1-823:26:
-syntax tablePropertyIR = 
+syntax tablePropertyIR =
    | KEY '=' { tableKeyListIR } (from tableKeysPropertyIR)
    | ACTIONS '=' { tableActionListIR } (from tableActionsPropertyIR)
    | annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';' (from tableDefaultActionPropertyIR)
@@ -7159,18 +7159,18 @@ syntax tablePropertyIR =
 syntax tablePropertyListIR = tablePropertyIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:828:3-829:36:
-syntax tableDeclarationIR = 
+syntax tableDeclarationIR =
    | annotationList TABLE typeIR nameIR { tablePropertyListIR } (from tableDeclarationIR) hint(print %0 TABLE %2 `{%3`})
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:836:3-838:30:
-syntax controlTypeDeclarationIR = 
+syntax controlTypeDeclarationIR =
    | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from controlTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:844:24-844:40:
 syntax controlBodyIR = blockStatementIR
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:847:1-851:23:
-syntax controlLocalDeclarationIR = 
+syntax controlLocalDeclarationIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
    | annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR) hint(prose_fields "annotations" "type" "constructor target" "arguments" "name" "object initializer")
    | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
@@ -7181,15 +7181,15 @@ syntax controlLocalDeclarationIR =
 syntax controlLocalDeclarationListIR = controlLocalDeclarationIR*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:857:3-860:60:
-syntax controlDeclarationIR = 
+syntax controlDeclarationIR =
    | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from controlDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:867:3-869:30:
-syntax packageTypeDeclarationIR = 
+syntax packageTypeDeclarationIR =
    | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:876:1-880:29:
-syntax typeDeclarationIR = 
+syntax typeDeclarationIR =
    | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
    | annotationList ENUM typeIR nameIR { namedValueListIR } (from enumTypeDeclarationIR)
    | annotationList STRUCT nameIR < typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
@@ -7202,7 +7202,7 @@ syntax typeDeclarationIR =
    | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:887:1-896:22:
-syntax declarationIR = 
+syntax declarationIR =
    | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
    | annotationList typeIR constructorTargetIR ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR) hint(prose_fields "annotations" "type" "constructor target" "arguments" "name" "object initializer")
    | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
@@ -7225,7 +7225,7 @@ syntax declarationIR =
    | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.0-ir-syntax.spectec:902:22-902:40:
-syntax p4programIR = 
+syntax p4programIR =
    | declarationIR* ';' (from p4programIR)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.1-ir-call-helper.spectec:8:1-9:47:
@@ -7255,7 +7255,7 @@ dec $partition_parameterListIR(parameterIR*, nameIR*, nameIR*) : (parameterIR*, 
       -- if ~(nameIR_h <- nameIR_optional*)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.1-ir-call-helper.spectec:56:20-56:81:
-syntax callAlign = 
+syntax callAlign =
    | GIVEN parameterIR* DEFAULT parameterIR* OPTIONAL parameterIR* (from callAlign)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.1-ir-call-helper.spectec:58:1-62:43:
@@ -7296,31 +7296,31 @@ dec $align_parameterListIR_given(map<id, parameterIR>, parameterIR*, argumentIR*
       -- if (parameterIR_aligned* = $align_parameterListIR_given({ (id ':' parameterIR)* }, parameterIR_t*, argumentIR_t*))
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:5:24-5:41:
-syntax callTargetKey = 
+syntax callTargetKey =
    | nameIR ( id?* ) (from callTargetKey)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:6:29-6:45:
-syntax namedCallTargetKey = 
+syntax namedCallTargetKey =
    | nameIR ( id* ) (from namedCallTargetKey)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:7:31-7:47:
-syntax unnamedCallTargetKey = 
+syntax unnamedCallTargetKey =
    | nameIR ( nat ) (from unnamedCallTargetKey)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:9:30-9:54:
-syntax callTargetParameter = 
+syntax callTargetParameter =
    | nameIR '#' bool '#' bool (from callTargetParameter)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:10:26-10:46:
 syntax callTargetValue = callTargetParameter*
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:13:1-14:12:
-syntax callTargetMatch = 
+syntax callTargetMatch =
    | MATCH id* id* (from callTargetMatch) hint(prose MATCH "with defaults" %0 and "optionals" %1)
    | NOMATCH (from callTargetMatch)
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:17:3-18:75:
-syntax callResolution<V> = 
+syntax callResolution<V> =
    | callableId ':' V '#' nameIR* '#' nameIR* (from callResolution<V>) hint(prose_fields "call target id" "call target" "defaults" "optionals")
 
 ;; ../../../../../spectec/specs/p4/4-p4-ir/4.2-ir-call-overload.spectec:20:1-21:55:
@@ -9898,7 +9898,7 @@ dec $unflatten_p4program'(p4program, declaration*) : p4program
    def 1(p4program, declaration_h :: declaration_t*) = $unflatten_p4program'(p4program declaration_h, declaration_t*)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.00.1-flow.spectec:5:15-5:25:
-syntax flow = 
+syntax flow =
    | CONT (from flow)
    | RET (from flow)
 
@@ -9913,12 +9913,12 @@ dec $join_flow(flow, flow) : flow
       -- otherwise
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.00.2-loop.spectec:5:15-5:23:
-syntax loop = 
+syntax loop =
    | IN (from loop)
    | OUT (from loop)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.01-static-env.spectec:7:20-8:82:
-syntax varTypeIR = 
+syntax varTypeIR =
    | direction typeIR ctk value? (from varTypeIR) hint(prose_fields "direction" "type" "compile-time known-ness" "default value")
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.01-static-env.spectec:10:20-10:38:
@@ -9961,7 +9961,7 @@ dec $empty_constructorTypeDefEnv : constructorTypeDefEnv
 syntax globalTypingLayer = {CONSTRUCTOR constructorTypeDefEnv, TYPE typeDefEnv, CALLABLE callableTypeDefEnv, FRAME typeFrame}
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:16:1-20:12:
-syntax blockKind = 
+syntax blockKind =
    | _EMPTY (from blockKind)
    | EXTERN (from blockKind)
    | PARSER (from blockKind)
@@ -9972,29 +9972,29 @@ syntax blockKind =
 syntax blockTypingLayer = {KIND blockKind, TYPE typeDefEnv, CALLABLE callableTypeDefEnv, FRAME typeFrame}
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:30:26-30:32:
-syntax actionLocalKind = 
+syntax actionLocalKind =
    | ACTION (from actionLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:33:3-33:22:
-syntax definedFunctionLocalKind = 
+syntax definedFunctionLocalKind =
    | FUNCTION ':' typeIR (from definedFunctionLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:36:3-36:29:
-syntax externFunctionLocalKind = 
+syntax externFunctionLocalKind =
    | EXTERN_FUNCTION ':' typeIR (from externFunctionLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:39:1-40:28:
-syntax functionLocalKind = 
+syntax functionLocalKind =
    | FUNCTION ':' typeIR (from definedFunctionLocalKind)
    | EXTERN_FUNCTION ':' typeIR (from externFunctionLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:43:1-44:38:
-syntax externMethodLocalKind = 
+syntax externMethodLocalKind =
    | EXTERN_METHOD ':' typeIR (from externMethodLocalKind)
    | EXTERN_METHOD ABSTRACT ':' typeIR (from externMethodLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:47:1-50:23:
-syntax methodLocalKind = 
+syntax methodLocalKind =
    | EXTERN_METHOD ':' typeIR (from externMethodLocalKind)
    | EXTERN_METHOD ABSTRACT ':' typeIR (from externMethodLocalKind)
    | PARSER_STATE (from methodLocalKind)
@@ -10002,7 +10002,7 @@ syntax methodLocalKind =
    | TABLE_APPLY_METHOD (from methodLocalKind)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.1-typing-context.spectec:53:1-56:20:
-syntax localKind = 
+syntax localKind =
    | _EMPTY (from localKind)
    | ACTION (from actionLocalKind)
    | FUNCTION ':' typeIR (from definedFunctionLocalKind)
@@ -10443,11 +10443,11 @@ dec $find_local_return_type_t(typingContext) : typeIR?
       -- otherwise
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:5:19-5:36:
-syntax matchKey = 
+syntax matchKey =
    | typeIR ':' nameIR (from matchKey)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:7:22-7:74:
-syntax matchAction = 
+syntax matchAction =
    | prefixedNameIR ( parameterIR* '@' argumentListIR ) (from matchAction)
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:10:3-11:24:
@@ -10457,7 +10457,7 @@ syntax matchPriority = {DELTA nat, LARGEST_WINS bool}
 syntax matchEntries = {SIZE nat, CONST bool}
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:19:1-23:8:
-syntax matchMode = 
+syntax matchMode =
    | NONE (from matchMode)
    | LPM nat (from matchMode)
    | PRI (from matchMode)
@@ -10466,7 +10466,7 @@ syntax matchMode =
 syntax tableContext = {KEYS matchKey*, ACTIONS matchAction*, PRIORITIES matchPriority, ENTRIES matchEntries, MODE matchMode}
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:40:1-42:12:
-syntax tableEntryState = 
+syntax tableEntryState =
    | LPM nat (from tableEntryState)
    | NON_LPM (from tableEntryState)
 
@@ -12148,7 +12148,7 @@ relation TypeArgumentList_ok: cursor typingContext |- typeArgumentList : (% : ty
       -- rel TypeArguments_ok: p TC |- typeArgument* : typeArgumentIR* '#' typeId_impl*
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:67:1-68:9:
-syntax castResult = 
+syntax castResult =
    | OK typeIR* (from castResult)
    | FAIL (from castResult)
 
@@ -14683,7 +14683,7 @@ relation Program_ok: |- p4program : (% : p4programIR)
       -- rel Decls_ok: TC_0 |- declaration* : TC_1 declarationIR*
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:490:18-490:35:
-syntax actctxt = 
+syntax actctxt =
    | ACTION (from actctxt)
    | NOACTION (from actctxt)
 
@@ -15017,7 +15017,7 @@ relation ConstructorType_ok: cursor typingContext |- constructorTargetIR ( argum
       -- if ((constructorTypeIR, typeId_impl*) = $specialize_constructorTypeDefIR(constructorTypeDefIR, typeArgumentIR*))
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.04-typing-relation.spectec:598:19-598:31:
-syntax instctxt = 
+syntax instctxt =
    | NAMED (from instctxt)
    | ANON (from instctxt)
 
@@ -16648,7 +16648,7 @@ relation ControlLocalDecls_ok: typingContext |- controlLocalDeclaration* : (% : 
       -- rel ControlLocalDecls_ok: TC_1 |- controlLocalDeclaration_t* : TC_2 controlLocalDeclarationIR_t*
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.15.2-typing-call-inference.spectec:6:1-7:8:
-syntax strict = 
+syntax strict =
    | STRICT (from strict)
    | LAX (from strict)
 
@@ -16662,7 +16662,7 @@ dec $empty_strictness(typeId*) : strictness
    def 0(typeId*) = { (typeId ':' STRICT)* }
 
 ;; ../../../../../spectec/specs/p4/5-typing/5.15.2-typing-call-inference.spectec:15:1-16:12:
-syntax infer = 
+syntax infer =
    | KNOWN AS typeIR (from infer)
    | UNKNOWN (from infer)
 
@@ -17102,7 +17102,7 @@ dec $callableId_IR(nameIR, parameterListIR) : callableId
       -- (if ((_annotationList _direction _typeIR id _parameterInitializerOptIR) = parameterIR))*
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.1-storage-reference.spectec:6:1-9:47:
-syntax storageReference = 
+syntax storageReference =
    | _BARE nameIR (from prefixedNameIR) hint(print %0)
    | '.' nameIR (from prefixedNameIR)
    | storageReference '.' nameIR (from storageReference)
@@ -17110,41 +17110,41 @@ syntax storageReference =
    | storageReference [ value sliceop value ] (from storageReference)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:12:3-12:77:
-syntax actionDef = 
+syntax actionDef =
    | annotationList ACTION nameIR nameIR ( parameterListIR ) blockStatementIR (from actionDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:19:3-20:43:
-syntax definedFunctionDef = 
+syntax definedFunctionDef =
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR (from definedFunctionDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:23:3-24:52:
-syntax externFunctionDef = 
+syntax externFunctionDef =
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) (from externFunctionDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:27:1-28:22:
-syntax functionDef = 
+syntax functionDef =
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR (from definedFunctionDef)
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) (from externFunctionDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:35:1-38:54:
-syntax externMethodDef = 
+syntax externMethodDef =
    | EXTERN_METHOD nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR? (from externMethodDef)
    | EXTERN_METHOD ABSTRACT nameIR < typeParameterListIR > ( parameterListIR ) (from externMethodDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:41:3-42:52:
-syntax parserApplyMethodDef = 
+syntax parserApplyMethodDef =
    | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' stateEnv } (from parserApplyMethodDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:45:3-46:75:
-syntax controlApplyMethodDef = 
+syntax controlApplyMethodDef =
    | CONTROL_APPLY ( parameterListIR ) { controlLocalDeclarationListIR ';' actionDefEnv ';' controlBodyIR } (from controlApplyMethodDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:49:3-49:40:
-syntax tableApplyMethodDef = 
+syntax tableApplyMethodDef =
    | TABLE_APPLY { tablePropertyListIR } (from tableApplyMethodDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:52:1-55:24:
-syntax methodDef = 
+syntax methodDef =
    | EXTERN_METHOD nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR? (from externMethodDef)
    | EXTERN_METHOD ABSTRACT nameIR < typeParameterListIR > ( parameterListIR ) (from externMethodDef)
    | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' stateEnv } (from parserApplyMethodDef)
@@ -17152,7 +17152,7 @@ syntax methodDef =
    | TABLE_APPLY { tablePropertyListIR } (from tableApplyMethodDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.1-callable-def.spectec:57:22-57:57:
-syntax callableDef = 
+syntax callableDef =
    | annotationList ACTION nameIR nameIR ( parameterListIR ) blockStatementIR (from actionDef)
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR (from definedFunctionDef)
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) (from externFunctionDef)
@@ -17241,48 +17241,48 @@ dec $parameterListIR_of_tableApplyMethodDef(tableApplyMethodDef) : parameterIR*
    def 0(TABLE_APPLY { _tablePropertyListIR }) = []
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:10:3-11:51:
-syntax actionCallee = 
+syntax actionCallee =
    | ACTION cursor '.' nameIR ( parameterListIR '#' id* ) blockStatementIR (from actionCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:18:3-19:51:
-syntax definedFunctionCallee = 
+syntax definedFunctionCallee =
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* ) blockStatementIR (from definedFunctionCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:22:3-23:68:
-syntax externFunctionCallee = 
+syntax externFunctionCallee =
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* '#' id* ) (from externFunctionCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:26:1-27:25:
-syntax functionCallee = 
+syntax functionCallee =
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* ) blockStatementIR (from definedFunctionCallee)
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* '#' id* ) (from externFunctionCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:33:40-33:73:
-syntax builtinIsValidMethodCallee = 
+syntax builtinIsValidMethodCallee =
    | BUILTIN_IS_VALID storageReference (from builtinIsValidMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:34:40-34:74:
-syntax builtinSetValidMethodCallee = 
+syntax builtinSetValidMethodCallee =
    | BUILTIN_SET_VALID storageReference (from builtinSetValidMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:35:40-35:76:
-syntax builtinSetInvalidMethodCallee = 
+syntax builtinSetInvalidMethodCallee =
    | BUILTIN_SET_INVALID storageReference (from builtinSetInvalidMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:36:40-36:75:
-syntax builtinPushFrontMethodCallee = 
+syntax builtinPushFrontMethodCallee =
    | BUILTIN_PUSH_FRONT storageReference (from builtinPushFrontMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:37:40-37:74:
-syntax builtinPopFrontMethodCallee = 
+syntax builtinPopFrontMethodCallee =
    | BUILTIN_POP_FRONT storageReference (from builtinPopFrontMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:38:40-38:69:
-syntax builtinSizeMethodCallee = 
+syntax builtinSizeMethodCallee =
    | BUILTIN_SIZE_OF nameIR typeIR (from builtinSizeMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:41:1-46:28:
-syntax builtinMethodCallee = 
+syntax builtinMethodCallee =
    | BUILTIN_IS_VALID storageReference (from builtinIsValidMethodCallee)
    | BUILTIN_SET_VALID storageReference (from builtinSetValidMethodCallee)
    | BUILTIN_SET_INVALID storageReference (from builtinSetInvalidMethodCallee)
@@ -17291,23 +17291,23 @@ syntax builtinMethodCallee =
    | BUILTIN_SIZE_OF nameIR typeIR (from builtinSizeMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:49:3-51:48:
-syntax externMethodCallee = 
+syntax externMethodCallee =
    | EXTERN_METHOD objectId '.' nameIR < typeParameterListIR > ( parameterListIR '#' id* '#' id* ) { theta ';' frame ';' blockStatementIR? } (from externMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:54:3-55:72:
-syntax parserApplyMethodCallee = 
+syntax parserApplyMethodCallee =
    | PARSER objectId '.' APPLY ( parameterListIR '#' id* ) { theta ';' frame ';' parserLocalDeclarationListIR ';' stateEnv } (from parserApplyMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:58:3-59:95:
-syntax controlApplyMethodCallee = 
+syntax controlApplyMethodCallee =
    | CONTROL objectId '.' APPLY ( parameterListIR '#' id* ) { theta ';' frame ';' controlLocalDeclarationListIR ';' actionDefEnv ';' controlBodyIR } (from controlApplyMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:62:3-62:63:
-syntax tableApplyMethodCallee = 
+syntax tableApplyMethodCallee =
    | TABLE objectId '.' APPLY { frame ';' tableObjectProperty } (from tableApplyMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:65:1-69:27:
-syntax methodCallee = 
+syntax methodCallee =
    | BUILTIN_IS_VALID storageReference (from builtinIsValidMethodCallee)
    | BUILTIN_SET_VALID storageReference (from builtinSetValidMethodCallee)
    | BUILTIN_SET_INVALID storageReference (from builtinSetInvalidMethodCallee)
@@ -17320,7 +17320,7 @@ syntax methodCallee =
    | TABLE objectId '.' APPLY { frame ';' tableObjectProperty } (from tableApplyMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.2.3-callable-callee.spectec:71:17-71:61:
-syntax callee = 
+syntax callee =
    | ACTION cursor '.' nameIR ( parameterListIR '#' id* ) blockStatementIR (from actionCallee)
    | FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* ) blockStatementIR (from definedFunctionCallee)
    | EXTERN_FUNCTION nameIR < typeParameterListIR > ( parameterListIR '#' id* '#' id* ) (from externFunctionCallee)
@@ -17336,23 +17336,23 @@ syntax callee =
    | TABLE objectId '.' APPLY { frame ';' tableObjectProperty } (from tableApplyMethodCallee)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.3.1-constructor-def.spectec:6:3-8:38:
-syntax externObjectConstructorDef = 
+syntax externObjectConstructorDef =
    | EXTERN nameIR < typeParameterListIR > ( constructorParameterListIR ) { externMethodPrototypeListIR } (from externObjectConstructorDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.3.1-constructor-def.spectec:11:3-15:28:
-syntax parserObjectConstructorDef = 
+syntax parserObjectConstructorDef =
    | PARSER < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from parserObjectConstructorDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.3.1-constructor-def.spectec:18:3-22:30:
-syntax controlObjectConstructorDef = 
+syntax controlObjectConstructorDef =
    | CONTROL < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from controlObjectConstructorDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.3.1-constructor-def.spectec:25:3-26:37:
-syntax packageObjectConstructorDef = 
+syntax packageObjectConstructorDef =
    | PACKAGE < typeParameterListIR > ( constructorParameterListIR ) (from packageObjectConstructorDef)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.3.1-constructor-def.spectec:29:1-32:32:
-syntax constructorDef = 
+syntax constructorDef =
    | EXTERN nameIR < typeParameterListIR > ( constructorParameterListIR ) { externMethodPrototypeListIR } (from externObjectConstructorDef)
    | PARSER < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from parserObjectConstructorDef)
    | CONTROL < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from controlObjectConstructorDef)
@@ -17383,37 +17383,37 @@ syntax externMethodDefEnv = map<callableId, externMethodDef>
 builtin dec $init_objectState(nameIR, typeIR*, id*, value*) : objectState
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:19:3-19:71:
-syntax externObject = 
+syntax externObject =
    | EXTERN typeId < theta > { objectState frame externMethodDefEnv } (from externObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:29:3-32:19:
-syntax parserObject = 
+syntax parserObject =
    | PARSER < theta > ( parameterListIR ) { frame parserLocalDeclarationListIR stateEnv } (from parserObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:42:23-42:49:
 syntax actionDefEnv = map<callableId, actionDef>
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:45:3-49:24:
-syntax controlObject = 
+syntax controlObject =
    | CONTROL < theta > ( parameterListIR ) { frame controlLocalDeclarationListIR actionDefEnv controlBodyIR } (from controlObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:57:24-57:55:
-syntax packageObject = 
+syntax packageObject =
    | PACKAGE < theta > { frame } (from packageObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:65:3-69:37:
 syntax tableObjectProperty = {KEYS tableKeysPropertyIR, ACTIONS tableActionsPropertyIR, DEFAULT_ACTION tableDefaultActionPropertyIR, ENTRIES tableEntriesPropertyIR, CUSTOMS tableCustomPropertyIR*}
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:75:3-75:47:
-syntax tableObject = 
+syntax tableObject =
    | TABLE typeId { frame tableObjectProperty } (from tableObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:83:3-83:35:
-syntax valueSetObject = 
+syntax valueSetObject =
    | VALUE_SET { value* ( nat ) } (from valueSetObject)
 
 ;; ../../../../../spectec/specs/p4/6-dynamic-runtime/6.4.1-object.spectec:86:1-91:19:
-syntax object = 
+syntax object =
    | EXTERN typeId < theta > { objectState frame externMethodDefEnv } (from externObject)
    | PARSER < theta > ( parameterListIR ) { frame parserLocalDeclarationListIR stateEnv } (from parserObject)
    | CONTROL < theta > ( parameterListIR ) { frame controlLocalDeclarationListIR actionDefEnv controlBodyIR } (from controlObject)
@@ -19220,40 +19220,40 @@ dec $update_objectState_e(arch, objectId, objectState) : arch?
       -- otherwise
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:7:30-7:36:
-syntax continueEmptyResult = 
+syntax continueEmptyResult =
    | _EMPTY (from continueEmptyResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:8:28-8:35:
-syntax continueResult<X> = 
+syntax continueResult<X> =
    | _CONT X (from continueResult<X>)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:12:21-12:25:
-syntax exitResult = 
+syntax exitResult =
    | EXIT (from exitResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:16:23-16:36:
-syntax returnResult = 
+syntax returnResult =
    | RETURN value? (from returnResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:20:33-20:39:
-syntax acceptTransitionResult = 
+syntax acceptTransitionResult =
    | ACCEPT (from acceptTransitionResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:21:33-21:50:
-syntax rejectTransitionResult = 
+syntax rejectTransitionResult =
    | REJECT errorValue (from rejectTransitionResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:22:32-22:40:
-syntax stateTransitionResult = 
+syntax stateTransitionResult =
    | STATE id (from stateTransitionResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:25:1-26:27:
-syntax abortResult = 
+syntax abortResult =
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:33:1-34:16:
-syntax expressionResult = 
+syntax expressionResult =
    | _CONT value (from continueResult<value>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -19564,7 +19564,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : (% : evalCont
       -- rel Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 expressionResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:44:1-45:16:
-syntax expressionListResult = 
+syntax expressionListResult =
    | _CONT value* (from continueResult<value*>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -19590,7 +19590,7 @@ relation Exprs_eval: cursor evalContext arch |- typedExpressionIR* : (% : evalCo
       -- rel Exprs_eval: p EC_1 ARCH_1 |- typedExpressionIR_t* : EC_2 ARCH_2 ((_CONT value_t*) as expressionListResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:55:1-56:16:
-syntax keysetExpressionResult = 
+syntax keysetExpressionResult =
    | _CONT setValue* (from continueResult<setValue*>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -19615,7 +19615,7 @@ relation Argument_eval: cursor evalContext arch |- argumentIR : (% : evalContext
       -- rel Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 expressionResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:77:1-78:16:
-syntax storageReferenceResult = 
+syntax storageReferenceResult =
    | _CONT storageReference? (from continueResult<storageReference?>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -19963,26 +19963,26 @@ relation Lvalue_write: cursor evalContext arch |- storageReference := value : (%
       -- rel Lvalue_write: p EC_0 ARCH |- storageReference := value_base_update : EC_1
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:117:1-118:17:
-syntax callResult = 
+syntax callResult =
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
    | RETURN value? (from returnResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:120:25-120:30:
-syntax forBreakResult = 
+syntax forBreakResult =
    | BREAK (from forBreakResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:121:28-121:36:
-syntax forContinueResult = 
+syntax forContinueResult =
    | CONTINUE (from forContinueResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:124:1-125:22:
-syntax forResult = 
+syntax forResult =
    | BREAK (from forBreakResult)
    | CONTINUE (from forContinueResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:128:1-130:14:
-syntax statementResult = 
+syntax statementResult =
    | _EMPTY (from continueEmptyResult)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -20184,7 +20184,7 @@ relation Block_eval: evalContext arch |- blockStatementIR : (% : evalContext) (%
       -- rel BlockElementStmtList_eval: EC_0 ARCH_0 |- blockElementStatementListIR : EC_1 ARCH_1 statementResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:172:1-173:27:
-syntax parserStatementResult = 
+syntax parserStatementResult =
    | _EMPTY (from continueEmptyResult)
    | REJECT errorValue (from rejectTransitionResult)
 
@@ -20287,7 +20287,7 @@ relation ParserBlock_eval: evalContext arch |- parserBlockStatementIR : (% : eva
       -- rel ParserBlockElementStmtList_eval: EC_0 ARCH_0 |- parserBlockElementStatementListIR : EC_1 ARCH_1 parserStatementResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:212:1-214:26:
-syntax transitionResult = 
+syntax transitionResult =
    | ACCEPT (from acceptTransitionResult)
    | REJECT errorValue (from rejectTransitionResult)
    | STATE id (from stateTransitionResult)
@@ -20412,7 +20412,7 @@ relation ParserLocalDecls_eval: evalContext arch |- parserLocalDeclarationIR* : 
       -- rel ParserLocalDecls_eval: EC_1 ARCH_1 |- parserLocalDeclarationListIR_t : EC_2 ARCH_2 parserStatementResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:277:1-278:17:
-syntax tableResult = 
+syntax tableResult =
    | EXIT (from exitResult)
    | RETURN value? (from returnResult)
 
@@ -20454,7 +20454,7 @@ relation Table_eval: evalContext arch |- typeId tableObjectProperty : (% : evalC
       -- if (tableMetadataStructValue = (TABLE_STRUCT (("apply_result(" ++ typeId) ++ ")") { HIT (_B b_hit) ';' MISS (_B b_miss) ';' ACTION_RUN tableMetadataEnumValue ';' }))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:289:1-290:17:
-syntax controlBodyResult = 
+syntax controlBodyResult =
    | EXIT (from exitResult)
    | RETURN value? (from returnResult)
 
@@ -20474,7 +20474,7 @@ relation ControlBody_eval: evalContext arch |- controlBodyIR : (% : evalContext)
       -- rel Block_eval: EC_0 ARCH_0 |- controlBodyIR : EC_1 ARCH_1 ((RETURN ?()) as statementResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:302:1-303:15:
-syntax controlLocalDeclarationResult = 
+syntax controlLocalDeclarationResult =
    | _EMPTY (from continueEmptyResult)
    | EXIT (from exitResult)
 
@@ -20509,7 +20509,7 @@ relation ControlLocalDecls_eval: evalContext arch |- controlLocalDeclarationIR* 
       -- rel ControlLocalDecls_eval: EC_1 ARCH_1 |- controlLocalDeclarationListIR_t : EC_2 ARCH_2 controlLocalDeclarationResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:326:1-327:16:
-syntax declarationResult = 
+syntax declarationResult =
    | _EMPTY (from continueEmptyResult)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -20540,7 +20540,7 @@ relation ConstDecl_eval: cursor evalContext |- constantDeclarationIR : (% : eval
       -- if (EC_1 = $add_var_e(p, EC_0, _BARE nameIR, value))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:348:1-349:16:
-syntax calleeResult = 
+syntax calleeResult =
    | _CONT callee (from continueResult<callee>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -20695,7 +20695,7 @@ relation Callee_eval: cursor evalContext arch |- callableTargetIR < '_' > ( argu
       -- rel Callee_eval: p EC_0 ARCH_0 |- callableTargetIR < '_' > ( argumentListIR ) : EC_1 ARCH_1 calleeResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:360:1-361:16:
-syntax copyInArgumentResult = 
+syntax copyInArgumentResult =
    | _CONT storageReference? (from continueResult<storageReference?>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -20736,7 +20736,7 @@ relation Copy_in_arg: arch |- cursor evalContext parameterIR '@' cursor evalCont
       -- if (EC_callee_1 = $add_var_e(p_callee, EC_callee_0, _BARE nameIR, value_init))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:376:1-377:16:
-syntax copyInResult = 
+syntax copyInResult =
    | _CONT storageReference?* (from continueResult<storageReference?*>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -21240,7 +21240,7 @@ dec $match_keyset(setValue, value) : bool
    def 4(SET { value_base '..' value_limit }, value_key) = ($bin_le(value_base, value_key) /\ $bin_le(value_key, value_limit))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.2-eval-keyset-expression.spectec:44:1-45:16:
-syntax simpleKeysetExpressionResult = 
+syntax simpleKeysetExpressionResult =
    | _CONT setValue (from continueResult<setValue>)
    | EXIT (from exitResult)
    | REJECT errorValue (from rejectTransitionResult)
@@ -21647,7 +21647,7 @@ relation SwitchCases_general_eval: cursor evalContext arch value |- switchCaseLi
       -- rel SwitchCases_general_eval: LOCAL EC_1 ARCH_1 value |- switchCaseIR_t* : EC_2 ARCH_2 blockStatementIR?
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.08.1-eval-parser-statement.spectec:8:1-9:27:
-syntax selectCaseMatchResult = 
+syntax selectCaseMatchResult =
    | _CONT nameIR? (from continueResult<nameIR?>)
    | REJECT errorValue (from rejectTransitionResult)
 
@@ -21688,11 +21688,11 @@ relation SelectCases_match: evalContext arch value* |- selectCaseListIR : (% : e
       -- rel SelectCases_match: EC_1 ARCH_1 value_key* |- selectCaseIR_t* : EC_2 ARCH_2 selectCaseMatchResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:5:24-5:40:
-syntax tableKeyValue = 
+syntax tableKeyValue =
    | value ':' nameIR (from tableKeyValue)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:8:1-9:15:
-syntax tableKeyResult = 
+syntax tableKeyResult =
    | _CONT tableKeyValue (from continueResult<tableKeyValue>)
    | EXIT (from exitResult)
 
@@ -21709,7 +21709,7 @@ relation TableKey_eval: evalContext arch |- tableKeyIR : (% : evalContext) (% : 
       -- if (tableKeyValue = (value ':' nameIR))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:36:1-37:15:
-syntax tableKeysResult = 
+syntax tableKeysResult =
    | _CONT tableKeyValue* (from continueResult<tableKeyValue*>)
    | EXIT (from exitResult)
 
@@ -21745,11 +21745,11 @@ dec $get_tableEntryPriority(tableEntryPriorityIR?) : nat?
       -- if (?(n) = $nat_of_integerValue(integerLiteral as integerValue))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:88:21-88:52:
-syntax tableMatch = 
+syntax tableMatch =
    | nat? ':' tableActionReferenceIR (from tableMatch)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:91:1-92:15:
-syntax tableMatchResult = 
+syntax tableMatchResult =
    | _CONT tableMatch? (from continueResult<tableMatch?>)
    | EXIT (from exitResult)
 
@@ -21780,7 +21780,7 @@ relation TableMatch_eval: evalContext arch |- tableKeyValue* '@' tableEntryIR : 
       -- if (tableMatch = (n_priority? ':' tableActionReferenceIR))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.1-eval-control-table.spectec:153:1-154:15:
-syntax tableMatchesResult = 
+syntax tableMatchesResult =
    | _CONT tableMatch* (from continueResult<tableMatch*>)
    | EXIT (from exitResult)
 
@@ -21867,7 +21867,7 @@ relation Copy_out_inner: arch |- cursor evalContext parameterListIR '@' cursor e
       -- rel Copy_out_inner: ARCH |- p_caller EC_caller_1 parameterIR_t* '@' p_callee EC_callee storageReference_t?* ~> EC_caller_2
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:12:1-13:17:
-syntax actionResult = 
+syntax actionResult =
    | EXIT (from exitResult)
    | RETURN value? (from returnResult)
 
@@ -21887,7 +21887,7 @@ relation ActionBody_eval: evalContext arch |- blockStatementIR : (% : evalContex
       -- rel Block_eval: EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 ((RETURN ?()) as statementResult)
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:143:1-144:17:
-syntax definedFunctionResult = 
+syntax definedFunctionResult =
    | EXIT (from exitResult)
    | RETURN value? (from returnResult)
 
@@ -22025,7 +22025,7 @@ dec $reverse_bytes_of_hex'(text) : text
 syntax tableEntryPriorityInterface = int?
 
 ;; ../../../../../spectec/specs/p4/9-arch/9.1-table-interface.spectec:85:1-88:20:
-syntax tableKeyValueInterface = 
+syntax tableKeyValueInterface =
    | _BIN text (from tableKeyValueInterface)
    | _HEX text (from tableKeyValueInterface)
    | _DEC text (from tableKeyValueInterface)
