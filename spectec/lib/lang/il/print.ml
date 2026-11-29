@@ -427,14 +427,11 @@ and string_of_prems prems =
 (* Definitions *)
 
 let string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp) =
+  let header = "syntax " ^ string_of_typid typid ^ string_of_tparams tparams in
   match deftyp.it with
-  | OpaqueT -> "opaque syntax " ^ string_of_typid typid
-  | VariantT _ ->
-      "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " ="
-      ^ string_of_deftyp deftyp
-  | PlainT _ | StructT _ ->
-      "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " = "
-      ^ string_of_deftyp deftyp
+  | OpaqueT -> "opaque " ^ header
+  | VariantT _ -> header ^ " =" ^ string_of_deftyp deftyp
+  | PlainT _ | StructT _ -> header ^ " = " ^ string_of_deftyp deftyp
 
 let rec string_of_def def =
   ";; " ^ Location.to_string def.at ^ ":\n"
