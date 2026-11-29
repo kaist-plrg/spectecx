@@ -22,6 +22,15 @@
      def 1(bool) = true
         if (bool = false)
 
+The PL declaration includes the builtin's result type, as in IL.
+
+  $ cat > builtin.spectec <<'EOF'
+  > builtin dec $sum_nat(nat*) : nat
+  > EOF
+
+  $ spectec annotate builtin.spectec
+  builtin dec $sum_nat(nat*) : nat
+
 `--locations` requests source locations for definitions in every language and for rules and clauses in IL and AL.
 
   $ spectec elab --locations flip.spectec
