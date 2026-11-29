@@ -8,15 +8,15 @@ application of rule Eval_expr/add failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/sub failed
@@ -24,15 +24,15 @@ application of rule Eval_expr/sub failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/ifzz failed
@@ -40,15 +40,15 @@ application of rule Eval_expr/ifzz failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/ifznz failed
@@ -56,15 +56,15 @@ application of rule Eval_expr/ifznz failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/fst failed
@@ -72,15 +72,15 @@ application of rule Eval_expr/fst failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/snd failed
@@ -88,15 +88,15 @@ application of rule Eval_expr/snd failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 application of rule Eval_expr/beta failed
@@ -104,15 +104,15 @@ application of rule Eval_expr/beta failed
     ├── application of rule Eval_expr/add failed
     │   └── condition expr'' matches `Epair % %` was not met
     ├── application of rule Eval_expr/sub failed
-    │   └── condition (expr' = (eop sub)) was not met
+    │   └── condition (expr' = (Eop SUB)) was not met
     ├── application of rule Eval_expr/ifzz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/ifznz failed
-    │   └── condition (expr' = (eop ifz)) was not met
+    │   └── condition (expr' = (Eop IFZ)) was not met
     ├── application of rule Eval_expr/fst failed
-    │   └── condition (expr' = (eop fst)) was not met
+    │   └── condition (expr' = (Eop FST)) was not met
     ├── application of rule Eval_expr/snd failed
-    │   └── condition (expr' = (eop snd)) was not met
+    │   └── condition (expr' = (Eop SND)) was not met
     └── application of rule Eval_expr/beta failed
         └── condition expr' matches `Efun % %` was not met
 
@@ -120,17 +120,17 @@ application of rule Eval_expr/beta failed
 Expected evaluator failure: ../../../../../spectec/testdata/interp/miniml/_error_app.ml
 error: invocation of relation Eval_expr failed
 application of rule Eval_expr/add failed
-└── condition (expr' = (eop add)) was not met
+└── condition (expr' = (Eop ADD)) was not met
 application of rule Eval_expr/sub failed
-└── condition (expr' = (eop sub)) was not met
+└── condition (expr' = (Eop SUB)) was not met
 application of rule Eval_expr/ifzz failed
-└── condition (expr' = (eop ifz)) was not met
+└── condition (expr' = (Eop IFZ)) was not met
 application of rule Eval_expr/ifznz failed
-└── condition (expr' = (eop ifz)) was not met
+└── condition (expr' = (Eop IFZ)) was not met
 application of rule Eval_expr/fst failed
-└── condition (expr' = (eop fst)) was not met
+└── condition (expr' = (Eop FST)) was not met
 application of rule Eval_expr/snd failed
-└── condition (expr' = (eop snd)) was not met
+└── condition (expr' = (Eop SND)) was not met
 application of rule Eval_expr/beta failed
 └── condition expr' matches `Efun % %` was not met
 

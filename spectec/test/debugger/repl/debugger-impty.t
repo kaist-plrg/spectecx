@@ -27,8 +27,8 @@ A relation breakpoint stops at the call, and show prints the relation:
       140  rule Check_prog:
   (dbg) c
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 Check_prog has no outputs, so finishing it reports that it holds.
@@ -43,8 +43,8 @@ Check_prog has no outputs, so finishing it reports that it holds.
   Check_prog holds.
   (dbg) c
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 The decl rule has one written premise, so next leaves for the caller's next
@@ -64,13 +64,13 @@ premise; step enters a call, and finish returns from one call at a time:
   Breakpoint 1, Check_command/decl (called at ../../../specs/impty/base/spec.spectec:131:6-131:19)
       110    -- Check_expr: tenv |- e : t
   (dbg) locals
-    command = bool y = (x <= 10)
-    e = x <= 10
-    t = bool
+    command = BOOL (_ID y) '=' ((_ID x) '<=' (_NUM 10))
+    e = (_ID x) '<=' (_NUM 10)
+    t = BOOL
     tenv = [
-             x -> int
+             (_ID x) -> INT
            ]
-    x = y
+    x = _ID y
   (dbg) s
   Check_expr/leq, ../../../specs/impty/base/spec.spectec:89
        89    -- Check_expr: tenv |- e_l : INT
@@ -86,15 +86,15 @@ premise; step enters a call, and finish returns from one call at a time:
   #5  Run_prog
   (dbg) f
   Check_expr returned:
-    0: int
+    0: INT
   (dbg) f
   Check_expr returned:
-    0: bool
+    0: BOOL
   (dbg) d 1
   (dbg) c
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 print takes a local by the name locals shows, or by its identifier alone:
@@ -107,13 +107,13 @@ print takes a local by the name locals shows, or by its identifier alone:
   Breakpoint 1, $lookup/1 (called at ../../../specs/impty/base/spec.spectec:76:10-76:17)
        11    -- if K_h = K_query
   (dbg) locals
-    K_h = x
-    K_query = x
+    K_h = _ID x
+    K_query = _ID x
     K_t* = []
-    V_h = int
+    V_h = INT
     V_t* = []
     pair<K, V>* = [
-                    x -> int
+                    (_ID x) -> INT
                   ]
   (dbg) p K_t*
     K_t* = []
@@ -121,7 +121,7 @@ print takes a local by the name locals shows, or by its identifier alone:
     K_t* = []
   (dbg) p pair<K, V>*
     pair<K, V>* = [
-                    x -> int
+                    (_ID x) -> INT
                   ]
   (dbg) p pair
   No local `pair`.
@@ -143,7 +143,7 @@ while-false's premise fails because e evaluates to true:
       224    -- Eval_expr: env |- e ==> (_BOOL false)
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed
   (dbg) p literal
-    literal = true
+    literal = _BOOL true
   (dbg) n
   Eval_command/while-true, ../../../specs/impty/base/spec.spectec:228
       228    -- Eval_expr: env |- e ==> (_BOOL true)
@@ -168,7 +168,7 @@ Function stops name the current clause, counting from 0. The premise in $lookup'
        14    -- otherwise
   (dbg) d 1
   (dbg) f
-  $lookup returned Some(int)
+  $lookup returned Some(INT)
   (dbg) q
   [1]
 

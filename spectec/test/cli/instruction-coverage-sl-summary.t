@@ -29,23 +29,23 @@ instruction and case that never succeeded, including nested entries.
     Check_expr:
       Case (% matches `_BOOL %`)
     Check_expr:
-      (Let b be literal)
+      (Let _BOOL b be literal)
     Check_expr:
-      Result in bool
+      Result in BOOL
     Check_expr:
       Case (% matches `! %`)
     Check_expr:
-      (Let ! e be expr)
+      (Let '!' e be expr)
     Check_expr:
       (Check_expr: tenv |- e : type)
     Check_expr:
       If (type matches `BOOL`), then
     Check_expr:
-      Result in bool
+      Result in BOOL
     Check_expr:
       Case (% matches `% + %`)
     Check_expr:
-      (Let e_l + e_r be expr)
+      (Let e_l '+' e_r be expr)
     Check_expr:
       (Check_expr: tenv |- e_l : type)
     Check_expr:
@@ -55,11 +55,11 @@ instruction and case that never succeeded, including nested entries.
     Check_expr:
       If (type' matches `INT`), then
     Check_expr:
-      Result in int
+      Result in INT
     Check_expr:
       Case (% matches `% && %`)
     Check_expr:
-      (Let e_l && e_r be expr)
+      (Let e_l '&&' e_r be expr)
     Check_expr:
       (Check_expr: tenv |- e_l : type)
     Check_expr:
@@ -69,7 +69,7 @@ instruction and case that never succeeded, including nested entries.
     Check_expr:
       If (type' matches `BOOL`), then
     Check_expr:
-      Result in bool
+      Result in BOOL
     Check_command:
       Case (% matches `SKIP`)
     Check_command:
@@ -77,7 +77,7 @@ instruction and case that never succeeded, including nested entries.
     Check_command:
       Case (% matches `% = %`)
     Check_command:
-      (Let x = e be command)
+      (Let x '=' e be command)
     Check_command:
       (Check_expr: tenv |- e : t)
     Check_command:
@@ -87,7 +87,7 @@ instruction and case that never succeeded, including nested entries.
     Check_command:
       Case (% matches `IF % THEN % ELSE % END`)
     Check_command:
-      (Let if e then c_1 else c_2 end be command)
+      (Let IF e THEN c_1 ELSE c_2 END be command)
     Check_command:
       (Check_expr: tenv |- e : type)
     Check_command:
@@ -101,7 +101,7 @@ instruction and case that never succeeded, including nested entries.
     Check_command:
       Case (% matches `WHILE % DO % END`)
     Check_command:
-      (Let while e do c end be command)
+      (Let WHILE e DO c END be command)
     Check_command:
       (Check_expr: tenv |- e : type)
     Check_command:
@@ -113,63 +113,63 @@ instruction and case that never succeeded, including nested entries.
     Eval_expr:
       Case (% matches `_BOOL %`)
     Eval_expr:
-      (Let b be literal)
+      (Let _BOOL b be literal)
     Eval_expr:
-      Result in b
+      Result in _BOOL b
     Eval_expr:
       Case (% matches `! %`)
     Eval_expr:
-      (Let ! e be expr)
+      (Let '!' e be expr)
     Eval_expr:
       (Eval_expr: env |- e ==> literal)
     Eval_expr:
       If (literal matches `_BOOL %`), then
     Eval_expr:
-      (Let b_e be literal)
+      (Let _BOOL b_e be literal)
     Eval_expr:
       (Let b be ~b_e)
     Eval_expr:
-      Result in b
+      Result in _BOOL b
     Eval_expr:
       Case (% matches `% + %`)
     Eval_expr:
-      (Let e_l + e_r be expr)
+      (Let e_l '+' e_r be expr)
     Eval_expr:
       (Eval_expr: env |- e_l ==> literal)
     Eval_expr:
       If (literal matches `_NUM %`), then
     Eval_expr:
-      (Let i_l be literal)
+      (Let _NUM i_l be literal)
     Eval_expr:
       (Eval_expr: env |- e_r ==> literal')
     Eval_expr:
       If (literal' matches `_NUM %`), then
     Eval_expr:
-      (Let i_r be literal')
+      (Let _NUM i_r be literal')
     Eval_expr:
       (Let i be (i_l + i_r))
     Eval_expr:
-      Result in i
+      Result in _NUM i
     Eval_expr:
       Case (% matches `% && %`)
     Eval_expr:
-      (Let e_l && e_r be expr)
+      (Let e_l '&&' e_r be expr)
     Eval_expr:
       (Eval_expr: env |- e_l ==> literal)
     Eval_expr:
       If (literal matches `_BOOL %`), then
     Eval_expr:
-      (Let b_l be literal)
+      (Let _BOOL b_l be literal)
     Eval_expr:
       (Eval_expr: env |- e_r ==> literal')
     Eval_expr:
       If (literal' matches `_BOOL %`), then
     Eval_expr:
-      (Let b_r be literal')
+      (Let _BOOL b_r be literal')
     Eval_expr:
       (Let b be (b_l /\ b_r))
     Eval_expr:
-      Result in b
+      Result in _BOOL b
     Eval_command:
       Case (% matches `SKIP`)
     Eval_command:
@@ -177,7 +177,7 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       Case (% matches `% = %`)
     Eval_command:
-      (Let x = e be command)
+      (Let x '=' e be command)
     Eval_command:
       (Eval_expr: env |- e ==> v)
     Eval_command:
@@ -185,19 +185,19 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       Case (% matches `IF % THEN % ELSE % END`)
     Eval_command:
-      (Let if e then c_1 else c_2 end be command)
+      (Let IF e THEN c_1 ELSE c_2 END be command)
     Eval_command:
       (Eval_expr: env |- e ==> literal)
     Eval_command:
       Case analysis on literal
     Eval_command:
-      Case (% = true)
+      Case (% = (_BOOL true))
     Eval_command:
       (Eval_command: env |- c_1 -| env_1)
     Eval_command:
       Result in env_1
     Eval_command:
-      Case (% = false)
+      Case (% = (_BOOL false))
     Eval_command:
       (Eval_command: env |- c_2 -| env_2)
     Eval_command:
@@ -205,26 +205,26 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       Case (% matches `WHILE % DO % END`)
     Eval_command:
-      (Let while e do c end be command)
+      (Let WHILE e DO c END be command)
     Eval_command:
       (Eval_expr: env |- e ==> literal)
     Eval_command:
       Case analysis on literal
     Eval_command:
-      Case (% = false)
+      Case (% = (_BOOL false))
     Eval_command:
       Result in env
     Eval_command:
-      Case (% = true)
+      Case (% = (_BOOL true))
     Eval_command:
       (Eval_command: env |- c -| env_1)
     Eval_command:
-      (Eval_command: env_1 |- (while e do c end) -| env_2)
+      (Eval_command: env_1 |- (WHILE e DO c END) -| env_2)
     Eval_command:
       Result in env_2
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 An SL batch reports instruction coverage across its inputs.

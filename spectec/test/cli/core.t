@@ -12,16 +12,16 @@ Evaluate it to a final environment:
 
   $ spectec impty eval --spec $SPEC -p $BASE/hello.imp --color never
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 The SL interpreter (--sl) produces the same environment:
 
   $ spectec impty eval --spec $SPEC -p $BASE/hello.imp --color never --sl
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 Parse and reprint it in surface syntax:

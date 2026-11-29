@@ -415,6 +415,14 @@ let string_of_doc to_doc x =
   P.ToBuffer.pretty ribbon_fraction line_width buf (to_doc x);
   Buffer.contents buf
 
+(* At the one-line width given by P.requirement, PPrint renders every break
+   as a space. *)
+let string_of_doc_flat to_doc x =
+  let doc = P.group (to_doc x) in
+  let buf = Buffer.create 256 in
+  P.ToBuffer.pretty ribbon_fraction (P.requirement doc) buf doc;
+  Buffer.contents buf
+
 let pp_num = pp_of_doc to_doc_num
 let pp_text = pp_of_doc to_doc_text
 let pp_varid = pp_of_doc to_doc_varid
@@ -451,6 +459,7 @@ let string_of_plaintyp = string_of_doc to_doc_plaintyp
 let string_of_nottyp = string_of_doc to_doc_nottyp
 let string_of_deftyp = string_of_doc to_doc_deftyp
 let string_of_exp = string_of_doc to_doc_exp
+let string_of_exp_flat = string_of_doc_flat to_doc_exp
 let string_of_path = string_of_doc to_doc_path
 let string_of_param = string_of_doc to_doc_param
 let string_of_tparam = string_of_doc to_doc_tparam

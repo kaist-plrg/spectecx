@@ -37,8 +37,8 @@ Summary branch coverage lists the uncovered rules and clauses. This run uses AL 
     $lookup/0
     $lookup/2
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 An SL batch reports branch coverage against the SL relations.

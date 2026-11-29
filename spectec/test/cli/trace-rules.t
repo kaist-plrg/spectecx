@@ -140,8 +140,8 @@ tried and failed before the one that fired:
   [ 1]   ← Run_prog/ [ok]
   [ 0] ← Run_prog [ok]
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 When an error ends the run, the trace prints a failed exit line for every open relation and rule in all three modes.
