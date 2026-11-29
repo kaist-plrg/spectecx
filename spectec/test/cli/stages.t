@@ -1,4 +1,4 @@
-elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints the PL of a spec.
+`elab` prints IL, `algo` prints AL, `struct` prints SL, and `annotate` prints PL.
 
   $ cat > flip.spectec <<'EOF'
   > dec $flip(bool) : bool
@@ -21,6 +21,87 @@ elab prints the IL of a spec, algo prints the AL of a spec, and annotate prints 
   
      def 1(bool) = true
         if (bool = false)
+
+`--locations` requests source locations for definitions in every language and for rules and clauses in IL and AL.
+
+  $ spectec elab --locations flip.spectec
+  ;; flip.spectec:1:1-1:23:
+  dec $flip(bool) : bool
+  
+     ;; flip.spectec:2:1-2:24:
+     def 0(true) = false
+  
+     ;; flip.spectec:3:1-3:24:
+     def 1(false) = true
+
+  $ spectec algo --locations flip.spectec
+  ;; flip.spectec:1:1-1:23:
+  dec $flip(bool) : bool
+  
+     ;; flip.spectec:2:1-2:24:
+     def 0(bool) = false
+        if (bool = true)
+  
+     ;; flip.spectec:3:1-3:24:
+     def 1(bool) = true
+        if (bool = false)
+
+  $ cat > not.spectec <<'EOF'
+  > relation Not: bool |- bool
+  >   hint(input %0)
+  > rule Not/true: true |- false
+  > rule Not/false: false |- true
+  > EOF
+
+  $ spectec elab --locations not.spectec
+  ;; not.spectec:1:1-2:17:
+  relation Not: bool |- (% : bool)
+  
+     ;; not.spectec:3:1-3:29:
+     rule true: true |- false
+  
+     ;; not.spectec:4:1-4:30:
+     rule false: false |- true
+
+  $ spectec algo --locations not.spectec
+  ;; not.spectec:1:1-2:17:
+  relation Not: bool |- (% : bool)
+  
+     ;; not.spectec:3:1-3:29:
+     rule true: bool |- false
+        if (bool = true)
+  
+     ;; not.spectec:4:1-4:30:
+     rule false: bool |- true
+        if (bool = false)
+
+  $ spectec struct --locations not.spectec
+  ;; not.spectec:1:1-2:17:
+  relation Not: bool
+  
+  1. Case analysis on bool
+  
+    1. Case (% = true)
+  
+      1. Result in false
+  
+    2. Case (% = false)
+  
+      1. Result in true
+
+  $ spectec annotate --locations not.spectec
+  ;; not.spectec:1:1-2:17:
+  relation Not: bool|-%
+  
+  1. Case analysis on bool
+  
+    1. Case (% = true)
+  
+      1. Result in false
+  
+    2. Case (% = false)
+  
+      1. Result in true
 
   $ cat > lookup.spectec <<'EOF'
   > syntax pair<K, V> = K -> V
