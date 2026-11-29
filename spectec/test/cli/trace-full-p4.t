@@ -13,7 +13,7 @@ The header has two fields, so each iteration runs twice. The trace shows the sec
 
   $ awk '/→ repetition 2 of 2/ { p = 1 } p { print } /← repetition 2 of 2/ && ++n == 2 { exit }' al.txt
   [ 3]       → repetition 2 of 2
-  [ 4]         | rel Type_ok: block TC_1 |- type_f as typeOrVoid : typeIR_f # typeId'*
+  [ 4]         | rel Type_ok: block TC_1 |- (type_f as typeOrVoid) : typeIR_f # typeId'*
   [ 4]         → Type_ok
   [ 4]             block
   [ 4]             { control cont; loop out; global { constructor { [] }; type { [] }; callable { [] }; frame { [] }...
@@ -30,7 +30,7 @@ The header has two fields, so each iteration runs twice. The trace shows the sec
   [ 3]       ← repetition 2 of 2 [ok]
   $ awk '/→ repetition 2 of 2/ { p = 1 } p { print } /← repetition 2 of 2/ && ++n == 2 { exit }' sl.txt
   [ 3]       → repetition 2 of 2
-  [ 4]         | (Type_ok: block TC_1 |- type_f as typeOrVoid : typeIR_f # typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
+  [ 4]         | (Type_ok: block TC_1 |- (type_f as typeOrVoid) : typeIR_f # typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
   [ 4]         → Type_ok
   [ 4]             block
   [ 4]             { control cont; loop out; global { constructor { [] }; type { [] }; callable { [] }; frame { [] }...
@@ -47,7 +47,7 @@ The header has two fields, so each iteration runs twice. The trace shows the sec
   [ 3]       ← repetition 2 of 2 [ok]
   $ awk '/→ repetition 2 of 2/ { p = 1 } p { print } /← repetition 2 of 2/ && ++n == 2 { exit }' pl.txt
   [ 3]       → repetition 2 of 2
-  [ 4]         | (Type_ok: block TC_1 |- type_f as typeOrVoid : typeIR_f # typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
+  [ 4]         | (Type_ok: block TC_1 |- (type_f as typeOrVoid) : typeIR_f # typeId'*)*{<- type_f* | -> typeIR_f*, typeId'**}
   [ 4]         → Type_ok
   [ 4]             block
   [ 4]             { control cont; loop out; global { constructor { [] }; type { [] }; callable { [] }; frame { [] }...

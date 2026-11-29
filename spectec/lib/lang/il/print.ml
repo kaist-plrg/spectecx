@@ -235,6 +235,36 @@ and string_of_hints hints = String.concat "" (List.map string_of_hint hints)
 let rec is_var exp =
   match exp.it with VarE _ -> true | IterE (exp, _) -> is_var exp | _ -> false
 
+let is_single_token notexp =
+  let tokens =
+    List.filter
+      (function
+        | Mixfix.Atom atom -> string_of_atom atom <> "" | Mixfix.Arg _ -> true)
+      notexp
+  in
+  List.length tokens <= 1
+
+let is_bracketed notexp =
+  match notexp with
+  | Mixfix.Atom { it = opening; _ } :: (_ :: _ as rest) -> (
+      match Atom.closer_of opening with
+      | None -> false
+      | Some closing ->
+          let depth_after depth = function
+            | Mixfix.Atom { it; _ } when Atom.eq it opening -> depth + 1
+            | Mixfix.Atom { it; _ } when Atom.eq it closing -> depth - 1
+            | _ -> depth
+          in
+          let rec closes_at_last depth = function
+            | [] -> false
+            | [ mixeme ] -> depth_after depth mixeme = 0
+            | mixeme :: rest ->
+                let depth = depth_after depth mixeme in
+                depth > 0 && closes_at_last depth rest
+          in
+          closes_at_last 1 rest)
+  | _ -> false
+
 (* The definitions of string_of_rule, string_of_clause and string_of_prem fix
    expression annotations to unit and must stay separate from string_of_exp
    so Pl.Print can pass expressions annotated with Annot.hints. *)
@@ -244,20 +274,21 @@ let rec string_of_exp exp =
   | NumE n -> string_of_num n
   | TextE text -> "\"" ^ String.escaped text ^ "\""
   | VarE varid -> string_of_varid varid
-  | UnE (unop, _, exp) -> string_of_unop unop ^ string_of_exp exp
+  | UnE (unop, _, exp) -> string_of_unop unop ^ string_of_nested_exp exp
   | BinE (binop, _, exp_l, exp_r) ->
-      "(" ^ string_of_exp exp_l ^ " " ^ string_of_binop binop ^ " "
-      ^ string_of_exp exp_r ^ ")"
+      "(" ^ string_of_nested_exp exp_l ^ " " ^ string_of_binop binop ^ " "
+      ^ string_of_nested_exp exp_r ^ ")"
   | CmpE (cmpop, _, exp_l, exp_r) ->
-      "(" ^ string_of_exp exp_l ^ " " ^ string_of_cmpop cmpop ^ " "
-      ^ string_of_exp exp_r ^ ")"
-  | UpCastE (typ, exp) -> string_of_exp exp ^ " as " ^ string_of_typ typ
+      "(" ^ string_of_nested_exp exp_l ^ " " ^ string_of_cmpop cmpop ^ " "
+      ^ string_of_nested_exp exp_r ^ ")"
+  | UpCastE (typ, exp) -> string_of_nested_exp exp ^ " as " ^ string_of_typ typ
   (* as! follows Swift's cast spelling because a down cast assumes the value
      has the target type. *)
-  | DownCastE (typ, exp) -> string_of_exp exp ^ " as! " ^ string_of_typ typ
-  | SubE (exp, typ) -> string_of_exp exp ^ " <: " ^ string_of_typ typ
+  | DownCastE (typ, exp) ->
+      string_of_nested_exp exp ^ " as! " ^ string_of_typ typ
+  | SubE (exp, typ) -> string_of_nested_exp exp ^ " <: " ^ string_of_typ typ
   | MatchE (exp, pattern) ->
-      string_of_exp exp ^ " matches " ^ string_of_pattern pattern
+      string_of_nested_exp exp ^ " matches " ^ string_of_pattern pattern
   | TupleE es -> "(" ^ string_of_exps ", " es ^ ")"
   | CaseE notexp -> string_of_notexp notexp
   | StrE expfields ->
@@ -269,30 +300,50 @@ let rec string_of_exp exp =
       ^ "}"
   | OptE exp_opt -> "?(" ^ string_of_exps "" (Option.to_list exp_opt) ^ ")"
   | ListE exps -> "[" ^ string_of_exps ", " exps ^ "]"
-  | ConsE (exp_h, exp_t) -> string_of_exp exp_h ^ " :: " ^ string_of_exp exp_t
-  | CatE (exp_l, exp_r) -> string_of_exp exp_l ^ " ++ " ^ string_of_exp exp_r
-  | MemE (exp_e, exp_s) -> string_of_exp exp_e ^ " <- " ^ string_of_exp exp_s
+  | ConsE (exp_h, exp_t) ->
+      string_of_nested_exp exp_h ^ " :: " ^ string_of_nested_exp exp_t
+  | CatE (exp_l, exp_r) ->
+      string_of_nested_exp exp_l ^ " ++ " ^ string_of_nested_exp exp_r
+  | MemE (exp_e, exp_s) ->
+      string_of_nested_exp exp_e ^ " <- " ^ string_of_nested_exp exp_s
   | LenE exp -> "|" ^ string_of_exp exp ^ "|"
-  | DotE (exp_b, atom) -> string_of_exp exp_b ^ "." ^ string_of_atom atom
-  | IdxE (exp_b, exp_i) -> string_of_exp exp_b ^ "[" ^ string_of_exp exp_i ^ "]"
+  | DotE (exp_b, atom) -> string_of_nested_exp exp_b ^ "." ^ string_of_atom atom
+  | IdxE (exp_b, exp_i) ->
+      string_of_nested_exp exp_b ^ "[" ^ string_of_exp exp_i ^ "]"
   | SliceE (exp_b, exp_l, exp_h) ->
-      string_of_exp exp_b ^ "[" ^ string_of_exp exp_l ^ " : "
+      string_of_nested_exp exp_b ^ "[" ^ string_of_exp exp_l ^ " : "
       ^ string_of_exp exp_h ^ "]"
   | UpdE (exp_b, path, exp_f) ->
-      string_of_exp exp_b ^ "[" ^ string_of_path path ^ " = "
+      string_of_nested_exp exp_b ^ "[" ^ string_of_path path ^ " = "
       ^ string_of_exp exp_f ^ "]"
   | CallE (defid, targs, args) ->
       string_of_defid defid ^ string_of_targs targs ^ string_of_args args
   (* An iteration over a variable can only name that variable's list. *)
   | IterE (exp, (iter, _)) when is_var exp ->
       string_of_exp exp ^ string_of_iter iter
-  | IterE (exp, iterexp) -> string_of_exp exp ^ string_of_iterexp iterexp
+  | IterE (exp, iterexp) ->
+      string_of_iterated_body exp ^ string_of_iterexp iterexp
+
+and string_of_nested_exp exp =
+  match exp.it with
+  | UnE _ | UpCastE _ | DownCastE _ | SubE _ | MatchE _ | ConsE _ | CatE _
+  | MemE _ ->
+      "(" ^ string_of_exp exp ^ ")"
+  (* fact: A case expression enclosed by one matching bracket pair stays bare, because its brackets already show where it ends. *)
+  | CaseE notexp when not (is_single_token notexp || is_bracketed notexp) ->
+      "(" ^ string_of_exp exp ^ ")"
+  | _ -> string_of_exp exp
+
+and string_of_iterated_body exp =
+  match exp.it with
+  | VarE _ | CallE _ | TupleE _ | BinE _ | CmpE _ | IterE _ -> string_of_exp exp
+  | _ -> "(" ^ string_of_exp exp ^ ")"
 
 and string_of_exps sep exps = String.concat sep (List.map string_of_exp exps)
 
 and string_of_notexp notexp =
-  Mixfix.render ~pad_brackets:true ~string_of_atom ~string_of_arg:string_of_exp
-    notexp
+  Mixfix.render ~pad_brackets:true ~string_of_atom
+    ~string_of_arg:string_of_nested_exp notexp
 
 (* Iterated expressions record no list direction, even in binding patterns. *)
 and string_of_iterexp (iter, vars) =

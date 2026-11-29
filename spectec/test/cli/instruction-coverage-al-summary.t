@@ -21,7 +21,7 @@ The summary lists the AL instructions that never succeeded.
     lookup/clause/2:
       if pair<K, V>* matches _ :: _
     lookup/clause/2:
-      let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
+      let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
     lookup/clause/2:
       otherwise
     Check_expr/boollit:
@@ -241,7 +241,7 @@ The summary lists the AL instructions that never succeeded.
     Eval_command/while-true:
       rel Eval_command: env |- c -| env_1
     Eval_command/while-true:
-      rel Eval_command: env_1 |- while e do c end -| env_2
+      rel Eval_command: env_1 |- (while e do c end) -| env_2
     Eval_command/seq:
       if command matches `% ; %`
     Eval_command/seq:

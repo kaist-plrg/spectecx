@@ -33,6 +33,7 @@ let string_of_phantom = Sl.Print.string_of_phantom
 (* Expressions *)
 
 let string_of_exp = Il.Print.string_of_exp
+let string_of_nested_exp = Il.Print.string_of_nested_exp
 let string_of_exps = Il.Print.string_of_exps
 let string_of_notexp = Il.Print.string_of_notexp
 let string_of_iterexp = Il.Print.string_of_iterexp
@@ -65,10 +66,10 @@ let string_of_guard guard =
   match guard with
   | BoolG b -> string_of_bool b
   | CmpG (cmpop, _, exp) ->
-      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_exp exp ^ ")"
+      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_nested_exp exp ^ ")"
   | SubG typ -> "(% <: " ^ string_of_typ typ ^ ")"
   | MatchG pattern -> "(% matches " ^ string_of_pattern pattern ^ ")"
-  | MemG exp -> "(% <- " ^ string_of_exp exp ^ ")"
+  | MemG exp -> "(% <- " ^ string_of_nested_exp exp ^ ")"
   | CheckLetSubG (typ, exp) ->
       "(let " ^ string_of_exp exp ^ " = % <: " ^ string_of_typ typ ^ ")"
   | CheckLetMatchG (pattern, exp) ->

@@ -19,14 +19,14 @@ The full AL report annotates the spec with a count for each instruction.
         ####          ?()
         clause 1:
      1:    1/####     if pair<K, V>* matches _ :: _
-     2:    1         let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
+     2:    1         let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
      3:    1/####     if (K_h = K_query)
            1          ?(V_h)
         clause 2:
      4: ####/####     if pair<K, V>* matches _ :: _
-     5: ####         let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
+     5: ####         let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
      6: ####         otherwise
-        ####          $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
+        ####          $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
   
   relation Check_expr:
         rule num:
@@ -88,7 +88,7 @@ The full AL report annotates the spec with a count for each instruction.
     44:    2         let t x = e = command
     45:    2/####     rel Check_expr: tenv |- e : type
     46:    2/####     if (type = t)
-           2          tenv |- command -| x -> t :: tenv
+           2          tenv |- command -| ((x -> t) :: tenv)
         rule assign:
     47: ####/   1     if command matches `% = %`
     48: ####         let x = e = command
@@ -192,12 +192,12 @@ The full AL report annotates the spec with a count for each instruction.
    114: ####/####     if command matches `% % = %`
    115: ####         let t x = e = command
    116: ####/####     rel Eval_expr: env |- e ==> v
-        ####          env |- command -| x -> v :: env
+        ####          env |- command -| ((x -> v) :: env)
         rule assign:
    117: ####/####     if command matches `% = %`
    118: ####         let x = e = command
    119: ####/####     rel Eval_expr: env |- e ==> v
-        ####          env |- command -| x -> v :: env
+        ####          env |- command -| ((x -> v) :: env)
         rule ite-true:
    120: ####/####     if command matches `IF % THEN % ELSE % END`
    121: ####         let if e then c_1 else c_2 end = command
@@ -224,7 +224,7 @@ The full AL report annotates the spec with a count for each instruction.
    136: ####/####     rel Eval_expr: env |- e ==> literal
    137: ####/####     if (literal = true)
    138: ####/####     rel Eval_command: env |- c -| env_1
-   139: ####/####     rel Eval_command: env_1 |- while e do c end -| env_2
+   139: ####/####     rel Eval_command: env_1 |- (while e do c end) -| env_2
         ####          env |- command -| env_2
         rule seq:
    140: ####/####     if command matches `% ; %`

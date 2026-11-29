@@ -22,12 +22,12 @@ instruction. It also shows how often each case guard held or failed.
   ####/   2      Case (% matches []):
   ####            Return ?()
      2/####      Case (% matches _ :: _):
-     2            (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
+     2            (Let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*)
      2/####         If ((K_h = K_query)), then
      2                Return ?(V_h)
   ####/####   If (pair<K, V>* matches _ :: _), then
-  ####          (Let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} be pair<K, V>*)
-  ####            Return $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
+  ####          (Let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*)
+  ####            Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
   
   relation Check_expr:
      4/####   Case analysis on expr
@@ -81,7 +81,7 @@ instruction. It also shows how often each case guard held or failed.
      2            (Let t x = e be command)
      2              (Check_expr: tenv |- e : type)
      2/####           If ((type = t)), then
-     2                  Result in x -> t :: tenv
+     2                  Result in (x -> t) :: tenv
   ####/   1      Case (% matches `% = %`):
   ####            (Let x = e be command)
   ####              (Check_expr: tenv |- e : t)
@@ -172,11 +172,11 @@ instruction. It also shows how often each case guard held or failed.
      2/   1      Case (% matches `% % = %`):
      2            (Let t x = e be command)
      2              (Eval_expr: env |- e ==> v)
-     2                Result in x -> v :: env
+     2                Result in (x -> v) :: env
   ####/   1      Case (% matches `% = %`):
   ####            (Let x = e be command)
   ####              (Eval_expr: env |- e ==> v)
-  ####                Result in x -> v :: env
+  ####                Result in (x -> v) :: env
   ####/   1      Case (% matches `IF % THEN % ELSE % END`):
   ####            (Let if e then c_1 else c_2 end be command)
   ####              (Eval_expr: env |- e ==> literal)
@@ -195,7 +195,7 @@ instruction. It also shows how often each case guard held or failed.
   ####                    Result in env
   ####/####              Case (% = true):
   ####                    (Eval_command: env |- c -| env_1)
-  ####                      (Eval_command: env_1 |- while e do c end -| env_2)
+  ####                      (Eval_command: env_1 |- (while e do c end) -| env_2)
   ####                        Result in env_2
      1/####      Case (% matches `% ; %`):
      1            (Let c_1 ; c_2 be command)
