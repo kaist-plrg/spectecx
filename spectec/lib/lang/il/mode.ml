@@ -70,6 +70,3 @@ let render ?(pad_brackets = false) ~string_of_atom ~string_of_in ~string_of_out
     ~string_of_arg:(function
       | In v -> string_of_in v | Out v -> string_of_out v)
     t
-
-let render_inputs ~sep ~string_of_arg t =
-  String.concat sep (List.map string_of_arg (inputs t))
