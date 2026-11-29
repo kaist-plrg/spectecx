@@ -17,11 +17,11 @@ The summary lists the AL instructions that never succeeded.
   
   Never succeeded:
     lookup/clause/0:
-      if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches []
+      if pair<K, V>* matches []
     lookup/clause/2:
-      if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _
+      if pair<K, V>* matches _ :: _
     lookup/clause/2:
-      let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = pair<K, V>*{pair<K, V> <- pair<K, V>*}
+      let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
     lookup/clause/2:
       otherwise
     Check_expr/boollit:
@@ -117,11 +117,11 @@ The summary lists the AL instructions that never succeeded.
     Eval_expr/id:
       let x = expr as id
     Eval_expr/id:
-      let value?{value <- value?} = $lookup<id, value>(env, x)
+      let value? = $lookup<id, value>(env, x)
     Eval_expr/id:
-      if value?{value <- value?} matches (_)
+      if value? matches (_)
     Eval_expr/id:
-      let ?(v) = value?{value <- value?}
+      let ?(v) = value?
     Eval_expr/not:
       if expr matches `! %`
     Eval_expr/not:

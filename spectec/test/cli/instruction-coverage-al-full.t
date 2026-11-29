@@ -15,18 +15,18 @@ The full AL report annotates the spec with a count for each instruction.
   
   def $lookup:
         clause 0:
-     0: ####/   1     if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches []
+     0: ####/   1     if pair<K, V>* matches []
         ####          ?()
         clause 1:
-     1:    1/####     if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _
-     2:    1         let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = pair<K, V>*{pair<K, V> <- pair<K, V>*}
+     1:    1/####     if pair<K, V>* matches _ :: _
+     2:    1         let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
      3:    1/####     if (K_h = K_query)
            1          ?(V_h)
         clause 2:
-     4: ####/####     if pair<K, V>*{pair<K, V> <- pair<K, V>*} matches _ :: _
-     5: ####         let K_h -> V_h :: K_t -> V_t*{K_t <- K_t*, V_t <- V_t*} = pair<K, V>*{pair<K, V> <- pair<K, V>*}
+     4: ####/####     if pair<K, V>* matches _ :: _
+     5: ####         let K_h -> V_h :: K_t -> V_t*{<- K_t*, V_t*} = pair<K, V>*
      6: ####         otherwise
-        ####          $lookup<K, V>(K_t -> V_t*{K_t <- K_t*, V_t <- V_t*}, K_query)
+        ####          $lookup<K, V>(K_t -> V_t*{<- K_t*, V_t*}, K_query)
   
   relation Check_expr:
         rule num:
@@ -44,9 +44,9 @@ The full AL report annotates the spec with a count for each instruction.
         rule id:
     15:    1/   1     if expr <: id
     16:    1         let x = expr as id
-    17:    1         let type?{type <- type?} = $lookup<id, type>(tenv, x)
-    18:    1/####     if type?{type <- type?} matches (_)
-    19:    1         let ?(t) = type?{type <- type?}
+    17:    1         let type? = $lookup<id, type>(tenv, x)
+    18:    1/####     if type? matches (_)
+    19:    1         let ?(t) = type?
            1          tenv |- expr : t
         rule not:
     20: ####/   1     if expr matches `! %`
@@ -138,9 +138,9 @@ The full AL report annotates the spec with a count for each instruction.
         rule id:
     75: ####/####     if expr <: id
     76: ####         let x = expr as id
-    77: ####         let value?{value <- value?} = $lookup<id, value>(env, x)
-    78: ####/####     if value?{value <- value?} matches (_)
-    79: ####         let ?(v) = value?{value <- value?}
+    77: ####         let value? = $lookup<id, value>(env, x)
+    78: ####/####     if value? matches (_)
+    79: ####         let ?(v) = value?
         ####          env |- expr ==> v
         rule not:
     80: ####/####     if expr matches `! %`
