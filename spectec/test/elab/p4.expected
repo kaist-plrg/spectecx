@@ -4995,7 +4995,7 @@ relation Type_alpha: typeIR ~~ typeIR
 relation ParameterType_alpha: parameterIR ~~ parameterIR
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:169:1-171:38:
-   rule : (_annotationList direction typeIR_a _id _parameterInitializerOptIR) ~~ (_annotationList' direction typeIR_b _id' _parameterInitializerOptIR')
+   rule: (_annotationList direction typeIR_a _id _parameterInitializerOptIR) ~~ (_annotationList' direction typeIR_b _id' _parameterInitializerOptIR')
       -- relassert Type_alpha: typeIR_a ~~ typeIR_b
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:17:1-21:56:
@@ -5015,7 +5015,7 @@ relation ExternMethodType_alpha: externMethodTypeIR ~~ externMethodTypeIR
 relation ExternMethodTypeDef_alpha: externMethodTypeDefIR ~~ externMethodTypeDefIR
 
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.6-type-alpha.spectec:195:1-224:63:
-   rule : externMethodTypeDefIR_a ~~ externMethodTypeDefIR_b
+   rule: externMethodTypeDefIR_a ~~ externMethodTypeDefIR_b
       -- if ((typeParameterIR_expl_a*, typeParameterIR_impl_a*) = $typeParameterListIR_of_callableTypeDefIR(externMethodTypeDefIR_a as callableTypeDefIR))
       -- if ((typeParameterIR_expl_b*, typeParameterIR_impl_b*) = $typeParameterListIR_of_callableTypeDefIR(externMethodTypeDefIR_b as callableTypeDefIR))
       -- if (|typeParameterIR_expl_a*| = |typeParameterIR_expl_b*|)
@@ -10816,7 +10816,7 @@ relation Type_wf: bound |- typeIR
 relation TypeDef_wf: bound |- typeDefIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:464:1-474:37:
-   rule : B |- typeDefIR
+   rule: B |- typeDefIR
       -- if ((typeParameterIR_expl*, typeParameterIR_impl*) = $typeParameterListIR_of_typeDefIR(typeDefIR))
       -- if (typeParameterIR* = (typeParameterIR_expl* ++ typeParameterIR_impl*))
       -- if $distinct_<typeId>(typeParameterIR*)
@@ -10847,7 +10847,7 @@ relation ParameterType_wf: bound |- parameterIR
 relation ReturnType_wf: bound |- typeIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:508:1-514:44:
-   rule : B |- typeIR_ret
+   rule: B |- typeIR_ret
       -- relassert Type_wf: B |- typeIR_ret
       -- if (typeIR_unroll = $unroll_typeIR(typeIR_ret))
       -- if (((~(typeIR_unroll = (INT as typeIR))) /\ (~(typeIR_unroll <: synthesizedTypeIR))) /\ (~(typeIR_unroll <: objectTypeIR)))
@@ -10917,7 +10917,7 @@ relation CallableType_wf: bound |- callableTypeIR
 relation CallableTypeDef_wf: bound |- callableTypeDefIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:674:1-685:53:
-   rule : B |- callableTypeDefIR
+   rule: B |- callableTypeDefIR
       -- if ((typeParameterIR_expl*, typeParameterIR_impl*) = $typeParameterListIR_of_callableTypeDefIR(callableTypeDefIR))
       -- if (typeParameterIR* = (typeParameterIR_expl* ++ typeParameterIR_impl*))
       -- if $distinct_<typeId>(typeParameterIR*)
@@ -10929,7 +10929,7 @@ relation CallableTypeDef_wf: bound |- callableTypeDefIR
 relation ConstructorParameterType_wf: bound |- parameterIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:691:1-694:51:
-   rule : B |- constructorParameterIR
+   rule: B |- constructorParameterIR
       -- if ((_annotationList _EMPTY _typeIR _id _parameterInitializerOptIR) = constructorParameterIR)
       -- relassert ParameterType_wf: B |- constructorParameterIR
 
@@ -10979,7 +10979,7 @@ relation ConstructorType_wf: bound |- constructorTypeIR
 relation ConstructorTypeDef_wf: bound |- constructorTypeDefIR
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.03-typing-wellformed.spectec:796:1-808:66:
-   rule : B |- constructorTypeDefIR
+   rule: B |- constructorTypeDefIR
       -- if ((CONSTRUCTOR < typeParameterIR_expl* ',' typeParameterIR_impl* > ( parameterIR* ) ':' typeIR_object) = constructorTypeDefIR)
       -- if $definable_constructor(typeIR_object)
       -- if (typeParameterIR* = (typeParameterIR_expl* ++ typeParameterIR_impl*))
@@ -12103,7 +12103,7 @@ relation Type_ok: cursor typingContext |- typeOrVoid : (% : typeIR) '#' (% : typ
 relation TypeParameterListOpt_ok: cursor typingContext |- typeParameterListOpt : (% : typingContext) (% : typeId*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.05.4-typing-type-parameter.spectec:7:1-12:55:
-   rule : p TC_0 |- typeParameterListOpt : TC_1 typeId*
+   rule: p TC_0 |- typeParameterListOpt : TC_1 typeId*
       -- if (typeParameter* = $flatten_typeParameterListOpt(typeParameterListOpt))
       -- (if (typeId = $name(typeParameter)))*
       -- if (TC_1 = $add_typeParameters_t(p, TC_0, typeId*))
@@ -12143,7 +12143,7 @@ relation TypeArguments_ok: cursor typingContext |- typeArgument* : (% : typeArgu
 relation TypeArgumentList_ok: cursor typingContext |- typeArgumentList : (% : typeArgumentListIR) '#' (% : typeId*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.05.3-typing-type-argument.spectec:48:1-52:63:
-   rule : p TC |- typeArgumentList : typeArgumentIR* '#' typeId_impl*
+   rule: p TC |- typeArgumentList : typeArgumentIR* '#' typeId_impl*
       -- if (typeArgument* = $flatten_typeArgumentList(typeArgumentList))
       -- rel TypeArguments_ok: p TC |- typeArgument* : typeArgumentIR* '#' typeId_impl*
 
@@ -13259,7 +13259,7 @@ relation Argument_ok: cursor typingContext |- argument : (% : argumentIR)
 relation ArgumentList_ok: cursor typingContext |- argumentList : (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.07-typing-argument.spectec:34:1-37:51:
-   rule : p TC |- argumentList : argumentIR*
+   rule: p TC |- argumentList : argumentIR*
       -- if (argument* = $flatten_argumentList(argumentList))
       -- (rel Argument_ok: p TC |- argument : argumentIR)*
 
@@ -13606,7 +13606,7 @@ relation BlockElementStmt_ok: typingContext |- blockElementStatement : (% : typi
 relation BlockElementStmtList_ok: typingContext |- blockElementStatementList : (% : typingContext) (% : blockElementStatementIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:927:1-933:69:
-   rule : TC_0 |- blockElementStatementList : TC_1 blockElementStatementIR*
+   rule: TC_0 |- blockElementStatementList : TC_1 blockElementStatementIR*
       -- if (blockElementStatement* = $flatten_blockElementStatementList(blockElementStatementList))
       -- rel BlockElementStmts_ok: TC_0 |- blockElementStatement* : TC_1 blockElementStatementIR*
 
@@ -13614,7 +13614,7 @@ relation BlockElementStmtList_ok: typingContext |- blockElementStatementList : (
 relation Block_ok: typingContext |- blockStatement : (% : typingContext) (% : blockStatementIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:941:1-949:73:
-   rule : TC_0 |- (annotationList { blockElementStatementList }) : TC_1 blockStatementIR
+   rule: TC_0 |- (annotationList { blockElementStatementList }) : TC_1 blockStatementIR
       -- rel BlockElementStmtList_ok: TC_0 |- blockElementStatementList : TC_1 blockElementStatementIR*
       -- if (blockStatementIR = (annotationList { blockElementStatementIR* }))
 
@@ -13660,7 +13660,7 @@ relation Parameter_ok: cursor typingContext |- parameter : (% : parameterIR) '#'
 relation ParameterList_ok: cursor typingContext |- parameterList : (% : typingContext) (% : parameterListIR) '#' (% : typeId*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.09-typing-parameter.spectec:105:1-112:56:
-   rule : p TC_0 |- parameterList : TC_1 parameterIR* '#' typeId_fresh*
+   rule: p TC_0 |- parameterList : TC_1 parameterIR* '#' typeId_fresh*
       -- if (parameter* = $flatten_parameterList(parameterList))
       -- rel Parameters_ok: p TC_0 |- parameter* : parameterIR* '#' typeId_fresh*
       -- if (TC_1 = $add_parameters_t(p, TC_0, parameterIR*))
@@ -13669,7 +13669,7 @@ relation ParameterList_ok: cursor typingContext |- parameterList : (% : typingCo
 relation ConstructorParameterListOpt_ok: typingContext |- constructorParameterListOpt : (% : typingContext) (% : constructorParameterListIR) '#' (% : typeId*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.09-typing-parameter.spectec:120:1-128:71:
-   rule : TC_0 |- constructorParameterListOpt : TC_1 constructorParameterIR* '#' typeId_fresh*
+   rule: TC_0 |- constructorParameterListOpt : TC_1 constructorParameterIR* '#' typeId_fresh*
       -- if (constructorParameter* = $flatten_constructorParameterListOpt(constructorParameterListOpt))
       -- rel Parameters_ok: BLOCK TC_0 |- constructorParameter* : constructorParameterIR* '#' typeId_fresh*
       -- if (TC_1 = $add_parameters_t(BLOCK, TC_0, constructorParameterIR*))
@@ -13733,7 +13733,7 @@ relation ExternMethod_ok: typingContext typeId |- externMethodPrototype : (% : e
 relation ExternConstructor_ok: typingContext typeId |- externConstructorPrototype : (% : externConstructorPrototypeIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.12-typing-extern-method.spectec:80:1-104:87:
-   rule : TC_0 typeId_extern |- (annotationList typeIdentifier ( parameterList ) ';') : externConstructorPrototypeIR
+   rule: TC_0 typeId_extern |- (annotationList typeIdentifier ( parameterList ) ';') : externConstructorPrototypeIR
       -- if (nameIR = $name(typeIdentifier as name))
       -- if (nameIR = typeId_extern)
       -- rel ConstructorParameterListOpt_ok: TC_0 |- ( parameterList ) : TC_1 constructorParameterIR* '#' typeId_impl*
@@ -13748,7 +13748,7 @@ relation ExternConstructor_ok: typingContext typeId |- externConstructorPrototyp
 relation ParserSelect_ok: typingContext nameIR* |- selectExpression : (% : selectExpressionIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.1-typing-parser-statement.spectec:284:1-300:72:
-   rule : TC_0 nameIR_state* |- (SELECT ( expressionList_key ) { selectCaseList }) : selectExpressionIR
+   rule: TC_0 nameIR_state* |- (SELECT ( expressionList_key ) { selectCaseList }) : selectExpressionIR
       -- if (expression_key* = $flatten_expressionList(expressionList_key))
       -- (rel Expr_ok: LOCAL TC_0 |- expression_key : typedExpressionIR_key)*
       -- (if (typedExpressionIR_key_reduced = $reduce_serenum(typedExpressionIR_key)))*
@@ -13833,7 +13833,7 @@ relation ParserBlockElementStmt_ok: typingContext |- parserBlockElementStatement
 relation ParserBlockElementStmtList_ok: typingContext |- parserBlockElementStatementList : (% : typingContext) (% : parserBlockElementStatementIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.1-typing-parser-statement.spectec:474:1-480:81:
-   rule : TC_0 |- parserBlockElementStatementList : TC_1 parserBlockElementStatementIR*
+   rule: TC_0 |- parserBlockElementStatementList : TC_1 parserBlockElementStatementIR*
       -- if (parserBlockElementStatement* = $flatten_parserBlockElementStatementList(parserBlockElementStatementList))
       -- rel ParserBlockElementStmts_ok: TC_0 |- parserBlockElementStatement* : TC_1 parserBlockElementStatementIR*
 
@@ -13841,7 +13841,7 @@ relation ParserBlockElementStmtList_ok: typingContext |- parserBlockElementState
 relation ParserBlock_ok: typingContext |- parserBlockStatement : (% : typingContext) (% : parserBlockStatementIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.1-typing-parser-statement.spectec:489:1-498:60:
-   rule : TC_0 |- (annotationList { parserBlockElementStatementList }) : TC_1 parserBlockStatementIR
+   rule: TC_0 |- (annotationList { parserBlockElementStatementList }) : TC_1 parserBlockStatementIR
       -- rel ParserBlockElementStmtList_ok: TC_0 |- parserBlockElementStatementList : TC_1 parserBlockElementStatementIR*
       -- if (parserBlockStatementIR = (annotationList { parserBlockElementStatementIR* }))
 
@@ -13849,7 +13849,7 @@ relation ParserBlock_ok: typingContext |- parserBlockStatement : (% : typingCont
 relation ParserState_ok: typingContext nameIR* |- parserState : (% : parserStateIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.2-typing-parser-state.spectec:8:1-27:95:
-   rule : TC_0 nameIR_state* |- parserState : parserStateIR
+   rule: TC_0 nameIR_state* |- parserState : parserStateIR
       -- if ((annotationList STATE name { parserBlockElementStatementList transitionStatement }) = parserState)
       -- if (nameIR = $name(name))
       -- if (TC_1 = $enter_t(TC_0))
@@ -13862,7 +13862,7 @@ relation ParserState_ok: typingContext nameIR* |- parserState : (% : parserState
 relation ParserStateList_ok: typingContext |- parserStateList : (% : parserStateIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.2-typing-parser-state.spectec:35:1-49:77:
-   rule : TC |- parserStateList : parserStateIR*
+   rule: TC |- parserStateList : parserStateIR*
       -- if (parserState* = $flatten_parserStateList(parserStateList))
       -- (if ((_annotationList STATE name_state { _parserBlockElementStatementList _transitionStatement }) = parserState))*
       -- (if (nameIR_state = $name(name_state)))*
@@ -13902,7 +13902,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : (% : typi
 relation ParserLocalDeclList_ok: typingContext |- parserLocalDeclarationList : (% : typingContext) (% : parserLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.3-typing-parser-declaration.spectec:80:1-86:65:
-   rule : TC_0 |- parserLocalDeclarationList : TC_1 parserLocalDeclarationIR*
+   rule: TC_0 |- parserLocalDeclarationList : TC_1 parserLocalDeclarationIR*
       -- if (parserLocalDeclaration* = $flatten_parserLocalDeclarationList(parserLocalDeclarationList))
       -- rel ParserLocalDecls_ok: TC_0 |- parserLocalDeclaration* : TC_1 parserLocalDeclarationIR*
 
@@ -13910,7 +13910,7 @@ relation ParserLocalDeclList_ok: typingContext |- parserLocalDeclarationList : (
 relation TableKey_ok: typingContext tableContext |- tableKey : (% : tableContext) (% : tableKeyIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec:93:1-115:81:
-   rule : TC TBLC_0 |- (expression ':' name_matchkind annotationList ';') : TBLC_1 tableKeyIR
+   rule: TC TBLC_0 |- (expression ':' name_matchkind annotationList ';') : TBLC_1 tableKeyIR
       -- rel Expr_ok: LOCAL TC |- expression : typedExpressionIR
       -- if (typeIR = $type_of_typedExpressionIR(typedExpressionIR))
       -- relassert Type_wf: $bound(LOCAL, TC) |- ((SET < typeIR >) as typeIR)
@@ -13937,7 +13937,7 @@ relation TableKeys_ok: typingContext tableContext |- tableKey* : (% : tableConte
 relation Call_action_partial_ok: typingContext |- parameterIR* '@' argumentListIR : (% : parameterIR*) ',' (% : parameterIR*) '@' (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec:169:1-185:42:
-   rule : TC |- parameterIR* '@' argumentIR* : parameterIR_data* ',' parameterIR_control* '@' argumentIR_cast*
+   rule: TC |- parameterIR* '@' argumentIR* : parameterIR_data* ',' parameterIR_control* '@' argumentIR_cast*
       -- if ((parameterIR_data*, parameterIR_control*) = $split_dataplane_parameters(parameterIR*))
       -- if (|parameterIR_data*| = |argumentIR*|)
       -- if (typedExpressionIR_sub* = $subexpressions_of_argumentListIR(argumentIR*))
@@ -13983,7 +13983,7 @@ relation TableActions_ok: typingContext tableContext |- tableAction* : (% : tabl
 relation Call_action_default_ok: typingContext |- parameterIR* '@' argumentListIR : (% : parameterIR*) ',' (% : parameterIR*) '@' (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec:265:1-279:42:
-   rule : TC |- parameterIR* '@' argumentIR* : parameterIR_data* ',' parameterIR_control* '@' argumentIR_cast*
+   rule: TC |- parameterIR* '@' argumentIR* : parameterIR_data* ',' parameterIR_control* '@' argumentIR_cast*
       -- if ((parameterIR_data*, parameterIR_control*) = $split_dataplane_parameters(parameterIR*))
       -- if (typedExpressionIR_sub* = $subexpressions_of_argumentListIR(argumentIR*))
       -- if $forall_((~$is_table_application(typedExpressionIR_sub))*)
@@ -14248,7 +14248,7 @@ relation Table_ok: typingContext |- tableProperty* : (% : tableContext) (% : tab
 relation TableType_ok: typingContext tableContext |- name : (% : typingContext) (% : typeIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec:1060:1-1083:68:
-   rule : TC_0 TBLC |- name : TC_1 typeIR_table
+   rule: TC_0 TBLC |- name : TC_1 typeIR_table
       -- if (nameIR = $name(name))
       -- if (typeId_enum = (("action_list(" ++ nameIR) ++ ")"))
       -- if ((prefixedNameIR_action ( _parameterIR* '@' _argumentListIR ))* = TBLC.ACTIONS)
@@ -14296,7 +14296,7 @@ relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : (% : ty
 relation ControlLocalDeclList_ok: typingContext |- controlLocalDeclarationList : (% : typingContext) (% : controlLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.14.2-typing-control-declaration.spectec:88:1-95:46:
-   rule : TC_0 |- controlLocalDeclarationList : TC_1 controlLocalDeclarationIR*
+   rule: TC_0 |- controlLocalDeclarationList : TC_1 controlLocalDeclarationIR*
       -- if (controlLocalDeclaration* = $flatten_controlLocalDeclarationList(controlLocalDeclarationList))
       -- rel ControlLocalDecls_ok: TC_0 |- controlLocalDeclaration* : TC_1 controlLocalDeclarationIR*
 
@@ -14327,7 +14327,7 @@ relation VarDecl_ok: cursor typingContext |- variableDeclaration : (% : typingCo
 relation ConstDecl_ok: cursor typingContext |- constantDeclaration : (% : typingContext) (% : constantDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:54:1-74:66:
-   rule : p TC_0 |- (annotationList CONST type name ('=' expression_value) ';') : TC_1 constantDeclarationIR
+   rule: p TC_0 |- (annotationList CONST type name ('=' expression_value) ';') : TC_1 constantDeclarationIR
       -- rel Type_ok: p TC_0 |- (type as typeOrVoid) : typeIR '#' []
       -- relassert Type_wf: $bound(p, TC_0) |- typeIR
       -- rel Expr_ok: p TC_0 |- expression_value : typedExpressionIR_value
@@ -14361,7 +14361,7 @@ relation InstDecl_ok: cursor typingContext |- instantiation : (% : typingContext
 relation FuncDecl_ok: cursor typingContext |- functionDeclaration : (% : typingContext) (% : functionDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:404:1-438:27:
-   rule : p TC_0 |- (annotationList (typeOrVoid name typeParameterListOpt ( parameterList )) blockStatement) : TC_6 functionDeclarationIR
+   rule: p TC_0 |- (annotationList (typeOrVoid name typeParameterListOpt ( parameterList )) blockStatement) : TC_6 functionDeclarationIR
       -- rel TypeParameterListOpt_ok: LOCAL TC_0 |- typeParameterListOpt : TC_1 typeId_expl*
       -- rel Type_ok: LOCAL TC_1 |- typeOrVoid : typeIR_ret '#' []
       -- rel ParameterList_ok: LOCAL TC_1 |- parameterList : TC_2 parameterIR* '#' typeId_impl*
@@ -14380,7 +14380,7 @@ relation FuncDecl_ok: cursor typingContext |- functionDeclaration : (% : typingC
 relation ActionDecl_ok: cursor typingContext |- actionDeclaration : (% : typingContext) (% : actionDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:451:1-472:73:
-   rule : p TC_0 |- (annotationList ACTION name ( parameterList ) blockStatement) : TC_4 actionDeclarationIR
+   rule: p TC_0 |- (annotationList ACTION name ( parameterList ) blockStatement) : TC_4 actionDeclarationIR
       -- if $has_at_most_one_name_annotation(annotationList)
       -- if (TC_1 = TC_0[LOCAL.KIND = ACTION as localKind])
       -- if (TC_2 = TC_1[CONTROL = CONT][LOOP = OUT])
@@ -14677,7 +14677,7 @@ relation Decls_ok: typingContext |- declaration* : (% : typingContext) (% : decl
 relation Program_ok: |- p4program : (% : p4programIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:1160:1-1164:58:
-   rule : |- p4program : (declarationIR* ';')
+   rule: |- p4program : (declarationIR* ';')
       -- if (declaration* = $flatten_p4program(p4program))
       -- if (TC_0 = $empty_typingContext)
       -- rel Decls_ok: TC_0 |- declaration* : TC_1 declarationIR*
@@ -14793,7 +14793,7 @@ relation CallableTarget_ok: cursor typingContext |- callableTarget : (% : callab
 relation CallableTarget_lvalue_ok: cursor typingContext |- lvalue : (% : callableTargetIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.15.4-typing-callable-call.spectec:50:1-53:62:
-   rule : p TC |- lvalue : callableTargetIR
+   rule: p TC |- lvalue : callableTargetIR
       -- if (expression = $lvalue_as_expression(lvalue))
       -- rel CallableTarget_ok: p TC |- expression : callableTargetIR
 
@@ -15682,7 +15682,7 @@ relation ForUpdateStmt_ok: typingContext |- forUpdateStatement : (% : forUpdateS
 relation ForUpdateStmtList_ok: typingContext |- forUpdateStatementList : (% : forUpdateStatementIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:309:1-314:59:
-   rule : TC |- forUpdateStatementList : forUpdateStatementIR*
+   rule: TC |- forUpdateStatementList : forUpdateStatementIR*
       -- if (forUpdateStatement* = $flatten_forUpdateStatementList(forUpdateStatementList))
       -- (rel ForUpdateStmt_ok: TC |- forUpdateStatement : forUpdateStatementIR)*
 
@@ -15726,7 +15726,7 @@ relation ForInitStmts_ok: typingContext |- forInitStatement* : (% : typingContex
 relation ForInitStmtList_ok: typingContext |- forInitStatementList : (% : typingContext) (% : forInitStatementIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:390:1-393:75:
-   rule : TC_0 |- forInitStatementList : TC_1 forInitStatementIR*
+   rule: TC_0 |- forInitStatementList : TC_1 forInitStatementIR*
       -- if (forInitStatement* = $flatten_forInitStatementList(forInitStatementList))
       -- rel ForInitStmts_ok: TC_0 |- forInitStatement* : TC_1 forInitStatementIR*
 
@@ -15847,7 +15847,7 @@ relation SwitchCases_table_ok: typingContext typeId |- switchCase* : (% : typing
 relation SwitchCaseList_table_ok: typingContext typeId |- switchCaseList : (% : typingContext) (% : switchCaseListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:668:1-675:46:
-   rule : TC_0 typeId_table |- switchCaseList : TC_1 switchCaseIR*
+   rule: TC_0 typeId_table |- switchCaseList : TC_1 switchCaseIR*
       -- if (switchCase* = $flatten_switchCaseList(switchCaseList))
       -- rel SwitchCases_table_ok: TC_0 typeId_table |- switchCase* : TC_1 switchCaseIR*
 
@@ -15855,7 +15855,7 @@ relation SwitchCaseList_table_ok: typingContext typeId |- switchCaseList : (% : 
 relation Switch_table_ok: typingContext |- SWITCH ( id ) { switchCaseList } : (% : typingContext) (% : switchCaseIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:684:1-693:46:
-   rule : TC_0 |- SWITCH ( typeId_table_enum ) { switchCaseList } : TC_1 switchCaseIR*
+   rule: TC_0 |- SWITCH ( typeId_table_enum ) { switchCaseList } : TC_1 switchCaseIR*
       -- if (typeId_table = $strip_prefix($strip_suffix(typeId_table_enum, ")"), "action_list("))
       -- rel SwitchCaseList_table_ok: TC_0 typeId_table |- switchCaseList : TC_1 switchCaseIR*
 
@@ -15901,7 +15901,7 @@ relation SwitchCases_general_ok: typingContext typeIR |- switchCase* : (% : typi
 relation SwitchCaseList_general_ok: typingContext typeIR |- switchCaseList : (% : typingContext) (% : switchCaseListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:791:1-797:47:
-   rule : TC_0 typeIR_switch |- switchCaseList : TC_1 switchCaseIR*
+   rule: TC_0 typeIR_switch |- switchCaseList : TC_1 switchCaseIR*
       -- if (switchCase* = $flatten_switchCaseList(switchCaseList))
       -- rel SwitchCases_general_ok: TC_0 typeIR_switch |- switchCase* : TC_1 switchCaseIR*
 
@@ -15931,7 +15931,7 @@ def $compat_switch(typeIR) : bool =
 relation Switch_general_ok: typingContext |- SWITCH ( typedExpressionIR ) { switchCaseList } : (% : typingContext) (% : switchCaseIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.10-typing-statement.spectec:817:1-826:64:
-   rule : TC_0 |- SWITCH ( typedExpressionIR_switch ) { switchCaseList } : TC_1 switchCaseIR*
+   rule: TC_0 |- SWITCH ( typedExpressionIR_switch ) { switchCaseList } : TC_1 switchCaseIR*
       -- if (typeIR_switch = $type_of_typedExpressionIR(typedExpressionIR_switch))
       -- if $compat_switch(typeIR_switch)
       -- rel SwitchCaseList_general_ok: TC_0 typeIR_switch |- switchCaseList : TC_1 switchCaseIR*
@@ -15951,7 +15951,7 @@ relation BlockElementStmts_ok: typingContext |- blockElementStatement* : (% : ty
 relation InstDecl_non_objectInitializer_ok: cursor typingContext |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name ';' : (% : typingContext) (% : instantiationIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:96:1-129:48:
-   rule : p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name ';' : TC_1 instantiationIR
+   rule: p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name ';' : TC_1 instantiationIR
       -- if $has_at_most_one_name_annotation(annotationList)
       -- rel TypeArgumentList_ok: p TC_0 |- typeArgumentList : typeArgumentIR* '#' typeId_impl*
       -- rel ArgumentList_ok: p TC_0 |- argumentList : argumentIR*
@@ -16011,7 +16011,7 @@ relation ObjectDecls_ok: cursor typingContext typeFrame externMethodTypeDefEnv |
 relation ObjectDeclList_ok: cursor typingContext |- objectDeclarationList : (% : typeFrame) (% : externMethodTypeDefEnv) (% : objectDeclarationListIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:242:1-250:66:
-   rule : p TC |- objectDeclarationList : typeFrame externMethodTypeDefEnv objectDeclarationListIR
+   rule: p TC |- objectDeclarationList : typeFrame externMethodTypeDefEnv objectDeclarationListIR
       -- if (objectDeclaration* = $flatten_objectDeclarationList(objectDeclarationList))
       -- rel ObjectDecls_ok: p TC { [] } { [] } |- objectDeclaration* : typeFrame externMethodTypeDefEnv objectDeclarationListIR
 
@@ -16034,7 +16034,7 @@ def $subst_externMethodTypeDefEnv(externMethodTypeDefEnv, externMethodTypeDefEnv
 relation InstDecl_objectInitializer_ok: cursor typingContext |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name '=' { objectDeclarationList } ';' : (% : typingContext) (% : instantiationIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:297:1-349:54:
-   rule : p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name '=' { objectDeclarationList } ';' : TC_2 instantiationIR
+   rule: p TC_0 |- annotationList prefixedTypeName < typeArgumentList > ( argumentList ) name '=' { objectDeclarationList } ';' : TC_2 instantiationIR
       -- if $has_at_most_one_name_annotation(annotationList)
       -- rel TypeArgumentList_ok: p TC_0 |- typeArgumentList : typeArgumentIR* '#' typeId_impl*
       -- rel ArgumentList_ok: p TC_0 |- argumentList : argumentIR*
@@ -16076,7 +16076,7 @@ def $constructorTypeDef_of_externConstructorPrototypeIR(typeParameterListIR, typ
 relation Enum_serializable_field_ok: typingContext nameIR typeIR |- namedExpression : (% : typingContext) (% : namedValueIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:795:1-808:58:
-   rule : TC_0 nameIR_enum typeIR |- (name '=' expression) : TC_1 (nameIR '=' value)
+   rule: TC_0 nameIR_enum typeIR |- (name '=' expression) : TC_1 (nameIR '=' value)
       -- rel Expr_ok: BLOCK TC_0 |- expression : typedExpressionIR
       -- if (?(typedExpressionIR_cast) = $cast_unary(typedExpressionIR, typeIR))
       -- if (LCTK = $ctk_of_typedExpressionIR(typedExpressionIR_cast))
@@ -16101,7 +16101,7 @@ relation Enum_serializable_fields_ok: typingContext nameIR typeIR |- namedExpres
 relation Enum_serializable_fieldList_ok: typingContext nameIR typeIR |- namedExpressionList : (% : typingContext) (% : namedValueIR*)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.11-typing-declaration.spectec:842:1-849:52:
-   rule : TC_0 nameIR_enum typeIR |- namedExpressionList : TC_1 namedValueIR*
+   rule: TC_0 nameIR_enum typeIR |- namedExpressionList : TC_1 namedValueIR*
       -- if (namedExpression* = $flatten_namedExpressionList(namedExpressionList))
       -- rel Enum_serializable_fields_ok: TC_0 nameIR_enum typeIR |- namedExpression* : TC_1 namedValueIR*
 
@@ -16273,7 +16273,7 @@ relation SelectCase_keyset_ok: typingContext typeIR* |- keysetExpression : (% : 
 relation SelectCase_ok: typingContext nameIR* typeIR* |- selectCase : (% : selectCaseIR)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.13.1-typing-parser-statement.spectec:272:1-280:32:
-   rule : TC nameIR_state* typeIR_key* |- (keysetExpression ':' name ';') : (keysetExpressionIR ':' nameIR ';')
+   rule: TC nameIR_state* typeIR_key* |- (keysetExpression ':' name ';') : (keysetExpressionIR ':' nameIR ';')
       -- rel SelectCase_keyset_ok: TC typeIR_key* |- keysetExpression : keysetExpressionIR
       -- if (nameIR = $name(name))
       -- if nameIR <- nameIR_state*
@@ -17966,7 +17966,7 @@ relation Argument_inst: cursor instContext store |- argumentIR : (% : store) (% 
 relation DirectApplicationStmt_inst: cursor instContext store |- directApplicationStatementIR : (% : store) (% : constantDeclarationIR) (% : callStatementIR)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.06-inst-statement.spectec:26:1-56:80:
-   rule : p IC STO_0 |- (constructorTargetIR '.' APPLY ( argumentListIR ) ';') : STO_2 constantDeclarationIR callStatementIR
+   rule: p IC STO_0 |- (constructorTargetIR '.' APPLY ( argumentListIR ) ';') : STO_2 constantDeclarationIR callStatementIR
       -- if ((prefixedNameIR < typeArgumentListIR >) = constructorTargetIR)
       -- rel Constructor_inst: p IC |- prefixedNameIR < typeArgumentListIR > ( [] ) : constructorDef < typeArgumentListIR_inst > ( '#' id_default* '#' id_optional* )
       -- if (typeId = $flatten_prefixedNameIR(prefixedNameIR))
@@ -18074,7 +18074,7 @@ relation BlockElementStmtList_inst: instContext store |- blockElementStatementLi
 relation Block_inst: instContext store |- blockStatementIR : (% : instContext) (% : store) (% : blockStatementIR)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.06-inst-statement.spectec:288:1-293:64:
-   rule : IC_0 STO_0 |- (annotationList { blockElementStatementListIR }) : IC_1 STO_1 (annotationList { blockElementStatementListIR_inst })
+   rule: IC_0 STO_0 |- (annotationList { blockElementStatementListIR }) : IC_1 STO_1 (annotationList { blockElementStatementListIR_inst })
       -- rel BlockElementStmtList_inst: IC_0 STO_0 |- blockElementStatementListIR : IC_1 STO_1 blockElementStatementListIR_inst
 
 ;; ../../../../../spectec/specs/p4/7-instantiation/7.03-inst-relation.spectec:81:1-85:31:
@@ -18167,14 +18167,14 @@ relation ParserBlockElementStmtList_inst: instContext store |- parserBlockElemen
 relation ParserBlock_inst: instContext store |- parserBlockStatementIR : (% : instContext) (% : store) (% : parserBlockStatementIR)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.09.1-inst-parser-statement.spectec:143:1-148:70:
-   rule : IC_0 STO_0 |- (annotationList { parserBlockElementStatementListIR }) : IC_1 STO_1 (annotationList { parserBlockElementStatementListIR_inst })
+   rule: IC_0 STO_0 |- (annotationList { parserBlockElementStatementListIR }) : IC_1 STO_1 (annotationList { parserBlockElementStatementListIR_inst })
       -- rel ParserBlockElementStmtList_inst: IC_0 STO_0 |- parserBlockElementStatementListIR : IC_1 STO_1 parserBlockElementStatementListIR_inst
 
 ;; ../../../../../spectec/specs/p4/7-instantiation/7.03-inst-relation.spectec:133:1-140:33:
 relation ParserState_inst: instContext store |- parserStateIR : (% : instContext) (% : store)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.09.2-inst-parser-state.spectec:9:1-26:68:
-   rule : IC_0 STO_0 |- parserStateIR : IC_4 STO_1
+   rule: IC_0 STO_0 |- parserStateIR : IC_4 STO_1
       -- if ((annotationList STATE nameIR { parserBlockElementStatementListIR transitionStatementIR }) = parserStateIR)
       -- if (IC_1 = $enter_i(IC_0))
       -- rel ParserBlockElementStmtList_inst: IC_1 STO_0 |- parserBlockElementStatementListIR : IC_2 STO_1 parserBlockElementStatementListIR_inst
@@ -18233,7 +18233,7 @@ relation ParserLocalDecls_inst: instContext store |- parserLocalDeclarationIR* :
 relation TableAction_inst: instContext store |- tableActionIR : (% : store) (% : tableActionIR)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.10.1-inst-control-table.spectec:7:1-20:66:
-   rule : IC STO |- (annotationList tableActionReferenceIR '#' ( parameterListIR ',' parameterListIR_control ) ';') : STO tableActionIR
+   rule: IC STO |- (annotationList tableActionReferenceIR '#' ( parameterListIR ',' parameterListIR_control ) ';') : STO tableActionIR
       -- if (tableActionReferenceIR = (prefixedNameIR _controlPlaneNameIR ( argumentListIR )))
       -- if (?((_cursor, _callableId, actionDef as callableDef)) = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR))
       -- if ((_annotationList ACTION _nameIR nameIR_controlPlane ( _parameterListIR ) _blockStatementIR) = actionDef)
@@ -18341,7 +18341,7 @@ relation ControlLocalDecls_inst: instContext store |- controlLocalDeclarationIR*
 relation ConstDecl_inst: cursor instContext |- constantDeclarationIR : (% : instContext)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.07-inst-declaration.spectec:11:1-14:50:
-   rule : p IC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : IC_1
+   rule: p IC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : IC_1
       -- if (IC_1 = $add_var_i(p, IC_0, nameIR, value))
 
 ;; ../../../../../spectec/specs/p4/7-instantiation/7.03-inst-relation.spectec:233:1-239:47:
@@ -18382,7 +18382,7 @@ relation InstDecl_inst: cursor instContext store |- instantiationIR : (% : instC
 relation FuncDecl_inst: cursor instContext |- functionDeclarationIR : (% : instContext)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.07-inst-declaration.spectec:178:1-191:84:
-   rule : p IC_0 |- (annotationList (typeIR nameIR < typeParameterListIR_expl ',' typeParameterListIR_impl > ( parameterListIR )) blockStatementIR) : IC_1
+   rule: p IC_0 |- (annotationList (typeIR nameIR < typeParameterListIR_expl ',' typeParameterListIR_impl > ( parameterListIR )) blockStatementIR) : IC_1
       -- if (callableId = $callableId_IR(nameIR, parameterListIR))
       -- if (typeParameterListIR = (typeParameterListIR_expl ++ typeParameterListIR_impl))
       -- if (definedFunctionDef = (FUNCTION nameIR < typeParameterListIR > ( parameterListIR ) blockStatementIR))
@@ -18392,7 +18392,7 @@ relation FuncDecl_inst: cursor instContext |- functionDeclarationIR : (% : instC
 relation ActionDecl_inst: cursor instContext |- actionDeclarationIR : (% : instContext)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.07-inst-declaration.spectec:208:1-218:79:
-   rule : p IC_0 |- (annotationList ACTION nameIR ( parameterListIR ) blockStatementIR) : IC_1
+   rule: p IC_0 |- (annotationList ACTION nameIR ( parameterListIR ) blockStatementIR) : IC_1
       -- if (nameIR_controlPlane = $controlPlaneName_of_action(IC_0.PATH, annotationList, nameIR))
       -- if (callableId = $callableId_IR(nameIR, parameterListIR))
       -- if (actionDef = (annotationList ACTION nameIR nameIR_controlPlane ( parameterListIR ) blockStatementIR))
@@ -18571,7 +18571,7 @@ relation Decls_inst: instContext store |- declarationIR* : (% : instContext) (% 
 relation Program_inst: |- p4program : (% : globalInstLayer) (% : store)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.07-inst-declaration.spectec:631:1-638:59:
-   rule : |- p4program : IC_1.GLOBAL STO_1
+   rule: |- p4program : IC_1.GLOBAL STO_1
       -- rel Program_ok: |- p4program : (declarationIR* ';')
       -- if (IC_0 = $empty_instContext)
       -- if (STO_0 = $empty_store)
@@ -18581,7 +18581,7 @@ relation Program_inst: |- p4program : (% : globalInstLayer) (% : store)
 relation Copy_in_arg_inst: store cursor instContext argumentIR '@' cursor instContext id ~> (% : store) (% : instContext)
 
    ;; ../../../../../spectec/specs/p4/7-instantiation/7.11.2-inst-constructor-call.spectec:5:1-13:67:
-   rule : STO_0 p_caller IC_caller argumentIR '@' p_callee IC_callee_0 id ~> STO_1 IC_callee_1
+   rule: STO_0 p_caller IC_caller argumentIR '@' p_callee IC_callee_0 id ~> STO_1 IC_callee_1
       -- if (IC_caller_inner = $enter_path_i(IC_caller, id))
       -- rel Argument_inst: p_caller IC_caller_inner STO_0 |- argumentIR : STO_1 value
       -- if (IC_callee_1 = $add_var_i(p_callee, IC_callee_0, id, value))
@@ -19599,7 +19599,7 @@ syntax keysetExpressionResult =
 relation Eval_keyset: evalContext arch |- keysetExpressionIR : (% : evalContext) (% : arch) (% : keysetExpressionResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.2-eval-keyset-expression.spectec:203:1-212:56:
-   rule : EC_0 ARCH_0 |- keysetExpressionIR : EC_1 ARCH_1 keysetExpressionResult
+   rule: EC_0 ARCH_0 |- keysetExpressionIR : EC_1 ARCH_1 keysetExpressionResult
       -- if (simpleKeysetExpressionListIR = $flatten_keysetExpressionIR(keysetExpressionIR))
       -- rel Eval_keysets_simple: EC_0 ARCH_0 |- simpleKeysetExpressionListIR : EC_1 ARCH_1 keysetExpressionResult
 
@@ -20180,7 +20180,7 @@ relation BlockElementStmtList_eval: evalContext arch |- blockElementStatementLis
 relation Block_eval: evalContext arch |- blockStatementIR : (% : evalContext) (% : arch) (% : statementResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.06-eval-statement.spectec:1075:1-1080:49:
-   rule : EC_0 ARCH_0 |- (annotationList { blockElementStatementListIR }) : EC_1 ARCH_1 statementResult
+   rule: EC_0 ARCH_0 |- (annotationList { blockElementStatementListIR }) : EC_1 ARCH_1 statementResult
       -- rel BlockElementStmtList_eval: EC_0 ARCH_0 |- blockElementStatementListIR : EC_1 ARCH_1 statementResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:172:1-173:27:
@@ -20283,7 +20283,7 @@ relation ParserBlockElementStmtList_eval: evalContext arch |- parserBlockElement
 relation ParserBlock_eval: evalContext arch |- parserBlockStatementIR : (% : evalContext) (% : arch) (% : parserStatementResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.08.1-eval-parser-statement.spectec:381:1-386:55:
-   rule : EC_0 ARCH_0 |- (annotationList { parserBlockElementStatementListIR }) : EC_1 ARCH_1 parserStatementResult
+   rule: EC_0 ARCH_0 |- (annotationList { parserBlockElementStatementListIR }) : EC_1 ARCH_1 parserStatementResult
       -- rel ParserBlockElementStmtList_eval: EC_0 ARCH_0 |- parserBlockElementStatementListIR : EC_1 ARCH_1 parserStatementResult
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:212:1-214:26:
@@ -20536,7 +20536,7 @@ relation VarDecl_eval: cursor evalContext arch |- variableDeclarationIR : (% : e
 relation ConstDecl_eval: cursor evalContext |- constantDeclarationIR : (% : evalContext)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.07-eval-declaration.spectec:44:1-47:56:
-   rule : p EC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : EC_1
+   rule: p EC_0 |- (annotationList CONST typeIR nameIR ('=' _VALUE value) ';') : EC_1
       -- if (EC_1 = $add_var_e(p, EC_0, _BARE nameIR, value))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:348:1-349:16:
@@ -20767,7 +20767,7 @@ relation Copy_in: cursor arch |- cursor evalContext parameterListIR '@' cursor e
 relation Copy_in_default: parameterListIR '@' cursor evalContext ~> (% : evalContext)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.2-eval-call-copyin.spectec:165:1-170:68:
-   rule : parameterIR* '@' p_callee EC_callee_0 ~> EC_callee_1
+   rule: parameterIR* '@' p_callee EC_callee_0 ~> EC_callee_1
       -- (if ((_annotationList _direction _typeIR nameIR ?(('=' _VALUE value) as parameterInitializerIR)) = parameterIR))*
       -- if (EC_callee_1 = $add_vars_e(p_callee, EC_callee_0, (_BARE nameIR)*, value*))
 
@@ -20792,7 +20792,7 @@ relation Copy_out_argument: arch |- cursor evalContext parameterIR '@' cursor ev
 relation Copy_out: cursor arch |- cursor evalContext parameterListIR '@' cursor evalContext storageReference?* ~> (% : evalContext)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.3-eval-call-copyout.spectec:81:1-93:21:
-   rule : p_shared ARCH |- p_caller EC_caller_0 parameterListIR '@' p_callee EC_callee storageReference?* ~> EC_caller_2
+   rule: p_shared ARCH |- p_caller EC_caller_0 parameterListIR '@' p_callee EC_callee storageReference?* ~> EC_caller_2
       -- if (EC_caller_1 = $copy_e(p_shared, EC_callee, EC_caller_0))
       -- rel Copy_out_inner: ARCH |- p_caller EC_caller_1 parameterListIR '@' p_callee EC_callee storageReference?* ~> EC_caller_2
 
@@ -21186,14 +21186,14 @@ relation Call_eval: cursor evalContext arch |- callee '@' < typeArgumentListIR >
 relation ExternFunctionCall_eval: evalContext arch |- nameIR ( nameIR* ) : (% : evalContext) (% : arch) (% : callResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.11-eval-extern.spectec:16:1-19:72:
-   rule : EC_0 ARCH_0 |- nameIR ( nameIR_param* ) : EC_1 ARCH_1 callResult
+   rule: EC_0 ARCH_0 |- nameIR ( nameIR_param* ) : EC_1 ARCH_1 callResult
       -- if ((EC_1, ARCH_1, callResult) = $eval_extern_function_call(EC_0, ARCH_0, nameIR, nameIR_param*))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.02-evaluation-relation.spectec:436:1-442:67:
 relation ExternMethodCall_eval: evalContext arch |- objectId '.' nameIR ( nameIR* ) : (% : evalContext) (% : arch) (% : callResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.11-eval-extern.spectec:32:1-37:57:
-   rule : EC_0 ARCH_0 |- objectId '.' nameIR ( nameIR_param* ) : EC_1 ARCH_1 callResult
+   rule: EC_0 ARCH_0 |- objectId '.' nameIR ( nameIR_param* ) : EC_1 ARCH_1 callResult
       -- if ((EC_1, ARCH_1, callResult) = $eval_extern_method_call(EC_0, ARCH_0, objectId, nameIR, nameIR_param*))
 
 ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.2-eval-keyset-expression.spectec:5:1-7:43:
@@ -21916,7 +21916,7 @@ builtin dec $eval_extern_method_call(evalContext, arch, objectId, nameIR, nameIR
 relation Var_init: evalContext |- typeIR nameIR : (% : evalContext)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.0-eval-arch.spectec:17:1-20:61:
-   rule : EC_0 |- typeIR nameIR : EC_1
+   rule: EC_0 |- typeIR nameIR : EC_1
       -- if (value = $default(typeIR))
       -- if (EC_1 = $add_var_e(GLOBAL, EC_0, _BARE nameIR, value))
 
@@ -21924,7 +21924,7 @@ relation Var_init: evalContext |- typeIR nameIR : (% : evalContext)
 relation Extern_init: evalContext arch |- nameIR nameIR : (% : arch)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.0-eval-arch.spectec:35:1-50:64:
-   rule : EC ARCH_0 |- nameIR_extern nameIR : ARCH_2
+   rule: EC ARCH_0 |- nameIR_extern nameIR : ARCH_2
       -- if (IC = {PATH [], GLOBAL EC.GLOBAL, BLOCK EC.BLOCK, LOCAL EC.LOCAL})
       -- rel Constructor_inst: GLOBAL IC |- (_BARE nameIR_extern) < [] > ( [] ) : constructorDef < [] > ( '#' [] '#' [] )
       -- if (STO = ARCH_0.STORE)
@@ -21937,7 +21937,7 @@ relation Extern_init: evalContext arch |- nameIR nameIR : (% : arch)
 relation Program_init: |- p4program : (% : evalContext) (% : store)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.0-eval-arch.spectec:64:1-76:38:
-   rule : |- p4program : EC STO
+   rule: |- p4program : EC STO
       -- rel Program_inst: |- p4program : globalEvalLayer STO
       -- if (blockEvalLayer = {TYPE $empty_theta, CALLABLE $empty_callableDefEnv, STATE $empty_stateEnv, FRAME $empty_frame})
       -- if (localEvalLayer = {TYPE $empty_theta, FRAMES [$empty_frame]})
@@ -22214,7 +22214,7 @@ def $key_interface_of_tableObject(tableObject) : (nameIR, nameIR, typeIR)* =
 relation TableObject_create_entry_keyset: evalContext |- tableKeysPropertyIR '@' tableKeysetInterface : (% : keysetExpressionIR)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.1-table-interface.spectec:340:1-353:34:
-   rule : EC |- (KEY '=' { tableKeyIR* }) '@' tableKeyInterface* : (( simpleKeysetExpressionIR* ) as keysetExpressionIR)
+   rule: EC |- (KEY '=' { tableKeyIR* }) '@' tableKeyInterface* : (( simpleKeysetExpressionIR* ) as keysetExpressionIR)
       -- (if ((nameIR_key, nameIR_matchKind, typeIR) = $interface_of_tableKeyIR(tableKeyIR)))*
       -- (if ((nameIR_key_update, tableKeyValueInterface_update) = tableKeyInterface))*
       -- if (nameIR_key_non_selector* = $filter_<nameIR>(nameIR_key*, (nameIR_matchKind =/= "selector")*))
@@ -22352,7 +22352,7 @@ relation TableObject_add_entry: evalContext |- tableObject '@' tableEntryPriorit
 relation TableObject_add_default_action: evalContext |- tableObject '@' tableActionInterface : (% : tableObject)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.1-table-interface.spectec:555:1-566:76:
-   rule : EC |- (TABLE typeId { frame TBL }) '@' tableActionInterface : (TABLE typeId { frame TBL_updated })
+   rule: EC |- (TABLE typeId { frame TBL }) '@' tableActionInterface : (TABLE typeId { frame TBL_updated })
       -- if (TBL.DEFAULT_ACTION = (_annotationList ?() DEFAULT_ACTION '=' _tableActionReferenceIR ';'))
       -- rel TableObject_create_entry_action: EC |- TBL.ACTIONS '@' tableActionInterface : tableActionReferenceIR
       -- if (tableDefaultActionPropertyIR = (_EMPTY ?() DEFAULT_ACTION '=' tableActionReferenceIR ';'))
@@ -22362,7 +22362,7 @@ relation TableObject_add_default_action: evalContext |- tableObject '@' tableAct
 relation EBPF_init: |- p4program : (% : evalContext) (% : arch)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.B-ebpf.spectec:12:1-18:52:
-   rule : |- p4program : EC ARCH
+   rule: |- p4program : EC ARCH
       -- rel Program_init: |- p4program : EC STO
       -- if (ARCH = {STATE $init_archState, STORE STO})
 
@@ -22370,7 +22370,7 @@ relation EBPF_init: |- p4program : (% : evalContext) (% : arch)
 relation EBPF_init_packet_in: evalContext arch |- objectState : (% : evalContext) (% : arch)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.B-ebpf.spectec:28:1-41:76:
-   rule : EC_0 ARCH_0 |- objectState_packet_in : EC_1 ARCH_2
+   rule: EC_0 ARCH_0 |- objectState_packet_in : EC_1 ARCH_2
       -- rel Extern_init: EC_0 ARCH_0 |- "packet_in" "packet_in" : ARCH_1
       -- if (EC_1 = $add_var_e(GLOBAL, EC_0, _BARE "packet_in", (REF ["packet_in"]) as value))
       -- if (?(externObject_packet_in as object) = $find_object_e(ARCH_1, ["packet_in"]))
@@ -22382,7 +22382,7 @@ relation EBPF_init_packet_in: evalContext arch |- objectState : (% : evalContext
 relation EBPF_init_globals: evalContext arch |- (% : evalContext)
 
    ;; ../../../../../spectec/specs/p4/9-arch/9.B-ebpf.spectec:47:1-55:44:
-   rule : EC_0 ARCH |- EC_2
+   rule: EC_0 ARCH |- EC_2
       -- if (?((PACKAGE < theta > { _frame }) as object) = $find_object_e(ARCH, ["main"]))
       -- if (?(typeIR_headers) = $find_map<typeId, typeIR>(theta, "H"))
       -- rel Var_init: EC_0 |- typeIR_headers "headers" : EC_1

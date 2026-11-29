@@ -118,7 +118,7 @@ The full AL report annotates the spec with a count for each instruction.
            1          tenv |- command -| tenv_2
   
   relation Check_prog:
-        rule :
+        rule:
     66:    1/####     rel Check_command: [] |- command -| tenv
            1          |- command
   
@@ -234,12 +234,12 @@ The full AL report annotates the spec with a count for each instruction.
         ####          env |- command -| env_2
   
   relation Eval_prog:
-        rule :
+        rule:
    144: ####/####     rel Eval_command: [] |- command -| env
         ####          |- command -| env
   
   relation Run_prog:
-        rule :
+        rule:
    145: ####         relassert Check_prog: |- command
    146: ####/####     rel Eval_prog: |- command -| env
         ####          |- command -| env

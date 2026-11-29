@@ -15,7 +15,8 @@ let string_of_iterinstrs iterinstrs =
 
 let rec string_of_rule rule =
   let { ruleid; concl; instrs } = rule.it in
-  ";; " ^ Location.to_string rule.at ^ ":\n   rule " ^ string_of_ruleid ruleid
+  ";; " ^ Location.to_string rule.at ^ ":\n   "
+  ^ string_of_rule_header (string_of_ruleid ruleid)
   ^ ": " ^ string_of_notexp concl ^ string_of_instrs instrs
 
 and string_of_rules rules =
