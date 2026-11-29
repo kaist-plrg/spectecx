@@ -70,9 +70,11 @@ and string_of_nottyp nottyp =
   Mixfix.render ~pad_brackets:true ~string_of_atom ~string_of_arg:string_of_typ
     nottyp.it
 
+(* EL reserves % for holes, so it cannot be mistaken for an atom. *)
 and string_of_reltyp reltyp =
   Mode.render ~pad_brackets:true ~string_of_atom ~string_of_in:string_of_typ
-    ~string_of_out:string_of_typ reltyp.it
+    ~string_of_out:(fun typ -> "(% : " ^ string_of_typ typ ^ ")")
+    reltyp.it
 
 and string_of_deftyp deftyp =
   match deftyp.it with

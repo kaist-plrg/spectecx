@@ -10704,7 +10704,7 @@ def $definable'_constructor(typeIR) : bool =
       otherwise
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:6:1-8:23:
-relation Eval_static: cursor typingContext |- typedExpressionIR ~> value
+relation Eval_static: cursor typingContext |- typedExpressionIR ~> (% : value)
 
    ;; ../../../../../spectec/specs/p4-old/5.06.1-expression-static-eval.spectec:16:1-17:39:
    rule literalExpressionIR-true: p TC |- (expressionIR '#' ( _typeIR _ctk )) ~> ((B true) as value)
@@ -11131,7 +11131,7 @@ relation Eval_static: cursor typingContext |- typedExpressionIR ~> value
       rel Eval_static: p TC |- typedExpressionIR ~> value
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:15:1-17:23:
-relation Type_ok: cursor typingContext |- typeOrVoid : typeIR '#' tid*
+relation Type_ok: cursor typingContext |- typeOrVoid : (% : typeIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.05.1-typing-type.spectec:11:1-12:30:
    rule boolean: p TC |- typeOrVoid : (BOOL as typeIR) '#' []
@@ -11335,7 +11335,7 @@ relation Type_ok: cursor typingContext |- typeOrVoid : typeIR '#' tid*
       if typeOrVoid matches VOID
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:19:1-21:23:
-relation TypeArgument_ok: cursor typingContext |- typeArgument : typeArgumentIR '#' tid*
+relation TypeArgument_ok: cursor typingContext |- typeArgument : (% : typeArgumentIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.07.1-typing-type-argument.spectec:12:1-14:50:
    rule type: p TC |- typeArgument : typeIR '#' tid_impl*
@@ -11363,7 +11363,7 @@ relation TypeArgument_ok: cursor typingContext |- typeArgument : typeArgumentIR 
       let tid = $name(nonTypeName as name)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:23:1-25:23:
-relation TypeArguments_ok: cursor typingContext |- typeArgument* : typeArgumentListIR '#' tid*
+relation TypeArguments_ok: cursor typingContext |- typeArgument* : (% : typeArgumentListIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.07.1-typing-type-argument.spectec:39:1-40:28:
    rule : p TC |- typeArgument* : [] '#' []
@@ -12034,7 +12034,7 @@ relation Cast_impl_canon_neq: typeIR -> typeIR
       (if $is_defaultable_typeIR(typeIR_b_default))*{<- typeIR_b_default*}
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:43:1-45:23:
-relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
+relation Expr_ok: cursor typingContext |- expression : (% : typedExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:12:1-14:43:
    rule literalExpression-true: p TC |- expression : ((TRUE as expressionIR) '#' expressionNoteIR)
@@ -12861,7 +12861,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       let _expressionIR '#' expressionNoteIR = typedExpressionIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:51:1-53:23:
-relation Argument_ok: cursor typingContext |- argument : argumentIR
+relation Argument_ok: cursor typingContext |- argument : (% : argumentIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.07.2-typing-argument.spectec:9:1-11:53:
    rule expression: p TC |- argument : (typedExpressionIR as argumentIR)
@@ -12887,7 +12887,7 @@ relation Argument_ok: cursor typingContext |- argument : argumentIR
       if argument matches '_'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:59:1-61:23:
-relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
+relation Lvalue_ok: cursor typingContext |- lvalue : (% : typedLvalueIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.08-typing-lvalue.spectec:12:1-16:45:
    rule referenceExpression-prefixedNonTypeName-assign: p TC |- lvalue : ((prefixedNameIR as lvalueIR) '#' ( typeIR ))
@@ -13042,7 +13042,7 @@ relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
       let typedLvalueIR = ( typedLvalueIR_base ) '#' ( typeIR_base )
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:67:1-69:26:
-relation Stmt_ok: cursor typingContext flow |- statement : typingContext flow statementIR
+relation Stmt_ok: cursor typingContext flow |- statement : (% : typingContext) (% : flow) (% : statementIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:10:1-11:27:
    rule emptyStatement: p TC f |- statement : TC f (';' as statementIR)
@@ -13212,10 +13212,10 @@ relation Stmt_ok: cursor typingContext flow |- statement : typingContext flow st
       let switchStatementIR = SWITCH ( typedExpressionIR_switch ) { switchCaseIR* }
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:71:1-73:26:
-relation Stmts_ok: cursor typingContext flow |- statement* : typingContext flow statementIR*
+relation Stmts_ok: cursor typingContext flow |- statement* : (% : typingContext) (% : flow) (% : statementIR*)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:75:1-78:23:
-relation BlockElementStmt_ok: typingContext flow |- blockElementStatement : typingContext flow blockElementStatementIR
+relation BlockElementStmt_ok: typingContext flow |- blockElementStatement : (% : typingContext) (% : flow) (% : blockElementStatementIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:405:1-407:77:
    rule constantDeclaration: TC_0 f |- blockElementStatement : TC_1 f (constantDeclarationIR as blockElementStatementIR)
@@ -13263,7 +13263,7 @@ relation BlockElementStmt_ok: typingContext flow |- blockElementStatement : typi
       rel Stmt_ok: LOCAL TC_0 f |- statement : TC_1 f_post statementIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:80:1-83:23:
-relation BlockElementStmts_ok: typingContext flow |- blockElementStatement* : typingContext flow blockElementStatementIR*
+relation BlockElementStmts_ok: typingContext flow |- blockElementStatement* : (% : typingContext) (% : flow) (% : blockElementStatementIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:459:1-460:25:
    rule nil: TC f |- blockElementStatement* : TC f []
@@ -13277,7 +13277,7 @@ relation BlockElementStmts_ok: typingContext flow |- blockElementStatement* : ty
       rel BlockElementStmts_ok: TC_1 f_1 |- blockElementStatement_t* : TC_2 f_2 blockElementStatementIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:85:1-88:23:
-relation Block_ok: typingContext flow |- blockStatement : typingContext flow blockStatementIR
+relation Block_ok: typingContext flow |- blockStatement : (% : typingContext) (% : flow) (% : blockStatementIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:476:1-487:73:
    rule : TC_0 f |- (annotationList { blockElementStatementList }) : TC_3 f_post blockStatementIR
@@ -13288,7 +13288,7 @@ relation Block_ok: typingContext flow |- blockStatement : typingContext flow blo
       let blockStatementIR = annotationList { blockElementStatementIR* }
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:95:1-97:23:
-relation Parameter_ok: cursor typingContext |- parameter : parameterIR '#' tid*
+relation Parameter_ok: cursor typingContext |- parameter : (% : parameterIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.09-typing-parameter.spectec:12:1-19:29:
    rule empty: p TC |- (annotationList direction type name initializerOpt) : (annotationList direction typeIR nameIR ?()) '#' tid_fresh*
@@ -13315,7 +13315,7 @@ relation Parameter_ok: cursor typingContext |- parameter : parameterIR '#' tid*
       rel Eval_static: p TC |- typedExpressionIR_init_cast ~> value_init
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:99:1-101:23:
-relation Parameters_ok: cursor typingContext |- parameter* : parameterListIR '#' tid*
+relation Parameters_ok: cursor typingContext |- parameter* : (% : parameterListIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.09-typing-parameter.spectec:49:1-50:28:
    rule nil: p TC |- parameter* : [] '#' []
@@ -13341,14 +13341,14 @@ def $parameterIR(parameterIR) : parameterTypeIR =
       let ?('=' value) = constantInitializerOptIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:109:1-112:23:
-relation ConstructorParameter_ok: cursor typingContext |- constructorParameter : constructorParameterIR '#' tid*
+relation ConstructorParameter_ok: cursor typingContext |- constructorParameter : (% : constructorParameterIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.09-typing-parameter.spectec:64:1-67:65:
    rule : p TC |- constructorParameter : constructorParameterIR '#' tid_fresh*
       rel Parameter_ok: p TC |- constructorParameter : constructorParameterIR '#' tid_fresh*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:114:1-117:23:
-relation ConstructorParameters_ok: cursor typingContext |- constructorParameter* : constructorParameterListIR '#' tid*
+relation ConstructorParameters_ok: cursor typingContext |- constructorParameter* : (% : constructorParameterListIR) '#' (% : tid*)
 
    ;; ../../../../../spectec/specs/p4-old/5.09-typing-parameter.spectec:75:1-78:67:
    rule : p TC |- constructorParameter* : constructorParameterIR* '#' tid_fresh*
@@ -13361,7 +13361,7 @@ def $constructorParameterIR(constructorParameterIR) : constructorParameterTypeIR
    clause 0(constructorParameterIR) = $parameterIR(constructorParameterIR)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:127:1-129:23:
-relation ExternMethod_ok: typingContext tid |- methodPrototype : typingContext methodPrototypeIR
+relation ExternMethod_ok: typingContext tid |- methodPrototype : (% : typingContext) (% : methodPrototypeIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.12-typing-extern-method.spectec:9:1-39:83:
    rule non-abstract: TC_0 tid_extern |- methodPrototype : TC_4 methodPrototypeIR
@@ -13410,7 +13410,7 @@ relation ExternMethod_ok: typingContext tid |- methodPrototype : typingContext m
       let methodPrototypeIR = annotationList ABSTRACT (typeIR_ret nameIR < tid_expl* ',' tid_impl* > ( parameterIR* )) ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:131:1-133:23:
-relation ExternMethods_ok: typingContext tid |- methodPrototype* : typingContext methodPrototypeIR*
+relation ExternMethods_ok: typingContext tid |- methodPrototype* : (% : typingContext) (% : methodPrototypeIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.12-typing-extern-method.spectec:81:1-82:32:
    rule nil: TC tid_extern |- methodPrototype* : TC []
@@ -13424,7 +13424,7 @@ relation ExternMethods_ok: typingContext tid |- methodPrototype* : typingContext
       rel ExternMethods_ok: TC_1 tid_extern |- methodPrototype_t* : TC_2 methodPrototypeIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:135:1-137:23:
-relation ExternConstructor_ok: typingContext tid |- methodPrototype : typingContext methodPrototypeIR
+relation ExternConstructor_ok: typingContext tid |- methodPrototype : (% : typingContext) (% : methodPrototypeIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.12-typing-extern-method.spectec:100:1-126:84:
    rule : TC_0 tid_extern |- methodPrototype : TC_1 methodPrototypeIR
@@ -13450,7 +13450,7 @@ relation ExternConstructor_ok: typingContext tid |- methodPrototype : typingCont
       let methodPrototypeIR = annotationList nameIR < ',' tid_impl* > ( constructorParameterIR* ) ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:139:1-141:23:
-relation ExternConstructors_ok: typingContext tid |- methodPrototype* : typingContext methodPrototypeIR*
+relation ExternConstructors_ok: typingContext tid |- methodPrototype* : (% : typingContext) (% : methodPrototypeIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.12-typing-extern-method.spectec:134:1-135:32:
    rule nil: TC tid_extern |- methodPrototype* : TC []
@@ -13464,7 +13464,7 @@ relation ExternConstructors_ok: typingContext tid |- methodPrototype* : typingCo
       rel ExternConstructors_ok: TC_1 tid_extern |- methodPrototype_t* : TC_2 methodPrototypeIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:147:1-149:23:
-relation ParserTransition_ok: typingContext nameIR* |- transitionStatement : transitionStatementIR
+relation ParserTransition_ok: typingContext nameIR* |- transitionStatement : (% : transitionStatementIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:11:1-15:7:
    rule empty: TC_0 nameIR_state* |- transitionStatement : (TRANSITION ("reject" ';'))
@@ -13495,7 +13495,7 @@ relation ParserTransition_ok: typingContext nameIR* |- transitionStatement : tra
       let transitionStatementIR = TRANSITION ((SELECT ( typedExpressionIR_key* ) { selectCaseIR* }) as stateExpressionIR)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:151:1-153:20:
-relation ParserStmt_ok: typingContext |- parserStatement : typingContext parserStatementIR
+relation ParserStmt_ok: typingContext |- parserStatement : (% : typingContext) (% : parserStatementIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:316:1-320:55:
    rule constantDeclaration: TC_0 |- parserStatement : TC_1 (constantDeclarationIR as parserStatementIR)
@@ -13593,7 +13593,7 @@ relation ParserStmt_ok: typingContext |- parserStatement : typingContext parserS
       let conditionalStatementIR = statementIR as! conditionalStatementIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:155:1-157:20:
-relation ParserStmts_ok: typingContext |- parserStatement* : typingContext parserStatementIR*
+relation ParserStmts_ok: typingContext |- parserStatement* : (% : typingContext) (% : parserStatementIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:423:1-424:21:
    rule nil: TC |- parserStatement* : TC []
@@ -13607,7 +13607,7 @@ relation ParserStmts_ok: typingContext |- parserStatement* : typingContext parse
       rel ParserStmts_ok: TC_1 |- parserStatement_t* : TC_2 parserStatementIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:159:1-161:23:
-relation ParserState_ok: typingContext nameIR* |- parserState : parserStateIR
+relation ParserState_ok: typingContext nameIR* |- parserState : (% : parserStateIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.2-typing-parser-state.spectec:8:1-26:83:
    rule : TC_0 nameIR_state* |- (annotationList STATE name { parserStatementList transitionStatement }) : parserStateIR
@@ -13620,7 +13620,7 @@ relation ParserState_ok: typingContext nameIR* |- parserState : parserStateIR
       let parserStateIR = annotationList STATE nameIR { parserStatementIR* transitionStatementIR }
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:163:1-165:20:
-relation ParserStates_ok: typingContext |- parserState* : parserStateIR*
+relation ParserStates_ok: typingContext |- parserState* : (% : parserStateIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.2-typing-parser-state.spectec:34:1-46:77:
    rule : TC |- parserState* : parserStateIR*
@@ -13633,7 +13633,7 @@ relation ParserStates_ok: typingContext |- parserState* : parserStateIR*
       (rel ParserState_ok: TC nameIR_state_impl* |- parserState : parserStateIR)*{<- parserState* | -> parserStateIR*}
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:167:1-170:20:
-relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingContext parserLocalDeclarationIR
+relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : (% : typingContext) (% : parserLocalDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.3-typing-parser-declaration.spectec:9:1-13:55:
    rule constantDeclaration: TC_0 |- parserLocalDeclaration : TC_1 (constantDeclarationIR as parserLocalDeclarationIR)
@@ -13697,7 +13697,7 @@ relation ParserLocalDecl_ok: typingContext |- parserLocalDeclaration : typingCon
       let valueSetDeclarationIR = annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:172:1-175:20:
-relation ParserLocalDecls_ok: typingContext |- parserLocalDeclaration* : typingContext parserLocalDeclarationIR*
+relation ParserLocalDecls_ok: typingContext |- parserLocalDeclaration* : (% : typingContext) (% : parserLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.3-typing-parser-declaration.spectec:92:1-93:21:
    rule nil: TC |- parserLocalDeclaration* : TC []
@@ -13711,7 +13711,7 @@ relation ParserLocalDecls_ok: typingContext |- parserLocalDeclaration* : typingC
       rel ParserLocalDecls_ok: TC_1 |- parserLocalDeclaration_t* : TC_2 parserLocalDeclarationIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:181:1-183:23:
-relation TableKey_ok: typingContext tableContext |- tableKey : tableContext tableKeyIR
+relation TableKey_ok: typingContext tableContext |- tableKey : (% : tableContext) (% : tableKeyIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:47:1-64:79:
    rule : TC TBLC_0 |- (expression ':' name_matchkind annotationList ';') : TBLC_2 tableKeyIR
@@ -13726,7 +13726,7 @@ relation TableKey_ok: typingContext tableContext |- tableKey : tableContext tabl
       let tableKeyIR = typedExpressionIR ':' nameIR_matchkind annotationList ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:185:1-187:23:
-relation TableKeys_ok: typingContext tableContext |- tableKey* : tableContext tableKeyListIR
+relation TableKeys_ok: typingContext tableContext |- tableKey* : (% : tableContext) (% : tableKeyListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:72:1-73:28:
    rule nil: TC TBLC |- tableKey* : TBLC []
@@ -13740,7 +13740,7 @@ relation TableKeys_ok: typingContext tableContext |- tableKey* : tableContext ta
       rel TableKeys_ok: TC TBLC_1 |- tableKey_t* : TBLC_2 tableKeyIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:189:1-192:23:
-relation Call_action_partial_ok: typingContext |- parameterTypeIR* '@' argumentListIR : parameterTypeIR* ',' parameterTypeIR* '@' argumentListIR
+relation Call_action_partial_ok: typingContext |- parameterTypeIR* '@' argumentListIR : (% : parameterTypeIR*) ',' (% : parameterTypeIR*) '@' (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:103:1-115:42:
    rule : TC |- parameterTypeIR* '@' argumentIR* : parameterTypeIR_data* ',' parameterTypeIR_control* '@' argumentIR_cast*
@@ -13749,7 +13749,7 @@ relation Call_action_partial_ok: typingContext |- parameterTypeIR* '@' argumentL
       rel Call_convention_ok: LOCAL TC ACTION |- parameterTypeIR_data* '@' argumentIR* : argumentIR_cast*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:194:1-196:23:
-relation TableAction_ok: typingContext tableContext |- tableAction : tableContext tableActionIR
+relation TableAction_ok: typingContext tableContext |- tableAction : (% : tableContext) (% : tableActionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:122:1-136:70:
    rule prefixedNonTypeName: TC TBLC_0 |- (annotationList tableActionReference ';') : TBLC_1 tableActionIR
@@ -13787,7 +13787,7 @@ relation TableAction_ok: typingContext tableContext |- tableAction : tableContex
       let tableActionIR = annotationList (prefixedNameIR ( argumentIR_cast* )) ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:198:1-200:23:
-relation TableActions_ok: typingContext tableContext |- tableAction* : tableContext tableActionListIR
+relation TableActions_ok: typingContext tableContext |- tableAction* : (% : tableContext) (% : tableActionListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:165:1-166:28:
    rule nil: TC TBLC |- tableAction* : TBLC []
@@ -13801,7 +13801,7 @@ relation TableActions_ok: typingContext tableContext |- tableAction* : tableCont
       rel TableActions_ok: TC TBLC_1 |- tableAction_t* : TBLC_2 tableActionIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:202:1-205:23:
-relation Call_action_default_ok: typingContext |- parameterTypeIR* '@' argumentListIR : parameterTypeIR* ',' parameterTypeIR* '@' argumentListIR
+relation Call_action_default_ok: typingContext |- parameterTypeIR* '@' argumentListIR : (% : parameterTypeIR*) ',' (% : parameterTypeIR*) '@' (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:180:1-190:42:
    rule : TC |- parameterTypeIR* '@' argumentIR* : parameterTypeIR_data* ',' parameterTypeIR_control* '@' argumentIR_cast*
@@ -13809,7 +13809,7 @@ relation Call_action_default_ok: typingContext |- parameterTypeIR* '@' argumentL
       rel Call_convention_ok: LOCAL TC ACTION |- parameterTypeIR* '@' argumentIR* : argumentIR_cast*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:207:1-209:23:
-relation TableDefaultAction_ok: typingContext tableContext |- initializer : tableActionReferenceIR
+relation TableDefaultAction_ok: typingContext tableContext |- initializer : (% : tableActionReferenceIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:194:1-199:56:
    rule prefixedNonTypeName: TC TBLC |- ('=' expression) : (prefixedNameIR ( [] ))
@@ -13838,7 +13838,7 @@ relation TableDefaultAction_ok: typingContext tableContext |- initializer : tabl
       (if (argumentIR_action_data = argumentIR_cast_data))*{<- argumentIR_action_data*, argumentIR_cast_data*}
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:211:1-213:23:
-relation TableEntry_keyset_ok: typingContext tableContext |- keysetExpression : tableEntryState keysetExpressionIR
+relation TableEntry_keyset_ok: typingContext tableContext |- keysetExpression : (% : tableEntryState) (% : keysetExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:411:1-418:53:
    rule simpleKeysetExpression-expression: TC TBLC |- keysetExpression : TBLS (simpleKeysetExpressionIR as keysetExpressionIR)
@@ -13977,7 +13977,7 @@ relation TableEntry_keyset_ok: typingContext tableContext |- keysetExpression : 
       rel TableEntry_keysets_simple_ok: TC TBLC NOLPM |- TBLC.KEYS '@' simpleKeysetExpression* : TBLS simpleKeysetExpressionIR*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:215:1-217:23:
-relation TableEntry_action_ok: typingContext tableContext |- tableActionReference : tableActionReferenceIR
+relation TableEntry_action_ok: typingContext tableContext |- tableActionReference : (% : tableActionReferenceIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:541:1-545:56:
    rule prefixedNonTypeName: TC TBLC |- tableActionReference : (prefixedNameIR ( [] ))
@@ -14002,7 +14002,7 @@ relation TableEntry_action_ok: typingContext tableContext |- tableActionReferenc
       (if (argumentIR_action_data = argumentIR_cast_data))*{<- argumentIR_action_data*, argumentIR_cast_data*}
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:219:1-222:26:
-relation TableEntry_priority_ok: typingContext tableContext tableEntryState |- tableEntryPriority? : tableContext tableEntryPriorityOptIR
+relation TableEntry_priority_ok: typingContext tableContext tableEntryState |- tableEntryPriority? : (% : tableContext) (% : tableEntryPriorityOptIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:580:1-582:26:
    rule nopri: TC TBLC TBLS |- tableEntryPriority? : TBLC ?()
@@ -14133,7 +14133,7 @@ relation TableEntry_priority_ok: typingContext tableContext tableEntryState |- t
       let TBLC_1 = $add_table_priority(TBLC_0, n)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:224:1-226:23:
-relation TableEntry_ok: typingContext tableContext |- tableEntry : tableContext tableEntryIR
+relation TableEntry_ok: typingContext tableContext |- tableEntry : (% : tableContext) (% : tableEntryIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:707:1-722:75:
    rule priority: TC TBLC_0 |- tableEntry : TBLC_1 tableEntryIR
@@ -14156,7 +14156,7 @@ relation TableEntry_ok: typingContext tableContext |- tableEntry : tableContext 
       let tableEntryIR = constOptIR tableEntryPriorityOptIR keysetExpressionIR ':' tableActionReferenceIR annotationList ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:228:1-230:23:
-relation TableEntries_ok: typingContext tableContext |- tableEntry* : tableContext tableEntryListIR
+relation TableEntries_ok: typingContext tableContext |- tableEntry* : (% : tableContext) (% : tableEntryListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:748:1-749:28:
    rule nil: TC TBLC |- tableEntry* : TBLC []
@@ -14170,7 +14170,7 @@ relation TableEntries_ok: typingContext tableContext |- tableEntry* : tableConte
       rel TableEntries_ok: TC TBLC_1 |- tableEntry_t* : TBLC_2 tableEntryIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:232:1-234:23:
-relation TableProperty_ok: typingContext tableContext |- tableProperty : tableContext tablePropertyIR
+relation TableProperty_ok: typingContext tableContext |- tableProperty : (% : tableContext) (% : tablePropertyIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:765:1-769:63:
    rule key: TC TBLC_0 |- tableProperty : TBLC_1 (KEY '=' { tableKeyIR* })
@@ -14264,7 +14264,7 @@ relation TableProperty_ok: typingContext tableContext |- tableProperty : tableCo
       let tablePropertyIR = annotationList constOptIR CUSTOM nameIR ('=' typedExpressionIR) ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:236:1-238:23:
-relation TableProperties_ok: typingContext tableContext |- tableProperty* : tableContext tablePropertyListIR
+relation TableProperties_ok: typingContext tableContext |- tableProperty* : (% : tableContext) (% : tablePropertyListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:885:1-886:28:
    rule nil: TC TBLC |- tableProperty* : TBLC []
@@ -14278,7 +14278,7 @@ relation TableProperties_ok: typingContext tableContext |- tableProperty* : tabl
       rel TableProperties_ok: TC TBLC_1 |- tableProperty_t* : TBLC_2 tablePropertyIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:240:1-242:20:
-relation Table_ok: typingContext |- tableProperty* : tableContext tablePropertyListIR
+relation Table_ok: typingContext |- tableProperty* : (% : tableContext) (% : tablePropertyListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:926:1-934:79:
    rule : TC |- tableProperty* : TBLC_1 tablePropertyIR*
@@ -14288,7 +14288,7 @@ relation Table_ok: typingContext |- tableProperty* : tableContext tablePropertyL
       rel TableProperties_ok: TC TBLC_0 |- tableProperty* : TBLC_1 tablePropertyIR*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:244:1-246:23:
-relation TableType_ok: typingContext tableContext |- name : typingContext typeIR
+relation TableType_ok: typingContext tableContext |- name : (% : typingContext) (% : typeIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:936:1-962:60:
    rule : TC_0 TBLC |- name : TC_1 typeIR_table
@@ -14305,7 +14305,7 @@ relation TableType_ok: typingContext tableContext |- name : typingContext typeIR
       let typeIR_table = (TABLE nameIR '#' typeIR_table_struct) as typeIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:248:1-251:20:
-relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : typingContext controlLocalDeclarationIR
+relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : (% : typingContext) (% : controlLocalDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.2-typing-control-declaration.spectec:9:1-11:77:
    rule constantDeclaration: TC_0 |- controlLocalDeclaration : TC_1 (constantDeclarationIR as controlLocalDeclarationIR)
@@ -14375,7 +14375,7 @@ relation ControlLocalDecl_ok: typingContext |- controlLocalDeclaration : typingC
       let tableDeclarationIR = annotationList TABLE typeIR_table nameIR { tablePropertyIR* }
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:253:1-256:20:
-relation ControlLocalDecls_ok: typingContext |- controlLocalDeclaration* : typingContext controlLocalDeclarationIR*
+relation ControlLocalDecls_ok: typingContext |- controlLocalDeclaration* : (% : typingContext) (% : controlLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.2-typing-control-declaration.spectec:91:1-92:21:
    rule nil: TC |- controlLocalDeclaration* : TC []
@@ -14389,7 +14389,7 @@ relation ControlLocalDecls_ok: typingContext |- controlLocalDeclaration* : typin
       rel ControlLocalDecls_ok: TC_1 |- controlLocalDeclaration_t* : TC_2 controlLocalDeclarationIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:262:1-264:23:
-relation Decl_ok: cursor typingContext |- declaration : typingContext declarationIR
+relation Decl_ok: cursor typingContext |- declaration : (% : typingContext) (% : declarationIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:9:1-29:59:
    rule constantDeclaration: p TC_0 |- declaration : TC_1 (constantDeclarationIR as declarationIR)
@@ -14943,7 +14943,7 @@ relation Decl_ok: cursor typingContext |- declaration : typingContext declaratio
       let packageTypeDeclarationIR = annotationList PACKAGE nameIR < tid_expl* ',' tid_impl* > ( constructorParameterIR* ) ';'
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:266:1-268:23:
-relation Decls_ok: cursor typingContext |- declaration* : typingContext declarationIR*
+relation Decls_ok: cursor typingContext |- declaration* : (% : typingContext) (% : declarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:947:1-948:23:
    rule nil: p TC |- declaration* : TC []
@@ -14957,7 +14957,7 @@ relation Decls_ok: cursor typingContext |- declaration* : typingContext declarat
       rel Decls_ok: p TC_1 |- declaration_t* : TC_2 declarationIR_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:270:1-272:17:
-relation Program_ok: |- p4program : typingContext p4programIR
+relation Program_ok: |- p4program : (% : typingContext) (% : p4programIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:960:1-964:65:
    rule : |- p4program : TC_1 (declarationIR* ';')
@@ -14971,7 +14971,7 @@ syntax actctxt =
    | NOACTION (from actctxt)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:284:1-287:29:
-relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterTypeIR '@' typedExpressionIR : typedExpressionIR
+relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterTypeIR '@' typedExpressionIR : (% : typedExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:51:1-56:59:
    rule in: p TC actctxt |- (direction typeIR_param _id _value?) '@' typedExpressionIR_arg : typedExpressionIR_arg_cast
@@ -15004,7 +15004,7 @@ relation Call_convention_expr_ok: cursor typingContext actctxt |- parameterTypeI
       if (ctk_arg =/= DYN)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:289:1-292:29:
-relation Call_convention_argument_ok: cursor typingContext actctxt |- parameterTypeIR '@' argumentIR : argumentIR
+relation Call_convention_argument_ok: cursor typingContext actctxt |- parameterTypeIR '@' argumentIR : (% : argumentIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:129:1-134:45:
    rule typedExpression: p TC actctxt |- parameterTypeIR '@' argumentIR : (typedExpressionIR_cast as argumentIR)
@@ -15032,7 +15032,7 @@ relation Call_convention_argument_ok: cursor typingContext actctxt |- parameterT
       if direction matches OUT
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:294:1-297:29:
-relation Call_convention_ok: cursor typingContext actctxt |- parameterTypeIR* '@' argumentListIR : argumentListIR
+relation Call_convention_ok: cursor typingContext actctxt |- parameterTypeIR* '@' argumentListIR : (% : argumentListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.15.1-typing-call-convention.spectec:162:1-163:36:
    rule nil: p TC actctxt |- parameterTypeIR* '@' argumentIR* : []
@@ -15068,7 +15068,7 @@ def $is_static_routineTarget(routineTargetIR) : ctk =
       otherwise
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:318:1-320:23:
-relation RoutineTarget_ok: cursor typingContext |- routineTarget : routineTargetIR
+relation RoutineTarget_ok: cursor typingContext |- routineTarget : (% : routineTargetIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:12:1-18:74:
    rule prefixedNonTypeName: p TC |- routineTarget : (prefixedNameIR as routineTargetIR)
@@ -15108,7 +15108,7 @@ relation RoutineTarget_ok: cursor typingContext |- routineTarget : routineTarget
       rel RoutineTarget_ok: p TC |- expression : routineTargetIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:322:1-324:23:
-relation RoutineTarget_lvalue_ok: cursor typingContext |- lvalue : routineTargetIR
+relation RoutineTarget_lvalue_ok: cursor typingContext |- lvalue : (% : routineTargetIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:69:1-72:60:
    rule : p TC |- lvalue : routineTargetIR
@@ -15116,7 +15116,7 @@ relation RoutineTarget_lvalue_ok: cursor typingContext |- lvalue : routineTarget
       rel RoutineTarget_ok: p TC |- expression : routineTargetIR
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:326:1-329:29:
-relation RoutineType_ok: cursor typingContext |- routineTargetIR < typeArgumentListIR > ( argumentIR* ) : routineTypeIR < '#' tid* > ( '#' id* )
+relation RoutineType_ok: cursor typingContext |- routineTargetIR < typeArgumentListIR > ( argumentIR* ) : (% : routineTypeIR) < '#' (% : tid*) > ( '#' (% : id*) )
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:83:1-93:45:
    rule referenceExpressionIR: p TC |- routineTargetIR < typeArgumentIR* > ( argumentIR* ) : (functionTypeIR as routineTypeIR) < '#' tid_impl* > ( '#' id_default* )
@@ -15278,7 +15278,7 @@ relation RoutineType_ok: cursor typingContext |- routineTargetIR < typeArgumentL
       rel RoutineType_ok: p TC |- routineTargetIR < typeArgumentIR* > ( argumentIR* ) : routineTypeIR < '#' tid_inserted* > ( '#' id_default* )
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:336:1-340:35:
-relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR '#' tid* > ( argumentListIR '#' id* ) : typeIR < typeArgumentListIR > ( argumentListIR )
+relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR '#' tid* > ( argumentListIR '#' id* ) : (% : typeIR) < (% : typeArgumentListIR) > ( (% : argumentListIR) )
 
    ;; ../../../../../spectec/specs/p4-old/5.15.4-typing-routine-call.spectec:245:1-262:40:
    rule builtin-function: p TC |- routineTypeIR < typeArgumentIR* '#' tid* > ( argumentIR* '#' id_default* ) : typeIR_ret < typeArgumentIR* > ( argumentIR_cast* )
@@ -15445,7 +15445,7 @@ relation Call_ok: cursor typingContext |- routineTypeIR < typeArgumentListIR '#'
       if $callable_table_apply_method(p, TC)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:350:1-353:29:
-relation ConstructorType_ok: cursor typingContext |- prefixedNameIR < typeArgumentListIR > ( argumentIR* ) : constructorTypeIR < '#' tid* > ( '#' id* )
+relation ConstructorType_ok: cursor typingContext |- prefixedNameIR < typeArgumentListIR > ( argumentIR* ) : (% : constructorTypeIR) < '#' (% : tid*) > ( '#' (% : id*) )
 
    ;; ../../../../../spectec/specs/p4-old/5.15.3-typing-constructor-call.spectec:5:1-15:52:
    rule : p TC |- prefixedNameIR < typeArgumentIR* > ( argumentIR* ) : constructorTypeIR < '#' tid_impl* > ( '#' id_default* )
@@ -15462,7 +15462,7 @@ syntax instctxt =
    | ANON (from instctxt)
 
 ;; ../../../../../spectec/specs/p4-old/5.04-typing-relation.spectec:362:1-369:38:
-relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgumentListIR '#' tid* > ( argumentListIR '#' id* ) : typeIR < typeArgumentListIR > ( argumentListIR )
+relation Inst_ok: cursor typingContext instctxt |- constructorTypeIR < typeArgumentListIR '#' tid* > ( argumentListIR '#' id* ) : (% : typeIR) < (% : typeArgumentListIR) > ( (% : argumentListIR) )
 
    ;; ../../../../../spectec/specs/p4-old/5.15.3-typing-constructor-call.spectec:79:1-113:44:
    rule package: cursor TC instctxt |- constructorTypeIR < typeArgumentIR* '#' tid_infer* > ( argumentIR* '#' id_default* ) : typeIR_object_inferred < typeArgumentIR_inferred* > ( argumentIR_cast* )
@@ -16331,7 +16331,7 @@ def $compat'_direct_application(typeIR) : bool =
       otherwise
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:204:1-206:26:
-relation SwitchLabel_table_ok: typingContext tid bool |- switchLabel : switchLabelIR
+relation SwitchLabel_table_ok: typingContext tid bool |- switchLabel : (% : switchLabelIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:210:1-211:41:
    rule default: TC tid_table bool |- switchLabel : DEFAULT
@@ -16356,7 +16356,7 @@ relation SwitchLabel_table_ok: typingContext tid bool |- switchLabel : switchLab
       let typedExpressionIR_label = ((_NAME nameIR_label) as expressionIR) '#' ( typeIR_label ctk_label )
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:233:1-235:29:
-relation SwitchCase_table_ok: typingContext flow tid bool |- switchCase : flow switchCaseIR '#' switchLabel
+relation SwitchCase_table_ok: typingContext flow tid bool |- switchCase : (% : flow) (% : switchCaseIR) '#' (% : switchLabel)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:239:1-247:58:
    rule switchLabel-blockStatement: TC f tid_table b_last |- switchCase : f_post switchCaseIR '#' switchLabel
@@ -16374,7 +16374,7 @@ relation SwitchCase_table_ok: typingContext flow tid bool |- switchCase : flow s
       let switchCaseIR = switchLabelIR ':'
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:261:1-263:26:
-relation SwitchCases_table_ok: typingContext flow tid |- switchCase* : flow switchCaseListIR '#' switchLabel*
+relation SwitchCases_table_ok: typingContext flow tid |- switchCase* : (% : flow) (% : switchCaseListIR) '#' (% : switchLabel*)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:265:1-266:40:
    rule nil: TC f tid_table |- switchCase* : f [] '#' []
@@ -16389,7 +16389,7 @@ relation SwitchCases_table_ok: typingContext flow tid |- switchCase* : flow swit
       rel SwitchCases_table_ok: TC f_h tid_table |- switchCase_t* : f_t switchCaseIR_t* '#' switchLabel_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:300:1-302:26:
-relation SwitchLabel_general_ok: typingContext typeIR bool |- switchLabel : switchLabelIR
+relation SwitchLabel_general_ok: typingContext typeIR bool |- switchLabel : (% : switchLabelIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:306:1-307:33:
    rule default: TC _typeIR bool |- switchLabel : DEFAULT
@@ -16409,7 +16409,7 @@ relation SwitchLabel_general_ok: typingContext typeIR bool |- switchLabel : swit
       if ctk matches LCTK
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:323:1-325:29:
-relation SwitchCase_general_ok: typingContext flow typeIR bool |- switchCase : flow switchCaseIR '#' switchLabel
+relation SwitchCase_general_ok: typingContext flow typeIR bool |- switchCase : (% : flow) (% : switchCaseIR) '#' (% : switchLabel)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:329:1-337:58:
    rule switchLabel-blockStatement: TC f typeIR_switch b_last |- switchCase : f_post switchCaseIR '#' switchLabel
@@ -16427,7 +16427,7 @@ relation SwitchCase_general_ok: typingContext flow typeIR bool |- switchCase : f
       let switchCaseIR = switchLabelIR ':'
 
 ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:351:1-353:26:
-relation SwitchCases_general_ok: typingContext flow typeIR |- switchCase* : flow switchCaseListIR '#' switchLabel*
+relation SwitchCases_general_ok: typingContext flow typeIR |- switchCase* : (% : flow) (% : switchCaseListIR) '#' (% : switchLabel*)
 
    ;; ../../../../../spectec/specs/p4-old/5.10-typing-statement.spectec:355:1-356:44:
    rule nil: TC f typeIR_switch |- switchCase* : f [] '#' []
@@ -16489,7 +16489,7 @@ def $compat'_switch(typeIR) : bool =
       otherwise
 
 ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:88:1-91:29:
-relation Decl_object_ok: cursor typingContext frame rdenv |- objectDeclaration : frame rdenv objectDeclarationIR
+relation Decl_object_ok: cursor typingContext frame rdenv |- objectDeclaration : (% : frame) (% : rdenv) (% : objectDeclarationIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:101:1-136:27:
    rule functionDeclaration: p TC_0 frame rdenv |- objectDeclaration : frame rdenv_init (functionDeclarationIR as objectDeclarationIR)
@@ -16531,7 +16531,7 @@ relation Decl_object_ok: cursor typingContext frame rdenv |- objectDeclaration :
       let frame_init = $update_map<id, varTypeIR>(frame, nameIR, varTypeIR)
 
 ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:151:1-154:29:
-relation Decls_object_ok: cursor typingContext frame rdenv |- objectDeclaration* : frame rdenv objectDeclarationListIR
+relation Decls_object_ok: cursor typingContext frame rdenv |- objectDeclaration* : (% : frame) (% : rdenv) (% : objectDeclarationListIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:156:1-157:44:
    rule nil: p TC frame rdenv |- objectDeclaration* : frame rdenv []
@@ -16604,7 +16604,7 @@ def $split_constructors(methodPrototype*) : (methodPrototype*, methodPrototype*)
       let (methodPrototype_t_constructor*, methodPrototype_t_method*) = $split_constructors(methodPrototype_t*)
 
 ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:616:1-619:26:
-relation Enum_serializable_field_ok: typingContext nameIR typeIR |- namedExpression : typingContext namedExpressionIR '#' value
+relation Enum_serializable_field_ok: typingContext nameIR typeIR |- namedExpression : (% : typingContext) (% : namedExpressionIR) '#' (% : value)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:621:1-636:74:
    rule : TC_0 nameIR_enum typeIR |- (name '=' expression) : TC_1 (nameIR '=' typedExpressionIR_cast) '#' value
@@ -16621,7 +16621,7 @@ relation Enum_serializable_field_ok: typingContext nameIR typeIR |- namedExpress
       let TC_1 = $add_var(BLOCK, TC_0, nameIR, _EMPTY typeIR_enum LCTK ?(value_enum))
 
 ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:638:1-641:26:
-relation Enum_serializable_fields_ok: typingContext nameIR typeIR |- namedExpression* : typingContext namedExpressionIR* '#' value*
+relation Enum_serializable_fields_ok: typingContext nameIR typeIR |- namedExpression* : (% : typingContext) (% : namedExpressionIR*) '#' (% : value*)
 
    ;; ../../../../../spectec/specs/p4-old/5.11-typing-declaration.spectec:643:1-644:48:
    rule nil: TC nameIR_enum typeIR |- namedExpression* : TC [] '#' []
@@ -16637,7 +16637,7 @@ relation Enum_serializable_fields_ok: typingContext nameIR typeIR |- namedExpres
       let value_field* = value_field_h :: value_field_t*
 
 ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:33:1-35:23:
-relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpression : simpleKeysetExpressionIR
+relation SelectCase_keyset_simple_ok: typingContext typeIR |- simpleKeysetExpression : (% : simpleKeysetExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:39:1-45:38:
    rule expression-set-alpha: TC typeIR_key |- simpleKeysetExpression : (typedExpressionIR as simpleKeysetExpressionIR)
@@ -16820,7 +16820,7 @@ def $compat'_range(typeIR, typeIR) : bool =
       otherwise
 
 ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:161:1-163:23:
-relation SelectCase_keyset_ok: typingContext typeIR* |- keysetExpression : keysetExpressionIR
+relation SelectCase_keyset_ok: typingContext typeIR* |- keysetExpression : (% : keysetExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:170:1-173:61:
    rule simpleKeysetExpression-expression: TC typeIR* |- keysetExpression : (simpleKeysetExpressionIR as keysetExpressionIR)
@@ -16957,7 +16957,7 @@ relation SelectCase_keyset_ok: typingContext typeIR* |- keysetExpression : keyse
       (rel SelectCase_keyset_simple_ok: TC typeIR_key |- simpleKeysetExpression : simpleKeysetExpressionIR)*{<- simpleKeysetExpression*, typeIR_key* | -> simpleKeysetExpressionIR*}
 
 ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:278:1-280:26:
-relation SelectCase_ok: typingContext nameIR* typeIR* |- selectCase : selectCaseIR
+relation SelectCase_ok: typingContext nameIR* typeIR* |- selectCase : (% : selectCaseIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.13.1-typing-parser-statement.spectec:282:1-290:32:
    rule : TC nameIR_state* typeIR_key* |- (keysetExpression ':' name ';') : (keysetExpressionIR ':' nameIR ';')
@@ -17096,7 +17096,7 @@ def $split_dataplane_parameters(parameterTypeIR*) : (parameterTypeIR*, parameter
       let (parameterTypeIR_data*, parameterTypeIR_control*) = $split_dataplane_parameters(parameterTypeIR_t*)
 
 ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:238:1-241:26:
-relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey '@' simpleKeysetExpression : tableEntryState simpleKeysetExpressionIR
+relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey '@' simpleKeysetExpression : (% : tableEntryState) (% : simpleKeysetExpressionIR)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:245:1-258:70:
    rule expression-lpm: TC TBLC |- (typeIR_key, text) '@' simpleKeysetExpression : (LPM n) (typedExpressionIR_set as simpleKeysetExpressionIR)
@@ -17205,7 +17205,7 @@ relation TableEntry_keyset_simple_ok: typingContext tableContext |- matchKey '@'
       if (nameIR_matchkind =/= "exact")
 
 ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:380:1-383:29:
-relation TableEntry_keysets_simple_ok: typingContext tableContext tableEntryState |- matchKey* '@' simpleKeysetExpression* : tableEntryState simpleKeysetExpressionIR*
+relation TableEntry_keysets_simple_ok: typingContext tableContext tableEntryState |- matchKey* '@' simpleKeysetExpression* : (% : tableEntryState) (% : simpleKeysetExpressionIR*)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:385:1-386:41:
    rule nil: TC TBLC TBLS |- matchKey* '@' simpleKeysetExpression* : TBLS []
@@ -18442,7 +18442,7 @@ def $find_constructor_overloaded_inst(contextInst, prefixedNameIR, argumentIR*) 
       let id_arg?* = $ids_arguments_IR(argumentIR*)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:6:1-8:35:
-relation Constructor_inst: cursor contextInst sto |- consDyn < typeArgumentListIR > ( argumentListIR '#' id* ) ==> sto objDyn
+relation Constructor_inst: cursor contextInst sto |- consDyn < typeArgumentListIR > ( argumentListIR '#' id* ) ==> (% : sto) (% : objDyn)
 
    ;; ../../../../../spectec/specs/p4-old/6.04-instantiation-constructor.spectec:89:1-110:15:
    rule extern: p Ci sto_0 |- consDyn < typeArgumentIR* > ( argumentIR* '#' id_default* ) ==> sto_1 objDyn
@@ -18529,7 +18529,7 @@ relation Constructor_inst: cursor contextInst sto |- consDyn < typeArgumentListI
       let objDyn = TABLE { nameIR venv tablePropertyListIR_dynamic }
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:16:1-18:35:
-relation Bind_args: cursor contextInst ; cursor contextInst sto |- id* argumentIR* ==> contextInst sto
+relation Bind_args: cursor contextInst ; cursor contextInst sto |- id* argumentIR* ==> (% : contextInst) (% : sto)
 
    ;; ../../../../../spectec/specs/p4-old/6.04-instantiation-constructor.spectec:76:1-77:75:
    rule nil: p_caller Ci_caller ; p_callee Ci_callee sto |- id* argumentIR* ==> Ci_callee sto
@@ -18546,7 +18546,7 @@ relation Bind_args: cursor contextInst ; cursor contextInst sto |- id* argumentI
       rel Bind_args: p_caller Ci_caller ; p_callee Ci_callee_1 sto_1 |- id_t* argumentIR_t* ==> Ci_callee_2 sto_2
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:20:1-22:35:
-relation Bind_arg: cursor contextInst ; cursor contextInst sto |- id argumentIR ==> contextInst sto
+relation Bind_arg: cursor contextInst ; cursor contextInst sto |- id argumentIR ==> (% : contextInst) (% : sto)
 
    ;; ../../../../../spectec/specs/p4-old/6.04-instantiation-constructor.spectec:70:1-74:72:
    rule : p_caller Ci_caller ; p_callee Ci_callee_0 sto_0 |- id argumentIR ==> Ci_callee_1 sto_1
@@ -18555,7 +18555,7 @@ relation Bind_arg: cursor contextInst ; cursor contextInst sto |- id argumentIR 
       let Ci_callee_1 = $add_value_inst(p_callee, Ci_callee_0, id, value)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:32:1-34:26:
-relation Expr_inst: cursor contextInst sto |- typedExpressionIR ==> sto value
+relation Expr_inst: cursor contextInst sto |- typedExpressionIR ==> (% : sto) (% : value)
 
    ;; ../../../../../spectec/specs/p4-old/6.05-instantiation-expression.spectec:16:1-17:42:
    rule literalExpressionIR-true: p Ci sto |- (expressionIR '#' _expressionNoteIR) ==> sto ((B true) as value)
@@ -18985,7 +18985,7 @@ relation Expr_inst: cursor contextInst sto |- typedExpressionIR ==> sto value
       rel Expr_inst: p Ci sto_0 |- typedExpressionIR ==> sto_1 value
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:36:1-38:26:
-relation Exprs_inst: cursor contextInst sto |- typedExpressionIR* ==> sto value*
+relation Exprs_inst: cursor contextInst sto |- typedExpressionIR* ==> (% : sto) (% : value*)
 
    ;; ../../../../../spectec/specs/p4-old/6.05-instantiation-expression.spectec:375:1-376:30:
    rule nil: p Ci sto |- typedExpressionIR* ==> sto []
@@ -18999,7 +18999,7 @@ relation Exprs_inst: cursor contextInst sto |- typedExpressionIR* ==> sto value*
       rel Exprs_inst: p Ci sto_1 |- typedExpressionIR_t* ==> sto_2 value_t*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:44:1-46:26:
-relation Argument_inst: cursor contextInst sto |- argumentIR ==> sto value
+relation Argument_inst: cursor contextInst sto |- argumentIR ==> (% : sto) (% : value)
 
    ;; ../../../../../spectec/specs/p4-old/6.06-instantiation-argument.spectec:9:1-11:62:
    rule expression: p Ci sto |- argumentIR ==> sto_1 value
@@ -19014,7 +19014,7 @@ relation Argument_inst: cursor contextInst sto |- argumentIR ==> sto value
       rel Expr_inst: p Ci sto |- typedExpressionIR ==> sto_1 value
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:52:1-54:26:
-relation Stmt_inst: cursor contextInst sto |- statementIR ==> contextInst sto statementIR
+relation Stmt_inst: cursor contextInst sto |- statementIR ==> (% : contextInst) (% : sto) (% : statementIR)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:9:1-10:59:
    rule emptyStatementIR: p Ci sto |- statementIR ==> Ci sto (emptyStatementIR as statementIR)
@@ -19100,10 +19100,10 @@ relation Stmt_inst: cursor contextInst sto |- statementIR ==> contextInst sto st
       rel SwitchCases_inst: p Ci sto |- switchCaseListIR ==> Ci_1 sto_1 switchCaseListIR'
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:56:1-58:26:
-relation Stmts_inst: cursor contextInst sto |- statementIR* ==> contextInst sto statementIR*
+relation Stmts_inst: cursor contextInst sto |- statementIR* ==> (% : contextInst) (% : sto) (% : statementIR*)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:60:1-62:26:
-relation SwitchCases_inst: cursor contextInst sto |- switchCaseIR* ==> contextInst sto switchCaseIR*
+relation SwitchCases_inst: cursor contextInst sto |- switchCaseIR* ==> (% : contextInst) (% : sto) (% : switchCaseIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:124:1-125:33:
    rule nil: p Ci sto |- switchCaseIR* ==> Ci sto []
@@ -19117,7 +19117,7 @@ relation SwitchCases_inst: cursor contextInst sto |- switchCaseIR* ==> contextIn
       rel SwitchCases_inst: p Ci_1 sto_1 |- switchCaseIR_t* ==> Ci_2 sto_2 switchCaseIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:64:1-66:26:
-relation SwitchCase_inst: cursor contextInst sto |- switchCaseIR ==> contextInst sto switchCaseIR
+relation SwitchCase_inst: cursor contextInst sto |- switchCaseIR ==> (% : contextInst) (% : sto) (% : switchCaseIR)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:115:1-117:78:
    rule match: p Ci sto |- switchCaseIR ==> Ci_1 sto_1 (switchLabelIR ':' blockStatementIR')
@@ -19133,7 +19133,7 @@ relation SwitchCase_inst: cursor contextInst sto |- switchCaseIR ==> contextInst
       let switchLabelIR ':' = switchCaseIR
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:68:1-70:26:
-relation BlockElementStmt_inst: cursor contextInst sto |- blockElementStatementIR ==> contextInst sto blockElementStatementIR?
+relation BlockElementStmt_inst: cursor contextInst sto |- blockElementStatementIR ==> (% : contextInst) (% : sto) (% : blockElementStatementIR?)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:139:1-141:88:
    rule constantDeclarationIR: p Ci sto |- blockElementStatementIR ==> Ci_1 sto_1 ?(constantDeclarationIR' as blockElementStatementIR)
@@ -19163,7 +19163,7 @@ relation BlockElementStmt_inst: cursor contextInst sto |- blockElementStatementI
       rel Stmt_inst: LOCAL Ci sto |- statementIR ==> Ci_1 sto_1 statementIR_inst
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:72:1-74:26:
-relation BlockElementStmts_inst: cursor contextInst sto |- blockElementStatementIR* ==> contextInst sto blockElementStatementIR*
+relation BlockElementStmts_inst: cursor contextInst sto |- blockElementStatementIR* ==> (% : contextInst) (% : sto) (% : blockElementStatementIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:157:1-158:33:
    rule nil: p Ci sto |- blockElementStatementIR* ==> Ci sto []
@@ -19179,7 +19179,7 @@ relation BlockElementStmts_inst: cursor contextInst sto |- blockElementStatement
       rel BlockElementStmts_inst: p Ci_1 sto_1 |- blockElementStatementIR_t* ==> Ci_2 sto_2 blockElementStatementIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:76:1-78:26:
-relation Block_inst: cursor contextInst sto |- blockStatementIR ==> contextInst sto blockStatementIR
+relation Block_inst: cursor contextInst sto |- blockStatementIR ==> (% : contextInst) (% : sto) (% : blockStatementIR)
 
    ;; ../../../../../spectec/specs/p4-old/6.07-instantiation-statement.spectec:173:1-178:32:
    rule : p Ci_0 sto_0 |- (annotationList { blockElementStatementListIR }) ==> Ci_2 sto_1 (annotationList { blockElementStatementListIR_inst })
@@ -19188,7 +19188,7 @@ relation Block_inst: cursor contextInst sto |- blockStatementIR ==> contextInst 
       let Ci_3 = $exit_inst(Ci_2)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:84:1-86:20:
-relation Bind_method: rdenv |- methodPrototypeIR ==> rdenv
+relation Bind_method: rdenv |- methodPrototypeIR ==> (% : rdenv)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:9:1-22:18:
    rule non-abstract: rdenv_0 |- methodPrototypeIR ==> rdenv_1
@@ -19211,7 +19211,7 @@ relation Bind_method: rdenv |- methodPrototypeIR ==> rdenv
       let rdenv_1 = $add_map<rid, routineTypeDefIR>(rdenv_0, rid, routineTypeDefIR)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:88:1-90:20:
-relation Bind_methods: rdenv |- methodPrototypeIR* ==> rdenv
+relation Bind_methods: rdenv |- methodPrototypeIR* ==> (% : rdenv)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:39:1-40:25:
    rule nil: rdenv |- methodPrototypeIR* ==> rdenv
@@ -19225,7 +19225,7 @@ relation Bind_methods: rdenv |- methodPrototypeIR* ==> rdenv
       rel Bind_methods: rdenv_1 |- methodPrototypeIR_t* ==> rdenv_2
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:92:1-94:29:
-relation Bind_constructor: cursor contextInst typeParameterListIR methodPrototypeListIR |- methodPrototypeIR ==> contextInst
+relation Bind_constructor: cursor contextInst typeParameterListIR methodPrototypeListIR |- methodPrototypeIR ==> (% : contextInst)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:47:1-56:60:
    rule constructor: p Ci_0 typeParameterListIR methodPrototypeListIR |- methodPrototypeIR ==> Ci_1
@@ -19236,7 +19236,7 @@ relation Bind_constructor: cursor contextInst typeParameterListIR methodPrototyp
       let Ci_1 = $add_constructor_inst(p, Ci_0, cid, consDyn)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:96:1-98:29:
-relation Bind_constructors: cursor contextInst typeParameterListIR methodPrototypeListIR |- methodPrototypeIR* ==> contextInst
+relation Bind_constructors: cursor contextInst typeParameterListIR methodPrototypeListIR |- methodPrototypeIR* ==> (% : contextInst)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:58:1-59:63:
    rule nil: p Ci typeParameterListIR methodPrototypeListIR |- methodPrototypeIR* ==> Ci
@@ -19250,7 +19250,7 @@ relation Bind_constructors: cursor contextInst typeParameterListIR methodPrototy
       rel Bind_constructors: p Ci_1 typeParameterListIR methodPrototypeListIR |- methodPrototypeIR_t* ==> Ci_2
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:100:1-102:20:
-relation ExternMethod_inst: contextInst |- methodPrototypeIR ==> contextInst
+relation ExternMethod_inst: contextInst |- methodPrototypeIR ==> (% : contextInst)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:67:1-77:73:
    rule non-abstract: Ci_0 |- methodPrototypeIR ==> Ci_1
@@ -19269,7 +19269,7 @@ relation ExternMethod_inst: contextInst |- methodPrototypeIR ==> contextInst
       let Ci_1 = $add_routine_overload_inst(BLOCK, Ci_0, rid, methodDyn as routineDyn)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:104:1-106:20:
-relation ExternMethods_inst: contextInst |- methodPrototypeIR* ==> contextInst
+relation ExternMethods_inst: contextInst |- methodPrototypeIR* ==> (% : contextInst)
 
    ;; ../../../../../spectec/specs/p4-old/6.09-instantiation-extern-method.spectec:92:1-93:19:
    rule nil: Ci |- methodPrototypeIR* ==> Ci
@@ -19283,7 +19283,7 @@ relation ExternMethods_inst: contextInst |- methodPrototypeIR* ==> contextInst
       rel ExternMethods_inst: Ci_1 |- methodPrototypeIR_t* ==> Ci_2
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:112:1-114:23:
-relation ParserStmt_inst: contextInst sto |- parserStatementIR ==> contextInst sto parserStatementIR?
+relation ParserStmt_inst: contextInst sto |- parserStatementIR ==> (% : contextInst) (% : sto) (% : parserStatementIR?)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.1-instantiation-parser-statement.spectec:9:1-11:101:
    rule constantDeclarationIR: Ci_0 sto_0 |- parserStatementIR ==> Ci_1 sto_1 (constantDeclarationIR_inst? as parserStatementIR?)
@@ -19360,7 +19360,7 @@ relation ParserStmt_inst: contextInst sto |- parserStatementIR ==> contextInst s
       let conditionalStatementIR_inst = statementIR as! conditionalStatementIR
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:116:1-118:23:
-relation ParserStmts_inst: contextInst sto |- parserStatementIR* ==> contextInst sto parserStatementIR*
+relation ParserStmts_inst: contextInst sto |- parserStatementIR* ==> (% : contextInst) (% : sto) (% : parserStatementIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.1-instantiation-parser-statement.spectec:82:1-83:31:
    rule nil: Ci sto |- parserStatementIR* ==> Ci sto []
@@ -19384,7 +19384,7 @@ relation ParserStmts_inst: contextInst sto |- parserStatementIR* ==> contextInst
       rel ParserStmts_inst: Ci_1 sto_1 |- parserStatementIR_t* ==> Ci_2 sto_2 parserStatementIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:120:1-122:23:
-relation ParserState_inst: contextInst sto |- parserStateIR ==> contextInst sto
+relation ParserState_inst: contextInst sto |- parserStateIR ==> (% : contextInst) (% : sto)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.2-instantiation-parser-state.spectec:9:1-18:62:
    rule : Ci_0 sto_0 |- (annotationList STATE nameIR { parserStatementListIR transitionStatementIR }) ==> Ci_2 sto_1
@@ -19393,7 +19393,7 @@ relation ParserState_inst: contextInst sto |- parserStateIR ==> contextInst sto
       let Ci_2 = $add_state_inst(BLOCK, Ci_1, nameIR, stateDyn)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:124:1-126:23:
-relation ParserStates_inst: contextInst sto |- parserStateIR* ==> contextInst sto
+relation ParserStates_inst: contextInst sto |- parserStateIR* ==> (% : contextInst) (% : sto)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.2-instantiation-parser-state.spectec:20:1-21:27:
    rule nil: Ci sto |- parserStateIR* ==> Ci sto
@@ -19407,7 +19407,7 @@ relation ParserStates_inst: contextInst sto |- parserStateIR* ==> contextInst st
       rel ParserStates_inst: Ci_1 sto_1 |- parserStateIR_t* ==> Ci_2 sto_2
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:128:1-130:23:
-relation ParserLocalDecl_inst: contextInst sto |- parserLocalDeclarationIR ==> contextInst sto parserLocalDeclarationIR?
+relation ParserLocalDecl_inst: contextInst sto |- parserLocalDeclarationIR ==> (% : contextInst) (% : sto) (% : parserLocalDeclarationIR?)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.3-instantiation-parser-declaration.spectec:9:1-11:101:
    rule constantDeclarationIR: Ci_0 sto_0 |- parserLocalDeclarationIR ==> Ci_1 sto_1 (constantDeclarationIR_inst? as parserLocalDeclarationIR?)
@@ -19436,7 +19436,7 @@ relation ParserLocalDecl_inst: contextInst sto |- parserLocalDeclarationIR ==> c
       let valueSetDeclarationIR = parserLocalDeclarationIR as! valueSetDeclarationIR
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:132:1-134:23:
-relation ParserLocalDecls_inst: contextInst sto |- parserLocalDeclarationIR* ==> contextInst sto parserLocalDeclarationIR*
+relation ParserLocalDecls_inst: contextInst sto |- parserLocalDeclarationIR* ==> (% : contextInst) (% : sto) (% : parserLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.10.3-instantiation-parser-declaration.spectec:37:1-38:31:
    rule nil: Ci sto |- parserLocalDeclarationIR* ==> Ci sto []
@@ -19460,7 +19460,7 @@ relation ParserLocalDecls_inst: contextInst sto |- parserLocalDeclarationIR* ==>
       rel ParserLocalDecls_inst: Ci_1 sto_1 |- parserLocalDeclarationIR_t* ==> Ci_2 sto_2 parserLocalDeclarationIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:140:1-142:23:
-relation TableProperty_inst: contextInst sto |- tablePropertyIR ==> contextInst sto tablePropertyIR
+relation TableProperty_inst: contextInst sto |- tablePropertyIR ==> (% : contextInst) (% : sto) (% : tablePropertyIR)
 
    ;; ../../../../../spectec/specs/p4-old/6.11.1-instantiation-control-table.spectec:8:1-9:83:
    rule key: Ci sto |- tablePropertyIR ==> Ci sto (KEY '=' { tableKeyListIR })
@@ -19495,7 +19495,7 @@ relation TableProperty_inst: contextInst sto |- tablePropertyIR ==> contextInst 
       let annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';' = tablePropertyIR
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:144:1-146:23:
-relation TableProperties_inst: contextInst sto |- tablePropertyIR* ==> contextInst sto tablePropertyIR*
+relation TableProperties_inst: contextInst sto |- tablePropertyIR* ==> (% : contextInst) (% : sto) (% : tablePropertyIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.11.1-instantiation-control-table.spectec:38:1-39:31:
    rule nil: Ci sto |- tablePropertyIR* ==> Ci sto []
@@ -19509,7 +19509,7 @@ relation TableProperties_inst: contextInst sto |- tablePropertyIR* ==> contextIn
       rel TableProperties_inst: Ci_1 sto_1 |- tablePropertyIR_t* ==> Ci_2 sto_2 tablePropertyIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:148:1-150:23:
-relation ControlLocalDecl_inst: contextInst sto |- controlLocalDeclarationIR ==> contextInst sto controlLocalDeclarationIR?
+relation ControlLocalDecl_inst: contextInst sto |- controlLocalDeclarationIR ==> (% : contextInst) (% : sto) (% : controlLocalDeclarationIR?)
 
    ;; ../../../../../spectec/specs/p4-old/6.11.2-instantiation-control-declaration.spectec:9:1-11:101:
    rule constantDeclarationIR: Ci_0 sto_0 |- controlLocalDeclarationIR ==> Ci_1 sto_1 (constantDeclarationIR_inst? as controlLocalDeclarationIR?)
@@ -19560,7 +19560,7 @@ relation ControlLocalDecl_inst: contextInst sto |- controlLocalDeclarationIR ==>
       let constantDeclarationIR = _EMPTY CONST typeIR nameIR ('=' (('!' oid) as value)) ';'
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:152:1-154:23:
-relation ControlLocalDecls_inst: contextInst sto |- controlLocalDeclarationIR* ==> contextInst sto controlLocalDeclarationIR*
+relation ControlLocalDecls_inst: contextInst sto |- controlLocalDeclarationIR* ==> (% : contextInst) (% : sto) (% : controlLocalDeclarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.11.2-instantiation-control-declaration.spectec:56:1-57:31:
    rule nil: Ci sto |- controlLocalDeclarationIR* ==> Ci sto []
@@ -19584,7 +19584,7 @@ relation ControlLocalDecls_inst: contextInst sto |- controlLocalDeclarationIR* =
       rel ControlLocalDecls_inst: Ci_1 sto_1 |- controlLocalDeclarationIR_t* ==> Ci_2 sto_2 controlLocalDeclarationIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:160:1-162:26:
-relation Decls_inst: cursor contextInst sto |- declarationIR* ==> contextInst sto declarationIR*
+relation Decls_inst: cursor contextInst sto |- declarationIR* ==> (% : contextInst) (% : sto) (% : declarationIR*)
 
    ;; ../../../../../spectec/specs/p4-old/6.08-instantiation-declaration.spectec:489:1-490:33:
    rule nil: p Ci sto |- declarationIR* ==> Ci sto []
@@ -19608,7 +19608,7 @@ relation Decls_inst: cursor contextInst sto |- declarationIR* ==> contextInst st
       rel Decls_inst: p Ci_1 sto_1 |- declarationIR_t* ==> Ci_2 sto_2 declarationIR_t'*
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:164:1-166:26:
-relation Decl_inst: cursor contextInst sto |- declarationIR ==> contextInst sto declarationIR?
+relation Decl_inst: cursor contextInst sto |- declarationIR ==> (% : contextInst) (% : sto) (% : declarationIR?)
 
    ;; ../../../../../spectec/specs/p4-old/6.08-instantiation-declaration.spectec:16:1-21:30:
    rule constantDeclarationIR: p Ci_0 sto |- declarationIR ==> Ci_1 sto $wrap_decl(p, constantDeclarationIR as declarationIR)
@@ -19884,7 +19884,7 @@ relation Decl_inst: cursor contextInst sto |- declarationIR ==> contextInst sto 
       let Ci_2 = $add_constructor_inst(GLOBAL, Ci_1, cid, consDyn_package)
 
 ;; ../../../../../spectec/specs/p4-old/6.03-instantiation-relation.spectec:168:1-170:17:
-relation Program_inst: |- p4programIR ==> cenv tdenv renv venv sto
+relation Program_inst: |- p4programIR ==> (% : cenv) (% : tdenv) (% : renv) (% : venv) (% : sto)
 
    ;; ../../../../../spectec/specs/p4-old/6.08-instantiation-declaration.spectec:508:1-514:72:
    rule : |- (declarationIR* ';') ==> Ci_1.GLOBAL.CENV Ci_1.GLOBAL.TDENV Ci_1.GLOBAL.RENV Ci_1.GLOBAL.VENV sto_1
