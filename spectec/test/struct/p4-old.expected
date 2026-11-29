@@ -75,7 +75,7 @@ builtin dec $assoc_<X, Y>(X, (X, Y)*)
 builtin dec $distinct_<K>(K*)
 
 syntax set<K> =
-   | { K* } (from set<K>)
+   | { K* }
 
 dec $empty_set<K>
 
@@ -98,7 +98,7 @@ builtin dec $sub_set<K>(set<K>, set<K>')
 builtin dec $eq_set<K>(set<K>, set<K>')
 
 syntax pair<K, V> =
-   | K ':' V (from pair<K, V>)
+   | K ':' V
 
 syntax map<K, V> = set<pair<K, V>>
 
@@ -121,82 +121,82 @@ builtin dec $adds_map<K, V>(map<K, V>, K*, V*)
 builtin dec $update_map<K, V>(map<K, V>, K, V)
 
 syntax trailingCommaOpt =
-   | _EMPTY (from trailingCommaOpt)
-   | ',' (from trailingCommaOpt)
+   | _EMPTY
+   | ','
 
 syntax number =
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
+   | D int
+   | nat W int
+   | nat S int
 
 syntax stringLiteral =
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
+   | '"' text '"'
 
 syntax identifier =
-   | _ID text (from identifier)
+   | _ID text
 
 syntax typeIdentifier =
-   | _TID text (from typeIdentifier)
+   | _TID text
 
 syntax nonTypeName =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
 
 syntax prefixedNonTypeName =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
 
 syntax typeName = typeIdentifier
 
 syntax prefixedTypeName =
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
+   | _TID text
+   | _TID '.' typeName
 
 syntax tableCustomName =
-   | _ID text (from identifier)
-   | _TID text (from typeIdentifier)
-   | APPLY (from tableCustomName)
-   | STATE (from tableCustomName)
-   | TYPE (from tableCustomName)
-   | PRIORITY (from tableCustomName)
+   | _ID text
+   | _TID text
+   | APPLY
+   | STATE
+   | TYPE
+   | PRIORITY
 
 syntax name =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _TID text (from typeIdentifier)
-   | LIST (from name)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _TID text
+   | LIST
 
 syntax nameList =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _TID text (from typeIdentifier)
-   | LIST (from name)
-   | nameList ',' name (from nameList)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _TID text
+   | LIST
+   | nameList ',' name
 
 dec $flatten_nameList(nameList'')
 
@@ -217,98 +217,98 @@ dec $flatten_nameList(nameList'')
 syntax member = name
 
 syntax direction =
-   | _EMPTY (from direction)
-   | IN (from direction)
-   | OUT (from direction)
-   | INOUT (from direction)
+   | _EMPTY
+   | IN
+   | OUT
+   | INOUT
 
 syntax baseType =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
 
 syntax specializedType =
-   | prefixedTypeName < typeArgumentList > (from specializedType)
+   | prefixedTypeName < typeArgumentList >
 
 syntax namedType =
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
 
 syntax headerStackType =
-   | namedType [ expression ] (from headerStackType)
+   | namedType [ expression ]
 
 syntax listType =
-   | LIST < typeArgument > (from listType)
+   | LIST < typeArgument >
 
 syntax tupleType =
-   | TUPLE < typeArgumentList > (from tupleType)
+   | TUPLE < typeArgumentList >
 
 syntax type =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
 
 syntax typeOrVoid =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | VOID (from typeOrVoid)
-   | _ID text (from identifier)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | VOID
+   | _ID text
 
 syntax typeParameter = name
 
 syntax typeParameterList =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _TID text (from typeIdentifier)
-   | LIST (from name)
-   | typeParameterList ',' typeParameter (from typeParameterList)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _TID text
+   | LIST
+   | typeParameterList ',' typeParameter
 
 dec $flatten_typeParameterList(typeParameterList'')
 
@@ -327,8 +327,8 @@ dec $flatten_typeParameterList(typeParameterList'')
     2. Return $flatten_typeParameterList(typeParameterList) ++ [typeParameter]
 
 syntax typeParameterListOpt =
-   | _EMPTY (from typeParameterListOpt)
-   | < typeParameterList > (from typeParameterListOpt)
+   | _EMPTY
+   | < typeParameterList >
 
 dec $flatten_typeParameterListOpt(typeParameterListOpt)
 
@@ -345,16 +345,16 @@ dec $flatten_typeParameterListOpt(typeParameterListOpt)
     2. Return $flatten_typeParameterList(typeParameterList)
 
 syntax parameter =
-   | annotationList direction type name initializerOpt (from parameter)
+   | annotationList direction type name initializerOpt
 
 syntax nonEmptyParameterList =
-   | annotationList direction type name initializerOpt (from parameter)
-   | nonEmptyParameterList ',' parameter (from nonEmptyParameterList)
+   | annotationList direction type name initializerOpt
+   | nonEmptyParameterList ',' parameter
 
 syntax parameterList =
-   | _EMPTY (from parameterList)
-   | annotationList direction type name initializerOpt (from parameter)
-   | nonEmptyParameterList ',' parameter (from nonEmptyParameterList)
+   | _EMPTY
+   | annotationList direction type name initializerOpt
+   | nonEmptyParameterList ',' parameter
 
 dec $flatten_parameterList(parameterList)
 
@@ -391,8 +391,8 @@ syntax constructorParameter = parameter
 syntax constructorParameterList = parameterList
 
 syntax constructorParameterListOpt =
-   | _EMPTY (from constructorParameterListOpt)
-   | ( parameterList ) (from constructorParameterListOpt)
+   | _EMPTY
+   | ( parameterList )
 
 dec $flatten_constructorParameterListOpt(constructorParameterListOpt)
 
@@ -409,11 +409,11 @@ dec $flatten_constructorParameterListOpt(constructorParameterListOpt)
     2. Return $flatten_parameterList(parameterList)
 
 syntax namedExpression =
-   | name '=' expression (from namedExpression)
+   | name '=' expression
 
 syntax namedExpressionList =
-   | name '=' expression (from namedExpression)
-   | namedExpressionList ',' namedExpression (from namedExpressionList)
+   | name '=' expression
+   | namedExpressionList ',' namedExpression
 
 dec $flatten_namedExpressionList(namedExpressionList'')
 
@@ -432,184 +432,184 @@ dec $flatten_namedExpressionList(namedExpressionList'')
     2. Return $flatten_namedExpressionList(namedExpressionList) ++ [namedExpression]
 
 syntax literalExpression =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
 
 syntax referenceExpression =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
 
 syntax defaultExpression =
-   | '...' (from defaultExpression)
+   | '...'
 
 syntax unop =
-   | '!' (from unop)
-   | '~' (from unop)
-   | '-' (from unop)
-   | '+' (from unop)
+   | '!'
+   | '~'
+   | '-'
+   | '+'
 
 syntax unaryExpression =
-   | unop expression (from unaryExpression)
+   | unop expression
 
 syntax binop =
-   | '*' (from binop)
-   | '/' (from binop)
-   | '%' (from binop)
-   | '+' (from binop)
-   | '-' (from binop)
-   | '|+|' (from binop)
-   | '|-|' (from binop)
-   | '<<' (from binop)
-   | '>>' (from binop)
-   | '<=' (from binop)
-   | '>=' (from binop)
-   | '<' (from binop)
-   | '>' (from binop)
-   | '!=' (from binop)
-   | '==' (from binop)
-   | '&' (from binop)
-   | '^' (from binop)
-   | '|' (from binop)
-   | '++' (from binop)
-   | '&&' (from binop)
-   | '||' (from binop)
+   | '*'
+   | '/'
+   | '%'
+   | '+'
+   | '-'
+   | '|+|'
+   | '|-|'
+   | '<<'
+   | '>>'
+   | '<='
+   | '>='
+   | '<'
+   | '>'
+   | '!='
+   | '=='
+   | '&'
+   | '^'
+   | '|'
+   | '++'
+   | '&&'
+   | '||'
 
 syntax binaryExpression =
-   | expression binop expression (from binaryExpression)
+   | expression binop expression
 
 syntax binaryExpressionNonBrace =
-   | expressionNonBrace binop expression (from binaryExpressionNonBrace)
+   | expressionNonBrace binop expression
 
 syntax ternaryExpression =
-   | expression '?' expression ':' expression (from ternaryExpression)
+   | expression '?' expression ':' expression
 
 syntax ternaryExpressionNonBrace =
-   | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
+   | expressionNonBrace '?' expression ':' expression
 
 syntax castExpression =
-   | ( type ) expression (from castExpression)
+   | ( type ) expression
 
 syntax dataExpression =
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
 
 syntax errorAccessExpression =
-   | ERROR '.' member (from errorAccessExpression)
+   | ERROR '.' member
 
 syntax memberAccessExpression =
-   | memberAccessBase '.' member (from memberAccessExpression)
+   | memberAccessBase '.' member
 
 syntax indexAccessExpression =
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
 
 syntax accessExpression =
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
 
 syntax memberAccessExpressionNonBrace =
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
+   | memberAccessBaseNonBrace '.' member
 
 syntax indexAccessExpressionNonBrace =
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
 
 syntax accessExpressionNonBrace =
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
+   | ERROR '.' member
+   | memberAccessBaseNonBrace '.' member
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
 
 syntax callExpression =
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
 
 syntax callExpressionNonBrace =
-   | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
-   | routineTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
+   | callTargetNonBrace ( argumentList )
+   | routineTargetNonBrace < realTypeArgumentList > ( argumentList )
 
 syntax parenthesizedExpression =
-   | ( expression ) (from parenthesizedExpression)
+   | ( expression )
 
 syntax expression =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
 
 syntax expressionList =
-   | _EMPTY (from expressionList)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expressionList ',' expression (from expressionList)
+   | _EMPTY
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expressionList ',' expression
 
 dec $flatten_expressionList(expressionList'')
 
@@ -632,217 +632,217 @@ dec $flatten_expressionList(expressionList'')
     2. Return $flatten_expressionList(expressionList) ++ [expression]
 
 syntax memberAccessBase =
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
+   | _TID text
+   | _TID '.' typeName
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
 
 syntax sequenceElementExpression = expressionList
 
 syntax recordElementExpression =
-   | name '=' expression (from recordElementExpression)
-   | name '=' expression ',' '...' (from recordElementExpression)
-   | name '=' expression ',' namedExpressionList (from recordElementExpression)
-   | name '=' expression ',' namedExpressionList ',' '...' (from recordElementExpression)
+   | name '=' expression
+   | name '=' expression ',' '...'
+   | name '=' expression ',' namedExpressionList
+   | name '=' expression ',' namedExpressionList ',' '...'
 
 syntax dataElementExpression =
-   | _EMPTY (from expressionList)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expressionList ',' expression (from expressionList)
-   | name '=' expression (from recordElementExpression)
-   | name '=' expression ',' '...' (from recordElementExpression)
-   | name '=' expression ',' namedExpressionList (from recordElementExpression)
-   | name '=' expression ',' namedExpressionList ',' '...' (from recordElementExpression)
+   | _EMPTY
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expressionList ',' expression
+   | name '=' expression
+   | name '=' expression ',' '...'
+   | name '=' expression ',' namedExpressionList
+   | name '=' expression ',' namedExpressionList ',' '...'
 
 syntax routineTarget = expression
 
 syntax constructorTarget = namedType
 
 syntax callTarget =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
 
 syntax expressionNonBrace =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | unop expression (from unaryExpression)
-   | expressionNonBrace binop expression (from binaryExpressionNonBrace)
-   | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
-   | ( type ) expression (from castExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
-   | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
-   | routineTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
-   | ( expression ) (from parenthesizedExpression)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | unop expression
+   | expressionNonBrace binop expression
+   | expressionNonBrace '?' expression ':' expression
+   | ( type ) expression
+   | ERROR '.' member
+   | memberAccessBaseNonBrace '.' member
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
+   | callTargetNonBrace ( argumentList )
+   | routineTargetNonBrace < realTypeArgumentList > ( argumentList )
+   | ( expression )
 
 syntax memberAccessBaseNonBrace =
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | unop expression (from unaryExpression)
-   | expressionNonBrace binop expression (from binaryExpressionNonBrace)
-   | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
-   | ( type ) expression (from castExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
-   | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
-   | routineTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
-   | ( expression ) (from parenthesizedExpression)
+   | _TID text
+   | _TID '.' typeName
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | unop expression
+   | expressionNonBrace binop expression
+   | expressionNonBrace '?' expression ':' expression
+   | ( type ) expression
+   | ERROR '.' member
+   | memberAccessBaseNonBrace '.' member
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
+   | callTargetNonBrace ( argumentList )
+   | routineTargetNonBrace < realTypeArgumentList > ( argumentList )
+   | ( expression )
 
 syntax routineTargetNonBrace = expressionNonBrace
 
 syntax callTargetNonBrace =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | unop expression (from unaryExpression)
-   | expressionNonBrace binop expression (from binaryExpressionNonBrace)
-   | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
-   | ( type ) expression (from castExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
-   | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
-   | routineTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
-   | ( expression ) (from parenthesizedExpression)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | unop expression
+   | expressionNonBrace binop expression
+   | expressionNonBrace '?' expression ':' expression
+   | ( type ) expression
+   | ERROR '.' member
+   | memberAccessBaseNonBrace '.' member
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
+   | callTargetNonBrace ( argumentList )
+   | routineTargetNonBrace < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
 
 dec $expressionNonBrace(expressionNonBrace'')
 
@@ -977,77 +977,77 @@ dec $expressionNonBrace(expressionNonBrace'')
     2. Return parenthesizedExpression as expression
 
 syntax simpleKeysetExpression =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expression '&&&' expression (from simpleKeysetExpression)
-   | expression '..' expression (from simpleKeysetExpression)
-   | DEFAULT (from simpleKeysetExpression)
-   | '_' (from simpleKeysetExpression)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expression '&&&' expression
+   | expression '..' expression
+   | DEFAULT
+   | '_'
 
 syntax simpleKeysetExpressionList =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expression '&&&' expression (from simpleKeysetExpression)
-   | expression '..' expression (from simpleKeysetExpression)
-   | DEFAULT (from simpleKeysetExpression)
-   | '_' (from simpleKeysetExpression)
-   | simpleKeysetExpressionList ',' simpleKeysetExpression (from simpleKeysetExpressionList)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expression '&&&' expression
+   | expression '..' expression
+   | DEFAULT
+   | '_'
+   | simpleKeysetExpressionList ',' simpleKeysetExpression
 
 dec $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList'')
 
@@ -1066,97 +1066,97 @@ dec $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList'')
     2. Return $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList) ++ [simpleKeysetExpression]
 
 syntax tupleKeysetExpression =
-   | ( expression '&&&' expression ) (from tupleKeysetExpression)
-   | ( expression '..' expression ) (from tupleKeysetExpression)
-   | ( DEFAULT ) (from tupleKeysetExpression)
-   | ( '_' ) (from tupleKeysetExpression)
-   | ( simpleKeysetExpression ',' simpleKeysetExpressionList ) (from tupleKeysetExpression)
+   | ( expression '&&&' expression )
+   | ( expression '..' expression )
+   | ( DEFAULT )
+   | ( '_' )
+   | ( simpleKeysetExpression ',' simpleKeysetExpressionList )
 
 syntax keysetExpression =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expression '&&&' expression (from simpleKeysetExpression)
-   | expression '..' expression (from simpleKeysetExpression)
-   | DEFAULT (from simpleKeysetExpression)
-   | '_' (from simpleKeysetExpression)
-   | ( expression '&&&' expression ) (from tupleKeysetExpression)
-   | ( expression '..' expression ) (from tupleKeysetExpression)
-   | ( DEFAULT ) (from tupleKeysetExpression)
-   | ( '_' ) (from tupleKeysetExpression)
-   | ( simpleKeysetExpression ',' simpleKeysetExpressionList ) (from tupleKeysetExpression)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expression '&&&' expression
+   | expression '..' expression
+   | DEFAULT
+   | '_'
+   | ( expression '&&&' expression )
+   | ( expression '..' expression )
+   | ( DEFAULT )
+   | ( '_' )
+   | ( simpleKeysetExpression ',' simpleKeysetExpressionList )
 
 syntax realTypeArgument =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | VOID (from realTypeArgument)
-   | '_' (from realTypeArgument)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | VOID
+   | '_'
 
 syntax realTypeArgumentList =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | VOID (from realTypeArgument)
-   | '_' (from realTypeArgument)
-   | realTypeArgumentList ',' realTypeArgument (from realTypeArgumentList)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | VOID
+   | '_'
+   | realTypeArgumentList ',' realTypeArgument
 
 dec $flatten_realTypeArgumentList(realTypeArgumentList'')
 
@@ -1175,66 +1175,66 @@ dec $flatten_realTypeArgumentList(realTypeArgumentList'')
     2. Return $flatten_realTypeArgumentList(realTypeArgumentList) ++ [realTypeArgument]
 
 syntax typeArgument =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | VOID (from realTypeArgument)
-   | '_' (from realTypeArgument)
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | VOID
+   | '_'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
 
 syntax typeArgumentList =
-   | _EMPTY (from typeArgumentList)
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | VOID (from realTypeArgument)
-   | '_' (from realTypeArgument)
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | typeArgumentList ',' typeArgument (from typeArgumentList)
+   | _EMPTY
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | VOID
+   | '_'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | typeArgumentList ',' typeArgument
 
 dec $flatten_typeArgumentList(typeArgumentList'')
 
@@ -1257,112 +1257,112 @@ dec $flatten_typeArgumentList(typeArgumentList'')
     2. Return $flatten_typeArgumentList(typeArgumentList) ++ [typeArgument]
 
 syntax argument =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | name '=' expression (from argument)
-   | name '=' '_' (from argument)
-   | '_' (from argument)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | name '=' expression
+   | name '=' '_'
+   | '_'
 
 syntax argumentListNonEmpty =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | name '=' expression (from argument)
-   | name '=' '_' (from argument)
-   | '_' (from argument)
-   | argumentListNonEmpty ',' argument (from argumentListNonEmpty)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | name '=' expression
+   | name '=' '_'
+   | '_'
+   | argumentListNonEmpty ',' argument
 
 syntax argumentList =
-   | _EMPTY (from argumentList)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | name '=' expression (from argument)
-   | name '=' '_' (from argument)
-   | '_' (from argument)
-   | argumentListNonEmpty ',' argument (from argumentListNonEmpty)
+   | _EMPTY
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | name '=' expression
+   | name '=' '_'
+   | '_'
+   | argumentListNonEmpty ',' argument
 
 dec $flatten_argumentList(argumentList)
 
@@ -1395,176 +1395,176 @@ dec $flatten_argumentList(argumentList)
 2. Else Phantom#7
 
 syntax lvalue =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | lvalue '.' member (from lvalue)
-   | lvalue [ expression ] (from lvalue)
-   | lvalue [ expression ':' expression ] (from lvalue)
-   | ( lvalue ) (from lvalue)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | lvalue '.' member
+   | lvalue [ expression ]
+   | lvalue [ expression ':' expression ]
+   | ( lvalue )
 
 syntax emptyStatement =
-   | ';' (from emptyStatement)
+   | ';'
 
 syntax assignop =
-   | '=' (from assignop)
-   | '+=' (from assignop)
-   | '-=' (from assignop)
-   | '|+|=' (from assignop)
-   | '|-|=' (from assignop)
-   | '*=' (from assignop)
-   | '/=' (from assignop)
-   | '%=' (from assignop)
-   | '<<=' (from assignop)
-   | '>>=' (from assignop)
-   | '&=' (from assignop)
-   | '^=' (from assignop)
-   | '|=' (from assignop)
+   | '='
+   | '+='
+   | '-='
+   | '|+|='
+   | '|-|='
+   | '*='
+   | '/='
+   | '%='
+   | '<<='
+   | '>>='
+   | '&='
+   | '^='
+   | '|='
 
 syntax assignmentStatement =
-   | lvalue assignop expression ';' (from assignmentStatement)
+   | lvalue assignop expression ';'
 
 syntax callStatement =
-   | lvalue ( argumentList ) ';' (from callStatement)
-   | lvalue < typeArgumentList > ( argumentList ) ';' (from callStatement)
+   | lvalue ( argumentList ) ';'
+   | lvalue < typeArgumentList > ( argumentList ) ';'
 
 syntax directApplicationStatement =
-   | namedType '.' APPLY ( argumentList ) ';' (from directApplicationStatement)
+   | namedType '.' APPLY ( argumentList ) ';'
 
 syntax returnStatement =
-   | RETURN ';' (from returnStatement)
-   | RETURN expression ';' (from returnStatement)
+   | RETURN ';'
+   | RETURN expression ';'
 
 syntax exitStatement =
-   | EXIT ';' (from exitStatement)
+   | EXIT ';'
 
 syntax blockStatement =
-   | annotationList { blockElementStatementList } (from blockStatement)
+   | annotationList { blockElementStatementList }
 
 syntax conditionalStatement =
-   | IF ( expression ) statement (from conditionalStatement)
-   | IF ( expression ) statement ELSE statement (from conditionalStatement)
+   | IF ( expression ) statement
+   | IF ( expression ) statement ELSE statement
 
 syntax forInitStatement =
-   | annotationList type name initializerOpt (from forInitStatement)
-   | lvalue ( argumentList ) (from forInitStatement)
-   | lvalue < typeArgumentList > ( argumentList ) (from forInitStatement)
-   | lvalue assignop expression (from forInitStatement)
+   | annotationList type name initializerOpt
+   | lvalue ( argumentList )
+   | lvalue < typeArgumentList > ( argumentList )
+   | lvalue assignop expression
 
 syntax forInitStatementListNonEmpty =
-   | annotationList type name initializerOpt (from forInitStatement)
-   | lvalue ( argumentList ) (from forInitStatement)
-   | lvalue < typeArgumentList > ( argumentList ) (from forInitStatement)
-   | lvalue assignop expression (from forInitStatement)
-   | forInitStatementListNonEmpty ',' forInitStatement (from forInitStatementListNonEmpty)
+   | annotationList type name initializerOpt
+   | lvalue ( argumentList )
+   | lvalue < typeArgumentList > ( argumentList )
+   | lvalue assignop expression
+   | forInitStatementListNonEmpty ',' forInitStatement
 
 syntax forInitStatementList =
-   | _EMPTY (from forInitStatementList)
-   | annotationList type name initializerOpt (from forInitStatement)
-   | lvalue ( argumentList ) (from forInitStatement)
-   | lvalue < typeArgumentList > ( argumentList ) (from forInitStatement)
-   | lvalue assignop expression (from forInitStatement)
-   | forInitStatementListNonEmpty ',' forInitStatement (from forInitStatementListNonEmpty)
+   | _EMPTY
+   | annotationList type name initializerOpt
+   | lvalue ( argumentList )
+   | lvalue < typeArgumentList > ( argumentList )
+   | lvalue assignop expression
+   | forInitStatementListNonEmpty ',' forInitStatement
 
 syntax forUpdateStatement = forInitStatement
 
 syntax forUpdateStatementListNonEmpty =
-   | annotationList type name initializerOpt (from forInitStatement)
-   | lvalue ( argumentList ) (from forInitStatement)
-   | lvalue < typeArgumentList > ( argumentList ) (from forInitStatement)
-   | lvalue assignop expression (from forInitStatement)
-   | forUpdateStatementListNonEmpty ',' forUpdateStatement (from forUpdateStatementListNonEmpty)
+   | annotationList type name initializerOpt
+   | lvalue ( argumentList )
+   | lvalue < typeArgumentList > ( argumentList )
+   | lvalue assignop expression
+   | forUpdateStatementListNonEmpty ',' forUpdateStatement
 
 syntax forUpdateStatementList =
-   | _EMPTY (from forUpdateStatementList)
-   | annotationList type name initializerOpt (from forInitStatement)
-   | lvalue ( argumentList ) (from forInitStatement)
-   | lvalue < typeArgumentList > ( argumentList ) (from forInitStatement)
-   | lvalue assignop expression (from forInitStatement)
-   | forUpdateStatementListNonEmpty ',' forUpdateStatement (from forUpdateStatementListNonEmpty)
+   | _EMPTY
+   | annotationList type name initializerOpt
+   | lvalue ( argumentList )
+   | lvalue < typeArgumentList > ( argumentList )
+   | lvalue assignop expression
+   | forUpdateStatementListNonEmpty ',' forUpdateStatement
 
 syntax forCollectionExpression =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | '...' (from defaultExpression)
-   | unop expression (from unaryExpression)
-   | expression binop expression (from binaryExpression)
-   | expression '?' expression ':' expression (from ternaryExpression)
-   | ( type ) expression (from castExpression)
-   | '{#}' (from dataExpression)
-   | { dataElementExpression trailingCommaOpt } (from dataExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBase '.' member (from memberAccessExpression)
-   | expression [ expression ] (from indexAccessExpression)
-   | expression [ expression ':' expression ] (from indexAccessExpression)
-   | callTarget ( argumentList ) (from callExpression)
-   | routineTarget < realTypeArgumentList > ( argumentList ) (from callExpression)
-   | ( expression ) (from parenthesizedExpression)
-   | expression '..' expression (from forCollectionExpression)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | '...'
+   | unop expression
+   | expression binop expression
+   | expression '?' expression ':' expression
+   | ( type ) expression
+   | '{#}'
+   | { dataElementExpression trailingCommaOpt }
+   | ERROR '.' member
+   | memberAccessBase '.' member
+   | expression [ expression ]
+   | expression [ expression ':' expression ]
+   | callTarget ( argumentList )
+   | routineTarget < realTypeArgumentList > ( argumentList )
+   | ( expression )
+   | expression '..' expression
 
 syntax forStatement =
-   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement (from forStatement)
-   | annotationList FOR ( type name IN forCollectionExpression ) statement (from forStatement)
-   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement (from forStatement)
+   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement
+   | annotationList FOR ( type name IN forCollectionExpression ) statement
+   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement
 
 syntax switchLabel =
-   | DEFAULT (from switchLabel)
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | THIS (from referenceExpression)
-   | unop expression (from unaryExpression)
-   | expressionNonBrace binop expression (from binaryExpressionNonBrace)
-   | expressionNonBrace '?' expression ':' expression (from ternaryExpressionNonBrace)
-   | ( type ) expression (from castExpression)
-   | ERROR '.' member (from errorAccessExpression)
-   | memberAccessBaseNonBrace '.' member (from memberAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ] (from indexAccessExpressionNonBrace)
-   | expressionNonBrace [ expression ':' expression ] (from indexAccessExpressionNonBrace)
-   | callTargetNonBrace ( argumentList ) (from callExpressionNonBrace)
-   | routineTargetNonBrace < realTypeArgumentList > ( argumentList ) (from callExpressionNonBrace)
-   | ( expression ) (from parenthesizedExpression)
+   | DEFAULT
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | THIS
+   | unop expression
+   | expressionNonBrace binop expression
+   | expressionNonBrace '?' expression ':' expression
+   | ( type ) expression
+   | ERROR '.' member
+   | memberAccessBaseNonBrace '.' member
+   | expressionNonBrace [ expression ]
+   | expressionNonBrace [ expression ':' expression ]
+   | callTargetNonBrace ( argumentList )
+   | routineTargetNonBrace < realTypeArgumentList > ( argumentList )
+   | ( expression )
 
 syntax switchCase =
-   | switchLabel ':' blockStatement (from switchCase)
-   | switchLabel ':' (from switchCase)
+   | switchLabel ':' blockStatement
+   | switchLabel ':'
 
 syntax switchCaseList =
-   | _EMPTY (from switchCaseList)
-   | switchCaseList switchCase (from switchCaseList)
+   | _EMPTY
+   | switchCaseList switchCase
 
 dec $flatten_switchCaseList(switchCaseList'')
 
@@ -1581,70 +1581,70 @@ dec $flatten_switchCaseList(switchCaseList'')
     2. Return $flatten_switchCaseList(switchCaseList) ++ [switchCase]
 
 syntax switchStatement =
-   | SWITCH ( expression ) { switchCaseList } (from switchStatement)
+   | SWITCH ( expression ) { switchCaseList }
 
 syntax breakStatement =
-   | BREAK ';' (from breakStatement)
+   | BREAK ';'
 
 syntax continueStatement =
-   | CONTINUE ';' (from continueStatement)
+   | CONTINUE ';'
 
 syntax statement =
-   | ';' (from emptyStatement)
-   | lvalue assignop expression ';' (from assignmentStatement)
-   | lvalue ( argumentList ) ';' (from callStatement)
-   | lvalue < typeArgumentList > ( argumentList ) ';' (from callStatement)
-   | namedType '.' APPLY ( argumentList ) ';' (from directApplicationStatement)
-   | RETURN ';' (from returnStatement)
-   | RETURN expression ';' (from returnStatement)
-   | EXIT ';' (from exitStatement)
-   | annotationList { blockElementStatementList } (from blockStatement)
-   | IF ( expression ) statement (from conditionalStatement)
-   | IF ( expression ) statement ELSE statement (from conditionalStatement)
-   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement (from forStatement)
-   | annotationList FOR ( type name IN forCollectionExpression ) statement (from forStatement)
-   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement (from forStatement)
-   | BREAK ';' (from breakStatement)
-   | CONTINUE ';' (from continueStatement)
-   | SWITCH ( expression ) { switchCaseList } (from switchStatement)
+   | ';'
+   | lvalue assignop expression ';'
+   | lvalue ( argumentList ) ';'
+   | lvalue < typeArgumentList > ( argumentList ) ';'
+   | namedType '.' APPLY ( argumentList ) ';'
+   | RETURN ';'
+   | RETURN expression ';'
+   | EXIT ';'
+   | annotationList { blockElementStatementList }
+   | IF ( expression ) statement
+   | IF ( expression ) statement ELSE statement
+   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement
+   | annotationList FOR ( type name IN forCollectionExpression ) statement
+   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement
+   | BREAK ';'
+   | CONTINUE ';'
+   | SWITCH ( expression ) { switchCaseList }
 
 syntax initializer =
-   | '=' expression (from initializer)
+   | '=' expression
 
 syntax constantDeclaration =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
+   | annotationList CONST type name initializer ';'
 
 syntax initializerOpt =
-   | _EMPTY (from initializerOpt)
-   | '=' expression (from initializer)
+   | _EMPTY
+   | '=' expression
 
 syntax variableDeclaration =
-   | annotationList type name initializerOpt ';' (from variableDeclaration)
+   | annotationList type name initializerOpt ';'
 
 syntax blockElementStatement =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
-   | annotationList type name initializerOpt ';' (from variableDeclaration)
-   | ';' (from emptyStatement)
-   | lvalue assignop expression ';' (from assignmentStatement)
-   | lvalue ( argumentList ) ';' (from callStatement)
-   | lvalue < typeArgumentList > ( argumentList ) ';' (from callStatement)
-   | namedType '.' APPLY ( argumentList ) ';' (from directApplicationStatement)
-   | RETURN ';' (from returnStatement)
-   | RETURN expression ';' (from returnStatement)
-   | EXIT ';' (from exitStatement)
-   | annotationList { blockElementStatementList } (from blockStatement)
-   | IF ( expression ) statement (from conditionalStatement)
-   | IF ( expression ) statement ELSE statement (from conditionalStatement)
-   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement (from forStatement)
-   | annotationList FOR ( type name IN forCollectionExpression ) statement (from forStatement)
-   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement (from forStatement)
-   | BREAK ';' (from breakStatement)
-   | CONTINUE ';' (from continueStatement)
-   | SWITCH ( expression ) { switchCaseList } (from switchStatement)
+   | annotationList CONST type name initializer ';'
+   | annotationList type name initializerOpt ';'
+   | ';'
+   | lvalue assignop expression ';'
+   | lvalue ( argumentList ) ';'
+   | lvalue < typeArgumentList > ( argumentList ) ';'
+   | namedType '.' APPLY ( argumentList ) ';'
+   | RETURN ';'
+   | RETURN expression ';'
+   | EXIT ';'
+   | annotationList { blockElementStatementList }
+   | IF ( expression ) statement
+   | IF ( expression ) statement ELSE statement
+   | annotationList FOR ( forInitStatementList ';' expression ';' forUpdateStatementList ) statement
+   | annotationList FOR ( type name IN forCollectionExpression ) statement
+   | annotationList FOR ( annotationListNonEmpty type name IN forCollectionExpression ) statement
+   | BREAK ';'
+   | CONTINUE ';'
+   | SWITCH ( expression ) { switchCaseList }
 
 syntax blockElementStatementList =
-   | _EMPTY (from blockElementStatementList)
-   | blockElementStatementList blockElementStatement (from blockElementStatementList)
+   | _EMPTY
+   | blockElementStatementList blockElementStatement
 
 dec $flatten_blockElementStatementList(blockElementStatementList'')
 
@@ -1661,29 +1661,29 @@ dec $flatten_blockElementStatementList(blockElementStatementList'')
     2. Return $flatten_blockElementStatementList(blockElementStatementList) ++ [blockElementStatement]
 
 syntax functionPrototype =
-   | typeOrVoid name typeParameterListOpt ( parameterList ) (from functionPrototype)
+   | typeOrVoid name typeParameterListOpt ( parameterList )
 
 syntax functionDeclaration =
-   | annotationList functionPrototype blockStatement (from functionDeclaration)
+   | annotationList functionPrototype blockStatement
 
 syntax actionDeclaration =
-   | annotationList ACTION name ( parameterList ) blockStatement (from actionDeclaration)
+   | annotationList ACTION name ( parameterList ) blockStatement
 
 syntax objectInitializer =
-   | '=' { objectDeclarationList } (from objectInitializer)
+   | '=' { objectDeclarationList }
 
 syntax instantiation =
-   | annotationList type ( argumentList ) name ';' (from instantiation)
-   | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
+   | annotationList type ( argumentList ) name ';'
+   | annotationList type ( argumentList ) name objectInitializer ';'
 
 syntax objectDeclaration =
-   | annotationList functionPrototype blockStatement (from functionDeclaration)
-   | annotationList type ( argumentList ) name ';' (from instantiation)
-   | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
+   | annotationList functionPrototype blockStatement
+   | annotationList type ( argumentList ) name ';'
+   | annotationList type ( argumentList ) name objectInitializer ';'
 
 syntax objectDeclarationList =
-   | _EMPTY (from objectDeclarationList)
-   | objectDeclarationList objectDeclaration (from objectDeclarationList)
+   | _EMPTY
+   | objectDeclarationList objectDeclaration
 
 dec $flatten_objectDeclarationList(objectDeclarationList'')
 
@@ -1700,21 +1700,21 @@ dec $flatten_objectDeclarationList(objectDeclarationList'')
     2. Return $flatten_objectDeclarationList(objectDeclarationList) ++ [objectDeclaration]
 
 syntax errorDeclaration =
-   | ERROR { nameList } (from errorDeclaration)
+   | ERROR { nameList }
 
 syntax matchKindDeclaration =
-   | MATCH_KIND { nameList trailingCommaOpt } (from matchKindDeclaration)
+   | MATCH_KIND { nameList trailingCommaOpt }
 
 syntax enumTypeDeclaration =
-   | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
+   | annotationList ENUM name { nameList trailingCommaOpt }
+   | annotationList ENUM type name { namedExpressionList trailingCommaOpt }
 
 syntax typeField =
-   | annotationList type name ';' (from typeField)
+   | annotationList type name ';'
 
 syntax typeFieldList =
-   | _EMPTY (from typeFieldList)
-   | typeFieldList typeField (from typeFieldList)
+   | _EMPTY
+   | typeFieldList typeField
 
 dec $flatten_typeFieldList(typeFieldList'')
 
@@ -1731,61 +1731,61 @@ dec $flatten_typeFieldList(typeFieldList'')
     2. Return $flatten_typeFieldList(typeFieldList) ++ [typeField]
 
 syntax structTypeDeclaration =
-   | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
+   | annotationList STRUCT name typeParameterListOpt { typeFieldList }
 
 syntax headerTypeDeclaration =
-   | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
+   | annotationList HEADER name typeParameterListOpt { typeFieldList }
 
 syntax headerUnionTypeDeclaration =
-   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
+   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList }
 
 syntax derivedTypeDeclaration =
-   | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
-   | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
-   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
+   | annotationList ENUM name { nameList trailingCommaOpt }
+   | annotationList ENUM type name { namedExpressionList trailingCommaOpt }
+   | annotationList STRUCT name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList }
 
 syntax typedefType =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
-   | prefixedTypeName < typeArgumentList > (from specializedType)
-   | namedType [ expression ] (from headerStackType)
-   | LIST < typeArgument > (from listType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
-   | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
-   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | _TID text
+   | _TID '.' typeName
+   | prefixedTypeName < typeArgumentList >
+   | namedType [ expression ]
+   | LIST < typeArgument >
+   | TUPLE < typeArgumentList >
+   | annotationList ENUM name { nameList trailingCommaOpt }
+   | annotationList ENUM type name { namedExpressionList trailingCommaOpt }
+   | annotationList STRUCT name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList }
 
 syntax typedefDeclaration =
-   | annotationList TYPEDEF typedefType name ';' (from typedefDeclaration)
-   | annotationList TYPE type name ';' (from typedefDeclaration)
+   | annotationList TYPEDEF typedefType name ';'
+   | annotationList TYPE type name ';'
 
 syntax externFunctionDeclaration =
-   | annotationList EXTERN functionPrototype ';' (from externFunctionDeclaration)
+   | annotationList EXTERN functionPrototype ';'
 
 syntax methodPrototype =
-   | annotationList typeIdentifier ( parameterList ) ';' (from methodPrototype)
-   | annotationList functionPrototype ';' (from methodPrototype)
-   | annotationList ABSTRACT functionPrototype ';' (from methodPrototype)
+   | annotationList typeIdentifier ( parameterList ) ';'
+   | annotationList functionPrototype ';'
+   | annotationList ABSTRACT functionPrototype ';'
 
 syntax methodPrototypeList =
-   | _EMPTY (from methodPrototypeList)
-   | methodPrototypeList methodPrototype (from methodPrototypeList)
+   | _EMPTY
+   | methodPrototypeList methodPrototype
 
 dec $flatten_methodPrototypeList(methodPrototypeList'')
 
@@ -1802,18 +1802,18 @@ dec $flatten_methodPrototypeList(methodPrototypeList'')
     2. Return $flatten_methodPrototypeList(methodPrototypeList) ++ [methodPrototype]
 
 syntax externObjectDeclaration =
-   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList } (from externObjectDeclaration)
+   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList }
 
 syntax externDeclaration =
-   | annotationList EXTERN functionPrototype ';' (from externFunctionDeclaration)
-   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList } (from externObjectDeclaration)
+   | annotationList EXTERN functionPrototype ';'
+   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList }
 
 syntax selectCase =
-   | keysetExpression ':' name ';' (from selectCase)
+   | keysetExpression ':' name ';'
 
 syntax selectCaseList =
-   | _EMPTY (from selectCaseList)
-   | selectCaseList selectCase (from selectCaseList)
+   | _EMPTY
+   | selectCaseList selectCase
 
 dec $flatten_selectCaseList(selectCaseList'')
 
@@ -1830,57 +1830,57 @@ dec $flatten_selectCaseList(selectCaseList'')
     2. Return $flatten_selectCaseList(selectCaseList) ++ [selectCase]
 
 syntax selectExpression =
-   | SELECT ( expressionList ) { selectCaseList } (from selectExpression)
+   | SELECT ( expressionList ) { selectCaseList }
 
 syntax stateExpression =
-   | name ';' (from stateExpression)
-   | SELECT ( expressionList ) { selectCaseList } (from selectExpression)
+   | name ';'
+   | SELECT ( expressionList ) { selectCaseList }
 
 syntax transitionStatement =
-   | _EMPTY (from transitionStatement)
-   | TRANSITION stateExpression (from transitionStatement)
+   | _EMPTY
+   | TRANSITION stateExpression
 
 syntax valueSetType =
-   | BOOL (from baseType)
-   | ERROR (from baseType)
-   | MATCH_KIND (from baseType)
-   | STRING (from baseType)
-   | INT (from baseType)
-   | INT < int > (from baseType)
-   | INT < ( expression ) > (from baseType)
-   | BIT (from baseType)
-   | BIT < int > (from baseType)
-   | BIT < ( expression ) > (from baseType)
-   | VARBIT < int > (from baseType)
-   | VARBIT < ( expression ) > (from baseType)
-   | TUPLE < typeArgumentList > (from tupleType)
-   | _TID text (from typeIdentifier)
-   | _TID '.' typeName (from prefixedTypeName)
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < int >
+   | INT < ( expression ) >
+   | BIT
+   | BIT < int >
+   | BIT < ( expression ) >
+   | VARBIT < int >
+   | VARBIT < ( expression ) >
+   | TUPLE < typeArgumentList >
+   | _TID text
+   | _TID '.' typeName
 
 syntax valueSetDeclaration =
-   | annotationList VALUE_SET < valueSetType > ( expression ) name ';' (from valueSetDeclaration)
+   | annotationList VALUE_SET < valueSetType > ( expression ) name ';'
 
 syntax parserTypeDeclaration =
-   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';' (from parserTypeDeclaration)
+   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';'
 
 syntax parserBlockStatement =
-   | annotationList { parserStatementList } (from parserBlockStatement)
+   | annotationList { parserStatementList }
 
 syntax parserStatement =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
-   | annotationList type name initializerOpt ';' (from variableDeclaration)
-   | ';' (from emptyStatement)
-   | lvalue assignop expression ';' (from assignmentStatement)
-   | lvalue ( argumentList ) ';' (from callStatement)
-   | lvalue < typeArgumentList > ( argumentList ) ';' (from callStatement)
-   | namedType '.' APPLY ( argumentList ) ';' (from directApplicationStatement)
-   | annotationList { parserStatementList } (from parserBlockStatement)
-   | IF ( expression ) statement (from conditionalStatement)
-   | IF ( expression ) statement ELSE statement (from conditionalStatement)
+   | annotationList CONST type name initializer ';'
+   | annotationList type name initializerOpt ';'
+   | ';'
+   | lvalue assignop expression ';'
+   | lvalue ( argumentList ) ';'
+   | lvalue < typeArgumentList > ( argumentList ) ';'
+   | namedType '.' APPLY ( argumentList ) ';'
+   | annotationList { parserStatementList }
+   | IF ( expression ) statement
+   | IF ( expression ) statement ELSE statement
 
 syntax parserStatementList =
-   | _EMPTY (from parserStatementList)
-   | parserStatementList parserStatement (from parserStatementList)
+   | _EMPTY
+   | parserStatementList parserStatement
 
 dec $flatten_parserStatementList(parserStatementList'')
 
@@ -1897,11 +1897,11 @@ dec $flatten_parserStatementList(parserStatementList'')
     2. Return $flatten_parserStatementList(parserStatementList) ++ [parserStatement]
 
 syntax parserState =
-   | annotationList STATE name { parserStatementList transitionStatement } (from parserState)
+   | annotationList STATE name { parserStatementList transitionStatement }
 
 syntax parserStateList =
-   | annotationList STATE name { parserStatementList transitionStatement } (from parserState)
-   | parserStateList parserState (from parserStateList)
+   | annotationList STATE name { parserStatementList transitionStatement }
+   | parserStateList parserState
 
 dec $flatten_parserStateList(parserStateList'')
 
@@ -1920,15 +1920,15 @@ dec $flatten_parserStateList(parserStateList'')
     2. Return $flatten_parserStateList(parserStateList) ++ [parserState]
 
 syntax parserLocalDeclaration =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
-   | annotationList type ( argumentList ) name ';' (from instantiation)
-   | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
-   | annotationList type name initializerOpt ';' (from variableDeclaration)
-   | annotationList VALUE_SET < valueSetType > ( expression ) name ';' (from valueSetDeclaration)
+   | annotationList CONST type name initializer ';'
+   | annotationList type ( argumentList ) name ';'
+   | annotationList type ( argumentList ) name objectInitializer ';'
+   | annotationList type name initializerOpt ';'
+   | annotationList VALUE_SET < valueSetType > ( expression ) name ';'
 
 syntax parserLocalDeclarationList =
-   | _EMPTY (from parserLocalDeclarationList)
-   | parserLocalDeclarationList parserLocalDeclaration (from parserLocalDeclarationList)
+   | _EMPTY
+   | parserLocalDeclarationList parserLocalDeclaration
 
 dec $flatten_parserLocalDeclarationList(parserLocalDeclarationList'')
 
@@ -1945,14 +1945,14 @@ dec $flatten_parserLocalDeclarationList(parserLocalDeclarationList'')
     2. Return $flatten_parserLocalDeclarationList(parserLocalDeclarationList) ++ [parserLocalDeclaration]
 
 syntax parserDeclaration =
-   | annotationList PARSER name typeParameterListOpt ( parameterList ) constructorParameterListOpt { parserLocalDeclarationList parserStateList } (from parserDeclaration)
+   | annotationList PARSER name typeParameterListOpt ( parameterList ) constructorParameterListOpt { parserLocalDeclarationList parserStateList }
 
 syntax const =
-   | CONST (from const)
+   | CONST
 
 syntax constOpt =
-   | _EMPTY (from constOpt)
-   | CONST (from const)
+   | _EMPTY
+   | CONST
 
 dec $flatten_constOpt(constOpt)
 
@@ -1969,11 +1969,11 @@ dec $flatten_constOpt(constOpt)
     2. Return ?(const)
 
 syntax tableKey =
-   | expression ':' name annotationList ';' (from tableKey)
+   | expression ':' name annotationList ';'
 
 syntax tableKeyList =
-   | _EMPTY (from tableKeyList)
-   | tableKeyList tableKey (from tableKeyList)
+   | _EMPTY
+   | tableKeyList tableKey
 
 dec $flatten_tableKeyList(tableKeyList'')
 
@@ -1990,23 +1990,23 @@ dec $flatten_tableKeyList(tableKeyList'')
     2. Return $flatten_tableKeyList(tableKeyList) ++ [tableKey]
 
 syntax tableActionReference =
-   | _ID text (from identifier)
-   | APPLY (from nonTypeName)
-   | KEY (from nonTypeName)
-   | ACTIONS (from nonTypeName)
-   | STATE (from nonTypeName)
-   | ENTRIES (from nonTypeName)
-   | TYPE (from nonTypeName)
-   | PRIORITY (from nonTypeName)
-   | _ID '.' nonTypeName (from prefixedNonTypeName)
-   | prefixedNonTypeName ( argumentList ) (from tableActionReference)
+   | _ID text
+   | APPLY
+   | KEY
+   | ACTIONS
+   | STATE
+   | ENTRIES
+   | TYPE
+   | PRIORITY
+   | _ID '.' nonTypeName
+   | prefixedNonTypeName ( argumentList )
 
 syntax tableAction =
-   | annotationList tableActionReference ';' (from tableAction)
+   | annotationList tableActionReference ';'
 
 syntax tableActionList =
-   | _EMPTY (from tableActionList)
-   | tableActionList tableAction (from tableActionList)
+   | _EMPTY
+   | tableActionList tableAction
 
 dec $flatten_tableActionList(tableActionList'')
 
@@ -2023,16 +2023,16 @@ dec $flatten_tableActionList(tableActionList'')
     2. Return $flatten_tableActionList(tableActionList) ++ [tableAction]
 
 syntax tableEntryPriority =
-   | PRIORITY '=' number ':' (from tableEntryPriority)
-   | PRIORITY '=' ( expression ) ':' (from tableEntryPriority)
+   | PRIORITY '=' number ':'
+   | PRIORITY '=' ( expression ) ':'
 
 syntax tableEntry =
-   | constOpt tableEntryPriority keysetExpression ':' tableActionReference annotationList ';' (from tableEntry)
-   | constOpt keysetExpression ':' tableActionReference annotationList ';' (from tableEntry)
+   | constOpt tableEntryPriority keysetExpression ':' tableActionReference annotationList ';'
+   | constOpt keysetExpression ':' tableActionReference annotationList ';'
 
 syntax tableEntryList =
-   | _EMPTY (from tableEntryList)
-   | tableEntryList tableEntry (from tableEntryList)
+   | _EMPTY
+   | tableEntryList tableEntry
 
 dec $flatten_tableEntryList(tableEntryList'')
 
@@ -2049,14 +2049,14 @@ dec $flatten_tableEntryList(tableEntryList'')
     2. Return $flatten_tableEntryList(tableEntryList) ++ [tableEntry]
 
 syntax tableProperty =
-   | KEY '=' { tableKeyList } (from tableProperty)
-   | ACTIONS '=' { tableActionList } (from tableProperty)
-   | annotationList constOpt ENTRIES '=' { tableEntryList } (from tableProperty)
-   | annotationList constOpt tableCustomName initializer ';' (from tableProperty)
+   | KEY '=' { tableKeyList }
+   | ACTIONS '=' { tableActionList }
+   | annotationList constOpt ENTRIES '=' { tableEntryList }
+   | annotationList constOpt tableCustomName initializer ';'
 
 syntax tablePropertyList =
-   | _EMPTY (from tablePropertyList)
-   | tablePropertyList tableProperty (from tablePropertyList)
+   | _EMPTY
+   | tablePropertyList tableProperty
 
 dec $flatten_tablePropertyList(tablePropertyList'')
 
@@ -2073,24 +2073,24 @@ dec $flatten_tablePropertyList(tablePropertyList'')
     2. Return $flatten_tablePropertyList(tablePropertyList) ++ [tableProperty]
 
 syntax tableDeclaration =
-   | annotationList TABLE name { tablePropertyList } (from tableDeclaration)
+   | annotationList TABLE name { tablePropertyList }
 
 syntax controlTypeDeclaration =
-   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';' (from controlTypeDeclaration)
+   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';'
 
 syntax controlBody = blockStatement
 
 syntax controlLocalDeclaration =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
-   | annotationList type ( argumentList ) name ';' (from instantiation)
-   | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
-   | annotationList type name initializerOpt ';' (from variableDeclaration)
-   | annotationList ACTION name ( parameterList ) blockStatement (from actionDeclaration)
-   | annotationList TABLE name { tablePropertyList } (from tableDeclaration)
+   | annotationList CONST type name initializer ';'
+   | annotationList type ( argumentList ) name ';'
+   | annotationList type ( argumentList ) name objectInitializer ';'
+   | annotationList type name initializerOpt ';'
+   | annotationList ACTION name ( parameterList ) blockStatement
+   | annotationList TABLE name { tablePropertyList }
 
 syntax controlLocalDeclarationList =
-   | _EMPTY (from controlLocalDeclarationList)
-   | controlLocalDeclarationList controlLocalDeclaration (from controlLocalDeclarationList)
+   | _EMPTY
+   | controlLocalDeclarationList controlLocalDeclaration
 
 dec $flatten_controlLocalDeclarationList(controlLocalDeclarationList'')
 
@@ -2107,172 +2107,172 @@ dec $flatten_controlLocalDeclarationList(controlLocalDeclarationList'')
     2. Return $flatten_controlLocalDeclarationList(controlLocalDeclarationList) ++ [controlLocalDeclaration]
 
 syntax controlDeclaration =
-   | annotationList CONTROL name typeParameterListOpt ( parameterList ) constructorParameterListOpt { controlLocalDeclarationList APPLY controlBody } (from controlDeclaration)
+   | annotationList CONTROL name typeParameterListOpt ( parameterList ) constructorParameterListOpt { controlLocalDeclarationList APPLY controlBody }
 
 syntax packageTypeDeclaration =
-   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
+   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';'
 
 syntax typeDeclaration =
-   | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
-   | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
-   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
-   | annotationList TYPEDEF typedefType name ';' (from typedefDeclaration)
-   | annotationList TYPE type name ';' (from typedefDeclaration)
-   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';' (from parserTypeDeclaration)
-   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';' (from controlTypeDeclaration)
-   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
+   | annotationList ENUM name { nameList trailingCommaOpt }
+   | annotationList ENUM type name { namedExpressionList trailingCommaOpt }
+   | annotationList STRUCT name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList }
+   | annotationList TYPEDEF typedefType name ';'
+   | annotationList TYPE type name ';'
+   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';'
+   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';'
+   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';'
 
 syntax declaration =
-   | annotationList CONST type name initializer ';' (from constantDeclaration)
-   | annotationList type ( argumentList ) name ';' (from instantiation)
-   | annotationList type ( argumentList ) name objectInitializer ';' (from instantiation)
-   | annotationList functionPrototype blockStatement (from functionDeclaration)
-   | annotationList ACTION name ( parameterList ) blockStatement (from actionDeclaration)
-   | ERROR { nameList } (from errorDeclaration)
-   | MATCH_KIND { nameList trailingCommaOpt } (from matchKindDeclaration)
-   | annotationList EXTERN functionPrototype ';' (from externFunctionDeclaration)
-   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList } (from externObjectDeclaration)
-   | annotationList PARSER name typeParameterListOpt ( parameterList ) constructorParameterListOpt { parserLocalDeclarationList parserStateList } (from parserDeclaration)
-   | annotationList CONTROL name typeParameterListOpt ( parameterList ) constructorParameterListOpt { controlLocalDeclarationList APPLY controlBody } (from controlDeclaration)
-   | annotationList ENUM name { nameList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList ENUM type name { namedExpressionList trailingCommaOpt } (from enumTypeDeclaration)
-   | annotationList STRUCT name typeParameterListOpt { typeFieldList } (from structTypeDeclaration)
-   | annotationList HEADER name typeParameterListOpt { typeFieldList } (from headerTypeDeclaration)
-   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList } (from headerUnionTypeDeclaration)
-   | annotationList TYPEDEF typedefType name ';' (from typedefDeclaration)
-   | annotationList TYPE type name ';' (from typedefDeclaration)
-   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';' (from parserTypeDeclaration)
-   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';' (from controlTypeDeclaration)
-   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';' (from packageTypeDeclaration)
+   | annotationList CONST type name initializer ';'
+   | annotationList type ( argumentList ) name ';'
+   | annotationList type ( argumentList ) name objectInitializer ';'
+   | annotationList functionPrototype blockStatement
+   | annotationList ACTION name ( parameterList ) blockStatement
+   | ERROR { nameList }
+   | MATCH_KIND { nameList trailingCommaOpt }
+   | annotationList EXTERN functionPrototype ';'
+   | annotationList EXTERN nonTypeName typeParameterListOpt { methodPrototypeList }
+   | annotationList PARSER name typeParameterListOpt ( parameterList ) constructorParameterListOpt { parserLocalDeclarationList parserStateList }
+   | annotationList CONTROL name typeParameterListOpt ( parameterList ) constructorParameterListOpt { controlLocalDeclarationList APPLY controlBody }
+   | annotationList ENUM name { nameList trailingCommaOpt }
+   | annotationList ENUM type name { namedExpressionList trailingCommaOpt }
+   | annotationList STRUCT name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER name typeParameterListOpt { typeFieldList }
+   | annotationList HEADER_UNION name typeParameterListOpt { typeFieldList }
+   | annotationList TYPEDEF typedefType name ';'
+   | annotationList TYPE type name ';'
+   | annotationList PARSER name typeParameterListOpt ( parameterList ) ';'
+   | annotationList CONTROL name typeParameterListOpt ( parameterList ) ';'
+   | annotationList PACKAGE name typeParameterListOpt ( parameterList ) ';'
 
 syntax annotationToken =
-   | UNEXPECTED_TOKEN (from annotationToken)
-   | ABSTRACT (from annotationToken)
-   | ACTION (from annotationToken)
-   | ACTIONS (from annotationToken)
-   | APPLY (from annotationToken)
-   | BOOL (from annotationToken)
-   | BIT (from annotationToken)
-   | BREAK (from annotationToken)
-   | CONST (from annotationToken)
-   | CONTINUE (from annotationToken)
-   | CONTROL (from annotationToken)
-   | DEFAULT (from annotationToken)
-   | ELSE (from annotationToken)
-   | ENTRIES (from annotationToken)
-   | ENUM (from annotationToken)
-   | ERROR (from annotationToken)
-   | EXIT (from annotationToken)
-   | EXTERN (from annotationToken)
-   | FALSE (from annotationToken)
-   | FOR (from annotationToken)
-   | HEADER (from annotationToken)
-   | HEADER_UNION (from annotationToken)
-   | IF (from annotationToken)
-   | IN (from annotationToken)
-   | INOUT (from annotationToken)
-   | INT (from annotationToken)
-   | KEY (from annotationToken)
-   | MATCH_KIND (from annotationToken)
-   | TYPE (from annotationToken)
-   | OUT (from annotationToken)
-   | PARSER (from annotationToken)
-   | PACKAGE (from annotationToken)
-   | PRAGMA (from annotationToken)
-   | RETURN (from annotationToken)
-   | SELECT (from annotationToken)
-   | STATE (from annotationToken)
-   | STRING (from annotationToken)
-   | STRUCT (from annotationToken)
-   | SWITCH (from annotationToken)
-   | TABLE (from annotationToken)
-   | THIS (from annotationToken)
-   | TRANSITION (from annotationToken)
-   | TRUE (from annotationToken)
-   | TUPLE (from annotationToken)
-   | TYPEDEF (from annotationToken)
-   | VARBIT (from annotationToken)
-   | VALUE_SET (from annotationToken)
-   | LIST (from annotationToken)
-   | VOID (from annotationToken)
-   | '_' (from annotationToken)
-   | _ID text (from identifier)
-   | _TID text (from typeIdentifier)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '&&&' (from annotationToken)
-   | '..' (from annotationToken)
-   | '<<' (from annotationToken)
-   | '&&' (from annotationToken)
-   | '||' (from annotationToken)
-   | '==' (from annotationToken)
-   | '!=' (from annotationToken)
-   | '>=' (from annotationToken)
-   | '<=' (from annotationToken)
-   | '++' (from annotationToken)
-   | '+' (from annotationToken)
-   | '|+|' (from annotationToken)
-   | '-' (from annotationToken)
-   | '|-|' (from annotationToken)
-   | '*' (from annotationToken)
-   | '/' (from annotationToken)
-   | '%' (from annotationToken)
-   | '|' (from annotationToken)
-   | '&' (from annotationToken)
-   | '^' (from annotationToken)
-   | '~' (from annotationToken)
-   | '[' (from annotationToken)
-   | ']' (from annotationToken)
-   | '{' (from annotationToken)
-   | '}' (from annotationToken)
-   | '<' (from annotationToken)
-   | '>' (from annotationToken)
-   | '!' (from annotationToken)
-   | ':' (from annotationToken)
-   | ',' (from annotationToken)
-   | '?' (from annotationToken)
-   | '.' (from annotationToken)
-   | '=' (from annotationToken)
-   | ';' (from annotationToken)
-   | '@' (from annotationToken)
+   | UNEXPECTED_TOKEN
+   | ABSTRACT
+   | ACTION
+   | ACTIONS
+   | APPLY
+   | BOOL
+   | BIT
+   | BREAK
+   | CONST
+   | CONTINUE
+   | CONTROL
+   | DEFAULT
+   | ELSE
+   | ENTRIES
+   | ENUM
+   | ERROR
+   | EXIT
+   | EXTERN
+   | FALSE
+   | FOR
+   | HEADER
+   | HEADER_UNION
+   | IF
+   | IN
+   | INOUT
+   | INT
+   | KEY
+   | MATCH_KIND
+   | TYPE
+   | OUT
+   | PARSER
+   | PACKAGE
+   | PRAGMA
+   | RETURN
+   | SELECT
+   | STATE
+   | STRING
+   | STRUCT
+   | SWITCH
+   | TABLE
+   | THIS
+   | TRANSITION
+   | TRUE
+   | TUPLE
+   | TYPEDEF
+   | VARBIT
+   | VALUE_SET
+   | LIST
+   | VOID
+   | '_'
+   | _ID text
+   | _TID text
+   | '"' text '"'
+   | D int
+   | nat W int
+   | nat S int
+   | '&&&'
+   | '..'
+   | '<<'
+   | '&&'
+   | '||'
+   | '=='
+   | '!='
+   | '>='
+   | '<='
+   | '++'
+   | '+'
+   | '|+|'
+   | '-'
+   | '|-|'
+   | '*'
+   | '/'
+   | '%'
+   | '|'
+   | '&'
+   | '^'
+   | '~'
+   | '['
+   | ']'
+   | '{'
+   | '}'
+   | '<'
+   | '>'
+   | '!'
+   | ':'
+   | ','
+   | '?'
+   | '.'
+   | '='
+   | ';'
+   | '@'
 
 syntax annotationBody =
-   | _EMPTY (from annotationBody)
-   | annotationBody ( annotationBody ) (from annotationBody)
-   | annotationBody annotationToken (from annotationBody)
+   | _EMPTY
+   | annotationBody ( annotationBody )
+   | annotationBody annotationToken
 
 syntax structuredAnnotationBody =
-   | dataElementExpression trailingCommaOpt (from structuredAnnotationBody)
+   | dataElementExpression trailingCommaOpt
 
 syntax annotation =
-   | '@' name (from annotation) hint(print "@"#%0)
-   | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
-   | '@' name [ structuredAnnotationBody ] (from annotation) hint(print "@"#%0#"["#%1#"]")
-   | '@' PRAGMA name annotationBody (from annotation) hint(print "@pragma" %0 %1)
+   | '@' name
+   | '@' name ( annotationBody )
+   | '@' name [ structuredAnnotationBody ]
+   | '@' PRAGMA name annotationBody
 
 syntax annotationListNonEmpty =
-   | '@' name (from annotation) hint(print "@"#%0)
-   | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
-   | '@' name [ structuredAnnotationBody ] (from annotation) hint(print "@"#%0#"["#%1#"]")
-   | '@' PRAGMA name annotationBody (from annotation) hint(print "@pragma" %0 %1)
-   | annotationListNonEmpty annotation (from annotationListNonEmpty)
+   | '@' name
+   | '@' name ( annotationBody )
+   | '@' name [ structuredAnnotationBody ]
+   | '@' PRAGMA name annotationBody
+   | annotationListNonEmpty annotation
 
 syntax annotationList =
-   | _EMPTY (from annotationList)
-   | '@' name (from annotation) hint(print "@"#%0)
-   | '@' name ( annotationBody ) (from annotation) hint(print "@"#%0#"("#%1#")")
-   | '@' name [ structuredAnnotationBody ] (from annotation) hint(print "@"#%0#"["#%1#"]")
-   | '@' PRAGMA name annotationBody (from annotation) hint(print "@pragma" %0 %1)
-   | annotationListNonEmpty annotation (from annotationListNonEmpty)
+   | _EMPTY
+   | '@' name
+   | '@' name ( annotationBody )
+   | '@' name [ structuredAnnotationBody ]
+   | '@' PRAGMA name annotationBody
+   | annotationListNonEmpty annotation
 
 syntax p4program =
-   | _EMPTY (from p4program)
-   | p4program declaration (from p4program)
-   | p4program ';' (from p4program)
+   | _EMPTY
+   | p4program declaration
+   | p4program ';'
 
 dec $flatten_p4program(p4program'')
 
@@ -2415,10 +2415,10 @@ dec $fresh_tids(nat')
     2. Else Phantom#11
 
 syntax pid =
-   | id '#' bool (from pid)
+   | id '#' bool
 
 syntax rid =
-   | id ( pid* ) (from rid)
+   | id ( pid* )
 
 dec $rid(name, parameterList)
 
@@ -2533,130 +2533,130 @@ dec $expression_as_lvalue(expression'')
 syntax oid = id*
 
 syntax primitiveValue =
-   | B bool (from primitiveValue)
-   | ERROR '.' id (from primitiveValue)
-   | MATCH_KIND '.' id (from primitiveValue)
-   | '"' text '"' (from primitiveValue)
+   | B bool
+   | ERROR '.' id
+   | MATCH_KIND '.' id
+   | '"' text '"'
 
 syntax numberValue =
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | nat V int '#' nat (from numberValue)
+   | D int
+   | nat W int
+   | nat S int
+   | nat V int '#' nat
 
 syntax baseValue =
-   | B bool (from primitiveValue)
-   | ERROR '.' id (from primitiveValue)
-   | MATCH_KIND '.' id (from primitiveValue)
-   | '"' text '"' (from primitiveValue)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | nat V int '#' nat (from numberValue)
+   | B bool
+   | ERROR '.' id
+   | MATCH_KIND '.' id
+   | '"' text '"'
+   | D int
+   | nat W int
+   | nat S int
+   | nat V int '#' nat
 
 syntax listValue =
-   | [ value* ] (from listValue)
+   | [ value* ]
 
 syntax tupleValue =
-   | ( value* ) (from tupleValue)
+   | ( value* )
 
 syntax headerStackValue =
-   | [ value* '#' ( nat ; nat ) ] (from headerStackValue)
+   | [ value* '#' ( nat ; nat ) ]
 
 syntax fieldValue =
-   | value id ';' (from fieldValue)
+   | value id ';'
 
 syntax structValue =
-   | STRUCT tid { fieldValue* } (from structValue)
+   | STRUCT tid { fieldValue* }
 
 syntax headerValue =
-   | HEADER tid { fieldValue* } (from headerValue)
+   | HEADER tid { fieldValue* }
 
 syntax headerUnionValue =
-   | HEADER_UNION tid { fieldValue* } (from headerUnionValue)
+   | HEADER_UNION tid { fieldValue* }
 
 syntax enumValue =
-   | tid '.' id (from enumValue)
-   | tid '.' id '#' value (from enumValue)
+   | tid '.' id
+   | tid '.' id '#' value
 
 syntax dataValue =
-   | [ value* ] (from listValue)
-   | ( value* ) (from tupleValue)
-   | [ value* '#' ( nat ; nat ) ] (from headerStackValue)
-   | STRUCT tid { fieldValue* } (from structValue)
-   | HEADER tid { fieldValue* } (from headerValue)
-   | HEADER_UNION tid { fieldValue* } (from headerUnionValue)
-   | tid '.' id (from enumValue)
-   | tid '.' id '#' value (from enumValue)
+   | [ value* ]
+   | ( value* )
+   | [ value* '#' ( nat ; nat ) ]
+   | STRUCT tid { fieldValue* }
+   | HEADER tid { fieldValue* }
+   | HEADER_UNION tid { fieldValue* }
+   | tid '.' id
+   | tid '.' id '#' value
 
 syntax defaultValue =
-   | DEFAULT (from defaultValue)
+   | DEFAULT
 
 syntax invalidHeaderValue =
-   | '{#}' (from invalidHeaderValue)
+   | '{#}'
 
 syntax sequenceValue =
-   | SEQ ( value* ) (from sequenceValue)
-   | SEQ ( value* ',' '...' ) (from sequenceValue)
+   | SEQ ( value* )
+   | SEQ ( value* ',' '...' )
 
 syntax recordValue =
-   | RECORD { fieldValue* } (from recordValue)
-   | RECORD { fieldValue* ',' '...' } (from recordValue)
+   | RECORD { fieldValue* }
+   | RECORD { fieldValue* ',' '...' }
 
 syntax setValue =
-   | SET { value } (from setValue)
-   | SET { value '&&&' value } (from setValue)
-   | SET { value '..' value } (from setValue)
+   | SET { value }
+   | SET { value '&&&' value }
+   | SET { value '..' value }
 
 syntax tableValue =
-   | TABLE_ENUM tid '.' id (from tableValue)
-   | TABLE_STRUCT tid { fieldValue* } (from tableValue)
+   | TABLE_ENUM tid '.' id
+   | TABLE_STRUCT tid { fieldValue* }
 
 syntax synthesizedValue =
-   | DEFAULT (from defaultValue)
-   | '{#}' (from invalidHeaderValue)
-   | SEQ ( value* ) (from sequenceValue)
-   | SEQ ( value* ',' '...' ) (from sequenceValue)
-   | RECORD { fieldValue* } (from recordValue)
-   | RECORD { fieldValue* ',' '...' } (from recordValue)
-   | SET { value } (from setValue)
-   | SET { value '&&&' value } (from setValue)
-   | SET { value '..' value } (from setValue)
-   | TABLE_ENUM tid '.' id (from tableValue)
-   | TABLE_STRUCT tid { fieldValue* } (from tableValue)
+   | DEFAULT
+   | '{#}'
+   | SEQ ( value* )
+   | SEQ ( value* ',' '...' )
+   | RECORD { fieldValue* }
+   | RECORD { fieldValue* ',' '...' }
+   | SET { value }
+   | SET { value '&&&' value }
+   | SET { value '..' value }
+   | TABLE_ENUM tid '.' id
+   | TABLE_STRUCT tid { fieldValue* }
 
 syntax objectReferenceValue =
-   | '!' oid (from objectReferenceValue)
+   | '!' oid
 
 syntax value =
-   | B bool (from primitiveValue)
-   | ERROR '.' id (from primitiveValue)
-   | MATCH_KIND '.' id (from primitiveValue)
-   | '"' text '"' (from primitiveValue)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | nat V int '#' nat (from numberValue)
-   | [ value* ] (from listValue)
-   | ( value* ) (from tupleValue)
-   | [ value* '#' ( nat ; nat ) ] (from headerStackValue)
-   | STRUCT tid { fieldValue* } (from structValue)
-   | HEADER tid { fieldValue* } (from headerValue)
-   | HEADER_UNION tid { fieldValue* } (from headerUnionValue)
-   | tid '.' id (from enumValue)
-   | tid '.' id '#' value (from enumValue)
-   | DEFAULT (from defaultValue)
-   | '{#}' (from invalidHeaderValue)
-   | SEQ ( value* ) (from sequenceValue)
-   | SEQ ( value* ',' '...' ) (from sequenceValue)
-   | RECORD { fieldValue* } (from recordValue)
-   | RECORD { fieldValue* ',' '...' } (from recordValue)
-   | SET { value } (from setValue)
-   | SET { value '&&&' value } (from setValue)
-   | SET { value '..' value } (from setValue)
-   | TABLE_ENUM tid '.' id (from tableValue)
-   | TABLE_STRUCT tid { fieldValue* } (from tableValue)
-   | '!' oid (from objectReferenceValue)
+   | B bool
+   | ERROR '.' id
+   | MATCH_KIND '.' id
+   | '"' text '"'
+   | D int
+   | nat W int
+   | nat S int
+   | nat V int '#' nat
+   | [ value* ]
+   | ( value* )
+   | [ value* '#' ( nat ; nat ) ]
+   | STRUCT tid { fieldValue* }
+   | HEADER tid { fieldValue* }
+   | HEADER_UNION tid { fieldValue* }
+   | tid '.' id
+   | tid '.' id '#' value
+   | DEFAULT
+   | '{#}'
+   | SEQ ( value* )
+   | SEQ ( value* ',' '...' )
+   | RECORD { fieldValue* }
+   | RECORD { fieldValue* ',' '...' }
+   | SET { value }
+   | SET { value '&&&' value }
+   | SET { value '..' value }
+   | TABLE_ENUM tid '.' id
+   | TABLE_STRUCT tid { fieldValue* }
+   | '!' oid
 
 builtin dec $to_int(int, int')
 
@@ -2705,280 +2705,280 @@ dec $to_number(value)
 2. Else Phantom#21
 
 syntax primitiveTypeIR =
-   | VOID (from primitiveTypeIR)
-   | BOOL (from primitiveTypeIR)
-   | ERROR (from primitiveTypeIR)
-   | MATCH_KIND (from primitiveTypeIR)
-   | STRING (from primitiveTypeIR)
+   | VOID
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
 
 syntax numberTypeIR =
-   | INT (from numberTypeIR)
-   | INT < nat > (from numberTypeIR)
-   | BIT < nat > (from numberTypeIR)
-   | VARBIT < nat > (from numberTypeIR)
+   | INT
+   | INT < nat >
+   | BIT < nat >
+   | VARBIT < nat >
 
 syntax baseTypeIR =
-   | VOID (from primitiveTypeIR)
-   | BOOL (from primitiveTypeIR)
-   | ERROR (from primitiveTypeIR)
-   | MATCH_KIND (from primitiveTypeIR)
-   | STRING (from primitiveTypeIR)
-   | INT (from numberTypeIR)
-   | INT < nat > (from numberTypeIR)
-   | BIT < nat > (from numberTypeIR)
-   | VARBIT < nat > (from numberTypeIR)
+   | VOID
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < nat >
+   | BIT < nat >
+   | VARBIT < nat >
 
 syntax namedTypeIR =
-   | TID tid (from namedTypeIR)
-   | polyTypeDefIR < typeIR* > (from namedTypeIR)
+   | TID tid
+   | polyTypeDefIR < typeIR* >
 
 syntax aliasTypeIR =
-   | TYPEDEF tid typeIR (from aliasTypeIR)
-   | TYPE tid typeIR (from aliasTypeIR)
+   | TYPEDEF tid typeIR
+   | TYPE tid typeIR
 
 syntax listTypeIR =
-   | LIST < typeIR > (from listTypeIR)
+   | LIST < typeIR >
 
 syntax tupleTypeIR =
-   | TUPLE < typeIR* > (from tupleTypeIR)
+   | TUPLE < typeIR* >
 
 syntax headerStackTypeIR =
-   | typeIR [ nat ] (from headerStackTypeIR)
+   | typeIR [ nat ]
 
 syntax fieldTypeIR =
-   | typeIR id ';' (from fieldTypeIR)
+   | typeIR id ';'
 
 syntax structTypeIR =
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
+   | STRUCT tid { fieldTypeIR* }
 
 syntax headerTypeIR =
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
+   | HEADER tid { fieldTypeIR* }
 
 syntax headerUnionTypeIR =
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
+   | HEADER_UNION tid { fieldTypeIR* }
 
 syntax valueFieldIR =
-   | id '=' value ';' (from valueFieldIR)
+   | id '=' value ';'
 
 syntax enumTypeIR =
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
 
 syntax dataTypeIR =
-   | LIST < typeIR > (from listTypeIR)
-   | TUPLE < typeIR* > (from tupleTypeIR)
-   | typeIR [ nat ] (from headerStackTypeIR)
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
+   | LIST < typeIR >
+   | TUPLE < typeIR* >
+   | typeIR [ nat ]
+   | STRUCT tid { fieldTypeIR* }
+   | HEADER tid { fieldTypeIR* }
+   | HEADER_UNION tid { fieldTypeIR* }
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
 
 syntax externObjectTypeIR =
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
+   | EXTERN tid map<rid, routineTypeDefIR>
 
 syntax parserObjectTypeIR =
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
+   | PARSER ( parameterTypeIR* )
 
 syntax controlObjectTypeIR =
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
+   | CONTROL ( parameterTypeIR* )
 
 syntax packageObjectTypeIR =
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
+   | PACKAGE < typeIR* >
 
 syntax tableObjectTypeIR =
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
+   | TABLE tid '#' typeIR
 
 syntax objectTypeIR =
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
+   | EXTERN tid map<rid, routineTypeDefIR>
+   | PARSER ( parameterTypeIR* )
+   | CONTROL ( parameterTypeIR* )
+   | PACKAGE < typeIR* >
+   | TABLE tid '#' typeIR
 
 syntax definedTypeIR =
-   | TYPEDEF tid typeIR (from aliasTypeIR)
-   | TYPE tid typeIR (from aliasTypeIR)
-   | LIST < typeIR > (from listTypeIR)
-   | TUPLE < typeIR* > (from tupleTypeIR)
-   | typeIR [ nat ] (from headerStackTypeIR)
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
+   | TYPEDEF tid typeIR
+   | TYPE tid typeIR
+   | LIST < typeIR >
+   | TUPLE < typeIR* >
+   | typeIR [ nat ]
+   | STRUCT tid { fieldTypeIR* }
+   | HEADER tid { fieldTypeIR* }
+   | HEADER_UNION tid { fieldTypeIR* }
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
+   | EXTERN tid map<rid, routineTypeDefIR>
+   | PARSER ( parameterTypeIR* )
+   | CONTROL ( parameterTypeIR* )
+   | PACKAGE < typeIR* >
+   | TABLE tid '#' typeIR
 
 syntax defaultTypeIR =
-   | DEFAULT (from defaultTypeIR)
+   | DEFAULT
 
 syntax invalidHeaderTypeIR =
-   | HEADER_INVALID (from invalidHeaderTypeIR)
+   | HEADER_INVALID
 
 syntax sequenceTypeIR =
-   | SEQ < typeIR* > (from sequenceTypeIR)
-   | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
+   | SEQ < typeIR* >
+   | SEQ < typeIR* ',' '...' >
 
 syntax recordTypeIR =
-   | RECORD { fieldTypeIR* } (from recordTypeIR)
-   | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
+   | RECORD { fieldTypeIR* }
+   | RECORD { fieldTypeIR* ',' '...' }
 
 syntax setTypeIR =
-   | SET < typeIR* > (from setTypeIR)
+   | SET < typeIR* >
 
 syntax tableTypeIR =
-   | TABLE_ENUM tid { id* } (from tableTypeIR)
-   | TABLE_STRUCT tid { fieldTypeIR* } (from tableTypeIR)
+   | TABLE_ENUM tid { id* }
+   | TABLE_STRUCT tid { fieldTypeIR* }
 
 syntax synthesizedTypeIR =
-   | DEFAULT (from defaultTypeIR)
-   | HEADER_INVALID (from invalidHeaderTypeIR)
-   | SEQ < typeIR* > (from sequenceTypeIR)
-   | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
-   | RECORD { fieldTypeIR* } (from recordTypeIR)
-   | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
-   | SET < typeIR* > (from setTypeIR)
-   | TABLE_ENUM tid { id* } (from tableTypeIR)
-   | TABLE_STRUCT tid { fieldTypeIR* } (from tableTypeIR)
+   | DEFAULT
+   | HEADER_INVALID
+   | SEQ < typeIR* >
+   | SEQ < typeIR* ',' '...' >
+   | RECORD { fieldTypeIR* }
+   | RECORD { fieldTypeIR* ',' '...' }
+   | SET < typeIR* >
+   | TABLE_ENUM tid { id* }
+   | TABLE_STRUCT tid { fieldTypeIR* }
 
 syntax typeIR =
-   | VOID (from primitiveTypeIR)
-   | BOOL (from primitiveTypeIR)
-   | ERROR (from primitiveTypeIR)
-   | MATCH_KIND (from primitiveTypeIR)
-   | STRING (from primitiveTypeIR)
-   | INT (from numberTypeIR)
-   | INT < nat > (from numberTypeIR)
-   | BIT < nat > (from numberTypeIR)
-   | VARBIT < nat > (from numberTypeIR)
-   | TID tid (from namedTypeIR)
-   | polyTypeDefIR < typeIR* > (from namedTypeIR)
-   | TYPEDEF tid typeIR (from aliasTypeIR)
-   | TYPE tid typeIR (from aliasTypeIR)
-   | LIST < typeIR > (from listTypeIR)
-   | TUPLE < typeIR* > (from tupleTypeIR)
-   | typeIR [ nat ] (from headerStackTypeIR)
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
-   | DEFAULT (from defaultTypeIR)
-   | HEADER_INVALID (from invalidHeaderTypeIR)
-   | SEQ < typeIR* > (from sequenceTypeIR)
-   | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
-   | RECORD { fieldTypeIR* } (from recordTypeIR)
-   | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
-   | SET < typeIR* > (from setTypeIR)
-   | TABLE_ENUM tid { id* } (from tableTypeIR)
-   | TABLE_STRUCT tid { fieldTypeIR* } (from tableTypeIR)
+   | VOID
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < nat >
+   | BIT < nat >
+   | VARBIT < nat >
+   | TID tid
+   | polyTypeDefIR < typeIR* >
+   | TYPEDEF tid typeIR
+   | TYPE tid typeIR
+   | LIST < typeIR >
+   | TUPLE < typeIR* >
+   | typeIR [ nat ]
+   | STRUCT tid { fieldTypeIR* }
+   | HEADER tid { fieldTypeIR* }
+   | HEADER_UNION tid { fieldTypeIR* }
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
+   | EXTERN tid map<rid, routineTypeDefIR>
+   | PARSER ( parameterTypeIR* )
+   | CONTROL ( parameterTypeIR* )
+   | PACKAGE < typeIR* >
+   | TABLE tid '#' typeIR
+   | DEFAULT
+   | HEADER_INVALID
+   | SEQ < typeIR* >
+   | SEQ < typeIR* ',' '...' >
+   | RECORD { fieldTypeIR* }
+   | RECORD { fieldTypeIR* ',' '...' }
+   | SET < typeIR* >
+   | TABLE_ENUM tid { id* }
+   | TABLE_STRUCT tid { fieldTypeIR* }
 
 syntax monoTypeDefIR = typeIR
 
 syntax polyTypeDefIR =
-   | typeIR < tid* ',' tid* > (from polyTypeDefIR)
+   | typeIR < tid* ',' tid* >
 
 syntax typeDefIR =
-   | VOID (from primitiveTypeIR)
-   | BOOL (from primitiveTypeIR)
-   | ERROR (from primitiveTypeIR)
-   | MATCH_KIND (from primitiveTypeIR)
-   | STRING (from primitiveTypeIR)
-   | INT (from numberTypeIR)
-   | INT < nat > (from numberTypeIR)
-   | BIT < nat > (from numberTypeIR)
-   | VARBIT < nat > (from numberTypeIR)
-   | TID tid (from namedTypeIR)
-   | polyTypeDefIR < typeIR* > (from namedTypeIR)
-   | TYPEDEF tid typeIR (from aliasTypeIR)
-   | TYPE tid typeIR (from aliasTypeIR)
-   | LIST < typeIR > (from listTypeIR)
-   | TUPLE < typeIR* > (from tupleTypeIR)
-   | typeIR [ nat ] (from headerStackTypeIR)
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
-   | DEFAULT (from defaultTypeIR)
-   | HEADER_INVALID (from invalidHeaderTypeIR)
-   | SEQ < typeIR* > (from sequenceTypeIR)
-   | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
-   | RECORD { fieldTypeIR* } (from recordTypeIR)
-   | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
-   | SET < typeIR* > (from setTypeIR)
-   | TABLE_ENUM tid { id* } (from tableTypeIR)
-   | TABLE_STRUCT tid { fieldTypeIR* } (from tableTypeIR)
-   | typeIR < tid* ',' tid* > (from polyTypeDefIR)
+   | VOID
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < nat >
+   | BIT < nat >
+   | VARBIT < nat >
+   | TID tid
+   | polyTypeDefIR < typeIR* >
+   | TYPEDEF tid typeIR
+   | TYPE tid typeIR
+   | LIST < typeIR >
+   | TUPLE < typeIR* >
+   | typeIR [ nat ]
+   | STRUCT tid { fieldTypeIR* }
+   | HEADER tid { fieldTypeIR* }
+   | HEADER_UNION tid { fieldTypeIR* }
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
+   | EXTERN tid map<rid, routineTypeDefIR>
+   | PARSER ( parameterTypeIR* )
+   | CONTROL ( parameterTypeIR* )
+   | PACKAGE < typeIR* >
+   | TABLE tid '#' typeIR
+   | DEFAULT
+   | HEADER_INVALID
+   | SEQ < typeIR* >
+   | SEQ < typeIR* ',' '...' >
+   | RECORD { fieldTypeIR* }
+   | RECORD { fieldTypeIR* ',' '...' }
+   | SET < typeIR* >
+   | TABLE_ENUM tid { id* }
+   | TABLE_STRUCT tid { fieldTypeIR* }
+   | typeIR < tid* ',' tid* >
 
 syntax parameterTypeIR =
-   | direction typeIR id value? (from parameterTypeIR)
+   | direction typeIR id value?
 
 syntax functionTypeIR =
-   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | ACTION ( parameterTypeIR* ) (from functionTypeIR)
+   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | ACTION ( parameterTypeIR* )
 
 syntax methodTypeIR =
-   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | PARSER_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | CONTROL_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | TABLE_APPLY '->' typeIR (from methodTypeIR)
+   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR
+   | PARSER_APPLY ( parameterTypeIR* )
+   | CONTROL_APPLY ( parameterTypeIR* )
+   | TABLE_APPLY '->' typeIR
 
 syntax routineTypeIR =
-   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | ACTION ( parameterTypeIR* ) (from functionTypeIR)
-   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | PARSER_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | CONTROL_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | TABLE_APPLY '->' typeIR (from methodTypeIR)
+   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | ACTION ( parameterTypeIR* )
+   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR
+   | PARSER_APPLY ( parameterTypeIR* )
+   | CONTROL_APPLY ( parameterTypeIR* )
+   | TABLE_APPLY '->' typeIR
 
 syntax monoRoutineTypeDefIR = routineTypeIR
 
 syntax polyRoutineTypeDefIR =
-   | routineTypeIR < tid* ',' tid* > (from polyRoutineTypeDefIR)
+   | routineTypeIR < tid* ',' tid* >
 
 syntax routineTypeDefIR =
-   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR (from functionTypeIR)
-   | ACTION ( parameterTypeIR* ) (from functionTypeIR)
-   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR (from methodTypeIR)
-   | PARSER_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | CONTROL_APPLY ( parameterTypeIR* ) (from methodTypeIR)
-   | TABLE_APPLY '->' typeIR (from methodTypeIR)
-   | routineTypeIR < tid* ',' tid* > (from polyRoutineTypeDefIR)
+   | BUILTIN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_FUNCTION ( parameterTypeIR* ) '->' typeIR
+   | ACTION ( parameterTypeIR* )
+   | BUILTIN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ( parameterTypeIR* ) '->' typeIR
+   | EXTERN_METHOD ABSTRACT ( parameterTypeIR* ) '->' typeIR
+   | PARSER_APPLY ( parameterTypeIR* )
+   | CONTROL_APPLY ( parameterTypeIR* )
+   | TABLE_APPLY '->' typeIR
+   | routineTypeIR < tid* ',' tid* >
 
 syntax constructorParameterTypeIR = parameterTypeIR
 
 syntax constructorTypeIR =
-   | CONSTRUCTOR ( constructorParameterTypeIR* ) '->' typeIR (from constructorTypeIR)
+   | CONSTRUCTOR ( constructorParameterTypeIR* ) '->' typeIR
 
 syntax constructorTypeDefIR =
-   | constructorTypeIR < tid* ',' tid* > (from constructorTypeDefIR)
+   | constructorTypeIR < tid* ',' tid* >
 
 dec $is_baseTypeIR(typeIR)
 
@@ -5603,9 +5603,9 @@ relation RoutineTypeDef_alpha: routineTypeDefIR, routineTypeDefIR'
     2. Else Phantom#174
 
 syntax ctk =
-   | LCTK (from ctk)
-   | CTK (from ctk)
-   | DYN (from ctk)
+   | LCTK
+   | CTK
+   | DYN
 
 dec $join_ctk(ctk'', ctk''')
 
@@ -8256,8 +8256,8 @@ dec $sizeof_maxSizeInBytes(typeIR)
 2. Return (D ((n_size / 8) as int)) as value
 
 syntax prefixedNameIR =
-   | _NAME nameIR (from prefixedNameIR)
-   | '.' nameIR (from prefixedNameIR)
+   | _NAME nameIR
+   | '.' nameIR
 
 dec $prefixedNonTypeName(prefixedNonTypeName)
 
@@ -8314,7 +8314,7 @@ syntax typeParameterIR = tid
 syntax typeParameterListIR = typeParameterIR*
 
 syntax parameterIR =
-   | annotationList direction typeIR nameIR constantInitializerOptIR (from parameterIR)
+   | annotationList direction typeIR nameIR constantInitializerOptIR
 
 syntax parameterListIR = parameterIR*
 
@@ -8323,7 +8323,7 @@ syntax constructorParameterIR = parameterIR
 syntax constructorParameterListIR = parameterIR*
 
 syntax namedExpressionIR =
-   | nameIR '=' typedExpressionIR (from namedExpressionIR)
+   | nameIR '=' typedExpressionIR
 
 syntax namedExpressionListIR = namedExpressionIR*
 
@@ -8334,168 +8334,168 @@ syntax referenceExpressionIR = prefixedNameIR
 syntax defaultExpressionIR = defaultExpression
 
 syntax unaryExpressionIR =
-   | unop typedExpressionIR (from unaryExpressionIR)
+   | unop typedExpressionIR
 
 syntax binaryExpressionIR =
-   | typedExpressionIR binop typedExpressionIR (from binaryExpressionIR)
+   | typedExpressionIR binop typedExpressionIR
 
 syntax ternaryExpressionIR =
-   | typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR (from ternaryExpressionIR)
+   | typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR
 
 syntax castExpressionIR =
-   | ( typeIR ) typedExpressionIR (from castExpressionIR)
+   | ( typeIR ) typedExpressionIR
 
 syntax dataExpressionIR =
-   | '{#}' (from dataExpressionIR)
-   | SEQ { typedExpressionListIR } (from dataExpressionIR)
-   | SEQ { typedExpressionListIR ',' '...' } (from dataExpressionIR)
-   | RECORD { namedExpressionListIR } (from dataExpressionIR)
-   | RECORD { namedExpressionListIR ',' '...' } (from dataExpressionIR)
+   | '{#}'
+   | SEQ { typedExpressionListIR }
+   | SEQ { typedExpressionListIR ',' '...' }
+   | RECORD { namedExpressionListIR }
+   | RECORD { namedExpressionListIR ',' '...' }
 
 syntax errorAccessExpressionIR =
-   | ERROR '.' nameIR (from errorAccessExpressionIR)
+   | ERROR '.' nameIR
 
 syntax memberAccessExpressionIR =
-   | memberAccessBaseIR '.' nameIR (from memberAccessExpressionIR)
+   | memberAccessBaseIR '.' nameIR
 
 syntax indexAccessExpressionIR =
-   | typedExpressionIR [ typedExpressionIR ] (from indexAccessExpressionIR)
-   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ] (from indexAccessExpressionIR)
+   | typedExpressionIR [ typedExpressionIR ]
+   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ]
 
 syntax accessExpressionIR =
-   | ERROR '.' nameIR (from errorAccessExpressionIR)
-   | memberAccessBaseIR '.' nameIR (from memberAccessExpressionIR)
-   | typedExpressionIR [ typedExpressionIR ] (from indexAccessExpressionIR)
-   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ] (from indexAccessExpressionIR)
+   | ERROR '.' nameIR
+   | memberAccessBaseIR '.' nameIR
+   | typedExpressionIR [ typedExpressionIR ]
+   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ]
 
 syntax routineTargetIR =
-   | _NAME nameIR (from prefixedNameIR)
-   | '.' nameIR (from prefixedNameIR)
-   | typedExpressionIR '.' nameIR (from routineTargetIR)
-   | TYPE prefixedNameIR '.' nameIR (from routineTargetIR)
-   | ( routineTargetIR ) (from routineTargetIR)
+   | _NAME nameIR
+   | '.' nameIR
+   | typedExpressionIR '.' nameIR
+   | TYPE prefixedNameIR '.' nameIR
+   | ( routineTargetIR )
 
 syntax constructorTargetIR =
-   | prefixedNameIR < typeArgumentListIR > (from constructorTargetIR)
+   | prefixedNameIR < typeArgumentListIR >
 
 syntax callExpressionIR =
-   | constructorTargetIR ( argumentListIR ) (from callExpressionIR)
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) (from callExpressionIR)
+   | constructorTargetIR ( argumentListIR )
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR )
 
 syntax parenthesizedExpressionIR =
-   | ( typedExpressionIR ) (from parenthesizedExpressionIR)
+   | ( typedExpressionIR )
 
 syntax expressionIR =
-   | TRUE (from literalExpression)
-   | FALSE (from literalExpression)
-   | D int (from number) hint(print %)
-   | nat W int (from number) hint(print %#W#%)
-   | nat S int (from number) hint(print %#S#%)
-   | '"' text '"' (from stringLiteral) hint(print '"'#%#'"')
-   | _NAME nameIR (from prefixedNameIR)
-   | '.' nameIR (from prefixedNameIR)
-   | '...' (from defaultExpression)
-   | unop typedExpressionIR (from unaryExpressionIR)
-   | typedExpressionIR binop typedExpressionIR (from binaryExpressionIR)
-   | typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR (from ternaryExpressionIR)
-   | ( typeIR ) typedExpressionIR (from castExpressionIR)
-   | '{#}' (from dataExpressionIR)
-   | SEQ { typedExpressionListIR } (from dataExpressionIR)
-   | SEQ { typedExpressionListIR ',' '...' } (from dataExpressionIR)
-   | RECORD { namedExpressionListIR } (from dataExpressionIR)
-   | RECORD { namedExpressionListIR ',' '...' } (from dataExpressionIR)
-   | ERROR '.' nameIR (from errorAccessExpressionIR)
-   | memberAccessBaseIR '.' nameIR (from memberAccessExpressionIR)
-   | typedExpressionIR [ typedExpressionIR ] (from indexAccessExpressionIR)
-   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ] (from indexAccessExpressionIR)
-   | constructorTargetIR ( argumentListIR ) (from callExpressionIR)
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) (from callExpressionIR)
-   | ( typedExpressionIR ) (from parenthesizedExpressionIR)
+   | TRUE
+   | FALSE
+   | D int
+   | nat W int
+   | nat S int
+   | '"' text '"'
+   | _NAME nameIR
+   | '.' nameIR
+   | '...'
+   | unop typedExpressionIR
+   | typedExpressionIR binop typedExpressionIR
+   | typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR
+   | ( typeIR ) typedExpressionIR
+   | '{#}'
+   | SEQ { typedExpressionListIR }
+   | SEQ { typedExpressionListIR ',' '...' }
+   | RECORD { namedExpressionListIR }
+   | RECORD { namedExpressionListIR ',' '...' }
+   | ERROR '.' nameIR
+   | memberAccessBaseIR '.' nameIR
+   | typedExpressionIR [ typedExpressionIR ]
+   | typedExpressionIR [ typedExpressionIR ':' typedExpressionIR ]
+   | constructorTargetIR ( argumentListIR )
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR )
+   | ( typedExpressionIR )
 
 syntax expressionNoteIR =
-   | ( typeIR ctk ) (from expressionNoteIR)
+   | ( typeIR ctk )
 
 syntax typedExpressionIR =
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
+   | expressionIR '#' expressionNoteIR
 
 syntax typedExpressionListIR = typedExpressionIR*
 
 syntax memberAccessBaseIR =
-   | TYPE prefixedNameIR (from memberAccessBaseIR)
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
+   | TYPE prefixedNameIR
+   | expressionIR '#' expressionNoteIR
 
 syntax simpleKeysetExpressionIR =
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
-   | typedExpressionIR '&&&' typedExpressionIR (from simpleKeysetExpressionIR)
-   | typedExpressionIR '..' typedExpressionIR (from simpleKeysetExpressionIR)
-   | DEFAULT (from simpleKeysetExpressionIR)
-   | '_' (from simpleKeysetExpressionIR)
+   | expressionIR '#' expressionNoteIR
+   | typedExpressionIR '&&&' typedExpressionIR
+   | typedExpressionIR '..' typedExpressionIR
+   | DEFAULT
+   | '_'
 
 syntax simpleKeysetExpressionListIR = simpleKeysetExpressionIR*
 
 syntax tupleKeysetExpressionIR =
-   | ( simpleKeysetExpressionListIR ) (from tupleKeysetExpressionIR)
+   | ( simpleKeysetExpressionListIR )
 
 syntax keysetExpressionIR =
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
-   | typedExpressionIR '&&&' typedExpressionIR (from simpleKeysetExpressionIR)
-   | typedExpressionIR '..' typedExpressionIR (from simpleKeysetExpressionIR)
-   | DEFAULT (from simpleKeysetExpressionIR)
-   | '_' (from simpleKeysetExpressionIR)
-   | ( simpleKeysetExpressionListIR ) (from tupleKeysetExpressionIR)
+   | expressionIR '#' expressionNoteIR
+   | typedExpressionIR '&&&' typedExpressionIR
+   | typedExpressionIR '..' typedExpressionIR
+   | DEFAULT
+   | '_'
+   | ( simpleKeysetExpressionListIR )
 
 syntax typeArgumentIR = typeIR
 
 syntax typeArgumentListIR = typeArgumentIR*
 
 syntax argumentIR =
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
-   | nameIR '=' typedExpressionIR (from argumentIR)
-   | nameIR '=' '_' (from argumentIR)
-   | '_' (from argumentIR)
+   | expressionIR '#' expressionNoteIR
+   | nameIR '=' typedExpressionIR
+   | nameIR '=' '_'
+   | '_'
 
 syntax argumentListIR = argumentIR*
 
 syntax lvalueIR =
-   | _NAME nameIR (from prefixedNameIR)
-   | '.' nameIR (from prefixedNameIR)
-   | typedLvalueIR '.' nameIR (from lvalueIR)
-   | typedLvalueIR [ typedExpressionIR ] (from lvalueIR)
-   | typedLvalueIR [ typedExpressionIR ':' typedExpressionIR ] (from lvalueIR)
-   | ( typedLvalueIR ) (from lvalueIR)
+   | _NAME nameIR
+   | '.' nameIR
+   | typedLvalueIR '.' nameIR
+   | typedLvalueIR [ typedExpressionIR ]
+   | typedLvalueIR [ typedExpressionIR ':' typedExpressionIR ]
+   | ( typedLvalueIR )
 
 syntax typedLvalueIR =
-   | lvalueIR '#' ( typeIR ) (from typedLvalueIR)
+   | lvalueIR '#' ( typeIR )
 
 syntax emptyStatementIR = emptyStatement
 
 syntax assignmentStatementIR =
-   | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
+   | typedLvalueIR assignop typedExpressionIR ';'
 
 syntax callStatementIR =
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';'
 
 syntax directApplicationStatementIR =
-   | prefixedNameIR '.' APPLY ( argumentListIR ) ';' (from directApplicationStatementIR)
+   | prefixedNameIR '.' APPLY ( argumentListIR ) ';'
 
 syntax returnStatementIR =
-   | RETURN ';' (from returnStatementIR)
-   | RETURN typedExpressionIR ';' (from returnStatementIR)
+   | RETURN ';'
+   | RETURN typedExpressionIR ';'
 
 syntax exitStatementIR = exitStatement
 
 syntax blockStatementIR =
-   | annotationList { blockElementStatementListIR } (from blockStatementIR)
+   | annotationList { blockElementStatementListIR }
 
 syntax conditionalStatementIR =
-   | IF ( typedExpressionIR ) statementIR (from conditionalStatementIR)
-   | IF ( typedExpressionIR ) statementIR ELSE statementIR (from conditionalStatementIR)
+   | IF ( typedExpressionIR ) statementIR
+   | IF ( typedExpressionIR ) statementIR ELSE statementIR
 
 syntax forInitStatementIR =
-   | annotationList typeIR nameIR initializerOptIR (from forInitStatementIR)
-   | lvalueIR ( argumentListIR ) (from forInitStatementIR)
-   | lvalueIR < typeArgumentListIR > ( argumentListIR ) (from forInitStatementIR)
-   | lvalueIR assignop expressionIR (from forInitStatementIR)
+   | annotationList typeIR nameIR initializerOptIR
+   | lvalueIR ( argumentListIR )
+   | lvalueIR < typeArgumentListIR > ( argumentListIR )
+   | lvalueIR assignop expressionIR
 
 syntax forInitStatementListIR = forInitStatementIR*
 
@@ -8504,358 +8504,358 @@ syntax forUpdateStatementIR = forInitStatementIR
 syntax forUpdateStatementListIR = forUpdateStatementIR*
 
 syntax forCollectionExpressionIR =
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
-   | typedExpressionIR '..' typedExpressionIR (from forCollectionExpressionIR)
+   | expressionIR '#' expressionNoteIR
+   | typedExpressionIR '..' typedExpressionIR
 
 syntax forStatementIR =
-   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
+   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR
+   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR
+   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR
 
 syntax switchLabelIR =
-   | DEFAULT (from switchLabelIR)
-   | expressionIR '#' expressionNoteIR (from typedExpressionIR)
+   | DEFAULT
+   | expressionIR '#' expressionNoteIR
 
 syntax switchCaseIR =
-   | switchLabelIR ':' blockStatementIR (from switchCaseIR)
-   | switchLabelIR ':' (from switchCaseIR)
+   | switchLabelIR ':' blockStatementIR
+   | switchLabelIR ':'
 
 syntax switchCaseListIR = switchCaseIR*
 
 syntax switchStatementIR =
-   | SWITCH ( typedExpressionIR ) { switchCaseListIR } (from switchStatementIR)
+   | SWITCH ( typedExpressionIR ) { switchCaseListIR }
 
 syntax breakStatementIR = breakStatement
 
 syntax continueStatementIR = continueStatement
 
 syntax statementIR =
-   | ';' (from emptyStatement)
-   | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
-   | prefixedNameIR '.' APPLY ( argumentListIR ) ';' (from directApplicationStatementIR)
-   | RETURN ';' (from returnStatementIR)
-   | RETURN typedExpressionIR ';' (from returnStatementIR)
-   | EXIT ';' (from exitStatement)
-   | annotationList { blockElementStatementListIR } (from blockStatementIR)
-   | IF ( typedExpressionIR ) statementIR (from conditionalStatementIR)
-   | IF ( typedExpressionIR ) statementIR ELSE statementIR (from conditionalStatementIR)
-   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
-   | BREAK ';' (from breakStatement)
-   | CONTINUE ';' (from continueStatement)
-   | SWITCH ( typedExpressionIR ) { switchCaseListIR } (from switchStatementIR)
+   | ';'
+   | typedLvalueIR assignop typedExpressionIR ';'
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';'
+   | prefixedNameIR '.' APPLY ( argumentListIR ) ';'
+   | RETURN ';'
+   | RETURN typedExpressionIR ';'
+   | EXIT ';'
+   | annotationList { blockElementStatementListIR }
+   | IF ( typedExpressionIR ) statementIR
+   | IF ( typedExpressionIR ) statementIR ELSE statementIR
+   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR
+   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR
+   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR
+   | BREAK ';'
+   | CONTINUE ';'
+   | SWITCH ( typedExpressionIR ) { switchCaseListIR }
 
 syntax constantInitializerIR =
-   | '=' value (from constantInitializerIR)
+   | '=' value
 
 syntax constantInitializerOptIR = constantInitializerIR?
 
 syntax constantDeclarationIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
 
 syntax initializerIR =
-   | '=' typedExpressionIR (from initializerIR)
+   | '=' typedExpressionIR
 
 syntax initializerOptIR = initializerIR?
 
 syntax variableDeclarationIR =
-   | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
+   | annotationList typeIR nameIR initializerOptIR ';'
 
 syntax blockElementStatementIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
-   | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
-   | ';' (from emptyStatement)
-   | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
-   | prefixedNameIR '.' APPLY ( argumentListIR ) ';' (from directApplicationStatementIR)
-   | RETURN ';' (from returnStatementIR)
-   | RETURN typedExpressionIR ';' (from returnStatementIR)
-   | EXIT ';' (from exitStatement)
-   | annotationList { blockElementStatementListIR } (from blockStatementIR)
-   | IF ( typedExpressionIR ) statementIR (from conditionalStatementIR)
-   | IF ( typedExpressionIR ) statementIR ELSE statementIR (from conditionalStatementIR)
-   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
-   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR (from forStatementIR)
-   | BREAK ';' (from breakStatement)
-   | CONTINUE ';' (from continueStatement)
-   | SWITCH ( typedExpressionIR ) { switchCaseListIR } (from switchStatementIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
+   | annotationList typeIR nameIR initializerOptIR ';'
+   | ';'
+   | typedLvalueIR assignop typedExpressionIR ';'
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';'
+   | prefixedNameIR '.' APPLY ( argumentListIR ) ';'
+   | RETURN ';'
+   | RETURN typedExpressionIR ';'
+   | EXIT ';'
+   | annotationList { blockElementStatementListIR }
+   | IF ( typedExpressionIR ) statementIR
+   | IF ( typedExpressionIR ) statementIR ELSE statementIR
+   | annotationList FOR ( forInitStatementListIR ';' typedExpressionIR ';' forUpdateStatementListIR ) statementIR
+   | annotationList FOR ( typeIR nameIR IN forCollectionExpressionIR ) statementIR
+   | annotationList FOR ( annotationList typeIR nameIR IN forCollectionExpressionIR ) statementIR
+   | BREAK ';'
+   | CONTINUE ';'
+   | SWITCH ( typedExpressionIR ) { switchCaseListIR }
 
 syntax blockElementStatementListIR = blockElementStatementIR*
 
 syntax functionPrototypeIR =
-   | typeIR nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) (from functionPrototypeIR)
+   | typeIR nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR )
 
 syntax functionDeclarationIR =
-   | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
+   | annotationList functionPrototypeIR blockStatementIR
 
 syntax actionDeclarationIR =
-   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR (from actionDeclarationIR)
+   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR
 
 syntax objectInitializerIR =
-   | '=' { objectDeclarationListIR } (from objectInitializerIR)
+   | '=' { objectDeclarationListIR }
 
 syntax objectInitializerOptIR = objectInitializerIR?
 
 syntax instantiationIR =
-   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR)
+   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';'
 
 syntax objectDeclarationIR =
-   | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
-   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR)
+   | annotationList functionPrototypeIR blockStatementIR
+   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';'
 
 syntax objectDeclarationListIR = objectDeclarationIR*
 
 syntax errorDeclarationIR =
-   | ERROR { nameListIR } (from errorDeclarationIR)
+   | ERROR { nameListIR }
 
 syntax matchKindDeclarationIR =
-   | MATCH_KIND { nameListIR } (from matchKindDeclarationIR)
+   | MATCH_KIND { nameListIR }
 
 syntax enumTypeDeclarationIR =
-   | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
-   | annotationList ENUM typeIR nameIR { namedExpressionListIR } (from enumTypeDeclarationIR)
+   | annotationList ENUM nameIR { nameListIR }
+   | annotationList ENUM typeIR nameIR { namedExpressionListIR }
 
 syntax typeFieldIR =
-   | annotationList typeIR nameIR ';' (from typeFieldIR)
+   | annotationList typeIR nameIR ';'
 
 syntax typeFieldListIR = typeFieldIR*
 
 syntax structTypeDeclarationIR =
-   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
+   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
 
 syntax headerTypeDeclarationIR =
-   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
+   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
 
 syntax headerUnionTypeDeclarationIR =
-   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
+   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
 
 syntax derivedTypeDeclarationIR =
-   | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
-   | annotationList ENUM typeIR nameIR { namedExpressionListIR } (from enumTypeDeclarationIR)
-   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
-   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
-   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
+   | annotationList ENUM nameIR { nameListIR }
+   | annotationList ENUM typeIR nameIR { namedExpressionListIR }
+   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
 
 syntax typedefTypeIR =
-   | VOID (from primitiveTypeIR)
-   | BOOL (from primitiveTypeIR)
-   | ERROR (from primitiveTypeIR)
-   | MATCH_KIND (from primitiveTypeIR)
-   | STRING (from primitiveTypeIR)
-   | INT (from numberTypeIR)
-   | INT < nat > (from numberTypeIR)
-   | BIT < nat > (from numberTypeIR)
-   | VARBIT < nat > (from numberTypeIR)
-   | TID tid (from namedTypeIR)
-   | polyTypeDefIR < typeIR* > (from namedTypeIR)
-   | TYPEDEF tid typeIR (from aliasTypeIR)
-   | TYPE tid typeIR (from aliasTypeIR)
-   | LIST < typeIR > (from listTypeIR)
-   | TUPLE < typeIR* > (from tupleTypeIR)
-   | typeIR [ nat ] (from headerStackTypeIR)
-   | STRUCT tid { fieldTypeIR* } (from structTypeIR)
-   | HEADER tid { fieldTypeIR* } (from headerTypeIR)
-   | HEADER_UNION tid { fieldTypeIR* } (from headerUnionTypeIR)
-   | ENUM tid { id* } (from enumTypeIR)
-   | ENUM tid '#' typeIR { valueFieldIR* } (from enumTypeIR)
-   | EXTERN tid map<rid, routineTypeDefIR> (from externObjectTypeIR)
-   | PARSER ( parameterTypeIR* ) (from parserObjectTypeIR)
-   | CONTROL ( parameterTypeIR* ) (from controlObjectTypeIR)
-   | PACKAGE < typeIR* > (from packageObjectTypeIR)
-   | TABLE tid '#' typeIR (from tableObjectTypeIR)
-   | DEFAULT (from defaultTypeIR)
-   | HEADER_INVALID (from invalidHeaderTypeIR)
-   | SEQ < typeIR* > (from sequenceTypeIR)
-   | SEQ < typeIR* ',' '...' > (from sequenceTypeIR)
-   | RECORD { fieldTypeIR* } (from recordTypeIR)
-   | RECORD { fieldTypeIR* ',' '...' } (from recordTypeIR)
-   | SET < typeIR* > (from setTypeIR)
-   | TABLE_ENUM tid { id* } (from tableTypeIR)
-   | TABLE_STRUCT tid { fieldTypeIR* } (from tableTypeIR)
-   | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
-   | annotationList ENUM typeIR nameIR { namedExpressionListIR } (from enumTypeDeclarationIR)
-   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
-   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
-   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
+   | VOID
+   | BOOL
+   | ERROR
+   | MATCH_KIND
+   | STRING
+   | INT
+   | INT < nat >
+   | BIT < nat >
+   | VARBIT < nat >
+   | TID tid
+   | polyTypeDefIR < typeIR* >
+   | TYPEDEF tid typeIR
+   | TYPE tid typeIR
+   | LIST < typeIR >
+   | TUPLE < typeIR* >
+   | typeIR [ nat ]
+   | STRUCT tid { fieldTypeIR* }
+   | HEADER tid { fieldTypeIR* }
+   | HEADER_UNION tid { fieldTypeIR* }
+   | ENUM tid { id* }
+   | ENUM tid '#' typeIR { valueFieldIR* }
+   | EXTERN tid map<rid, routineTypeDefIR>
+   | PARSER ( parameterTypeIR* )
+   | CONTROL ( parameterTypeIR* )
+   | PACKAGE < typeIR* >
+   | TABLE tid '#' typeIR
+   | DEFAULT
+   | HEADER_INVALID
+   | SEQ < typeIR* >
+   | SEQ < typeIR* ',' '...' >
+   | RECORD { fieldTypeIR* }
+   | RECORD { fieldTypeIR* ',' '...' }
+   | SET < typeIR* >
+   | TABLE_ENUM tid { id* }
+   | TABLE_STRUCT tid { fieldTypeIR* }
+   | annotationList ENUM nameIR { nameListIR }
+   | annotationList ENUM typeIR nameIR { namedExpressionListIR }
+   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
 
 syntax typedefDeclarationIR =
-   | annotationList TYPEDEF typedefTypeIR nameIR ';' (from typedefDeclarationIR)
-   | annotationList TYPE typeIR nameIR ';' (from typedefDeclarationIR)
+   | annotationList TYPEDEF typedefTypeIR nameIR ';'
+   | annotationList TYPE typeIR nameIR ';'
 
 syntax externFunctionDeclarationIR =
-   | annotationList EXTERN functionPrototypeIR ';' (from externFunctionDeclarationIR)
+   | annotationList EXTERN functionPrototypeIR ';'
 
 syntax methodPrototypeIR =
-   | annotationList nameIR < ',' typeParameterListIR > ( parameterListIR ) ';' (from methodPrototypeIR)
-   | annotationList functionPrototypeIR ';' (from methodPrototypeIR)
-   | annotationList ABSTRACT functionPrototypeIR ';' (from methodPrototypeIR)
+   | annotationList nameIR < ',' typeParameterListIR > ( parameterListIR ) ';'
+   | annotationList functionPrototypeIR ';'
+   | annotationList ABSTRACT functionPrototypeIR ';'
 
 syntax methodPrototypeListIR = methodPrototypeIR*
 
 syntax externObjectDeclarationIR =
-   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR } (from externObjectDeclarationIR)
+   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR }
 
 syntax externDeclarationIR =
-   | annotationList EXTERN functionPrototypeIR ';' (from externFunctionDeclarationIR)
-   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR } (from externObjectDeclarationIR)
+   | annotationList EXTERN functionPrototypeIR ';'
+   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR }
 
 syntax selectCaseIR =
-   | keysetExpressionIR ':' nameIR ';' (from selectCaseIR)
+   | keysetExpressionIR ':' nameIR ';'
 
 syntax selectCaseListIR = selectCaseIR*
 
 syntax selectExpressionIR =
-   | SELECT ( typedExpressionListIR ) { selectCaseListIR } (from selectExpressionIR)
+   | SELECT ( typedExpressionListIR ) { selectCaseListIR }
 
 syntax stateExpressionIR =
-   | nameIR ';' (from stateExpressionIR)
-   | SELECT ( typedExpressionListIR ) { selectCaseListIR } (from selectExpressionIR)
+   | nameIR ';'
+   | SELECT ( typedExpressionListIR ) { selectCaseListIR }
 
 syntax transitionStatementIR =
-   | TRANSITION stateExpressionIR (from transitionStatementIR)
+   | TRANSITION stateExpressionIR
 
 syntax valueSetDeclarationIR =
-   | annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';' (from valueSetDeclarationIR)
+   | annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';'
 
 syntax parserTypeDeclarationIR =
-   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from parserTypeDeclarationIR)
+   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
 
 syntax parserBlockStatementIR =
-   | annotationList { parserStatementListIR } (from parserBlockStatementIR)
+   | annotationList { parserStatementListIR }
 
 syntax parserStatementIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
-   | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
-   | ';' (from emptyStatement)
-   | typedLvalueIR assignop typedExpressionIR ';' (from assignmentStatementIR)
-   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';' (from callStatementIR)
-   | prefixedNameIR '.' APPLY ( argumentListIR ) ';' (from directApplicationStatementIR)
-   | annotationList { parserStatementListIR } (from parserBlockStatementIR)
-   | IF ( typedExpressionIR ) statementIR (from conditionalStatementIR)
-   | IF ( typedExpressionIR ) statementIR ELSE statementIR (from conditionalStatementIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
+   | annotationList typeIR nameIR initializerOptIR ';'
+   | ';'
+   | typedLvalueIR assignop typedExpressionIR ';'
+   | routineTargetIR < typeArgumentListIR > ( argumentListIR ) ';'
+   | prefixedNameIR '.' APPLY ( argumentListIR ) ';'
+   | annotationList { parserStatementListIR }
+   | IF ( typedExpressionIR ) statementIR
+   | IF ( typedExpressionIR ) statementIR ELSE statementIR
 
 syntax parserStatementListIR = parserStatementIR*
 
 syntax parserStateIR =
-   | annotationList STATE nameIR { parserStatementListIR transitionStatementIR } (from parserStateIR)
+   | annotationList STATE nameIR { parserStatementListIR transitionStatementIR }
 
 syntax parserStateListIR = parserStateIR*
 
 syntax parserLocalDeclarationIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
-   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR)
-   | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
-   | annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';' (from valueSetDeclarationIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
+   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';'
+   | annotationList typeIR nameIR initializerOptIR ';'
+   | annotationList VALUE_SET < typeIR > ( typedExpressionIR ) nameIR ';'
 
 syntax parserLocalDeclarationListIR = parserLocalDeclarationIR*
 
 syntax parserDeclarationIR =
-   | annotationList PARSER nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from parserDeclarationIR)
+   | annotationList PARSER nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR }
 
 syntax constIR = const
 
 syntax constOptIR = constIR?
 
 syntax tableKeyIR =
-   | typedExpressionIR ':' nameIR annotationList ';' (from tableKeyIR)
+   | typedExpressionIR ':' nameIR annotationList ';'
 
 syntax tableKeyListIR = tableKeyIR*
 
 syntax tableActionReferenceIR =
-   | prefixedNameIR ( argumentListIR ) (from tableActionReferenceIR)
+   | prefixedNameIR ( argumentListIR )
 
 syntax tableActionIR =
-   | annotationList tableActionReferenceIR ';' (from tableActionIR)
+   | annotationList tableActionReferenceIR ';'
 
 syntax tableActionListIR = tableActionIR*
 
 syntax tableEntryPriorityIR =
-   | PRIORITY '=' number ':' (from tableEntryPriorityIR)
-   | PRIORITY '=' ( typedExpressionIR ) ':' (from tableEntryPriorityIR)
+   | PRIORITY '=' number ':'
+   | PRIORITY '=' ( typedExpressionIR ) ':'
 
 syntax tableEntryPriorityOptIR = tableEntryPriorityIR?
 
 syntax tableEntryIR =
-   | constOptIR tableEntryPriorityOptIR keysetExpressionIR ':' tableActionReferenceIR annotationList ';' (from tableEntryIR)
+   | constOptIR tableEntryPriorityOptIR keysetExpressionIR ':' tableActionReferenceIR annotationList ';'
 
 syntax tableEntryListIR = tableEntryIR*
 
 syntax tablePropertyIR =
-   | KEY '=' { tableKeyListIR } (from tablePropertyIR)
-   | ACTIONS '=' { tableActionListIR } (from tablePropertyIR)
-   | annotationList constOptIR ENTRIES '=' { tableEntryListIR } (from tablePropertyIR)
-   | annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';' (from tablePropertyIR)
-   | annotationList constOptIR CUSTOM nameIR initializerIR ';' (from tablePropertyIR)
-   | annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';' (from tablePropertyIR)
+   | KEY '=' { tableKeyListIR }
+   | ACTIONS '=' { tableActionListIR }
+   | annotationList constOptIR ENTRIES '=' { tableEntryListIR }
+   | annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';'
+   | annotationList constOptIR CUSTOM nameIR initializerIR ';'
+   | annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';'
 
 syntax tablePropertyListIR = tablePropertyIR*
 
 syntax tableDeclarationIR =
-   | annotationList TABLE typeIR nameIR { tablePropertyListIR } (from tableDeclarationIR)
+   | annotationList TABLE typeIR nameIR { tablePropertyListIR }
 
 syntax controlTypeDeclarationIR =
-   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from controlTypeDeclarationIR)
+   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
 
 syntax controlBodyIR = blockStatementIR
 
 syntax controlLocalDeclarationIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
-   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR)
-   | annotationList typeIR nameIR initializerOptIR ';' (from variableDeclarationIR)
-   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR (from actionDeclarationIR)
-   | annotationList TABLE typeIR nameIR { tablePropertyListIR } (from tableDeclarationIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
+   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';'
+   | annotationList typeIR nameIR initializerOptIR ';'
+   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR
+   | annotationList TABLE typeIR nameIR { tablePropertyListIR }
 
 syntax controlLocalDeclarationListIR = controlLocalDeclarationIR*
 
 syntax controlDeclarationIR =
-   | annotationList CONTROL nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from controlDeclarationIR)
+   | annotationList CONTROL nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR }
 
 syntax packageTypeDeclarationIR =
-   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
+   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
 
 syntax typeDeclarationIR =
-   | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
-   | annotationList ENUM typeIR nameIR { namedExpressionListIR } (from enumTypeDeclarationIR)
-   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
-   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
-   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
-   | annotationList TYPEDEF typedefTypeIR nameIR ';' (from typedefDeclarationIR)
-   | annotationList TYPE typeIR nameIR ';' (from typedefDeclarationIR)
-   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from parserTypeDeclarationIR)
-   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from controlTypeDeclarationIR)
-   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
+   | annotationList ENUM nameIR { nameListIR }
+   | annotationList ENUM typeIR nameIR { namedExpressionListIR }
+   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList TYPEDEF typedefTypeIR nameIR ';'
+   | annotationList TYPE typeIR nameIR ';'
+   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
+   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
+   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
 
 syntax declarationIR =
-   | annotationList CONST typeIR nameIR constantInitializerIR ';' (from constantDeclarationIR)
-   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';' (from instantiationIR)
-   | annotationList functionPrototypeIR blockStatementIR (from functionDeclarationIR)
-   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR (from actionDeclarationIR)
-   | ERROR { nameListIR } (from errorDeclarationIR)
-   | MATCH_KIND { nameListIR } (from matchKindDeclarationIR)
-   | annotationList EXTERN functionPrototypeIR ';' (from externFunctionDeclarationIR)
-   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR } (from externObjectDeclarationIR)
-   | annotationList PARSER nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from parserDeclarationIR)
-   | annotationList CONTROL nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from controlDeclarationIR)
-   | annotationList ENUM nameIR { nameListIR } (from enumTypeDeclarationIR)
-   | annotationList ENUM typeIR nameIR { namedExpressionListIR } (from enumTypeDeclarationIR)
-   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from structTypeDeclarationIR)
-   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerTypeDeclarationIR)
-   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR } (from headerUnionTypeDeclarationIR)
-   | annotationList TYPEDEF typedefTypeIR nameIR ';' (from typedefDeclarationIR)
-   | annotationList TYPE typeIR nameIR ';' (from typedefDeclarationIR)
-   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from parserTypeDeclarationIR)
-   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from controlTypeDeclarationIR)
-   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';' (from packageTypeDeclarationIR)
+   | annotationList CONST typeIR nameIR constantInitializerIR ';'
+   | annotationList typeIR prefixedNameIR < typeArgumentListIR > ( argumentListIR ) nameIR objectInitializerOptIR ';'
+   | annotationList functionPrototypeIR blockStatementIR
+   | annotationList ACTION nameIR ( parameterListIR ) blockStatementIR
+   | ERROR { nameListIR }
+   | MATCH_KIND { nameListIR }
+   | annotationList EXTERN functionPrototypeIR ';'
+   | annotationList EXTERN nameIR < typeParameterListIR ',' typeParameterListIR > { methodPrototypeListIR }
+   | annotationList PARSER nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR }
+   | annotationList CONTROL nameIR < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR }
+   | annotationList ENUM nameIR { nameListIR }
+   | annotationList ENUM typeIR nameIR { namedExpressionListIR }
+   | annotationList STRUCT nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList HEADER_UNION nameIR < typeParameterListIR ',' typeParameterListIR > { typeFieldListIR }
+   | annotationList TYPEDEF typedefTypeIR nameIR ';'
+   | annotationList TYPE typeIR nameIR ';'
+   | annotationList PARSER nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
+   | annotationList CONTROL nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
+   | annotationList PACKAGE nameIR < typeParameterListIR ',' typeParameterListIR > ( parameterListIR ) ';'
 
 syntax p4programIR =
-   | declarationIR* ';' (from p4programIR)
+   | declarationIR* ';'
 
 syntax flow =
-   | CONT (from flow)
-   | RET (from flow)
+   | CONT
+   | RET
 
 dec $join_flow(flow'', flow''')
 
@@ -8870,7 +8870,7 @@ dec $join_flow(flow'', flow''')
   1. Return CONT
 
 syntax varTypeIR =
-   | direction typeIR ctk value? (from varTypeIR)
+   | direction typeIR ctk value?
 
 syntax frame = map<id, varTypeIR>
 
@@ -9167,18 +9167,18 @@ dec $find_non_overloaded'<V>(set<pair<rid, V>>', id)
 3. Else Phantom#406
 
 syntax cursor =
-   | GLOBAL (from cursor)
-   | BLOCK (from cursor)
-   | LOCAL (from cursor)
+   | GLOBAL
+   | BLOCK
+   | LOCAL
 
 syntax globalTypingLayer = {CDENV cdenv, TDENV tdenv, RDENV rdenv, FRAME frame}
 
 syntax blockKind =
-   | _EMPTY (from blockKind)
-   | EXTERN (from blockKind)
-   | PARSER (from blockKind)
-   | CONTROL (from blockKind)
-   | PACKAGE (from blockKind)
+   | _EMPTY
+   | EXTERN
+   | PARSER
+   | CONTROL
+   | PACKAGE
 
 dec $is_extern_blockKind(blockKind)
 
@@ -9199,15 +9199,15 @@ dec $is_package_blockKind(blockKind)
 syntax blockTypingLayer = {ID id, KIND blockKind, TDENV tdenv, RDENV rdenv, FRAME frame}
 
 syntax localKind =
-   | _EMPTY (from localKind)
-   | FUNCTION '->' typeIR (from localKind)
-   | EXTERN_FUNCTION '->' typeIR (from localKind)
-   | ACTION (from localKind)
-   | EXTERN_METHOD '->' typeIR (from localKind)
-   | EXTERN_METHOD ABSTRACT '->' typeIR (from localKind)
-   | PARSER_STATE (from localKind)
-   | CONTROL_APPLY_METHOD (from localKind)
-   | TABLE_APPLY_METHOD (from localKind)
+   | _EMPTY
+   | FUNCTION '->' typeIR
+   | EXTERN_FUNCTION '->' typeIR
+   | ACTION
+   | EXTERN_METHOD '->' typeIR
+   | EXTERN_METHOD ABSTRACT '->' typeIR
+   | PARSER_STATE
+   | CONTROL_APPLY_METHOD
+   | TABLE_APPLY_METHOD
 
 dec $is_function_localKind(localKind')
 
@@ -10194,16 +10194,16 @@ syntax matchPriority = {VALUES nat*, INIT bool, DELTA nat, LARGEST_WINS bool}
 syntax matchEntry = {SIZE nat, CONST bool}
 
 syntax matchMode =
-   | NOPRI (from matchMode)
-   | NOPRILPM nat (from matchMode)
-   | PRI (from matchMode)
-   | PRILPM (from matchMode)
+   | NOPRI
+   | NOPRILPM nat
+   | PRI
+   | PRILPM
 
 syntax tableContext = {KEYS matchKey*, ACTIONS matchAction*, PRIORITIES matchPriority, ENTRIES matchEntry, MODE matchMode}
 
 syntax tableEntryState =
-   | LPM nat (from tableEntryState)
-   | NOLPM (from tableEntryState)
+   | LPM nat
+   | NOLPM
 
 dec $empty_tableContext
 
@@ -20174,8 +20174,8 @@ relation Program_ok: p4program
 4. Result in TC_1, declarationIR* ';'
 
 syntax actctxt =
-   | ACTION (from actctxt)
-   | NOACTION (from actctxt)
+   | ACTION
+   | NOACTION
 
 relation Call_convention_expr_ok: p, TC, actctxt, direction typeIR_param _id _value?, typedExpressionIR_arg
 
@@ -21052,8 +21052,8 @@ relation ConstructorType_ok: p, TC, prefixedNameIR, typeArgumentIR*, argumentIR*
 2. Else Phantom#1222
 
 syntax instctxt =
-   | NAMED (from instctxt)
-   | ANON (from instctxt)
+   | NAMED
+   | ANON
 
 relation Inst_ok: cursor', TC, instctxt, constructorTypeIR, typeArgumentIR*, tid_infer*, argumentIR*, id_default*
 
@@ -23644,8 +23644,8 @@ relation Expr_lvalue_ok: p, TC, expressionIR '#' ( _typeIR _ctk )
 1. Else Phantom#1342
 
 syntax infer =
-   | KNOWN AS typeIR (from infer)
-   | UNKNOWN (from infer)
+   | KNOWN AS typeIR
+   | UNKNOWN
 
 syntax constraint = map<tid, infer>
 
@@ -24494,37 +24494,37 @@ dec $empty_senv
 1. Return $empty_map<nameIR, stateDyn>
 
 syntax lvalueDyn =
-   | _NAME nameIR (from prefixedNameIR)
-   | '.' nameIR (from prefixedNameIR)
-   | lvalueDyn '.' nameIR (from lvalueDyn)
-   | lvalueDyn [ value ] (from lvalueDyn)
-   | lvalueDyn [ value ':' value ] (from lvalueDyn)
+   | _NAME nameIR
+   | '.' nameIR
+   | lvalueDyn '.' nameIR
+   | lvalueDyn [ value ]
+   | lvalueDyn [ value ':' value ]
 
 syntax funcDyn =
-   | BUILTIN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementListIR } (from funcDyn)
-   | FUNCTION < typeParameterListIR > ( parameterListIR ) blockStatementIR (from funcDyn)
-   | ACTION ( parameterListIR ) { blockStatementIR } (from funcDyn)
-   | EXTERN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementIR? } (from funcDyn)
+   | BUILTIN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementListIR }
+   | FUNCTION < typeParameterListIR > ( parameterListIR ) blockStatementIR
+   | ACTION ( parameterListIR ) { blockStatementIR }
+   | EXTERN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementIR? }
 
 syntax methodDyn =
-   | BUILTIN_METHOD ( parameterListIR ) '#' lvalueDyn (from methodDyn)
-   | EXTERN_METHOD < typeParameterListIR > ( parameterListIR ) blockStatementIR? (from methodDyn)
-   | EXTERN_METHOD ABSTRACT < typeParameterListIR > ( parameterListIR ) (from methodDyn)
-   | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' senv } (from methodDyn)
-   | CONTROL_APPLY ( parameterListIR ) { controlLocalDeclarationListIR ';' renv ';' blockElementStatementListIR } (from methodDyn)
-   | TABLE_APPLY { tablePropertyListIR } (from methodDyn)
+   | BUILTIN_METHOD ( parameterListIR ) '#' lvalueDyn
+   | EXTERN_METHOD < typeParameterListIR > ( parameterListIR ) blockStatementIR?
+   | EXTERN_METHOD ABSTRACT < typeParameterListIR > ( parameterListIR )
+   | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' senv }
+   | CONTROL_APPLY ( parameterListIR ) { controlLocalDeclarationListIR ';' renv ';' blockElementStatementListIR }
+   | TABLE_APPLY { tablePropertyListIR }
 
 syntax routineDyn =
-   | BUILTIN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementListIR } (from funcDyn)
-   | FUNCTION < typeParameterListIR > ( parameterListIR ) blockStatementIR (from funcDyn)
-   | ACTION ( parameterListIR ) { blockStatementIR } (from funcDyn)
-   | EXTERN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementIR? } (from funcDyn)
-   | BUILTIN_METHOD ( parameterListIR ) '#' lvalueDyn (from methodDyn)
-   | EXTERN_METHOD < typeParameterListIR > ( parameterListIR ) blockStatementIR? (from methodDyn)
-   | EXTERN_METHOD ABSTRACT < typeParameterListIR > ( parameterListIR ) (from methodDyn)
-   | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' senv } (from methodDyn)
-   | CONTROL_APPLY ( parameterListIR ) { controlLocalDeclarationListIR ';' renv ';' blockElementStatementListIR } (from methodDyn)
-   | TABLE_APPLY { tablePropertyListIR } (from methodDyn)
+   | BUILTIN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementListIR }
+   | FUNCTION < typeParameterListIR > ( parameterListIR ) blockStatementIR
+   | ACTION ( parameterListIR ) { blockStatementIR }
+   | EXTERN_FUNCTION < typeParameterListIR > ( parameterListIR ) { blockElementStatementIR? }
+   | BUILTIN_METHOD ( parameterListIR ) '#' lvalueDyn
+   | EXTERN_METHOD < typeParameterListIR > ( parameterListIR ) blockStatementIR?
+   | EXTERN_METHOD ABSTRACT < typeParameterListIR > ( parameterListIR )
+   | PARSER_APPLY ( parameterListIR ) { parserLocalDeclarationListIR ';' senv }
+   | CONTROL_APPLY ( parameterListIR ) { controlLocalDeclarationListIR ';' renv ';' blockElementStatementListIR }
+   | TABLE_APPLY { tablePropertyListIR }
 
 syntax renv = map<rid, routineDyn>
 
@@ -24533,11 +24533,11 @@ dec $empty_renv
 1. Return $empty_map<rid, routineDyn>
 
 syntax consDyn =
-   | EXTERN nameIR < typeParameterListIR > ( constructorParameterListIR ) { methodPrototypeListIR } (from consDyn)
-   | PARSER < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR } (from consDyn)
-   | CONTROL < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR } (from consDyn)
-   | PACKAGE < typeParameterListIR > ( constructorParameterListIR ) (from consDyn)
-   | TABLE nameIR { tablePropertyListIR } (from consDyn)
+   | EXTERN nameIR < typeParameterListIR > ( constructorParameterListIR ) { methodPrototypeListIR }
+   | PARSER < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { parserLocalDeclarationListIR parserStateListIR }
+   | CONTROL < typeParameterListIR > ( parameterListIR ) ( constructorParameterListIR ) { controlLocalDeclarationListIR APPLY controlBodyIR }
+   | PACKAGE < typeParameterListIR > ( constructorParameterListIR )
+   | TABLE nameIR { tablePropertyListIR }
 
 syntax cenv = map<cid, consDyn>
 
@@ -24546,11 +24546,11 @@ dec $empty_cenv
 1. Return $empty_map<cid, consDyn>
 
 syntax objDyn =
-   | EXTERN { tid theta venv renv } (from objDyn)
-   | PARSER { venv parameterListIR parserLocalDeclarationListIR senv } (from objDyn)
-   | CONTROL { venv parameterListIR controlLocalDeclarationListIR renv controlBodyIR } (from objDyn)
-   | PACKAGE { theta venv } (from objDyn)
-   | TABLE { tid venv tablePropertyListIR } (from objDyn)
+   | EXTERN { tid theta venv renv }
+   | PARSER { venv parameterListIR parserLocalDeclarationListIR senv }
+   | CONTROL { venv parameterListIR controlLocalDeclarationListIR renv controlBodyIR }
+   | PACKAGE { theta venv }
+   | TABLE { tid venv tablePropertyListIR }
 
 syntax sto = map<oid, objDyn>
 
