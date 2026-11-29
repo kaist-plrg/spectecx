@@ -426,15 +426,19 @@ and string_of_prems prems =
 
 (* Definitions *)
 
+let string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp) =
+  match deftyp.it with
+  | OpaqueT -> "opaque syntax " ^ string_of_typid typid
+  | PlainT _ | StructT _ | VariantT _ ->
+      "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " = "
+      ^ string_of_deftyp deftyp
+
 let rec string_of_def def =
   ";; " ^ Location.to_string def.at ^ ":\n"
   ^
   match def.it with
-  | TypD { synid = id; deftyp = { it = OpaqueT; _ }; _ } ->
-      "opaque syntax " ^ string_of_typid id
   | TypD { synid; tparams; deftyp } ->
-      "syntax " ^ string_of_typid synid ^ string_of_tparams tparams ^ " = "
-      ^ string_of_deftyp deftyp
+      string_of_typ_def ~string_of_deftyp (synid, tparams, deftyp)
   | RelD { relid; reltyp; rules } ->
       "relation " ^ string_of_relid relid ^ ": " ^ string_of_reltyp reltyp
       ^ string_of_rules rules

@@ -251,11 +251,8 @@ let rec string_of_def def =
   ";; " ^ Location.to_string def.at ^ ":\n"
   ^
   match def.it with
-  | TypD (id, _, { it = Il.OpaqueT; _ }) ->
-      "opaque syntax " ^ string_of_typid id
   | TypD (typid, tparams, deftyp) ->
-      "syntax " ^ string_of_typid typid ^ string_of_tparams tparams ^ " = "
-      ^ string_of_deftyp deftyp
+      Il.Print.string_of_typ_def ~string_of_deftyp (typid, tparams, deftyp)
   | RelD (relid, mode, block, elseblock_opt) ->
       "relation " ^ string_of_relid relid ^ ": "
       ^ Il.Mode.render_inputs ~sep:", " ~string_of_arg:string_of_exp mode
