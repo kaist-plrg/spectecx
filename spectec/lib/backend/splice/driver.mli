@@ -15,9 +15,9 @@
     Returns a {!Report.t} listing every key registered in a store but never
     referenced by any anchor. *)
 val run :
-  spec_el:Lang.El.spec ->
+  spec_el:Pass.elaborable ->
   spec_pl:Lang.Pl.spec ->
-  entries_el:Lang.El.spec Anchor.entry list ->
+  entries_el:Pass.elaborable Anchor.entry list ->
   entries_pl:Lang.Pl.spec Anchor.entry list ->
   filenames:(string * string) list ->
   Report.t

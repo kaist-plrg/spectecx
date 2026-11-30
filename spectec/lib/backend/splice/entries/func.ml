@@ -1,9 +1,8 @@
-(** [${func-source: ids}] and [${func-prose: ids}] — function bodies, keyed by
-    function id.
+(** Entries for [${func-source: ids}], [${func-prose: ids}] and
+    [${func-latex: ids}] render the bodies of the functions named by [ids].
 
-    The source side aggregates every [DefD] equation declared for the same
-    function id. The prose side reads the function body block from the PL
-    [DecD]. *)
+    Source entries combine the function's [DefD] clauses. Prose entries read the
+    body from its PL [DecD]. *)
 
 open Lang
 open Common.Annotated
@@ -14,7 +13,7 @@ let source_extract (spec_el : El.spec) : (string * string) list =
          match def.it with
          | DefD (id, _, _, _, _) -> Some (id.it, def)
          | _ -> None)
-  |> Group.in_order
+  |> Common.Group.in_order
   |> List.map (fun (key, defs) ->
          let body =
            defs |> List.map El.Print.string_of_def |> String.concat "\n\n"
@@ -28,6 +27,7 @@ let source : El.spec Anchor.entry =
         name = "func-source";
         prefix = Anchor.prefix_source;
         suffix = Anchor.suffix_source;
+        separator = "\n\n";
         header = false;
       };
     extract = source_extract;
@@ -52,7 +52,11 @@ let prose : Pl.spec Anchor.entry =
         name = "func-prose";
         prefix = Anchor.prefix_prose;
         suffix = Anchor.suffix_prose;
+        separator = "\n\n";
         header = true;
       };
     extract = prose_extract;
   }
+
+let latex : Pass.elaborable Anchor.entry =
+  Anchor.latex_entry ~name:"func-latex" Latex.clauses_by_function

@@ -3,4 +3,10 @@
 (library
  (name splice)
  (public_name spectec.backend.splice)
- (libraries unix spectec.common spectec.diagnostic lang))
+ (libraries
+  unix
+  spectec.common
+  spectec.diagnostic
+  spectec.pass
+  spectec.latex
+  lang))

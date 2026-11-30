@@ -1,5 +1,7 @@
 type font = Roman | Sans | Mono | Blackboard
 type delimiter = Paren | Bracket | Brace | Angle | Bar
+type alignment = Left | Center | Right
+type row_spacing = Tight | Spaced
 
 type symbol =
   | Equal
@@ -61,6 +63,15 @@ type t =
   | Commas of t list
   | Delimited of delimiter * t
   | Script of { base : t; sub : t option; sup : t option }
+  | Group of t
+  | Script_size of t
+  | Quad
+  | Fraction of { numerator : t; denominator : t }
+  | Array of {
+      columns : alignment list;
+      rows : t list list;
+      row_spacing : row_spacing;
+    }
 
 type escaped = Text_and_math of string | Math_only of string
 
@@ -182,6 +193,12 @@ let strings_of_delimiter (delimiter : delimiter) : string * string =
      in [|-x|] as a sign on [x]. *)
   | Bar -> ("\\mathopen{|}", "\\mathclose{|}")
 
+let string_of_alignment (alignment : alignment) : string =
+  match alignment with Left -> "l" | Center -> "c" | Right -> "r"
+
+let row_break_of_spacing (row_spacing : row_spacing) : string =
+  match row_spacing with Tight -> " \\\\\n" | Spaced -> " \\\\[1ex]\n"
+
 let rec to_string (formula : t) : string =
   match formula with
   | Word (font, text) -> command_of_font font ^ "{" ^ escape_math text ^ "}"
@@ -189,7 +206,9 @@ let rec to_string (formula : t) : string =
   | Text text -> string_of_text text
   | Symbol symbol -> string_of_symbol symbol
   | Concat parts -> String.concat "" (List.map to_string parts)
-  | Seq items -> String.concat "\\," (List.map to_string items)
+  (* [\mkern3mu] has the width of [\,] and costs no macro expansions
+     in KaTeX, which limits expansions per formula. *)
+  | Seq items -> String.concat "\\mkern3mu" (List.map to_string items)
   | Infix { left; op; right } ->
       String.concat " " [ to_string left; to_string op; to_string right ]
   | Commas items -> String.concat ", " (List.map to_string items)
@@ -211,3 +230,24 @@ let rec to_string (formula : t) : string =
         | _ -> "{" ^ to_string base ^ "}"
       in
       base ^ script "_" sub ^ script "^" sup
+  | Group body -> "{" ^ to_string body ^ "}"
+  | Script_size body -> "{\\scriptstyle " ^ to_string body ^ "}"
+  | Quad -> "\\quad "
+  | Fraction { numerator; denominator } ->
+      "{\\displaystyle\\frac{" ^ to_string numerator ^ "}{"
+      ^ to_string denominator ^ "}}"
+  | Array { columns; rows; row_spacing } ->
+      if
+        List.exists (fun cells -> List.length cells <> List.length columns) rows
+      then invalid_arg "Latex: an array row needs one cell per column";
+      let column_spec =
+        String.concat "" (List.map string_of_alignment columns)
+      in
+      let string_of_row cells =
+        String.concat " & " (List.map to_string cells)
+      in
+      "\\begin{array}{" ^ column_spec ^ "}\n"
+      ^ String.concat
+          (row_break_of_spacing row_spacing)
+          (List.map string_of_row rows)
+      ^ "\n\\end{array}"

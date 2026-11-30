@@ -1,5 +1,5 @@
-(** A formula fixes the symbols, fonts and grouping of an expression, type or
-    premise. It occupies one line. *)
+(** A formula fixes the symbols, fonts and grouping of an EL term or definition.
+    Only arrays introduce line breaks in the LaTeX text. *)
 
 type font =
   | Roman  (** Upright serif, set with [\mathrm]. *)
@@ -8,6 +8,11 @@ type font =
   | Blackboard  (** Double-struck, set with [\mathbb]. *)
 
 type delimiter = Paren | Bracket | Brace | Angle | Bar
+type alignment = Left | Center | Right
+
+type row_spacing =
+  | Tight
+  | Spaced  (** One extra x-height of space between rows. *)
 
 type symbol =
   | Equal
@@ -74,6 +79,17 @@ type t =
   | Commas of t list
   | Delimited of delimiter * t
   | Script of { base : t; sub : t option; sup : t option }
+  | Group of t  (** TeX spaces this group as an ordinary symbol. *)
+  | Script_size of t
+  | Quad  (** A space one em wide. *)
+  | Fraction of { numerator : t; denominator : t }
+      (** LaTeX sets the fraction in display style, including inside arrays. *)
+  | Array of {
+      columns : alignment list;
+      rows : t list list;
+      row_spacing : row_spacing;
+    }  (** Each row must have one cell per column. *)
 
-(** Writes any formula as LaTeX math. *)
+(** Writes LaTeX math, with each array row on its own line. Raises
+    [Invalid_argument] if an array row has the wrong number of cells. *)
 val to_string : t -> string

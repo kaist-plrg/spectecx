@@ -87,7 +87,7 @@ vsix:
 #   make test-annotate   - Annotate/prose render test (impty x3 + p4-old)
 #   make test-roundtrip-al - EL<->AL premise roundtrip test (impty base + closure, p4)
 #   make test-roundtrip-el - EL pretty-printer roundtrip test (mini-spec, p4-old, p4, impty)
-#   make test-latex      - LaTeX math of EL expressions, types and premises
+#   make test-latex      - LaTeX math of EL expressions, types, premises and definitions
 #   make test-parsegen   - Grammar-driven parser differential test (impty expressions + programs)
 #   make test-package    - Package ownership and plugin discovery tests
 #   make test-al-pos     - AL interpreter positive tests (slow)

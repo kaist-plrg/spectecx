@@ -1,0 +1,74 @@
+syntax value = nat
+
+var n : nat
+var i : int
+
+;; Relations
+
+relation Eval_rel: value |- value
+  hint(input %0)
+relation All_rel: value* |- value*
+  hint(input %0)
+relation Check_rel: |- value
+  hint(input %0)
+relation Equal_rel: value ~~ value
+  hint(input %0 %1)
+
+;; Rules
+
+rule Eval_rel/premises:
+  value_l |- value_r
+  -- var step : nat
+  -- if value_r = $(value_l + step)
+
+rule Eval_rel/axiom:
+  value |- value
+
+rule Eval_rel/fallback-case:
+  value_l |- value_r
+  -- otherwise
+
+rule All_rel/each:
+  value_l* |- value_r*
+  -- (Eval_rel: value_l |- value_r)*
+
+rule Equal_rel:
+  value ~~ value
+
+rule Check_rel/negated:
+  |- value
+  -- Equal_rel:/ value ~~ value
+
+;; Functions
+
+builtin dec $size(text) : nat
+
+dec $zero : nat
+def $zero = 0
+
+dec $apply(def $callback(nat) : bool, nat) : bool
+def $apply(def $callback, n) = $callback(n)
+
+dec $first<T>(T, T) : T
+def $first<T>(T_a, T_b) = T_a
+
+dec $double(nat) : nat
+def $double(n) = $(n + n)
+
+dec $positive(int) : bool
+def $positive(i) = true
+  -- if $(i > +0)
+
+dec $between(nat, nat, nat) : bool
+def $between(n_low, n, n_high) = true
+  -- if $(n_low <= n)
+  -- if $(n <= n_high)
+def $between(n_low, n, n_high) = false
+  -- otherwise
+
+dec $clamp(nat, nat) : nat
+def $clamp(n, n_high) = n
+  -- if $(n <= n_high)
+def $clamp(n, n_high) = n_high
+  -- if $(n_high < n)
+  -- otherwise

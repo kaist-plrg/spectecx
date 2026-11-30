@@ -17,6 +17,7 @@ let source : El.spec Anchor.entry =
         name = "syntax";
         prefix = "[source,bison]\n----\n";
         suffix = "\n----";
+        separator = "\n\n";
         header = true;
       };
     extract;

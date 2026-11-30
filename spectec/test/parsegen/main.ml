@@ -16,7 +16,7 @@ let load_grammar spec : Grammar.t =
   match parse_spec_files [ spec ] with
   | Ok el -> (
       match elaborate el with
-      | Ok spec_il -> Grammar.extract ~start:"prog" spec_il
+      | Ok (_, spec_il) -> Grammar.extract ~start:"prog" spec_il
       | Error _ -> failwith "could not elaborate the impty spec")
   | Error _ -> failwith "could not parse the impty spec"
 

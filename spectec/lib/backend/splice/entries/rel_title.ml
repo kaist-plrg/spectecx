@@ -1,5 +1,6 @@
-(** [${rel-title-source: ids}] and [${rel-title-prose: ids}] — relation headers,
-    keyed by relation id. *)
+(** Entries for [${rel-title-source: ids}], [${rel-title-prose: ids}] and
+    [${rel-title-latex: ids}] render the headers of the relations named by
+    [ids]. *)
 
 open Lang
 open Common.Annotated
@@ -21,6 +22,7 @@ let source : El.spec Anchor.entry =
         name = "rel-title-source";
         prefix = Anchor.prefix_source;
         suffix = Anchor.suffix_source;
+        separator = "\n\n";
         header = false;
       };
     extract = source_extract;
@@ -44,7 +46,13 @@ let prose : Pl.spec Anchor.entry =
         name = "rel-title-prose";
         prefix = "[.sidebar-title]\n" ^ Anchor.prefix_prose;
         suffix = Anchor.suffix_prose;
+        separator = "\n\n";
         header = true;
       };
     extract = prose_extract;
   }
+
+(* LaTeX *)
+
+let latex : Pass.elaborable Anchor.entry =
+  Anchor.latex_entry ~name:"rel-title-latex" Latex.relation_signatures

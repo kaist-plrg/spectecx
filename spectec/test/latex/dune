@@ -14,3 +14,30 @@
  (alias runtest)
  (action
   (diff term.expected term.actual)))
+
+(rule
+ (target definition.actual)
+ (deps definition.spectec)
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./main.exe --definitions definition.spectec))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff definition.expected definition.actual)))
+
+(rule
+ (target p4.actual)
+ (deps
+  (source_tree ../../specs/p4))
+ (action
+  (with-stdout-to
+   %{target}
+   (run ./main.exe --count-definitions ../../specs/p4))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff p4.expected p4.actual)))
