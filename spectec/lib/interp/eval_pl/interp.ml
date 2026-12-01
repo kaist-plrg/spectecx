@@ -70,9 +70,6 @@ and eval_instr (ctx : Ctx.t) (instr : instr) : Ctx.t * Sign.t =
   | IfI (exp_cond, iterexps, instrs_then, _phantom_opt) ->
       eval_if_instr ctx instr ~exp_cond ~iterexps ~instrs_then
   | CaseI (exp, cases, _phantom_opt) -> eval_case_instr ctx instr ~exp ~cases
-  | OtherwiseI instr_inner ->
-      with_own_events ~f:Fun.id;
-      eval_instr ctx instr_inner
   | LetI (exp_l, exp_r, iterinstrs) ->
       eval_let_instr ctx instr ~exp_l ~exp_r ~iterinstrs
   | ResultI exps -> with_own_events ~f:(fun () -> eval_result_instr ctx exps)

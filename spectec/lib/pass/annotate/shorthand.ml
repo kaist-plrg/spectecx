@@ -153,7 +153,6 @@ and recurse_into_nested (instr : Pl.instr) : Pl.instr =
           |> List.map (fun (guard, block) -> (guard, shorten_block block))
         in
         Pl.CaseI (exp, cases', phantom)
-    | Pl.OtherwiseI inner -> Pl.OtherwiseI (recurse_into_nested inner)
     | Pl.TryI arms -> Pl.TryI (List.map shorten_block arms)
     | Pl.CheckLetI { check; exp_l; exp_r; block } ->
         Pl.CheckLetI { check; exp_l; exp_r; block = shorten_block block }
