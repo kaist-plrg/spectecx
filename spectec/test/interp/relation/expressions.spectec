@@ -36,6 +36,20 @@ relation Power_int:
 rule Power_int:
   i; n |- $(i ^ n)
 
+relation Divide_nat:
+  nat; nat |- nat
+  hint(input %0 %1)
+
+rule Divide_nat:
+  n_1; n_2 |- $(n_1 / n_2)
+
+relation Divide_int:
+  int; int |- int
+  hint(input %0 %1)
+
+rule Divide_int:
+  i_1; i_2 |- $(i_1 / i_2)
+
 dec $replace(nat*, nat, nat) : nat*
 def $replace(x_1*, n, x_2) = x_1*[[n] = x_2]
 

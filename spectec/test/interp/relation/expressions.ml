@@ -27,6 +27,13 @@ let run () =
   H.check spec ~name:"integer power" ~relation:"Power_int"
     ~args:(fun () -> [ V.int (Bigint.of_int (-2)); nat 3 ])
     (H.returns (fun () -> [ V.int (Bigint.of_int (-8)) ]));
+  H.check spec ~name:"natural division rounds down" ~relation:"Divide_nat"
+    ~args:(fun () -> [ nat 7; nat 2 ])
+    (H.returns (fun () -> [ nat 3 ]));
+  H.check spec ~name:"integer division rounds toward zero"
+    ~relation:"Divide_int"
+    ~args:(fun () -> [ V.int (Bigint.of_int (-7)); V.int (Bigint.of_int 2) ])
+    (H.returns (fun () -> [ V.int (Bigint.of_int (-3)) ]));
   H.check spec ~name:"function returns indexed list update" ~relation:"Replace"
     ~args:(fun () -> [ nats [ 2; 4; 6 ]; nat 1; nat 9 ])
     (H.returns (fun () -> [ nats [ 2; 9; 6 ] ]));
