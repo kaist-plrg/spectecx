@@ -130,7 +130,9 @@ def $ends_with(text, text) : bool =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:108:1-111:43:
    clause 0(t, t_suffix) = true
       -- if (|t_suffix| <= |t|)
-      -- let n_start = (|t| - |t_suffix|)
+      -- let int = (|t| - |t_suffix|)
+      -- if int <: nat
+      -- let n_start = int as nat
       -- if (t[n_start : |t_suffix|] = t_suffix)
 
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:112:1-113:15:
@@ -242,7 +244,9 @@ def $init_(nat) : nat* =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:177:1-179:22:
    clause 1(n) = n' :: $init_(n')
       -- if (n =/= 0)
-      -- let n' = (n - 1)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:181:1-182:47:
 def $repeat_<X>(X, nat) : X* =
@@ -254,7 +258,9 @@ def $repeat_<X>(X, nat) : X* =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:184:1-186:22:
    clause 1(X, n) = [X] ++ $repeat_<X>(X, n')
       -- if (n =/= 0)
-      -- let n' = (n - 1)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:188:1-189:38:
 builtin dec $rev_<X>(X*) : X*
@@ -3132,7 +3138,9 @@ def $fresh_typeIds(nat) : typeId* =
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:55:1-57:22:
    clause 1(n) = $fresh_typeId :: $fresh_typeIds(n')
       -- if (n =/= 0)
-      -- let n' = (n - 1)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:65:23-65:39:
 syntax callTargetId = 
@@ -3542,7 +3550,9 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
       -- let w w _int = integerLiteral
       -- if (|b*{b <- b*}| >= w)
       -- let b_h*{b_h <- b_h*} = b*{b <- b*}[0 : w]
-      -- let n_t = (|b*{b <- b*}| - w)
+      -- let int = (|b*{b <- b*}| - w)
+      -- if int <: nat
+      -- let n_t = int as nat
       -- let b_t*{b_t <- b_t*} = b*{b <- b*}[w : n_t]
       -- let i = $int_to_bitstr(w as int, $bits_to_int_unsigned(b_h*{b_h <- b_h*}))
 
@@ -3554,7 +3564,9 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
       -- let w s _int = integerLiteral
       -- if (|b*{b <- b*}| >= w)
       -- let b_h*{b_h <- b_h*} = b*{b <- b*}[0 : w]
-      -- let n_t = (|b*{b <- b*}| - w)
+      -- let int = (|b*{b <- b*}| - w)
+      -- if int <: nat
+      -- let n_t = int as nat
       -- let b_t*{b_t <- b_t*} = b*{b <- b*}[w : n_t]
       -- let i = $int_to_bitstr(w as int, $bits_to_int_signed(b_h*{b_h <- b_h*}))
 
@@ -3575,7 +3587,9 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
       -- if (n_var =/= 0)
       -- if (|b*{b <- b*}| >= n_var)
       -- let b_h*{b_h <- b_h*} = b*{b <- b*}[0 : n_var]
-      -- let n_t = (|b*{b <- b*}| - n_var)
+      -- let int = (|b*{b <- b*}| - n_var)
+      -- if int <: nat
+      -- let n_t = int as nat
       -- let b_t*{b_t <- b_t*} = b*{b <- b*}[n_var : n_t]
       -- let i = $int_to_bitstr(n_var as int, $bits_to_int_signed(b_h*{b_h <- b_h*}))
 
@@ -6514,7 +6528,9 @@ def $bin_satplus(value, value) : value =
       -- let i_r' = $bitstr_to_int(w as int, i_r)
       -- let i' = (i_l' + i_r')
       -- if (i' > 0 as int)
-      -- let w' = (w - 1)
+      -- let int = (w - 1)
+      -- if int <: nat
+      -- let w' = int as nat
       -- let i_max = $pow2(w')
       -- let i'' = $ite<int>((i' < i_max), i', (i_max - 1 as int))
       -- let i''' = $int_to_bitstr(w as int, i'')
@@ -6534,7 +6550,9 @@ def $bin_satplus(value, value) : value =
       -- let i_r' = $bitstr_to_int(w as int, i_r)
       -- let i' = (i_l' + i_r')
       -- if (i' <= 0 as int)
-      -- let w' = (w - 1)
+      -- let int = (w - 1)
+      -- if int <: nat
+      -- let w' = int as nat
       -- let i_min = -$pow2(w')
       -- let i'' = $ite<int>((i' >= i_min), i', i_min)
       -- let i''' = $int_to_bitstr(w as int, i'')
@@ -6615,7 +6633,9 @@ def $bin_satminus(value, value) : value =
       -- let i_r' = $bitstr_to_int(w as int, i_r)
       -- let i' = (i_l' - i_r')
       -- if (i' > 0 as int)
-      -- let w' = (w - 1)
+      -- let int = (w - 1)
+      -- if int <: nat
+      -- let w' = int as nat
       -- let i_max = $pow2(w')
       -- let i'' = $ite<int>((i' < i_max), i', (i_max - 1 as int))
       -- let i''' = $int_to_bitstr(w as int, i'')
@@ -6635,7 +6655,9 @@ def $bin_satminus(value, value) : value =
       -- let i_r' = $bitstr_to_int(w as int, i_r)
       -- let i' = (i_l' - i_r')
       -- if (i' <= 0 as int)
-      -- let w' = (w - 1)
+      -- let int = (w - 1)
+      -- if int <: nat
+      -- let w' = int as nat
       -- let i_min = -$pow2(w')
       -- let i'' = $ite<int>((i' >= i_min), i', i_min)
       -- let i''' = $int_to_bitstr(w as int, i'')
@@ -6938,7 +6960,9 @@ def $bin_shr(value, value) : value =
       -- let d i_r = integerLiteral'
       -- let i_l' = $bitstr_to_int(w_l as int, i_l)
       -- if (i_l' < 0 as int)
-      -- let w_l' = (w_l - 1)
+      -- let int = (w_l - 1)
+      -- if int <: nat
+      -- let w_l' = int as nat
       -- let i' = $shr_arith(i_l, i_r, $pow2(w_l'))
       -- let i'' = $int_to_bitstr(w_l as int, i')
 
@@ -6969,7 +6993,9 @@ def $bin_shr(value, value) : value =
       -- let w_r w i_r = integerLiteral'
       -- let i_l' = $bitstr_to_int(w_l as int, i_l)
       -- if (i_l' < 0 as int)
-      -- let w_l' = (w_l - 1)
+      -- let int = (w_l - 1)
+      -- if int <: nat
+      -- let w_l' = int as nat
       -- let i' = $shr_arith(i_l, i_r, $pow2(w_l'))
       -- let i'' = $int_to_bitstr(w_l as int, i')
 
@@ -7001,7 +7027,9 @@ def $bin_shr(value, value) : value =
       -- let i_l' = $bitstr_to_int(w_l as int, i_l)
       -- let i_r' = $bitstr_to_int(w_r as int, i_r)
       -- if (i_l' < 0 as int)
-      -- let w_l' = (w_l - 1)
+      -- let int = (w_l - 1)
+      -- if int <: nat
+      -- let w_l' = int as nat
       -- let i' = $shr_arith(i_l, i_r, $pow2(w_l'))
       -- let i'' = $int_to_bitstr(w_l as int, i')
 
@@ -8251,7 +8279,9 @@ def $cast_sequence(typeIR, sequenceValue) : value =
       -- if sequenceValue matches `SEQ (% , ...)`
       -- let seq ( value*{value <- value*} , ... ) = sequenceValue
       -- (let value_given = $cast_op(typeIR, value))*{value <- value*, value_given <- value_given*}
-      -- let n_rest = (n_size - |value*{value <- value*}|)
+      -- let int = (n_size - |value*{value <- value*}|)
+      -- if int <: nat
+      -- let n_rest = int as nat
       -- let value_rest*{value_rest <- value_rest*} = $repeat_<value>($default(typeIR), n_rest)
       -- let value_cast*{value_cast <- value_cast*} = value_given*{value_given <- value_given*} ++ value_rest*{value_rest <- value_rest*}
 
@@ -8262,7 +8292,9 @@ def $cast_sequence(typeIR, sequenceValue) : value =
       -- if sequenceValue matches `SEQ (% , ...)`
       -- let seq ( value*{value <- value*} , ... ) = sequenceValue
       -- (let value_given = $cast_op(typeIR, value))*{value <- value*, value_given <- value_given*}
-      -- let n_rest = (n_size - |value*{value <- value*}|)
+      -- let int = (n_size - |value*{value <- value*}|)
+      -- if int <: nat
+      -- let n_rest = int as nat
       -- let value_rest*{value_rest <- value_rest*} = $repeat_<value>($default(typeIR), n_rest)
       -- let value_cast*{value_cast <- value_cast*} = value_given*{value_given <- value_given*} ++ value_rest*{value_rest <- value_rest*}
       -- let n_idx = |value*{value <- value*}|
@@ -14552,7 +14584,7 @@ def $set_priorities_of_tableEntryListIR(tableContext, tableEntryState*, tableEnt
       -- let b_lw = TBLC.priorities.largest_wins
       -- let n_size = TBLC.entries.size
       -- let n_delta = TBLC.priorities.delta
-      -- let int = $ite<int>(b_lw, (((n_size - 1) * n_delta) + 1) as int, 1 as int)
+      -- let int = $ite<int>(b_lw, (((n_size - 1) * n_delta as int) + 1 as int), 1 as int)
       -- if int <: nat
       -- let n = int as nat
       -- let tableEntryIR_h_updated = $set_priority_of_tableEntryIR(tableEntryIR_h, n)
@@ -14587,7 +14619,7 @@ def $set_priorities_of_tableEntryListIR'(tableContext, nat, tableEntryIR*) : tab
       -- if (?() = $tableEntryPriorityOptIR_of_tableEntryIR(tableEntryIR_h))
       -- let b_lw = TBLC.priorities.largest_wins
       -- let n_delta = TBLC.priorities.delta
-      -- let int = $ite<int>(b_lw, (n_last - n_delta) as int, (n_last + n_delta) as int)
+      -- let int = $ite<int>(b_lw, (n_last - n_delta), (n_last + n_delta) as int)
       -- if int <: nat
       -- let n = int as nat
       -- let tableEntryIR_h_updated = $set_priority_of_tableEntryIR(tableEntryIR_h, n)
@@ -14661,9 +14693,13 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
       -- if int <: nat
       -- let n = int as nat
       -- if (w > 0)
-      -- let w' = (w - 1)
+      -- let int' = (w - 1)
+      -- if int' <: nat
+      -- let w' = int' as nat
       -- if ((n \ 2) =/= 0)
-      -- let n' = ((n - 1) / 2)
+      -- let int'' = ((n - 1) / 2 as int)
+      -- if int'' <: nat
+      -- let n' = int'' as nat
       -- let value' = w' w n' as int as value
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:307:1-312:31:
@@ -14676,7 +14712,9 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
       -- let n = int as nat
       -- if (nat = 0)
       -- if (w > 0)
-      -- let w' = (w - 1)
+      -- let int' = (w - 1)
+      -- if int' <: nat
+      -- let w' = int' as nat
       -- if ((n \ 2) = 0)
       -- let value' = w' w (n / 2) as int as value
 
@@ -18577,7 +18615,9 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- if nat'?{nat' <- nat'?} matches (_)
       -- let ?(n_lo) = nat'?{nat' <- nat'?}
       -- if $is_valid_bitslice(typeIR_base_reduced, n_lo, n_hi)
-      -- let n_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let n_slice = int as nat
       -- let typeIR = bit < n_slice > as typeIR
       -- let expressionNoteIR = ( typeIR ctk_base_reduced )
 
@@ -18618,7 +18658,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let nat'?{nat' <- nat'?} = $nat_of_integerValue(integerValue_w)
       -- if nat'?{nat' <- nat'?} matches (_)
       -- let ?(n_w) = nat'?{nat' <- nat'?}
-      -- let int = $ite<int>((n_w = 0), n_l as int, ((n_w + n_l) - 1) as int)
+      -- let int = $ite<int>((n_w = 0), n_l as int, ((n_w + n_l) - 1))
       -- if int <: nat
       -- let n_h = int as nat
       -- if $is_valid_bitslice(typeIR_base_reduced, n_l, n_h)
@@ -18993,7 +19033,9 @@ relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
       -- if nat'?{nat' <- nat'?} matches (_)
       -- let ?(n_lo) = nat'?{nat' <- nat'?}
       -- if $is_valid_bitslice(typeIR_base, n_lo, n_hi)
-      -- let n_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let n_slice = int as nat
       -- let typeIR = bit < n_slice > as typeIR
       -- let typedLvalueIR = typedLvalueIR_base [ typedExpressionIR_hi_reduced : typedExpressionIR_lo_reduced ] # ( typeIR )
 
@@ -22178,13 +22220,17 @@ def $is_valid_bitslice(typeIR, nat, nat) : bool =
    clause 1(typeIR, n_lo, n_hi) = (((n_lo <= n_hi) /\ (n_hi <= w)) /\ (w_slice <= w))
       -- if typeIR <: fixedIntTypeIR
       -- let int < w > = typeIR as fixedIntTypeIR
-      -- let w_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let w_slice = int as nat
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.06.1-typing-expression.spectec:1171:1-1173:37:
    clause 2(typeIR, n_lo, n_hi) = (((n_lo <= n_hi) /\ (n_hi <= w)) /\ (w_slice <= w))
       -- if typeIR <: fixedBitTypeIR
       -- let bit < w > = typeIR as fixedBitTypeIR
-      -- let w_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let w_slice = int as nat
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.06.1-typing-expression.spectec:1174:1-1175:43:
    clause 3(typeIR', n_lo, n_hi) = $is_valid_bitslice(typeIR, n_lo, n_hi)
@@ -27604,7 +27650,9 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- let n_size = |value_elem*{value_elem <- value_elem*}|
       -- let b_out_of_bounds = ((n_idx < 1) \/ (n_idx > n_size))
       -- if ~b_out_of_bounds
-      -- let n_idx_last = (n_idx - 1)
+      -- let int = (n_idx - 1)
+      -- if int <: nat
+      -- let n_idx_last = int as nat
       -- let value_last = value_elem*{value_elem <- value_elem*}[n_idx_last]
       -- let expressionResult = value_last as expressionResult
 
@@ -27621,7 +27669,9 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- let headerStackValue_base = value as headerStackValue
       -- let header_stack [ value_elem*{value_elem <- value_elem*} ( n_idx ) ] = headerStackValue_base
       -- if (nameIR = "lastIndex")
-      -- let n_idx_last = ($max_nat([n_idx, 1]) - 1)
+      -- let int = ($max_nat([n_idx, 1]) - 1)
+      -- if int <: nat
+      -- let n_idx_last = int as nat
       -- let value_idx_last = 32 w n_idx_last as int as value
       -- let expressionResult = value_idx_last as expressionResult
 
@@ -27765,7 +27815,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- let n_size = |value_elem*{value_elem <- value_elem*}|
       -- let i_index = $int_of_integerValue(integerValue_index)
       -- let b_in_bounds = ((i_index < n_size as int) /\ (i_index >= 0 as int))
-      -- let int = $ite<int>(b_in_bounds, i_index, (n_size - 1) as int)
+      -- let int = $ite<int>(b_in_bounds, i_index, (n_size - 1))
       -- if int <: nat
       -- let n_idx = int as nat
       -- let expressionResult = value_elem*{value_elem <- value_elem*}[n_idx] as expressionResult
@@ -27787,7 +27837,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- let n_size = |value_elem*{value_elem <- value_elem*}|
       -- let i_index = $int_of_integerValue(integerValue_index)
       -- let b_in_bounds = ((i_index < n_size as int) /\ (i_index >= 0 as int))
-      -- let int = $ite<int>(b_in_bounds, i_index, (n_size - 1) as int)
+      -- let int = $ite<int>(b_in_bounds, i_index, (n_size - 1))
       -- if int <: nat
       -- let n_idx = int as nat
       -- let expressionResult = value_elem*{value_elem <- value_elem*}[n_idx] as expressionResult
@@ -28207,7 +28257,9 @@ relation Lvalue_read: cursor evalContext arch |- storageReference : value
       -- if (nameIR = "last")
       -- let n_size = |value_element*{value_element <- value_element*}|
       -- if ~((n_idx < 1) \/ (n_idx > n_size))
-      -- let n_idx_last = (n_idx - 1)
+      -- let int = (n_idx - 1)
+      -- if int <: nat
+      -- let n_idx_last = int as nat
       -- let value = value_element*{value_element <- value_element*}[n_idx_last]
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.05-eval-lvalue.spectec:232:1-242:65:
@@ -28369,7 +28421,9 @@ relation Lvalue_write: cursor evalContext arch |- storageReference := value : ev
       -- let headerStackValue_base = value' as headerStackValue
       -- let header_stack [ value_element*{value_element <- value_element*} ( n_idx ) ] = headerStackValue_base
       -- if (nameIR = "last")
-      -- let n_idx_last = (n_idx - 1)
+      -- let int = (n_idx - 1)
+      -- if int <: nat
+      -- let n_idx_last = int as nat
       -- let value_element_update*{value_element_update <- value_element_update*} = value_element*{value_element <- value_element*}[[n_idx_last] = value]
       -- let headerStackValue_base_update = header_stack [ value_element_update*{value_element_update <- value_element_update*} ( n_idx ) ]
       -- rel Lvalue_write: p EC_0 ARCH |- storageReference := headerStackValue_base_update as value : EC_1
@@ -30182,7 +30236,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if (n_count < n_size)
       -- let value_front*{value_front <- value_front*} = value_element*{value_element <- value_element*}[0 : n_count]
       -- (let value_front_invalidated = $invalidate_value(value_front))*{value_front <- value_front*, value_front_invalidated <- value_front_invalidated*}
-      -- let int = $max_int([0, (n_size - n_count)] as int*)
+      -- let int = $max_int([0 as int, (n_size - n_count)])
       -- if int <: nat
       -- let n_back = int as nat
       -- let value_back*{value_back <- value_back*} = value_element*{value_element <- value_element*}[0 : n_back]
@@ -30256,7 +30310,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if nat?{nat <- nat?} matches (_)
       -- let ?(n_count) = nat?{nat <- nat?}
       -- if (n_count < n_size)
-      -- let int = $max_int([0, (n_size - n_count)] as int*)
+      -- let int = $max_int([0 as int, (n_size - n_count)])
       -- if int <: nat
       -- let n_front = int as nat
       -- let value_front*{value_front <- value_front*} = value_element*{value_element <- value_element*}[n_count : n_front]
@@ -30290,7 +30344,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- let ?(n_count) = nat?{nat <- nat?}
       -- if (n_count >= n_size)
       -- (let value_element_updated = $invalidate_value(value_element))*{value_element <- value_element*, value_element_updated <- value_element_updated*}
-      -- let int = $max_int([0, (n_size - n_count)] as int*)
+      -- let int = $max_int([0 as int, (n_size - n_count)])
       -- if int <: nat
       -- let n_idx_updated = int as nat
       -- let headerStackValue_updated = header_stack [ value_element_updated*{value_element_updated <- value_element_updated*} ( n_idx_updated ) ]
@@ -31918,7 +31972,9 @@ def $reverse_bytes_of_hex(text) : text =
    clause 0(t) = "0x" ++ $reverse_bytes_of_hex'(t[2 : n_len_bytes])
       -- if (t[0 : 2] = "0x")
       -- let n_len = |t|
-      -- let n_len_bytes = (n_len - 2)
+      -- let int = (n_len - 2)
+      -- if int <: nat
+      -- let n_len_bytes = int as nat
 
 ;; ../../../../../spectec/specs/p4/9-arch/9.1-table-interface.spectec:61:1-61:40:
 def $reverse_bytes_of_hex'(text) : text =
@@ -31932,7 +31988,9 @@ def $reverse_bytes_of_hex'(text) : text =
       -- let n_len = |t|
       -- if (n_len > 2)
       -- let t_byte = t[0 : 2]
-      -- let n_len_bytes = (n_len - 2)
+      -- let int = (n_len - 2)
+      -- if int <: nat
+      -- let n_len_bytes = int as nat
       -- let t_bytes = t[2 : n_len_bytes]
       -- let t_bytes_rev = $reverse_bytes_of_hex'(t_bytes)
 
@@ -32130,7 +32188,9 @@ relation TableObject_create_entry_key: evalContext |- (nameIR, nameIR, typeIR) @
       -- let i_key_prefix_value = $text_to_int(text_key_prefix_value_rev)
       -- let n_key_type_width = $sizeof_maxSizeInBits'(typeIR)
       -- if (n_key_prefix_width <= n_key_type_width)
-      -- let n_key_remaining_width = (n_key_type_width - n_key_prefix_width)
+      -- let int = (n_key_type_width - n_key_prefix_width)
+      -- if int <: nat
+      -- let n_key_remaining_width = int as nat
       -- let i_key_base_value = $shl(i_key_prefix_value, n_key_remaining_width as int)
       -- let typedExpressionIR_base = d i_key_base_value as expressionIR # ( int as typeIR dyn )
       -- let typedExpressionIR?{typedExpressionIR <- typedExpressionIR?} = $cast_control_plane(EC, typedExpressionIR_base, typeIR)

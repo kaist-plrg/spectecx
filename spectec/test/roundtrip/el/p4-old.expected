@@ -31,15 +31,17 @@ dec $init_(nat) : nat*
 
 def $init_(0) = eps
 
-def $init_(n) = $(n - 1) :: $init_($(n - 1))
-  -- otherwise
+def $init_(n) = n' :: $init_(n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 dec $repeat_<X>(X, nat) : X*
 
 def $repeat_<X>(X, 0) = eps
 
-def $repeat_<X>(X, n) = X ++ $repeat_<X>(X, $(n - 1))
-  -- otherwise
+def $repeat_<X>(X, n) = X ++ $repeat_<X>(X, n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 builtin dec $rev_<X>(X*) : X*
 
@@ -1329,8 +1331,9 @@ dec $fresh_tids(nat) : tid*
 
 def $fresh_tids(0) = eps
 
-def $fresh_tids(n) = $fresh_tid :: $fresh_tids($(n - 1))
-  -- otherwise
+def $fresh_tids(n) = $fresh_tid :: $fresh_tids(n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 syntax pid =
   | id '#' bool
@@ -4724,8 +4727,9 @@ def $find_action'(matchAction_h :: matchAction_t*, prefixedNameIR)
 
 dec $find_table_priority_last(tableContext) : nat
 
-def $find_table_priority_last(TBLC) = n*[|n*| - 1]
+def $find_table_priority_last(TBLC) = n*[n_last]
   -- if n* = TBLC.PRIORITIES.VALUES
+  -- if n_last = $(|n*| - 1)
 
 dec $join_tableEntryState(tableEntryState, tableEntryState) : tableEntryState
 
@@ -4747,12 +4751,15 @@ def $tableEntry_lpm_prefix'(w W n, n_prefix)
   = $tableEntry_lpm_prefix'(value', $(n_prefix + 1))
   -- if $(w > 0)
   -- if $(n \ 2) =/= 0
-  -- if value' = $(w - 1) W $((n - 1) / 2)
+  -- if w' = $(w - 1)
+  -- if n' = $(n - 1)
+  -- if value' = w' W $(n' / 2)
 
 def $tableEntry_lpm_prefix'(w W n, 0) = $tableEntry_lpm_prefix'(value', 0)
   -- if $(w > 0)
   -- if $(n \ 2) = 0
-  -- if value' = $(w - 1) W $(n / 2)
+  -- if w' = $(w - 1)
+  -- if value' = w' W $(n / 2)
 ;; === 5.03-wellformed.spectec ===
 relation Type_wf: bound |- typeIR
   hint(input %0 %1)
@@ -7744,7 +7751,8 @@ rule Expr_ok/indexAccessExpression-bitslice:
   -- Eval_static: p TC |- typedExpressionIR_lo_reduced ~> value_lo
   -- if n_lo = $to_number(value_lo)
   -- if $is_valid_bitslice(typeIR_base_reduced, n_lo, n_hi)
-  -- if typeIR = BIT `<$(n_hi - n_lo + 1)`>
+  -- if n_slice = $(n_hi - n_lo + 1)
+  -- if typeIR = BIT `<n_slice`>
   -- if expressionNoteIR = `(typeIR ctk_base_reduced`)
 
 rule Expr_ok/callExpression-routineTarget-no-typeArgumentList:
@@ -8018,7 +8026,8 @@ rule Lvalue_ok/lvalue-expression-expression:
   -- Eval_static: p TC |- typedExpressionIR_lo_reduced ~> value_lo
   -- if n_lo = $to_number(value_lo)
   -- if $is_valid_bitslice(typeIR_base, n_lo, n_hi)
-  -- if typeIR = BIT `<$(n_hi - n_lo + 1)`>
+  -- if n_slice = $(n_hi - n_lo + 1)
+  -- if typeIR = BIT `<n_slice`>
   -- if typedLvalueIR
         = (typedLvalueIR_base
            `[typedExpressionIR_hi_reduced ':' typedExpressionIR_lo_reduced`])
