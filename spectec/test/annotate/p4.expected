@@ -94,9 +94,7 @@ xref:starts_with[The text ``t`` starts with ``t~prefix~``]
 . Check that ``t[0 : the length of t~prefix~]`` is equal to ``t~prefix~``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:ends_with[The text ``t`` ends with ``t~suffix~``]
 
@@ -108,9 +106,7 @@ xref:ends_with[The text ``t`` ends with ``t~suffix~``]
 . Check that ``t[n~start~ : the length of t~suffix~]`` is equal to ``t~suffix~``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:strip_prefix_rec[The text ``t`` with the prefix ``t~prefix~`` removed many times as possible]
 
@@ -552,8 +548,7 @@ xref:assignop_as_binop[The binary operator corresponding to ``assignop``]
  .. Return ``+|+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:flatten_forUpdateStatementList[$flatten_forUpdateStatementList(forUpdateStatementList)]
 
@@ -624,9 +619,7 @@ xref:is_externConstructorPrototype[$is_externConstructorPrototype(externConstruc
 . Let!~type~ ``externConstructorPrototype`` be ``externConstructorOrMethodPrototype``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_externMethodPrototype[$is_externMethodPrototype(externConstructorOrMethodPrototype)]
 
@@ -842,9 +835,7 @@ xref:objectId_ends_with[``objectId`` is an object name that ends with ``nameIR``
 . Check that ``nameIR'`` is equal to ``nameIR``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:bitstr_to_int[The signed integer represented by bitstring ``int'`` of width ``int``]
 
@@ -878,8 +869,7 @@ xref:nat_of_integerValue[The natural number representation of  ``integerValue``]
 . Return ``n``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:update_fieldValue[$update_fieldValue(fieldValue^{asterisk}^, nameIR, value)]
 
@@ -1083,8 +1073,7 @@ xref:unroll_typeIR[``typeIR''`` with typedefs unrolled]
 . Return xref:unroll_typeIR[``typeIR`` with typedefs unrolled].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``typeIR''``.
+ .. Return ``typeIR''``.
 
 xref:unroll_aliasTypeIR[``typeIR''`` with aliases unrolled]
 
@@ -1094,8 +1083,7 @@ xref:unroll_aliasTypeIR[``typeIR''`` with aliases unrolled]
  .. Return xref:unroll_aliasTypeIR[``typeIR`` with aliases unrolled].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``typeIR''``.
+ .. Return ``typeIR''``.
 
 xref:width_of_integerTypeIR[Width of integer type ``integerTypeIR``]
 
@@ -1146,9 +1134,7 @@ xref:is_defaultable_typeIR[``typeIR''`` can be default-initialized]
 . Else:
  .. Return xref:is_defaultable_typeIR[``typeIR`` can be default-initialized].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_equalable_typeIR[``typeIR''`` supports equality comparison]
 
@@ -1174,9 +1160,7 @@ xref:is_equalable_typeIR[``typeIR''`` supports equality comparison]
 . Else if let ``setTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:is_assignable_typeIR[``typeIR''`` supports assignment]
 
@@ -1194,9 +1178,7 @@ xref:is_assignable_typeIR[``typeIR''`` supports assignment]
 . Else if let ``objectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:is_castable_typeIR[``typeIR''`` can be the target type of an explicit cast]
 
@@ -1219,9 +1201,7 @@ xref:is_castable_typeIR[``typeIR''`` can be the target type of an explicit cast]
 . Else if let ``+HEADER+ ++_++ +<+++_++^{asterisk}^+>+ +{+++_++^{asterisk}^+}+`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_serializable_typeIR[``typeIR''`` has a defined size]
 
@@ -1254,9 +1234,7 @@ xref:is_serializable_typeIR[``typeIR''`` has a defined size]
  .. Let ``bool'''`` be xref:is_serializable_typeIR[``typeIR`` has a defined size], for all ``typeIR`` in ``typeIR^{asterisk}^`` and ``bool'''`` in ``bool'''^{asterisk}^``.
  .. Return xref:forall_[all ``bool'''^{asterisk}^`` are true].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:typeId_of_typeDefIR[The name of ``typeDefIR``]
 
@@ -1348,9 +1326,7 @@ xref:is_monomorphic_typeDefIR[``typeDefIR`` is monomorphic]
 . Else if let ``enumTypeDefIR`` be ``typeDefIR``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_polymorphic_typeDefIR[``typeDefIR`` is polymorphic]
 
@@ -1394,9 +1370,7 @@ xref:is_default_parameterIR[``++_++ ++_++ ++_++ ++_++ ++_++`` is a parameter wit
 . Check that ``parameterInitializerIR^?^`` is none.
  return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:annotationList_of_parameterIR[The annotations of ``annotationList ++_++ ++_++ ++_++ ++_++``]
 
@@ -1420,9 +1394,7 @@ xref:optional_annotation_of_parameterIR''[``annotation`` is an optional annotati
 . Check that ``"optional"`` is equal to xref:name[the name of ``name``].
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_optional_parameterIR[``parameterIR`` is an optional parameter]
 
@@ -2277,8 +2249,7 @@ xref:join_ctk[The join of ``ctk''`` and ``ctk'''``]
   ... Return ``+CTK+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``+DYN+``.
+ .. Return ``+DYN+``.
 
 xref:joins_ctk[The join of ``ctk''^{asterisk}^``]
 
@@ -4160,8 +4131,7 @@ xref:match_overloaded_named[Matching ``callTargetId +:+ V`` against named key ``
   ... Return xref:callTargetMatch[``+MATCH+`` with defaults ``id~default~^{asterisk}^`` and optionals ``id~optional~^{asterisk}^``].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``+NOMATCH+``.
+ .. Return ``+NOMATCH+``.
 
 xref:match_overloaded_unnamed[Matching ``callTargetId +:+ V`` against unnamed key ``nameIR~f~ +(+n~arg~+)+`` using parameter getter ``$get_parameterListIR``]
 
@@ -4199,8 +4169,7 @@ xref:match_overloaded_unnamed[Matching ``callTargetId +:+ V`` against unnamed ke
     ..... Return xref:callTargetMatch[``+MATCH+`` with defaults ``·`` and optionals ``id~optional~^{asterisk}^``].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``+NOMATCH+``.
+ .. Return ``+NOMATCH+``.
 
 xref:find_overloadeds_named[Finding all items in ``set<pair<callableId, V>>'`` matching named key ``nameIR~f~ +(+id~arg~^{asterisk}^+)+`` using parameter getter ``$get_parameterListIR``]
 
@@ -4289,8 +4258,7 @@ xref:find_non_overloaded[$find_non_overloaded<V>(+{+( callableId +:+ V )^{asteri
 . Return ( ``callableId~found~``, ``V~found~`` ).
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:find_non_overloadeds[$find_non_overloadeds<V>(set<pair<callableId, V>>', nameIR~f~)]
 
@@ -4333,8 +4301,7 @@ xref:name_annotation_opt[$name_annotation_opt(annotation)]
 . Return ``text``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:name_annotation_default[$name_annotation_default(annotationList, nameIR)]
 
@@ -4357,8 +4324,7 @@ xref:qualify_objectId[$qualify_objectId(objectId, nameIR)]
 . Return ``xref:split_text[$split_text(text, ".")]``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``objectId`` concatenated with ``nameIR``.
+ .. Return ``objectId`` concatenated with ``nameIR``.
 
 xref:has_at_most_one_name_annotation[``annotationList`` has at most one name annotation]
 
@@ -4393,8 +4359,7 @@ xref:find_name_annotation_opt[$find_name_annotation_opt(annotationList')]
     ..... Return ``annotation~found~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:add_annotationList[$add_annotationList(annotationList, annotation''^?^)]
 
@@ -4473,8 +4438,7 @@ xref:subexpressions_of_expressionIR[The sub-expressions of ``expressionIR'``]
  .. Return xref:subexpressions_of_typedExpressionIR[the sub-expressions of ``typedExpressionIR``].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:subexpressions_of_argumentIR[The sub-expressions of ``argumentIR'``]
 
@@ -4484,8 +4448,7 @@ xref:subexpressions_of_argumentIR[The sub-expressions of ``argumentIR'``]
  .. Return xref:subexpressions_of_typedExpressionIR[the sub-expressions of ``typedExpressionIR``].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:subexpressions_of_argumentListIR[The sub-expressions of ``argumentIR^{asterisk}^``]
 
@@ -4518,8 +4481,7 @@ xref:lift_nameIR_as_nonTypeName[$lift_nameIR_as_nonTypeName(text')]
  .. Return ``+PRIORITY+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``text'``.
+ .. Return ``text'``.
 
 xref:lift_prefixedNameIR_as_prefixedNonTypeName[$lift_prefixedNameIR_as_prefixedNonTypeName(prefixedNameIR)]
 
@@ -4555,8 +4517,7 @@ xref:lift_nameIR_as_tableCustomName[$lift_nameIR_as_tableCustomName(text')]
  .. Return ``+PRIORITY+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``text'``.
+ .. Return ``text'``.
 
 xref:lift_nameListIR_as_nonTypeNameList[$lift_nameListIR_as_nonTypeNameList(nameIR^{asterisk}^)]
 
@@ -4604,11 +4565,8 @@ xref:lift_typeIR[$lift_typeIR(typeIR)]
  .. Return ``xref:lift_dataTypeIR[$lift_dataTypeIR(dataTypeIR)]``.
 
 . Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... (debug: ``typeIR``)
-    ..... Return ``·``.
+ .. (debug: ``typeIR``)
+ .. Return ``·``.
 
 xref:lift_baseTypeIR[$lift_baseTypeIR(baseTypeIR)]
 
@@ -4640,11 +4598,8 @@ xref:lift_baseTypeIR[$lift_baseTypeIR(baseTypeIR)]
  .. Return ``+VARBIT+ +<+w+>+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... (debug: ``baseTypeIR``)
-    ..... Return ``·``.
+ .. (debug: ``baseTypeIR``)
+ .. Return ``·``.
 
 xref:lift_typeDefIR_as_typeName[$lift_typeDefIR_as_typeName(typeDefIR)]
 
@@ -4689,11 +4644,8 @@ xref:lift_typeDefIR_as_typeName[$lift_typeDefIR_as_typeName(typeDefIR)]
  .. Return ``typeName``.
 
 . Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... (debug: ``typeDefIR``)
-    ..... Return ``·``.
+ .. (debug: ``typeDefIR``)
+ .. Return ``·``.
 
 xref:lift_typeArgumentListIR[$lift_typeArgumentListIR(typeArgumentIR^{asterisk}^)]
 
@@ -5438,11 +5390,8 @@ xref:lift_statementIR[$lift_statementIR(statementIR)]
  .. Return ``switchStatement^?^``.
 
 . Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... (debug: ``statementIR``)
-    ..... Return ``·``.
+ .. (debug: ``statementIR``)
+ .. Return ``·``.
 
 xref:lift_emptyStatementIR[$lift_emptyStatementIR(emptyStatement)]
 
@@ -6500,11 +6449,8 @@ xref:lift_declarationIR[$lift_declarationIR(declarationIR)]
  .. Return ``typeDeclaration^?^``.
 
 . Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... (debug: ``declarationIR``)
-    ..... Return ``·``.
+ .. (debug: ``declarationIR``)
+ .. Return ``·``.
 
 xref:lift_p4programIR[$lift_p4programIR(declarationIR^{asterisk}^ +;+)]
 
@@ -6535,8 +6481,7 @@ xref:join_flow[The merged control flow of ``flow''`` and ``flow'''``]
 . Return ``+RET+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``+CONT+``.
+ .. Return ``+CONT+``.
 
 xref:empty_typeFrame[$empty_typeFrame]
 
@@ -6966,8 +6911,7 @@ xref:find_local_return_type_t[The expected return type in ``TC``]
   ... Return ``+VOID+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:empty_tableContext[$empty_tableContext]
 
@@ -6994,9 +6938,7 @@ xref:is_lpm_key'[$is_lpm_key'(text')]
 . Check that ``text'`` is equal to ``"lpm"``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:requires_priority[Match kind of table key ``++_++ +#+ ++_++ +:+ nameIR ++_++ +;+`` requires a priority]
 
@@ -7008,9 +6950,7 @@ xref:requires_priority'[$requires_priority'(text')]
 . Else if ``text'`` is equal to ``"ternary"``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:update_mode_tbl[``TBLC`` with match mode updated based on keys ``tableKeyIR^{asterisk}^``]
 
@@ -7551,9 +7491,7 @@ xref:nestable_typedef[``typeIR''`` can be used in a typedef]
 . Else if let ``controlObjectTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_new[``typeIR''`` can be used in a new type]
 
@@ -7567,9 +7505,7 @@ xref:nestable_new[``typeIR''`` can be used in a new type]
  .. Return xref:nestable_new[``typeIR`` can be used in a new type].
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_list[``typeIR''`` can be nested in a list type]
 
@@ -7598,9 +7534,7 @@ xref:nestable_list[``typeIR''`` can be nested in a list type]
 . Else if let ``headerUnionTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_tuple[``typeIR''`` can be nested in a tuple type]
 
@@ -7626,9 +7560,7 @@ xref:nestable_tuple[``typeIR''`` can be nested in a tuple type]
 . Else if let ``headerUnionTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_array_in_tuple[``typeIR''`` can be used in an array nested in a tuple type]
 
@@ -7647,9 +7579,7 @@ xref:nestable_array_in_tuple[``typeIR''`` can be used in an array nested in a tu
 . Else if let ``structTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_array[``typeIR''`` can be nested in an array type]
 
@@ -7668,9 +7598,7 @@ xref:nestable_array[``typeIR''`` can be nested in an array type]
 . Else if let ``enumTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_headerStack[``typeIR''`` can be nested in a header stack type]
 
@@ -7680,9 +7608,7 @@ xref:nestable_headerStack[``typeIR''`` can be nested in a header stack type]
 . Else if let ``headerTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_struct[``typeIR`` can be nested in a struct type]
 
@@ -7707,9 +7633,7 @@ xref:nestable_header[``typeIR''`` can be used in a header type]
 . Else:
  .. Return xref:nestable_array_in_header[``typeIR`` can be used in an array nested in a header type].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_struct_in_header[``typeIR''`` can be used in a struct nested in a header type]
 
@@ -7727,9 +7651,7 @@ xref:nestable_struct_in_header[``typeIR''`` can be used in a struct nested in a 
  .. Let ``bool`` be xref:nestable_struct_in_header[``typeIR~field~`` can be used in a struct nested in a header type], for all ``typeIR~field~`` in ``typeIR~field~^{asterisk}^`` and ``bool`` in ``bool^{asterisk}^``.
  .. Return xref:forall_[all ``bool^{asterisk}^`` are true].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_array_in_header[``typeIR''`` can be used in an array nested in a header type]
 
@@ -7748,9 +7670,7 @@ xref:nestable_array_in_header[``typeIR''`` can be used in an array nested in a h
 . Else if let ``structTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_headerUnion[``typeIR''`` can be used in a header union type]
 
@@ -7759,9 +7679,7 @@ xref:nestable_headerUnion[``typeIR''`` can be used in a header union type]
  .. Return xref:nestable_headerUnion[``typeIR`` can be used in a header union type].
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_enum_serializable[``typeIR''`` can be used in a serializable enum type]
 
@@ -7773,9 +7691,7 @@ xref:nestable_enum_serializable[``typeIR''`` can be used in a serializable enum 
 . Else:
  .. Return xref:nestable_new_in_enum_serializable[``typeIR`` can be used in a new type nested in a serializable enum type].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_new_in_enum_serializable[``typeIR''`` can be used in a new type nested in a serializable enum type]
 
@@ -7786,9 +7702,7 @@ xref:nestable_new_in_enum_serializable[``typeIR''`` can be used in a new type ne
  .. Return xref:nestable_new_in_enum_serializable[``typeIR`` can be used in a new type nested in a serializable enum type].
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_set[``typeIR''`` can be used in a set type]
 
@@ -7814,9 +7728,7 @@ xref:nestable_set[``typeIR''`` can be used in a set type]
  .. Let ``bool'`` be xref:nestable_sequence_in_set[``typeIR`` can be used in a sequence nested in a set type], for all ``typeIR`` in ``typeIR^{asterisk}^`` and ``bool'`` in ``bool'^{asterisk}^``.
  .. Return xref:forall_[all ``bool'^{asterisk}^`` are true].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_tuple_in_set[``typeIR''`` can be used in a tuple nested in a set type]
 
@@ -7834,9 +7746,7 @@ xref:nestable_tuple_in_set[``typeIR''`` can be used in a tuple nested in a set t
  .. Return xref:forall_[all ``bool^{asterisk}^`` are true].
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:nestable_sequence_in_set[``typeIR''`` can be used in a sequence nested in a set type]
 
@@ -7859,9 +7769,7 @@ xref:nestable_sequence_in_set[``typeIR''`` can be used in a sequence nested in a
  .. Let ``bool'`` be xref:nestable_sequence_in_set[``typeIR`` can be used in a sequence nested in a set type], for all ``typeIR`` in ``typeIR^{asterisk}^`` and ``bool'`` in ``bool'^{asterisk}^``.
  .. Return xref:forall_[all ``bool'^{asterisk}^`` are true].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:directionless_trailing[Directionless parameters in ``direction^{asterisk}^`` only appear at the end]
 
@@ -7900,9 +7808,7 @@ xref:nestable_action[``typeIR''`` can be used in an action type]
 . Else if let ``objectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_definedFunction[``typeIR''`` can be used in a defined function type]
 
@@ -7911,9 +7817,7 @@ xref:nestable_definedFunction[``typeIR''`` can be used in a defined function typ
 . Else if let ``objectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_externFunction[``typeIR''`` can be used in an extern function type]
 
@@ -7924,9 +7828,7 @@ xref:nestable_externFunction[``typeIR''`` can be used in an extern function type
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_externMethod[``typeIR''`` can be used in an extern method type]
 
@@ -7937,9 +7839,7 @@ xref:nestable_externMethod[``typeIR''`` can be used in an extern method type]
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_parserApplyMethod[``typeIR''`` can be used in a parser apply method type]
 
@@ -7950,9 +7850,7 @@ xref:nestable_parserApplyMethod[``typeIR''`` can be used in a parser apply metho
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_controlApplyMethod[``typeIR''`` can be used in a control apply method type]
 
@@ -7962,9 +7860,7 @@ xref:nestable_controlApplyMethod[``typeIR''`` can be used in a control apply met
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_constructor_extern[``typeIR''`` can be used in an extern constructor type]
 
@@ -7975,9 +7871,7 @@ xref:nestable_constructor_extern[``typeIR''`` can be used in an extern construct
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_constructor_parser[``typeIR''`` can be used in a parser constructor type]
 
@@ -7987,9 +7881,7 @@ xref:nestable_constructor_parser[``typeIR''`` can be used in a parser constructo
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_constructor_control[``typeIR''`` can be used in a control constructor type]
 
@@ -7999,9 +7891,7 @@ xref:nestable_constructor_control[``typeIR''`` can be used in a control construc
 . Else if let ``packageObjectTypeIR`` be ``typeIR''``: return ``false``.
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:nestable_constructor_package[``typeIR''`` can be used in a package constructor type]
 
@@ -8009,9 +7899,7 @@ xref:nestable_constructor_package[``typeIR''`` can be used in a package construc
  .. Return xref:nestable_constructor_package[``typeIR`` can be used in a package constructor type].
 . Else: return ``false``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``true``.
+. Otherwise: return ``true``.
 
 xref:definable_constructor[``typeIR''`` can be constructed]
 
@@ -8022,9 +7910,7 @@ xref:definable_constructor[``typeIR''`` can be constructed]
 . Else if let ``controlObjectTypeIR`` be ``typeIR''``: return ``true``.
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:ExternFunctionCall_eval_lctk[ExternFunctionCall_eval_lctk]:
 
@@ -8792,8 +8678,7 @@ xref:Cast_expl_neq[Cast_expl_neq]:
    .... Result in casts ``+OK+ typeIR~cast'~^{asterisk}^``.
 
 . Otherwise:
- .. Otherwise:
-  ... Result in casts ``+FAIL+``.
+ .. Result in casts ``+FAIL+``.
 
 xref:Cast_impl[Cast_impl]:
 
@@ -9062,8 +8947,7 @@ xref:Cast_impl_neq[Cast_impl_neq]:
    .... Result in casts ``+OK+ typeIR~cast_agg~^{asterisk}^``.
 
 . Otherwise:
- .. Otherwise:
-  ... Result in casts ``+FAIL+``.
+ .. Result in casts ``+FAIL+``.
 
 xref:Expr_ok[Expr_ok]:
 
@@ -11365,8 +11249,7 @@ xref:is_static_callableTypeIR[Compile-time known-ness of ``callableTypeIR'``]
  .. Return ``+LCTK+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``+DYN+``.
+ .. Return ``+DYN+``.
 
 xref:is_static_assert_callableTypeIR[``callableTypeIR'`` is a static_assert call]
 
@@ -11375,9 +11258,7 @@ xref:is_static_assert_callableTypeIR[``callableTypeIR'`` is a static_assert call
 . Check that ``text`` is equal to ``"static_assert"``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:CallableTarget_ok[CallableTarget_ok]:
 
@@ -11787,8 +11668,7 @@ xref:reduce_serenum[``typedExpressionIR`` with surrounding serializable enums re
 . Return ``typedExpressionIR~reduced~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``typedExpressionIR``.
+ .. Return ``typedExpressionIR``.
 
 xref:reduce_serenum_unary[The result of reducing serializable enums in ``typedExpressionIR`` until ``$check`` is satisfied]
 
@@ -11803,8 +11683,7 @@ xref:reduce_serenum_unary[The result of reducing serializable enums in ``typedEx
  .. Return xref:reduce_serenum_unary[the result of reducing serializable enums in ``typedExpressionIR~cast~`` until ``$check`` is satisfied].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:reduce_serenum_binary[The result of reducing serializable enums in ``typedExpressionIR~l~`` and ``typedExpressionIR~r~`` until ``$check`` is satisfied]
 
@@ -11830,8 +11709,7 @@ xref:reduce_serenum_binary[The result of reducing serializable enums in ``typedE
    .... Return xref:reduce_serenum_binary[the result of reducing serializable enums in ``typedExpressionIR~l~`` and ``typedExpressionIR~r_cast~`` until ``$check`` is satisfied].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:apply_cast[``typedExpressionIR`` cast through ``typeIR^{asterisk}^``]
 
@@ -11852,8 +11730,7 @@ xref:cast_unary[``typedExpressionIR`` implicitly cast to ``typeIR~to~``]
 . Return ``typedExpressionIR~cast~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:cast_binary[``typedExpressionIR~l~`` and ``typedExpressionIR~r~`` implicitly cast to equal types]
 
@@ -11884,8 +11761,7 @@ xref:cast_binary[``typedExpressionIR~l~`` and ``typedExpressionIR~r~`` implicitl
     ..... Return xref:cast_binary[``typedExpressionIR~l~`` and ``typedExpressionIR~r_cast~`` implicitly cast to equal types].
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:compat_lnot[$compat_lnot(typeIR'')]
 
@@ -11895,9 +11771,7 @@ xref:compat_lnot[$compat_lnot(typeIR'')]
 . Else:
  .. Return ``xref:compat_lnot[$compat_lnot(typeIR)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bnot[$compat_bnot(typeIR'')]
 
@@ -11906,9 +11780,7 @@ xref:compat_bnot[$compat_bnot(typeIR'')]
 . Else:
  .. Return ``xref:compat_bnot[$compat_bnot(typeIR)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_uplusminus[$compat_uplusminus(typeIR'')]
 
@@ -11920,9 +11792,7 @@ xref:compat_uplusminus[$compat_uplusminus(typeIR'')]
 . Else:
  .. Return ``xref:compat_uplusminus[$compat_uplusminus(typeIR)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_plusminusmult[$compat_plusminusmult(typeIR'', typeIR''')]
 
@@ -11952,9 +11822,7 @@ xref:compat_plusminusmult[$compat_plusminusmult(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_plusminusmult[$compat_plusminusmult(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_satplusminus[$compat_satplusminus(typeIR'', typeIR''')]
 
@@ -11977,9 +11845,7 @@ xref:compat_satplusminus[$compat_satplusminus(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_satplusminus[$compat_satplusminus(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_divmod[$compat_divmod(typeIR'', typeIR''')]
 
@@ -12005,9 +11871,7 @@ xref:compat_divmod[$compat_divmod(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_divmod[$compat_divmod(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_shift[$compat_shift(typeIR'', typeIR''')]
 
@@ -12042,9 +11906,7 @@ xref:compat_shift[$compat_shift(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_shift[$compat_shift(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_compare[$compat_compare(typeIR'', typeIR''')]
 
@@ -12074,9 +11936,7 @@ xref:compat_compare[$compat_compare(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_compare[$compat_compare(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bitwise[$compat_bitwise(typeIR'', typeIR''')]
 
@@ -12099,9 +11959,7 @@ xref:compat_bitwise[$compat_bitwise(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_bitwise[$compat_bitwise(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_concat[$compat_concat(typeIR'', typeIR''')]
 
@@ -12129,9 +11987,7 @@ xref:compat_concat[$compat_concat(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_concat[$compat_concat(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:result_concat[$result_concat(typeIR'', typeIR''')]
 
@@ -12184,9 +12040,7 @@ xref:compat_logical[$compat_logical(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_logical[$compat_logical(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_array_index[``typeIR''`` can be used as an array index]
 
@@ -12198,9 +12052,7 @@ xref:compat_array_index[``typeIR''`` can be used as an array index]
 . Else:
  .. Return xref:compat_array_index[``typeIR`` can be used as an array index].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bitslice_base[``typeIR''`` can be used as a bitslice base]
 
@@ -12213,9 +12065,7 @@ xref:compat_bitslice_base[``typeIR''`` can be used as a bitslice base]
 . Else:
  .. Return xref:compat_bitslice_base[``typeIR`` can be used as a bitslice base].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bitslice_range_index[``typeIR''`` can be used as a bitslice range index]
 
@@ -12227,9 +12077,7 @@ xref:compat_bitslice_range_index[``typeIR''`` can be used as a bitslice range in
 . Else:
  .. Return xref:compat_bitslice_range_index[``typeIR`` can be used as a bitslice range index].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bitslice_offset_index[``typeIR''`` can be used as an bitslice offset]
 
@@ -12241,9 +12089,7 @@ xref:compat_bitslice_offset_index[``typeIR''`` can be used as an bitslice offset
 . Else:
  .. Return xref:compat_bitslice_offset_index[``typeIR`` can be used as an bitslice offset].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_bitslice_offset_width[``typeIR''`` can be used as an bitslice width]
 
@@ -12255,9 +12101,7 @@ xref:compat_bitslice_offset_width[``typeIR''`` can be used as an bitslice width]
 . Else:
  .. Return xref:compat_bitslice_offset_width[``typeIR`` can be used as an bitslice width].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 <<is_valid_bitslice,``typeIR''`` ``+[+`` ``n~lo'~`` ``+:+`` ``n~hi'~`` ``+]+`` is a valid bitslice>>
 
@@ -12278,9 +12122,7 @@ xref:compat_bitslice_offset_width[``typeIR''`` can be used as an bitslice width]
 . Else:
  .. Return <<is_valid_bitslice,``typeIR`` ``+[+`` ``n~lo'~`` ``+:+`` ``n~hi'~`` ``+]+`` is a valid bitslice>>.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_concrete_extern_object[``typeIR`` is an extern object type without abstract methods]
 
@@ -12295,18 +12137,14 @@ xref:is_concrete_extern_object'[$is_concrete_extern_object'(typeIR)]
  .. Check that ``xref:is_concrete_extern_object''[$is_concrete_extern_object''(externMethodTypeDefIR)]``, for all ``externMethodTypeDefIR`` in ``externMethodTypeDefIR^{asterisk}^``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_concrete_extern_object''[$is_concrete_extern_object''(externMethodTypeDefIR)]
 
 . Let!~type~ ``+EXTERN_METHOD+ ++_++ +<+++_++^{asterisk}^ +,+ ++_++^{asterisk}^+>+ +(+++_++^{asterisk}^+)+ +:+ ++_++`` be ``externMethodTypeDefIR``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:Parameters_ok[Parameters_ok]:
 
@@ -12463,9 +12301,7 @@ xref:compat_range[``typeIR''`` and ``typeIR'''`` can be used as range bounds]
 
   ... Return xref:compat_range[``typeIR''`` and ``typeIR~r~`` can be used as range bounds].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:check_switchLabelIR_default[Default label is only in the last position of ``switchLabelIR^{asterisk}^``]
 
@@ -12597,9 +12433,7 @@ xref:compat_switch[``typeIR''`` is a valid switch key type]
  .. Return xref:compat_switch[``typeIR`` is a valid switch key type].
 . Else: return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:Switch_general_ok[Switch_general_ok]:
 
@@ -12881,9 +12715,7 @@ xref:compat_mask[$compat_mask(typeIR'', typeIR''')]
 
   ... Return ``xref:compat_mask[$compat_mask(typeIR'', typeIR~r~)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:SelectCase_keyset_ok[SelectCase_keyset_ok]:
 
@@ -13024,9 +12856,7 @@ xref:compat_table_exact_optional_key[$compat_table_exact_optional_key(typeIR'')]
 . Else:
  .. Return ``xref:compat_table_exact_optional_key[$compat_table_exact_optional_key(typeIR)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_table_lpm_ternary_range_key[$compat_table_lpm_ternary_range_key(typeIR'')]
 
@@ -13045,9 +12875,7 @@ xref:compat_table_lpm_ternary_range_key[$compat_table_lpm_ternary_range_key(type
 . Else:
  .. Return ``xref:compat_table_lpm_ternary_range_key[$compat_table_lpm_ternary_range_key(typeIR)]``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:compat_table_key[``typeIR`` can be used with match kind ``nameIR``]
 
@@ -13063,9 +12891,7 @@ xref:compat_table_key[``typeIR`` can be used with match kind ``nameIR``]
   ... Check that ``xref:compat_table_lpm_ternary_range_key[$compat_table_lpm_ternary_range_key(typeIR)]``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:name_sliceop[$name_sliceop(sliceop)]
 
@@ -13139,8 +12965,7 @@ xref:name_expression[$name_expression(expression'')]
   ... Return ``"."`` concatenated with ``nameIR''''''''''''``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``""``.
+ .. Return ``""``.
 
 xref:split_dataplane_parameters[``parameterIR^{asterisk}^`` split into data-plane and control-plane parameters]
 
@@ -13280,9 +13105,7 @@ xref:is_singleton_list_expression[``expression`` is a singleton list expression]
 . Check that ``trailingCommaOpt`` matches pattern ````.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:TableEntry_keysets_simple_ok[TableEntry_keysets_simple_ok]:
 
@@ -13305,18 +13128,14 @@ xref:is_tableKeysProperty[$is_tableKeysProperty(tableProperty')]
 . Let!~type~ ``+KEY+ +=+ +{+++_+++}+`` be ``tableProperty'``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_tableActionsProperty[$is_tableActionsProperty(tableProperty')]
 
 . Let!~type~ ``+ACTIONS+ +=+ +{+++_+++}+`` be ``tableProperty'``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_tableDefaultActionProperty[$is_tableDefaultActionProperty(tableProperty')]
 
@@ -13325,9 +13144,7 @@ xref:is_tableDefaultActionProperty[$is_tableDefaultActionProperty(tableProperty'
 . Check that ``"default_action"`` is equal to xref:tableCustomName[the name of ``tableCustomName``].
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:is_tableLargestPriorityWinsProperty[$is_tableLargestPriorityWinsProperty(tableProperty')]
 
@@ -13336,9 +13153,7 @@ xref:is_tableLargestPriorityWinsProperty[$is_tableLargestPriorityWinsProperty(ta
 . Check that ``"largest_priority_wins"`` is equal to xref:tableCustomName[the name of ``tableCustomName``].
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:insert_NoAction_tablePropertyIR[$insert_NoAction_tablePropertyIR(TBLC', tablePropertyIR^{asterisk}^)]
 
@@ -13428,8 +13243,7 @@ xref:resolve_inference'[$resolve_inference'(typeIR)]
 . Return ``typeIR~resolved~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``typeIR``.
+ .. Return ``typeIR``.
 
 xref:gen_constraint[$gen_constraint(constraint, typeIR~param~^{asterisk}^, typeIR~arg~^{asterisk}^)]
 
@@ -13526,8 +13340,7 @@ xref:gen_constraint_pair[$gen_constraint_pair(constraint, typeIR'', typeIR~arg'~
   ... Return ``xref:gen_constraint_pair[$gen_constraint_pair(constraint, typeIR'', typeIR~arg~)]``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``constraint``.
+ .. Return ``constraint``.
 
 xref:merge_constraint[$merge_constraint(constraint~pre~, constraint~post~)]
 
@@ -15458,9 +15271,7 @@ xref:is_table_named[``object`` is a table whose name ``objectId`` ends with ``id
 
 . Return xref:objectId_ends_with[``objectId`` is an object name that ends with ``id``].
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:find_table_qualified_e[$find_table_qualified_e(ARCH, objectId)]
 
@@ -15470,8 +15281,7 @@ xref:find_table_qualified_e[$find_table_qualified_e(ARCH, objectId)]
 . Return ``object``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:find_table_unqualified_e[$find_table_unqualified_e(ARCH, id)]
 
@@ -15485,8 +15295,7 @@ xref:find_table_unqualified_e[$find_table_unqualified_e(ARCH, id)]
 . Return ``object~id_found~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:find_objectState_e[$find_objectState_e(ARCH, objectId)]
 
@@ -15497,8 +15306,7 @@ xref:find_objectState_e[$find_objectState_e(ARCH, objectId)]
 . Return ``objectState``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:update_archState_e[$update_archState_e(ARCH, archState)]
 
@@ -15534,8 +15342,7 @@ xref:update_objectState_e[$update_objectState_e(ARCH~0'~, objectId, objectState)
 . Return ``ARCH~1~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:Expr_eval[Expr_eval]:
 
@@ -17703,9 +17510,7 @@ xref:match_switchLabelIR_table[``id`` matches ``switchLabelIR'``]
  .. Check that ``id`` is equal to ``id'``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:SwitchCases_table_eval[SwitchCases_table_eval]:
 
@@ -17965,9 +17770,7 @@ xref:is_largest_priority_wins[$is_largest_priority_wins(tableCustomPropertyIR')]
 . Check that ``text`` is equal to ``"largest_priority_wins"``.
  return ``true``.
 
-. Otherwise:
- .. Otherwise:
-  ... Return ``false``.
+. Otherwise: return ``false``.
 
 xref:select_action[Tie-breaking among matches ``tableMatch''^{asterisk}^`` for table object ``TBL``]
 
@@ -18146,8 +17949,7 @@ xref:cast_control_plane[``typedExpressionIR`` from control plane cast to ``typeI
      ...... Return ``typedExpressionIR~cast~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Return ``·``.
+ .. Return ``·``.
 
 xref:reverse_bytes_of_hex[$reverse_bytes_of_hex(t)]
 
@@ -18485,8 +18287,7 @@ xref:TableObject_add_entry[TableObject_add_entry: ``EC' ⊢ +TABLE+ typeId +{+fr
 . Result in ``+TABLE+ typeId +{+frame TBL~updated~+}+``.
 
 . Otherwise:
- .. Otherwise:
-  ... Result in ``·``.
+ .. Result in ``·``.
 
 xref:TableObject_add_default_action[TableObject_add_default_action: ``EC ⊢ +TABLE+ typeId +{+frame TBL+}+ +@+ tableActionInterface +:+ %``]
 

@@ -145,10 +145,6 @@ The PL declaration includes the builtin's result type, as in IL.
   
   2. Otherwise,
   
-    1. Otherwise
+    1. Check let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*
   
-      1. If (pair<K, V>* matches _ :: _), then
-  
-        1. (Let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} be pair<K, V>*)
-  
-        2. Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
+      1. Return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)

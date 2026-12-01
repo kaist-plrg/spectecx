@@ -52,13 +52,9 @@ and linearize_guard (g : Sl.guard) : Ll.guard =
   | Sl.MatchG pat -> Ll.MatchG pat
   | Sl.MemG e -> Ll.MemG e
 
-let linearize_elseblock (elseblock : Sl.elseblock) : Ll.block =
-  let block_ll = linearize_block elseblock in
-  [ Ll.OtherwiseI block_ll $ Location.Unknown ]
-
 let linearize_elseblock_opt (elseblock_opt : Sl.elseblock option) : Ll.block =
   match elseblock_opt with
-  | Some elseblock -> linearize_elseblock elseblock
+  | Some elseblock -> linearize_block elseblock
   | None -> []
 
 let linearize_def (def : Sl.def) : Ll.def =
