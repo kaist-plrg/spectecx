@@ -136,11 +136,6 @@ and string_of_instr ?(short = false) ?(level = 0) ?(index = 0) instr =
           (match phantom_opt with
           | Some phantom -> "\n\n" ^ order ^ "Else " ^ string_of_phantom phantom
           | None -> "")
-  | OtherwiseI instr_inner ->
-      if short then "Otherwise"
-      else
-        Format.asprintf "%sOtherwise\n\n%s" order
-          (string_of_instr ~level:(level + 1) ~index:1 instr_inner)
   | TryI arms ->
       let s_short = Format.asprintf "Try (%d arms)" (List.length arms) in
       if short then s_short

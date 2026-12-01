@@ -13,7 +13,6 @@ let wrap_instr (instr' : Pl.instr' located) (hints : Pl.Annot.hints) : Pl.instr
 let wrap_def (def' : Pl.def' located) (hints : Pl.Annot.hints) : Pl.def =
   { node = def'; hints }
 
-let bare_instr instr' = wrap_instr instr' Pl.Annot.empty
 let bare_def def' = wrap_def def' Pl.Annot.empty
 
 let lookup_prose_out_rel (ctx : Ctx.t) (id_str : string) : Hints.Alter.t option
@@ -153,13 +152,6 @@ let rec annotate_instr (ctx : Ctx.t) (instr : Ll.instr) : Pl.instr =
               List.map (annotate_case ctx) cases,
               phantom_opt ),
           Pl.Annot.empty )
-    | Ll.OtherwiseI block -> (
-        let block = annotate_block ctx block in
-        match block with
-        | [ single ] -> (Pl.OtherwiseI single, Pl.Annot.empty)
-        | _ ->
-            ( Pl.OtherwiseI (bare_instr (Pl.TryI [ block ] $ instr.at)),
-              Pl.Annot.empty ))
     | Ll.TryI arms ->
         (Pl.TryI (List.map (annotate_block ctx) arms), Pl.Annot.empty)
     | Ll.LetI (exp_l, exp_r, iterinstrs) ->
