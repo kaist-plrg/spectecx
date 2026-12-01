@@ -209,14 +209,14 @@ Function clauses have premises too:
   (dbg) b miniml/spec.spectec:44
   Breakpoint 1 at ../../../specs/miniml/spec.spectec:44 in $subst_var.
   (dbg) r
-  Breakpoint 1, $subst_var (called at ../../../specs/miniml/spec.spectec:56:29-56:39)
+  Breakpoint 1, $subst_var/0 (called at ../../../specs/miniml/spec.spectec:56:29-56:39)
        44    -- if x = y
   (dbg) bt
-  #0  $subst_var (called at ../../../specs/miniml/spec.spectec:56:29-56:39)
-  #1  $subst (called at ../../../specs/miniml/spec.spectec:57:38-57:44)
-  #2  $subst (called at ../../../specs/miniml/spec.spectec:57:38-57:44)
-  #3  $subst (called at ../../../specs/miniml/spec.spectec:57:55-57:61)
-  #4  $subst (called at ../../../specs/miniml/spec.spectec:144:10-144:16)
+  #0  $subst_var/0 (called at ../../../specs/miniml/spec.spectec:56:29-56:39)
+  #1  $subst/2 (called at ../../../specs/miniml/spec.spectec:57:38-57:44)
+  #2  $subst/3 (called at ../../../specs/miniml/spec.spectec:57:38-57:44)
+  #3  $subst/3 (called at ../../../specs/miniml/spec.spectec:57:55-57:61)
+  #4  $subst/3 (called at ../../../specs/miniml/spec.spectec:144:10-144:16)
   #5  Eval_expr/let
   (dbg) show
   ../../../specs/miniml/spec.spectec:43:1-44:14

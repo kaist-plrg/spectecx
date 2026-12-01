@@ -60,7 +60,9 @@ val breakpoints : unit -> breakpoint list
 
 (** A call in progress. *)
 type frame = {
-  name : string;  (** [Rel], [Rel/rule] once a rule is tried, or [$func] *)
+  name : string;
+      (** [Rel], or [Rel/rule] once a rule is tried. Function calls use [$func],
+          or [$func/i] once clause [i] is tried, counting from 0. *)
   call_site : Location.t;
   location : Location.t;  (** its current rule, clause, or definition *)
   premise : Location.t option;  (** the written premise it is at *)

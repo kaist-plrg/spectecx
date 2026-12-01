@@ -137,7 +137,9 @@ let name_of_call call =
   | Relation { rule_id = Some rule_id; _ } when rule_id <> "" ->
       call.id ^ "/" ^ rule_id
   | Relation _ -> call.id
-  | Function _ -> "$" ^ call.id
+  | Function { clause_idx = Some idx } ->
+      "$" ^ call.id ^ "/" ^ string_of_int idx
+  | Function { clause_idx = None } -> "$" ^ call.id
 
 (* The definition of the relation or function a call runs. *)
 let find_def call =

@@ -104,7 +104,7 @@ print takes a local by the name locals shows, or by its identifier alone:
   (dbg) b spec.spectec:11
   Breakpoint 1 at ../../../specs/impty/base/spec.spectec:11 in $lookup.
   (dbg) r
-  Breakpoint 1, $lookup (called at ../../../specs/impty/base/spec.spectec:76:10-76:17)
+  Breakpoint 1, $lookup/1 (called at ../../../specs/impty/base/spec.spectec:76:10-76:17)
        11    -- if K_h = K_query
   (dbg) locals
     K_h = x
@@ -147,6 +147,28 @@ while-false's premise fails because e evaluates to true:
   (dbg) n
   Eval_command/while-true, ../../../specs/impty/base/spec.spectec:228
       228    -- Eval_expr: env |- e ==> (_BOOL true)
+  (dbg) q
+  [1]
+
+Function stops name the current clause, counting from 0. The premise in $lookup's clause 1 fails because the first key is sum, not i. The next step reaches clause 2, and finish shows that the call returns.
+
+  $ printf 'b ../../../specs/impty/base/spec.spectec:11\nr\nn\nn\nd 1\nf\nq\n' | spectec impty debug eval --spec $SPEC -p ../../../testdata/interp/impty/base/loop.imp --color never
+  Set breakpoints, then `run` to start. `help` lists commands.
+  (dbg) b ../../../specs/impty/base/spec.spectec:11
+  Breakpoint 1 at ../../../specs/impty/base/spec.spectec:11 in $lookup.
+  (dbg) r
+  Breakpoint 1, $lookup/1 (called at ../../../specs/impty/base/spec.spectec:76:10-76:17)
+       11    -- if K_h = K_query
+  (dbg) n
+  $lookup/1 failed at ../../../specs/impty/base/spec.spectec:11
+       11    -- if K_h = K_query
+                ^^^^^^^^^^^^^^^^ failed
+  (dbg) n
+  $lookup/2, ../../../specs/impty/base/spec.spectec:14
+       14    -- otherwise
+  (dbg) d 1
+  (dbg) f
+  $lookup returned Some(int)
   (dbg) q
   [1]
 
