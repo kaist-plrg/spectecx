@@ -109,6 +109,9 @@ vsix:
 #   make test-launcher   - ./spectecx concurrent runs and config lookup
 #   make test-lsp        - LSP multi-file diagnostics
 #
+# Debugger tests:
+#   make test-debugger   - REPL sessions and DAP exchanges
+#
 # Grouped tests:
 #   make test-quick      - Fast tests, including P4 instantiation across AL/SL/PL
 #   make test-interp     - Interpreter tests for p4, impty, and Mini-ML, including P4 instantiation
@@ -129,7 +132,7 @@ vsix:
 #
 #   make test            - quick + interpreter tests
 
-.PHONY: test test-quick test-lang test-context test-interp test-elab test-algo test-elab-neg test-interp-relation test-interp-neg test-cli test-launcher test-lsp test-struct test-annotate test-roundtrip-al test-roundtrip-el test-latex test-parsegen test-package
+.PHONY: test test-quick test-lang test-context test-interp test-elab test-algo test-elab-neg test-interp-relation test-interp-neg test-cli test-launcher test-lsp test-debugger test-struct test-annotate test-roundtrip-al test-roundtrip-el test-latex test-parsegen test-package
 .PHONY: test-al test-al-pos test-al-neg test-al-eval
 .PHONY: test-sl test-sl-pos test-sl-neg test-sl-eval
 .PHONY: test-pl test-pl-pos test-pl-neg test-pl-eval
@@ -195,6 +198,10 @@ test-lsp:
 	@echo "#### Running LSP tests"
 	@$(DUNE) build @test/lsp/runtest --profile=release && echo OK
 
+test-debugger:
+	@echo "#### Running debugger tests"
+	@$(DUNE) build @test/debugger/runtest --profile=release && echo OK
+
 test-struct:
 	@echo "#### Running structuring test"
 	@$(DUNE) build @test/struct/runtest --profile=release && echo OK
@@ -252,7 +259,7 @@ test-sl-eval:
 test-pl-eval:
 	$(call run_interp_test,p4,pl,eval)
 
-test-quick: test-context test-lang test-elab test-algo test-elab-neg test-interp-relation test-interp-neg test-cli test-launcher test-lsp test-struct test-annotate test-roundtrip-al test-roundtrip-el test-latex test-impty test-miniml test-parsegen test-package
+test-quick: test-context test-lang test-elab test-algo test-elab-neg test-interp-relation test-interp-neg test-cli test-launcher test-lsp test-debugger test-struct test-annotate test-roundtrip-al test-roundtrip-el test-latex test-impty test-miniml test-parsegen test-package
 	@$(DUNE) build @test/interp/p4/runtest --profile=release
 	@echo "#### Quick tests passed"
 
