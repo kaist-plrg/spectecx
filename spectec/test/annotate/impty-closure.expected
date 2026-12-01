@@ -8,11 +8,9 @@ xref:lookup[$lookup<K, V>(pair<K, V>^{asterisk}^, K~query~)]
  .. Return ``V~h~``.
 
 . Otherwise:
- .. Otherwise:
-  ... Check that ``pair<K, V>^{asterisk}^`` is a non-empty list.
+ .. Let!~type~ ``K~h~ → V~h~ {two-colons} ( K~t~ → V~t~ )^{asterisk}^`` be ``pair<K, V>^{asterisk}^``.
 
-  ... Let ``K~h~ → V~h~ {two-colons} ( K~t~ → V~t~ )^{asterisk}^`` be ``pair<K, V>^{asterisk}^``.
-  ... Return ``xref:lookup[$lookup<K, V>(( K~t~ → V~t~ )^{asterisk}^, K~query~)]``.
+ .. Return ``xref:lookup[$lookup<K, V>(( K~t~ → V~t~ )^{asterisk}^, K~query~)]``.
 
 xref:Check_expr[Check_expr: ``tenv ⊢ expr +:+ %``]
 
