@@ -116,7 +116,7 @@ def $ends_with(text, text) : bool =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:108:1-111:43:
    clause 0(t, t_suffix) = true
       -- if (|t_suffix| <= |t|)
-      -- if (n_start = (|t| - |t_suffix|))
+      -- if (n_start as int = (|t| - |t_suffix|))
       -- if (t[n_start : |t_suffix|] = t_suffix)
 
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:112:1-113:15:
@@ -214,7 +214,7 @@ def $init_(nat) : nat* =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:177:1-179:22:
    clause 1(n) = n' :: $init_(n')
       -- if (n =/= 0)
-      -- if (n' = (n - 1))
+      -- if (n' as int = (n - 1))
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:181:1-182:47:
 def $repeat_<X>(X, nat) : X* =
@@ -225,7 +225,7 @@ def $repeat_<X>(X, nat) : X* =
    ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:184:1-186:22:
    clause 1(X, n) = [X] ++ $repeat_<X>(X, n')
       -- if (n =/= 0)
-      -- if (n' = (n - 1))
+      -- if (n' as int = (n - 1))
 
 ;; ../../../../../spectec/specs/p4/0-aux/0.0-stdlib.spectec:188:1-189:38:
 builtin dec $rev_<X>(X*) : X*
@@ -2787,7 +2787,7 @@ def $fresh_typeIds(nat) : typeId* =
    ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:55:1-57:22:
    clause 1(n) = $fresh_typeId :: $fresh_typeIds(n')
       -- if (n =/= 0)
-      -- if (n' = (n - 1))
+      -- if (n' as int = (n - 1))
 
 ;; ../../../../../spectec/specs/p4/2-static-runtime/2.0-domain.spectec:65:23-65:39:
 syntax callTargetId = 
@@ -3141,7 +3141,7 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
    clause 1(w w _int as value, n_var, b*{}) = (w w i as value, b_t*{})
       -- if (|b*{}| >= w)
       -- if (b_h*{} = b*{}[0 : w])
-      -- if (n_t = (|b*{}| - w))
+      -- if (n_t as int = (|b*{}| - w))
       -- if (b_t*{} = b*{}[w : n_t])
       -- if (i = $int_to_bitstr(w as int, $bits_to_int_unsigned(b_h*{})))
 
@@ -3149,7 +3149,7 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
    clause 2(w s _int as value, n_var, b*{}) = (w s i as value, b_t*{})
       -- if (|b*{}| >= w)
       -- if (b_h*{} = b*{}[0 : w])
-      -- if (n_t = (|b*{}| - w))
+      -- if (n_t as int = (|b*{}| - w))
       -- if (b_t*{} = b*{}[w : n_t])
       -- if (i = $int_to_bitstr(w as int, $bits_to_int_signed(b_h*{})))
 
@@ -3161,7 +3161,7 @@ def $write_value_from_bits'(value, nat, bool*) : (value, bool*) =
       -- if (n_var =/= 0)
       -- if (|b*{}| >= n_var)
       -- if (b_h*{} = b*{}[0 : n_var])
-      -- if (n_t = (|b*{}| - n_var))
+      -- if (n_t as int = (|b*{}| - n_var))
       -- if (b_t*{} = b*{}[n_var : n_t])
       -- if (i = $int_to_bitstr(n_var as int, $bits_to_int_signed(b_h*{})))
 
@@ -5256,7 +5256,7 @@ def $bin_satplus(value, value) : value =
       -- if (i_r' = $bitstr_to_int(w as int, i_r))
       -- if (i' = (i_l' + i_r'))
       -- if (i' > 0 as int)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if (i_max = $pow2(w'))
       -- if (i'' = $ite<int>((i' < i_max), i', (i_max - 1 as int)))
       -- if (i''' = $int_to_bitstr(w as int, i''))
@@ -5267,7 +5267,7 @@ def $bin_satplus(value, value) : value =
       -- if (i_r' = $bitstr_to_int(w as int, i_r))
       -- if (i' = (i_l' + i_r'))
       -- if (i' <= 0 as int)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if (i_min = -$pow2(w'))
       -- if (i'' = $ite<int>((i' >= i_min), i', i_min))
       -- if (i''' = $int_to_bitstr(w as int, i''))
@@ -5304,7 +5304,7 @@ def $bin_satminus(value, value) : value =
       -- if (i_r' = $bitstr_to_int(w as int, i_r))
       -- if (i' = (i_l' - i_r'))
       -- if (i' > 0 as int)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if (i_max = $pow2(w'))
       -- if (i'' = $ite<int>((i' < i_max), i', (i_max - 1 as int)))
       -- if (i''' = $int_to_bitstr(w as int, i''))
@@ -5315,7 +5315,7 @@ def $bin_satminus(value, value) : value =
       -- if (i_r' = $bitstr_to_int(w as int, i_r))
       -- if (i' = (i_l' - i_r'))
       -- if (i' <= 0 as int)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if (i_min = -$pow2(w'))
       -- if (i'' = $ite<int>((i' >= i_min), i', i_min))
       -- if (i''' = $int_to_bitstr(w as int, i''))
@@ -5430,7 +5430,7 @@ def $bin_shr(value, value) : value =
    clause 6(w_l s i_l as value, d i_r as value) = w_l s i'' as value
       -- if (i_l' = $bitstr_to_int(w_l as int, i_l))
       -- if (i_l' < 0 as int)
-      -- if (w_l' = (w_l - 1))
+      -- if (w_l' as int = (w_l - 1))
       -- if (i' = $shr_arith(i_l, i_r, $pow2(w_l')))
       -- if (i'' = $int_to_bitstr(w_l as int, i'))
 
@@ -5445,7 +5445,7 @@ def $bin_shr(value, value) : value =
    clause 8(w_l s i_l as value, w_r w i_r as value) = w_l s i'' as value
       -- if (i_l' = $bitstr_to_int(w_l as int, i_l))
       -- if (i_l' < 0 as int)
-      -- if (w_l' = (w_l - 1))
+      -- if (w_l' as int = (w_l - 1))
       -- if (i' = $shr_arith(i_l, i_r, $pow2(w_l')))
       -- if (i'' = $int_to_bitstr(w_l as int, i'))
 
@@ -5461,7 +5461,7 @@ def $bin_shr(value, value) : value =
       -- if (i_l' = $bitstr_to_int(w_l as int, i_l))
       -- if (i_r' = $bitstr_to_int(w_r as int, i_r))
       -- if (i_l' < 0 as int)
-      -- if (w_l' = (w_l - 1))
+      -- if (w_l' as int = (w_l - 1))
       -- if (i' = $shr_arith(i_l, i_r, $pow2(w_l')))
       -- if (i'' = $int_to_bitstr(w_l as int, i'))
 
@@ -6071,14 +6071,14 @@ def $cast_sequence(typeIR, sequenceValue) : value =
    ;; ../../../../../spectec/specs/p4/3-operations/3-operations.spectec:844:1-849:50:
    clause 10(array typeIR [ n_size ] as typeIR, seq ( value*{} , ... )) = array [ value_cast*{} ] as value
       -- (if (value_given = $cast_op(typeIR, value)))*
-      -- if (n_rest = (n_size - |value*{}|))
+      -- if (n_rest as int = (n_size - |value*{}|))
       -- if (value_rest*{} = $repeat_<value>($default(typeIR), n_rest))
       -- if (value_cast*{} = value_given*{} ++ value_rest*{})
 
    ;; ../../../../../spectec/specs/p4/3-operations/3-operations.spectec:850:1-856:25:
    clause 11(header_stack typeIR [ n_size ] as typeIR, seq ( value*{} , ... )) = header_stack [ value_cast*{} ( n_idx ) ] as value
       -- (if (value_given = $cast_op(typeIR, value)))*
-      -- if (n_rest = (n_size - |value*{}|))
+      -- if (n_rest as int = (n_size - |value*{}|))
       -- if (value_rest*{} = $repeat_<value>($default(typeIR), n_rest))
       -- if (value_cast*{} = value_given*{} ++ value_rest*{})
       -- if (n_idx = |value*{}|)
@@ -10589,7 +10589,7 @@ def $set_priorities_of_tableEntryListIR(tableContext, tableEntryState*, tableEnt
       -- if (b_lw = TBLC.priorities.largest_wins)
       -- if (n_size = TBLC.entries.size)
       -- if (n_delta = TBLC.priorities.delta)
-      -- if (n as int = $ite<int>(b_lw, (((n_size - 1) * n_delta) + 1) as int, 1 as int))
+      -- if (n as int = $ite<int>(b_lw, (((n_size - 1) * n_delta as int) + 1 as int), 1 as int))
       -- if (tableEntryIR_h_updated = $set_priority_of_tableEntryIR(tableEntryIR_h, n))
       -- if (tableEntryIR_t_updated*{} = $set_priorities_of_tableEntryListIR'(TBLC, n, tableEntryIR_t*{}))
 
@@ -10613,7 +10613,7 @@ def $set_priorities_of_tableEntryListIR'(tableContext, nat, tableEntryIR*) : tab
       -- if (?() = $tableEntryPriorityOptIR_of_tableEntryIR(tableEntryIR_h))
       -- if (b_lw = TBLC.priorities.largest_wins)
       -- if (n_delta = TBLC.priorities.delta)
-      -- if (n as int = $ite<int>(b_lw, (n_last - n_delta) as int, (n_last + n_delta) as int))
+      -- if (n as int = $ite<int>(b_lw, (n_last - n_delta), (n_last + n_delta) as int))
       -- if (tableEntryIR_h_updated = $set_priority_of_tableEntryIR(tableEntryIR_h, n))
       -- if (tableEntryIR_t_updated*{} = $set_priorities_of_tableEntryListIR'(TBLC, n, tableEntryIR_t*{}))
 
@@ -10660,15 +10660,15 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
    ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:300:1-306:25:
    clause 1(w w n as int as value, n_prefix) = $tableEntry_lpm_prefix'(value', (n_prefix + 1))
       -- if (w > 0)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if ((n \ 2) =/= 0)
-      -- if (n' = ((n - 1) / 2))
+      -- if (n' as int = ((n - 1) / 2 as int))
       -- if (value' = w' w n' as int as value)
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.02.2-typing-table-context.spectec:307:1-312:31:
    clause 2(w w n as int as value, 0) = $tableEntry_lpm_prefix'(value', 0)
       -- if (w > 0)
-      -- if (w' = (w - 1))
+      -- if (w' as int = (w - 1))
       -- if ((n \ 2) = 0)
       -- if (value' = w' w (n / 2) as int as value)
 
@@ -13069,7 +13069,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- rel Expr_eval_lctk: p TC |- typedExpressionIR_lo_reduced ~> integerValue_lo as value
       -- if (?(n_lo) = $nat_of_integerValue(integerValue_lo))
       -- if $is_valid_bitslice(typeIR_base_reduced, n_lo, n_hi)
-      -- if (n_slice = ((n_hi - n_lo) + 1))
+      -- if (n_slice as int = ((n_hi - n_lo) + 1 as int))
       -- if (typeIR = bit < n_slice > as typeIR)
       -- if (expressionNoteIR = ( typeIR ctk_base_reduced ))
 
@@ -13093,7 +13093,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- if (ctk_w_reduced = lctk)
       -- rel Expr_eval_lctk: p TC |- typedExpressionIR_w_reduced ~> integerValue_w as value
       -- if (?(n_w) = $nat_of_integerValue(integerValue_w))
-      -- if (n_h as int = $ite<int>((n_w = 0), n_l as int, ((n_w + n_l) - 1) as int))
+      -- if (n_h as int = $ite<int>((n_w = 0), n_l as int, ((n_w + n_l) - 1)))
       -- if $is_valid_bitslice(typeIR_base_reduced, n_l, n_h)
       -- if (typeIR = bit < n_w > as typeIR)
       -- if (expressionNoteIR = ( typeIR ctk_base_reduced ))
@@ -13338,7 +13338,7 @@ relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
       -- rel Expr_eval_lctk: p TC |- typedExpressionIR_lo_reduced ~> integerValue_lo as value
       -- if (?(n_lo) = $nat_of_integerValue(integerValue_lo))
       -- if $is_valid_bitslice(typeIR_base, n_lo, n_hi)
-      -- if (n_slice = ((n_hi - n_lo) + 1))
+      -- if (n_slice as int = ((n_hi - n_lo) + 1 as int))
       -- if (typeIR = bit < n_slice > as typeIR)
       -- if (typedLvalueIR = typedLvalueIR_base [ typedExpressionIR_hi_reduced : typedExpressionIR_lo_reduced ] # ( typeIR ))
 
@@ -15567,11 +15567,11 @@ def $is_valid_bitslice(typeIR, nat, nat) : bool =
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.06.1-typing-expression.spectec:1168:1-1170:37:
    clause 1(int < w > as typeIR, n_lo, n_hi) = (((n_lo <= n_hi) /\ (n_hi <= w)) /\ (w_slice <= w))
-      -- if (w_slice = ((n_hi - n_lo) + 1))
+      -- if (w_slice as int = ((n_hi - n_lo) + 1 as int))
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.06.1-typing-expression.spectec:1171:1-1173:37:
    clause 2(bit < w > as typeIR, n_lo, n_hi) = (((n_lo <= n_hi) /\ (n_hi <= w)) /\ (w_slice <= w))
-      -- if (w_slice = ((n_hi - n_lo) + 1))
+      -- if (w_slice as int = ((n_hi - n_lo) + 1 as int))
 
    ;; ../../../../../spectec/specs/p4/5-typing/5.06.1-typing-expression.spectec:1174:1-1175:43:
    clause 3(typedef _typeId typeIR as typeIR, n_lo, n_hi) = $is_valid_bitslice(typeIR, n_lo, n_hi)
@@ -19401,7 +19401,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- if (n_size = |value_elem*{}|)
       -- if (b_out_of_bounds = ((n_idx < 1) \/ (n_idx > n_size)))
       -- if ~b_out_of_bounds
-      -- if (n_idx_last = (n_idx - 1))
+      -- if (n_idx_last as int = (n_idx - 1))
       -- if (value_last = value_elem*{}[n_idx_last])
       -- if (expressionResult = value_last as expressionResult)
 
@@ -19410,7 +19410,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- rel Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR_base : EC_1 ARCH_1 headerStackValue_base as value as expressionResult
       -- if (header_stack [ value_elem*{} ( n_idx ) ] = headerStackValue_base)
       -- if (nameIR = "lastIndex")
-      -- if (n_idx_last = ($max_nat([n_idx, 1]) - 1))
+      -- if (n_idx_last as int = ($max_nat([n_idx, 1]) - 1))
       -- if (value_idx_last = 32 w n_idx_last as int as value)
       -- if (expressionResult = value_idx_last as expressionResult)
 
@@ -19474,7 +19474,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- if (n_size = |value_elem*{}|)
       -- if (i_index = $int_of_integerValue(integerValue_index))
       -- if (b_in_bounds = ((i_index < n_size as int) /\ (i_index >= 0 as int)))
-      -- if (n_idx as int = $ite<int>(b_in_bounds, i_index, (n_size - 1) as int))
+      -- if (n_idx as int = $ite<int>(b_in_bounds, i_index, (n_size - 1)))
       -- if (expressionResult = value_elem*{}[n_idx] as expressionResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:473:1-484:52:
@@ -19484,7 +19484,7 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- if (n_size = |value_elem*{}|)
       -- if (i_index = $int_of_integerValue(integerValue_index))
       -- if (b_in_bounds = ((i_index < n_size as int) /\ (i_index >= 0 as int)))
-      -- if (n_idx as int = $ite<int>(b_in_bounds, i_index, (n_size - 1) as int))
+      -- if (n_idx as int = $ite<int>(b_in_bounds, i_index, (n_size - 1)))
       -- if (expressionResult = value_elem*{}[n_idx] as expressionResult)
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:492:1-500:47:
@@ -19716,7 +19716,7 @@ relation Lvalue_read: cursor evalContext arch |- storageReference : value
       -- if (nameIR = "last")
       -- if (n_size = |value_element*{}|)
       -- if ~((n_idx < 1) \/ (n_idx > n_size))
-      -- if (n_idx_last = (n_idx - 1))
+      -- if (n_idx_last as int = (n_idx - 1))
       -- if (value = value_element*{}[n_idx_last])
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.05-eval-lvalue.spectec:232:1-242:65:
@@ -19812,7 +19812,7 @@ relation Lvalue_write: cursor evalContext arch |- storageReference := value : ev
       -- rel Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base as value
       -- if (header_stack [ value_element*{} ( n_idx ) ] = headerStackValue_base)
       -- if (nameIR = "last")
-      -- if (n_idx_last = (n_idx - 1))
+      -- if (n_idx_last as int = (n_idx - 1))
       -- if (value_element_update*{} = value_element*{}[[n_idx_last] = value])
       -- if (headerStackValue_base_update = header_stack [ value_element_update*{} ( n_idx ) ])
       -- rel Lvalue_write: p EC_0 ARCH |- storageReference := headerStackValue_base_update as value : EC_1
@@ -20856,7 +20856,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if (n_count < n_size)
       -- if (value_front*{} = value_element*{}[0 : n_count])
       -- (if (value_front_invalidated = $invalidate_value(value_front)))*
-      -- if (n_back as int = $max_int([0, (n_size - n_count)] as int*))
+      -- if (n_back as int = $max_int([0 as int, (n_size - n_count)]))
       -- if (value_back*{} = value_element*{}[0 : n_back])
       -- if (value_element_updated*{} = value_front_invalidated*{} ++ value_back*{})
       -- if (n_idx_updated = $min_nat([n_size, (n_idx + n_count)]))
@@ -20893,7 +20893,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- rel Argument_eval: p EC_0 ARCH_0 |- argumentIR : EC_1 ARCH_1 integerValue_count as value as expressionResult
       -- if (?(n_count) = $nat_of_integerValue(integerValue_count))
       -- if (n_count < n_size)
-      -- if (n_front as int = $max_int([0, (n_size - n_count)] as int*))
+      -- if (n_front as int = $max_int([0 as int, (n_size - n_count)]))
       -- if (value_front*{} = value_element*{}[n_count : n_front])
       -- if (value_back*{} = value_element*{}[0 : n_count])
       -- (if (value_back_invalidated = $invalidate_value(value_back)))*
@@ -20912,7 +20912,7 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if (?(n_count) = $nat_of_integerValue(integerValue_count))
       -- if (n_count >= n_size)
       -- (if (value_element_updated = $invalidate_value(value_element)))*
-      -- if (n_idx_updated as int = $max_int([0, (n_size - n_count)] as int*))
+      -- if (n_idx_updated as int = $max_int([0 as int, (n_size - n_count)]))
       -- if (headerStackValue_updated = header_stack [ value_element_updated*{} ( n_idx_updated ) ])
       -- rel Lvalue_write: p EC_1 ARCH_1 |- storageReference := headerStackValue_updated as value : EC_2
 
@@ -21959,7 +21959,7 @@ def $reverse_bytes_of_hex(text) : text =
    clause 0(t) = "0x" ++ $reverse_bytes_of_hex'(t[2 : n_len_bytes])
       -- if (t[0 : 2] = "0x")
       -- if (n_len = |t|)
-      -- if (n_len_bytes = (n_len - 2))
+      -- if (n_len_bytes as int = (n_len - 2))
 
 ;; ../../../../../spectec/specs/p4/9-arch/9.1-table-interface.spectec:61:1-61:40:
 def $reverse_bytes_of_hex'(text) : text =
@@ -21973,7 +21973,7 @@ def $reverse_bytes_of_hex'(text) : text =
       -- if (n_len = |t|)
       -- if (n_len > 2)
       -- if (t_byte = t[0 : 2])
-      -- if (n_len_bytes = (n_len - 2))
+      -- if (n_len_bytes as int = (n_len - 2))
       -- if (t_bytes = t[2 : n_len_bytes])
       -- if (t_bytes_rev = $reverse_bytes_of_hex'(t_bytes))
 
@@ -22110,7 +22110,7 @@ relation TableObject_create_entry_key: evalContext |- (nameIR, nameIR, typeIR) @
       -- if (i_key_prefix_value = $text_to_int(text_key_prefix_value_rev))
       -- if (n_key_type_width = $sizeof_maxSizeInBits'(typeIR))
       -- if (n_key_prefix_width <= n_key_type_width)
-      -- if (n_key_remaining_width = (n_key_type_width - n_key_prefix_width))
+      -- if (n_key_remaining_width as int = (n_key_type_width - n_key_prefix_width))
       -- if (i_key_base_value = $shl(i_key_prefix_value, n_key_remaining_width as int))
       -- if (typedExpressionIR_base = d i_key_base_value as expressionIR # ( int as typeIR dyn ))
       -- if (?(typedExpressionIR_base_cast) = $cast_control_plane(EC, typedExpressionIR_base, typeIR))

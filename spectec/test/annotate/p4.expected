@@ -102,7 +102,9 @@ xref:ends_with[The text ``t`` ends with ``t~suffix~``]
 
 . Check that the length of ``t~suffix~`` is less than or equal to the length of ``t``.
 
-. Let ``n~start~`` be the length of ``t`` - the length of ``t~suffix~``.
+. Let ``int`` be the length of ``t`` - the length of ``t~suffix~``.
+. Let!~type~ ``n~start~`` be ``int``.
+
 . Check that ``t[n~start~ : the length of t~suffix~]`` is equal to ``t~suffix~``.
  return ``true``.
 
@@ -174,7 +176,9 @@ xref:init_[The list of the first ``nat'`` natural numbers]
 . If ``nat'`` is equal to ``0``:
  .. Return ``·``.
 . Else:
- .. Let ``n'`` be ``nat'`` - ``1``.
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
+
  .. Let ``nat^{asterisk}^`` be xref:init_[the list of the first ``n'`` natural numbers].
  .. Return ``n' {two-colons} nat^{asterisk}^``.
 
@@ -183,7 +187,9 @@ xref:repeat_[A list of ``nat'`` copies of ``X``]
 . If ``nat'`` is equal to ``0``:
  .. Return ``·``.
 . Else:
- .. Let ``n'`` be ``nat'`` - ``1``.
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
+
  .. Let ``X'^{asterisk}^`` be xref:repeat_[a list of ``n'`` copies of ``X``].
  .. Return ``X`` concatenated with ``X'^{asterisk}^``.
 
@@ -859,7 +865,9 @@ xref:fresh_typeIds[``nat'`` fresh type variables]
 . If ``nat'`` is equal to ``0``:
  .. Return ``·``.
 . Else:
- .. Let ``n'`` be ``nat'`` - ``1``.
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
+
  .. Let ``typeId^{asterisk}^`` be xref:fresh_typeIds[``n'`` fresh type variables].
  .. Return ``xref:fresh_typeId[$fresh_typeId] {two-colons} typeId^{asterisk}^``.
 
@@ -1021,19 +1029,23 @@ xref:write_value_from_bits'[$write_value_from_bits'(value'', n~var'~, bool'^{ast
     ..... Check that the length of ``bool'^{asterisk}^`` is greater than or equal to ``w``.
 
     ..... Let ``b~h~^{asterisk}^`` be ``bool'^{asterisk}^[0 : w]``.
-    ..... Let ``n~t~`` be the length of ``bool'^{asterisk}^`` - ``w``.
+    ..... Let ``int`` be the length of ``bool'^{asterisk}^`` - ``w``.
+    ..... Let!~type~ ``n~t~`` be ``int``.
+
     ..... Let ``b~t~^{asterisk}^`` be ``bool'^{asterisk}^[w : n~t~]``.
-    ..... Let ``int`` be ``xref:bits_to_int_unsigned[$bits_to_int_unsigned(b~h~^{asterisk}^)]``.
-    ..... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``int``].
+    ..... Let ``int'`` be ``xref:bits_to_int_unsigned[$bits_to_int_unsigned(b~h~^{asterisk}^)]``.
+    ..... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``int'``].
     ..... Return ( ``w +W+ i``, ``b~t~^{asterisk}^`` ).
    .... Else if let ``w +S+ ++_++`` be ``integerLiteral``:
     ..... Check that the length of ``bool'^{asterisk}^`` is greater than or equal to ``w``.
 
     ..... Let ``b~h~^{asterisk}^`` be ``bool'^{asterisk}^[0 : w]``.
-    ..... Let ``n~t~`` be the length of ``bool'^{asterisk}^`` - ``w``.
+    ..... Let ``int`` be the length of ``bool'^{asterisk}^`` - ``w``.
+    ..... Let!~type~ ``n~t~`` be ``int``.
+
     ..... Let ``b~t~^{asterisk}^`` be ``bool'^{asterisk}^[w : n~t~]``.
-    ..... Let ``int'`` be ``xref:bits_to_int_signed[$bits_to_int_signed(b~h~^{asterisk}^)]``.
-    ..... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``int'``].
+    ..... Let ``int''`` be ``xref:bits_to_int_signed[$bits_to_int_signed(b~h~^{asterisk}^)]``.
+    ..... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``int''``].
     ..... Return ( ``w +S+ i``, ``b~t~^{asterisk}^`` ).
   ... Else if let ``+STRUCT+ typeId +{+fieldValue^{asterisk}^+}+`` be ``value''``:
    .... Let ``( fieldValue~updated~^{asterisk}^, b~rest~^{asterisk}^ )`` be ``xref:write_value_fields_from_bits'[$write_value_fields_from_bits'(fieldValue^{asterisk}^, n~var'~, bool'^{asterisk}^)]``.
@@ -1063,10 +1075,12 @@ xref:write_value_from_bits'[$write_value_from_bits'(value'', n~var'~, bool'^{ast
    .... Check that the length of ``bool'^{asterisk}^`` is greater than or equal to ``n~var'~``.
 
    .... Let ``b~h~^{asterisk}^`` be ``bool'^{asterisk}^[0 : n~var'~]``.
-   .... Let ``n~t~`` be the length of ``bool'^{asterisk}^`` - ``n~var'~``.
+   .... Let ``int`` be the length of ``bool'^{asterisk}^`` - ``n~var'~``.
+   .... Let!~type~ ``n~t~`` be ``int``.
+
    .... Let ``b~t~^{asterisk}^`` be ``bool'^{asterisk}^[n~var'~ : n~t~]``.
-   .... Let ``int''`` be ``xref:bits_to_int_signed[$bits_to_int_signed(b~h~^{asterisk}^)]``.
-   .... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``n~var'~`` representing the integer ``int''``].
+   .... Let ``int'''`` be ``xref:bits_to_int_signed[$bits_to_int_signed(b~h~^{asterisk}^)]``.
+   .... Let ``i`` be xref:int_to_bitstr[the bitstring of width ``n~var'~`` representing the integer ``int'''``].
    .... Return ( ``n~max~ +.+ n~var'~ +V+ i``, ``b~t~^{asterisk}^`` ).
 
 xref:write_values_from_bits'[$write_values_from_bits'(value^{asterisk}^, n~var~, b^{asterisk}^)]
@@ -2554,7 +2568,9 @@ xref:bin_satplus[``value`` ``+|+|+`` ``value'``]
   ... {empty}
    .... Check that ``i'`` is greater than ``0``.
 
-   .... Let ``w'`` be ``w`` - ``1``.
+   .... Let ``int`` be ``w`` - ``1``.
+   .... Let!~type~ ``w'`` be ``int``.
+
    .... Let ``i~max~`` be xref:pow2[2 to the power of ``w'``].
    .... Let ``i''`` be xref:ite[``i'`` if ``i'`` is less than ``i~max~`` otherwise ``i~max~`` - ``1``].
    .... Let ``i'''`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``i''``].
@@ -2562,9 +2578,11 @@ xref:bin_satplus[``value`` ``+|+|+`` ``value'``]
   ... {empty}
    .... Check that ``i'`` is less than or equal to ``0``.
 
-   .... Let ``w'`` be ``w`` - ``1``.
-   .... Let ``int`` be xref:pow2[2 to the power of ``w'``].
-   .... Let ``i~min~`` be ``-int``.
+   .... Let ``int`` be ``w`` - ``1``.
+   .... Let!~type~ ``w'`` be ``int``.
+
+   .... Let ``int'`` be xref:pow2[2 to the power of ``w'``].
+   .... Let ``i~min~`` be ``-int'``.
    .... Let ``i''`` be xref:ite[``i'`` if ``i'`` is greater than or equal to ``i~min~`` otherwise ``i~min~``].
    .... Let ``i'''`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``i''``].
    .... Return ``w +S+ i'''``.
@@ -2630,7 +2648,9 @@ xref:bin_satminus[``value`` ``+|-|+`` ``value'``]
   ... {empty}
    .... Check that ``i'`` is greater than ``0``.
 
-   .... Let ``w'`` be ``w`` - ``1``.
+   .... Let ``int`` be ``w`` - ``1``.
+   .... Let!~type~ ``w'`` be ``int``.
+
    .... Let ``i~max~`` be xref:pow2[2 to the power of ``w'``].
    .... Let ``i''`` be xref:ite[``i'`` if ``i'`` is less than ``i~max~`` otherwise ``i~max~`` - ``1``].
    .... Let ``i'''`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``i''``].
@@ -2638,9 +2658,11 @@ xref:bin_satminus[``value`` ``+|-|+`` ``value'``]
   ... {empty}
    .... Check that ``i'`` is less than or equal to ``0``.
 
-   .... Let ``w'`` be ``w`` - ``1``.
-   .... Let ``int`` be xref:pow2[2 to the power of ``w'``].
-   .... Let ``i~min~`` be ``-int``.
+   .... Let ``int`` be ``w`` - ``1``.
+   .... Let!~type~ ``w'`` be ``int``.
+
+   .... Let ``int'`` be xref:pow2[2 to the power of ``w'``].
+   .... Let ``i~min~`` be ``-int'``.
    .... Let ``i''`` be xref:ite[``i'`` if ``i'`` is greater than or equal to ``i~min~`` otherwise ``i~min~``].
    .... Let ``i'''`` be xref:int_to_bitstr[the bitstring of width ``w`` representing the integer ``i''``].
    .... Return ``w +S+ i'''``.
@@ -2780,29 +2802,29 @@ xref:bin_shr[``value`` ``+>>+`` ``value'``]
  .. Let!~type~ ``integerLiteral'`` be ``value'``.
 
  .. If let ``+D+ i~r~`` be ``integerLiteral'``:
-  ... Let ``int`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r~``].
-  ... Return ``+D+ int``.
- .. Else if let ``w~r~ +W+ i~r~`` be ``integerLiteral'``:
   ... Let ``int'`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r~``].
   ... Return ``+D+ int'``.
+ .. Else if let ``w~r~ +W+ i~r~`` be ``integerLiteral'``:
+  ... Let ``int''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r~``].
+  ... Return ``+D+ int''``.
  .. Else:
   ... Let ``i~r'~`` be xref:bitstr_to_int[the two's complement representation of bitstring ``i~r~`` of width ``w~r~``].
-  ... Let ``int''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r'~``].
-  ... Return ``+D+ int''``.
+  ... Let ``int'''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r'~``].
+  ... Return ``+D+ int'''``.
 . Else if let ``w~l~ +W+ i~l~`` be ``integerLiteral``:
  .. Let!~type~ ``integerLiteral'`` be ``value'``.
 
  .. If let ``+D+ i~r~`` be ``integerLiteral'``:
-  ... Let ``int'''`` be xref:bitstr_to_int[the two's complement representation of bitstring ``i~r~`` of width ``w~l~``].
-  ... Return xref:bin_shr[``w~l~ +W+ i~l~`` ``+>>+`` ``w~l~ +W+ int'''``].
+  ... Let ``int''''`` be xref:bitstr_to_int[the two's complement representation of bitstring ``i~r~`` of width ``w~l~``].
+  ... Return xref:bin_shr[``w~l~ +W+ i~l~`` ``+>>+`` ``w~l~ +W+ int''''``].
  .. Else if let ``w~r~ +W+ i~r~`` be ``integerLiteral'``:
-  ... Let ``int''''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r~``].
-  ... Let ``i'`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``int''''``].
+  ... Let ``int'''''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r~``].
+  ... Let ``i'`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``int'''''``].
   ... Return ``w~l~ +W+ i'``.
  .. Else:
   ... Let ``i~r'~`` be xref:bitstr_to_int[the two's complement representation of bitstring ``i~r~`` of width ``w~r~``].
-  ... Let ``int'''''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r'~``].
-  ... Let ``i'`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``int'''''``].
+  ... Let ``int''''''`` be xref:shr[the logical right shift of ``i~l~`` by ``i~r'~``].
+  ... Let ``i'`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``int''''''``].
   ... Return ``w~l~ +W+ i'``.
 . Else:
  .. Let!~type~ ``integerLiteral'`` be ``value'``.
@@ -2813,9 +2835,11 @@ xref:bin_shr[``value`` ``+>>+`` ``value'``]
    .... {empty}
     ..... Check that ``i~l'~`` is less than ``0``.
 
-    ..... Let ``w~l'~`` be ``w~l~`` - ``1``.
-    ..... Let ``int''''''`` be xref:pow2[2 to the power of ``w~l'~``].
-    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int''''''``].
+    ..... Let ``int`` be ``w~l~`` - ``1``.
+    ..... Let!~type~ ``w~l'~`` be ``int``.
+
+    ..... Let ``int'''''''`` be xref:pow2[2 to the power of ``w~l'~``].
+    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int'''''''``].
     ..... Let ``i''`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``i'``].
     ..... Return ``w~l~ +S+ i''``.
    .... {empty}
@@ -2830,9 +2854,11 @@ xref:bin_shr[``value`` ``+>>+`` ``value'``]
    .... {empty}
     ..... Check that ``i~l'~`` is less than ``0``.
 
-    ..... Let ``w~l'~`` be ``w~l~`` - ``1``.
-    ..... Let ``int'''''''`` be xref:pow2[2 to the power of ``w~l'~``].
-    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int'''''''``].
+    ..... Let ``int`` be ``w~l~`` - ``1``.
+    ..... Let!~type~ ``w~l'~`` be ``int``.
+
+    ..... Let ``int''''''''`` be xref:pow2[2 to the power of ``w~l'~``].
+    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int''''''''``].
     ..... Let ``i''`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``i'``].
     ..... Return ``w~l~ +S+ i''``.
    .... {empty}
@@ -2848,9 +2874,11 @@ xref:bin_shr[``value`` ``+>>+`` ``value'``]
    .... {empty}
     ..... Check that ``i~l'~`` is less than ``0``.
 
-    ..... Let ``w~l'~`` be ``w~l~`` - ``1``.
-    ..... Let ``int''''''''`` be xref:pow2[2 to the power of ``w~l'~``].
-    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int''''''''``].
+    ..... Let ``int`` be ``w~l~`` - ``1``.
+    ..... Let!~type~ ``w~l'~`` be ``int``.
+
+    ..... Let ``int'''''''''`` be xref:pow2[2 to the power of ``w~l'~``].
+    ..... Let ``i'`` be xref:shr_arith[the arithmetic right shift of ``i~l~`` by ``i~r~`` with sign extension ``int'''''''''``].
     ..... Let ``i''`` be xref:int_to_bitstr[the bitstring of width ``w~l~`` representing the integer ``i'``].
     ..... Return ``w~l~ +S+ i''``.
    .... {empty}
@@ -3658,7 +3686,9 @@ xref:cast_sequence[``sequenceValue`` casted to type ``typeIR''``]
   ... Return ``+ARRAY+ +[+value~cast~^{asterisk}^+]+``.
  .. Else:
   ... Let ``value~given~`` be xref:cast_op[``value`` casted to type ``typeIR``], for all ``value`` in ``value^{asterisk}^`` and ``value~given~`` in ``value~given~^{asterisk}^``.
-  ... Let ``n~rest~`` be ``n~size~`` - the length of ``value^{asterisk}^``.
+  ... Let ``int`` be ``n~size~`` - the length of ``value^{asterisk}^``.
+  ... Let!~type~ ``n~rest~`` be ``int``.
+
   ... Let ``value'''''`` be xref:default[the default value for type ``typeIR``].
   ... Let ``value~rest~^{asterisk}^`` be xref:repeat_[a list of ``n~rest~`` copies of ``value'''''``].
   ... Let ``value~cast~^{asterisk}^`` be ``value~given~^{asterisk}^`` concatenated with ``value~rest~^{asterisk}^``.
@@ -3670,7 +3700,9 @@ xref:cast_sequence[``sequenceValue`` casted to type ``typeIR''``]
   ... Return ``+HEADER_STACK+ +[+value~cast~^{asterisk}^ +(+n~idx~+)++]+``.
  .. Else:
   ... Let ``value~given~`` be xref:cast_op[``value`` casted to type ``typeIR``], for all ``value`` in ``value^{asterisk}^`` and ``value~given~`` in ``value~given~^{asterisk}^``.
-  ... Let ``n~rest~`` be ``n~size~`` - the length of ``value^{asterisk}^``.
+  ... Let ``int`` be ``n~size~`` - the length of ``value^{asterisk}^``.
+  ... Let!~type~ ``n~rest~`` be ``int``.
+
   ... Let ``value''''''`` be xref:default[the default value for type ``typeIR``].
   ... Let ``value~rest~^{asterisk}^`` be xref:repeat_[a list of ``n~rest~`` copies of ``value''''''``].
   ... Let ``value~cast~^{asterisk}^`` be ``value~given~^{asterisk}^`` concatenated with ``value~rest~^{asterisk}^``.
@@ -7220,7 +7252,7 @@ xref:set_priorities_of_tableEntryListIR[``tableEntryIR^{asterisk}^`` with priori
      ...... Let ``b~lw~`` be ``TBLC.+PRIORITIES+.+LARGEST_WINS+``.
      ...... Let ``n~size~`` be ``TBLC.+ENTRIES+.+SIZE+``.
      ...... Let ``n~delta~`` be ``TBLC.+PRIORITIES+.+DELTA+``.
-     ...... Let ``int`` be xref:ite[``n~size~ - 1 * n~delta~ + 1`` if ``b~lw~`` otherwise ``1``].
+     ...... Let ``int`` be xref:ite[``n~size~`` - ``1`` * ``n~delta~`` + ``1`` if ``b~lw~`` otherwise ``1``].
      ...... Let!~type~ ``n`` be ``int``.
 
      ...... Let ``tableEntryIR~h_updated~`` be ``xref:set_priority_of_tableEntryIR[$set_priority_of_tableEntryIR(tableEntryIR~h~, n)]``.
@@ -7246,7 +7278,7 @@ xref:set_priorities_of_tableEntryListIR'[$set_priorities_of_tableEntryListIR'(TB
 
    .... Let ``b~lw~`` be ``TBLC.+PRIORITIES+.+LARGEST_WINS+``.
    .... Let ``n~delta~`` be ``TBLC.+PRIORITIES+.+DELTA+``.
-   .... Let ``int`` be xref:ite[``n~last~ - n~delta~`` if ``b~lw~`` otherwise ``n~last~ + n~delta~``].
+   .... Let ``int`` be xref:ite[``n~last~`` - ``n~delta~`` if ``b~lw~`` otherwise ``n~last~ + n~delta~``].
    .... Let!~type~ ``n`` be ``int``.
 
    .... Let ``tableEntryIR~h_updated~`` be ``xref:set_priority_of_tableEntryIR[$set_priority_of_tableEntryIR(tableEntryIR~h~, n)]``.
@@ -7300,10 +7332,14 @@ xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value, n~prefix'~)]
    .... {empty}
     ..... Check that ``nat`` is greater than ``0``.
 
-    ..... Let ``w'`` be ``nat`` - ``1``.
+    ..... Let ``int'`` be ``nat`` - ``1``.
+    ..... Let!~type~ ``w'`` be ``int'``.
+
     ..... Check that ``n`` \ ``2`` is not equal to ``0``.
 
-    ..... Let ``n'`` be ``n`` - ``1`` / ``2``.
+    ..... Let ``int''`` be ``n`` - ``1`` / ``2``.
+    ..... Let!~type~ ``n'`` be ``int''``.
+
     ..... Let ``value'`` be ``w' +W+ n'``.
     ..... Return ``xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value', n~prefix'~ + 1)]``.
    .... {empty}
@@ -7311,7 +7347,9 @@ xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value, n~prefix'~)]
 
     ..... Check that ``nat`` is greater than ``0``.
 
-    ..... Let ``w'`` be ``nat`` - ``1``.
+    ..... Let ``int'`` be ``nat`` - ``1``.
+    ..... Let!~type~ ``w'`` be ``int'``.
+
     ..... Check that ``n`` \ ``2`` is equal to ``0``.
 
     ..... Let ``value'`` be ``w' +W+ n / 2``.
@@ -9670,7 +9708,9 @@ xref:Expr_ok[Expr_ok]:
     ..... Let ``n~lo~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~lo~``].
     ..... Check that <<is_valid_bitslice,``typeIR~base_reduced~`` ``+[+`` ``n~lo~`` ``+:+`` ``n~hi~`` ``+]+`` is a valid bitslice>>.
 
-    ..... Let ``n~slice~`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+    ..... Let ``int`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+    ..... Let!~type~ ``n~slice~`` be ``int``.
+
     ..... Let ``typeIR`` be ``+BIT+ +<+n~slice~+>+``.
     ..... Let ``expressionNoteIR`` be xref:expressionNoteIR[a pair of type ``typeIR`` and compile-time known-ness ``ctk~base_reduced~``].
     ..... Result in <<typedExpressionIR,``typedExpressionIR~base~ +[+typedExpressionIR~hi_reduced~ +:+ typedExpressionIR~lo_reduced~+]+`` annotated with ``expressionNoteIR``>>.
@@ -9698,7 +9738,7 @@ xref:Expr_ok[Expr_ok]:
      ...... Let!~type~ ``integerValue~w~`` be ``value'``.
 
      ...... Let ``n~w~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~w~``].
-     ...... Let ``int`` be xref:ite[``n~l~`` if ``n~w~`` is equal to ``0`` otherwise ``n~w~ + n~l~ - 1``].
+     ...... Let ``int`` be xref:ite[``n~l~`` if ``n~w~`` is equal to ``0`` otherwise ``n~w~`` + ``n~l~`` - ``1``].
      ...... Let!~type~ ``n~h~`` be ``int``.
 
      ...... Check that <<is_valid_bitslice,``typeIR~base_reduced~`` ``+[+`` ``n~l~`` ``+:+`` ``n~h~`` ``+]+`` is a valid bitslice>>.
@@ -9936,7 +9976,9 @@ xref:Lvalue_ok[Lvalue_ok]:
     ..... Let ``n~lo~`` be xref:option_get[*!*] xref:nat_of_integerValue[the natural number representation of  ``integerValue~lo~``].
     ..... Check that <<is_valid_bitslice,``typeIR~base~`` ``+[+`` ``n~lo~`` ``+:+`` ``n~hi~`` ``+]+`` is a valid bitslice>>.
 
-    ..... Let ``n~slice~`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+    ..... Let ``int`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+    ..... Let!~type~ ``n~slice~`` be ``int``.
+
     ..... Let ``typeIR`` be ``+BIT+ +<+n~slice~+>+``.
     ..... Let ``typedLvalueIR`` be <<typedLvalueIR,``typedLvalueIR~base~ +[+typedExpressionIR~hi_reduced~ +:+ typedExpressionIR~lo_reduced~+]+`` annotated with ``+(+typeIR+)+``>>.
     ..... Result in ``typedLvalueIR``.
@@ -12448,10 +12490,14 @@ xref:compat_bitslice_offset_width[``typeIR''`` can be used as an bitslice width]
 
  .. Return ``n~lo'~`` is less than or equal to ``n~hi'~``.
 . Else if let ``+INT+ +<+w+>+`` be ``typeIR''``:
- .. Let ``w~slice~`` be ``n~hi'~`` - ``n~lo'~`` + ``1``.
+ .. Let ``int`` be ``n~hi'~`` - ``n~lo'~`` + ``1``.
+ .. Let!~type~ ``w~slice~`` be ``int``.
+
  .. Return ``n~lo'~`` is less than or equal to ``n~hi'~`` and ``n~hi'~`` is less than or equal to ``w`` and ``w~slice~`` is less than or equal to ``w``.
 . Else if let ``+BIT+ +<+w+>+`` be ``typeIR''``:
- .. Let ``w~slice~`` be ``n~hi'~`` - ``n~lo'~`` + ``1``.
+ .. Let ``int`` be ``n~hi'~`` - ``n~lo'~`` + ``1``.
+ .. Let!~type~ ``w~slice~`` be ``int``.
+
  .. Return ``n~lo'~`` is less than or equal to ``n~hi'~`` and ``n~hi'~`` is less than or equal to ``w`` and ``w~slice~`` is less than or equal to ``w``.
 . Else:
  .. Return <<is_valid_bitslice,``typeIR`` ``+[+`` ``n~lo'~`` ``+:+`` ``n~hi'~`` ``+]+`` is a valid bitslice>>.
@@ -16017,13 +16063,17 @@ xref:Expr_eval[Expr_eval]:
       ....... Let ``b~out_of_bounds~`` be ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
       ....... Check that not ``b~out_of_bounds~``.
 
-      ....... Let ``n~idx_last~`` be ``n~idx~`` - ``1``.
+      ....... Let ``int`` be ``n~idx~`` - ``1``.
+      ....... Let!~type~ ``n~idx_last~`` be ``int``.
+
       ....... Let ``value~last~`` be ``value~elem~^{asterisk}^[n~idx_last~]``.
       ....... Let ``expressionResult`` be ``value~last~``.
       ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
      ...... Else if ``nameIR`` is equal to ``"lastIndex"``:
       ....... Let ``nat'`` be <<max_nat,max``+(+`` ``+[+ n~idx~, 1 +]+`` ``+)+``>>.
-      ....... Let ``n~idx_last~`` be ``nat'`` - ``1``.
+      ....... Let ``int`` be ``nat'`` - ``1``.
+      ....... Let!~type~ ``n~idx_last~`` be ``int``.
+
       ....... Let ``value~idx_last~`` be ``32 +W+ n~idx_last~``.
       ....... Let ``expressionResult`` be ``value~idx_last~``.
       ....... Result in context ``EC~1~``, state ``ARCH~1~`` and ``expressionResult``.
@@ -16082,7 +16132,7 @@ xref:Expr_eval[Expr_eval]:
      ...... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
      ...... Let ``i~index~`` be xref:int_of_integerValue[the integer representation of  ``integerValue~index~``].
      ...... Let ``b~in_bounds~`` be ``i~index~`` is less than ``n~size~`` and ``i~index~`` is greater than or equal to ``0``.
-     ...... Let ``int`` be xref:ite[``i~index~`` if ``b~in_bounds~`` otherwise ``n~size~ - 1``].
+     ...... Let ``int`` be xref:ite[``i~index~`` if ``b~in_bounds~`` otherwise ``n~size~`` - ``1``].
      ...... Let!~type~ ``n~idx~`` be ``int``.
 
      ...... Let ``expressionResult`` be ``value~elem~^{asterisk}^[n~idx~]``.
@@ -16094,7 +16144,7 @@ xref:Expr_eval[Expr_eval]:
      ...... Let ``n~size~`` be the length of ``value~elem~^{asterisk}^``.
      ...... Let ``i~index~`` be xref:int_of_integerValue[the integer representation of  ``integerValue~index~``].
      ...... Let ``b~in_bounds~`` be ``i~index~`` is less than ``n~size~`` and ``i~index~`` is greater than or equal to ``0``.
-     ...... Let ``int`` be xref:ite[``i~index~`` if ``b~in_bounds~`` otherwise ``n~size~ - 1``].
+     ...... Let ``int`` be xref:ite[``i~index~`` if ``b~in_bounds~`` otherwise ``n~size~`` - ``1``].
      ...... Let!~type~ ``n~idx~`` be ``int``.
 
      ...... Let ``expressionResult`` be ``value~elem~^{asterisk}^[n~idx~]``.
@@ -16377,7 +16427,9 @@ xref:Lvalue_read[Lvalue_read]:
        ........ Let ``n~size~`` be the length of ``value~element~^{asterisk}^``.
        ........ Check that not ``n~idx~`` is less than ``1`` or ``n~idx~`` is greater than ``n~size~``.
 
-       ........ Let ``n~idx_last~`` be ``n~idx~`` - ``1``.
+       ........ Let ``int`` be ``n~idx~`` - ``1``.
+       ........ Let!~type~ ``n~idx_last~`` be ``int``.
+
        ........ Let ``value`` be ``value~element~^{asterisk}^[n~idx_last~]``.
        ........ Result in value ``value``.
      ...... Else if let ``structValue~base~`` be ``value'``:
@@ -16459,7 +16511,9 @@ xref:Lvalue_write[Lvalue_write]:
      ...... Let context ``EC~1~`` be the result of xref:Lvalue_write[writing ``headerStackValue~base_update~`` to ``storageReference``, under context ``EC~0~`` and state ``ARCH`` at ``p``].
      ...... Result in context ``EC~1~``.
     ..... Else if ``nameIR`` is equal to ``"last"``:
-     ...... Let ``n~idx_last~`` be ``n~idx~`` - ``1``.
+     ...... Let ``int`` be ``n~idx~`` - ``1``.
+     ...... Let!~type~ ``n~idx_last~`` be ``int``.
+
      ...... Let ``value~element_update~^{asterisk}^`` be ``value~element~^{asterisk}^`` with ``[n~idx_last~]`` set to ``value``.
      ...... Let ``headerStackValue~base_update~`` be ``+HEADER_STACK+ +[+value~element_update~^{asterisk}^ +(+n~idx~+)++]+``.
      ...... Let context ``EC~1~`` be the result of xref:Lvalue_write[writing ``headerStackValue~base_update~`` to ``storageReference``, under context ``EC~0~`` and state ``ARCH`` at ``p``].
@@ -18728,7 +18782,9 @@ xref:reverse_bytes_of_hex[$reverse_bytes_of_hex(t)]
 . Check that ``t[0 : 2]`` is equal to ``"0x"``.
 
 . Let ``n~len~`` be the length of ``t``.
-. Let ``n~len_bytes~`` be ``n~len~`` - ``2``.
+. Let ``int`` be ``n~len~`` - ``2``.
+. Let!~type~ ``n~len_bytes~`` be ``int``.
+
 . Let ``text`` be ``<<reverse_bytes_of_hex',$reverse_bytes_of_hex'(t[2 : n~len_bytes~])>>``.
 . Return ``"0x"`` concatenated with ``text``.
 
@@ -18744,7 +18800,9 @@ xref:reverse_bytes_of_hex'[$reverse_bytes_of_hex'(t)]
   ... Check that ``n~len~`` is greater than ``2``.
 
   ... Let ``t~byte~`` be ``t[0 : 2]``.
-  ... Let ``n~len_bytes~`` be ``n~len~`` - ``2``.
+  ... Let ``int`` be ``n~len~`` - ``2``.
+  ... Let!~type~ ``n~len_bytes~`` be ``int``.
+
   ... Let ``t~bytes~`` be ``t[2 : n~len_bytes~]``.
   ... Let ``t~bytes_rev~`` be ``xref:reverse_bytes_of_hex'[$reverse_bytes_of_hex'(t~bytes~)]``.
   ... Return ``t~bytes_rev~`` concatenated with ``t~byte~``.
@@ -18855,13 +18913,15 @@ xref:TableObject_create_entry_key[TableObject_create_entry_key: ``EC ⊢ ( nameI
   ... Let ``n~key_type_width~`` be ``xref:sizeof_maxSizeInBits'[$sizeof_maxSizeInBits'(typeIR)]``.
   ... Check that ``n~key_prefix_width~`` is less than or equal to ``n~key_type_width~``.
 
-  ... Let ``n~key_remaining_width~`` be ``n~key_type_width~`` - ``n~key_prefix_width~``.
+  ... Let ``int`` be ``n~key_type_width~`` - ``n~key_prefix_width~``.
+  ... Let!~type~ ``n~key_remaining_width~`` be ``int``.
+
   ... Let ``i~key_base_value~`` be xref:shl[the left shift of ``i~key_prefix_value~`` by ``n~key_remaining_width~``].
   ... Let ``typedExpressionIR~base~`` be xref:typedExpressionIR[``+D+ i~key_base_value~`` annotated with a pair of type ``+INT+`` and compile-time known-ness ``+DYN+``].
   ... Let ``typedExpressionIR~base_cast~`` be xref:option_get[*!*] xref:cast_control_plane[``typedExpressionIR~base~`` from control plane cast to ``typeIR`` in ``EC``].
-  ... Let ``int`` be xref:pow2[2 to the power of ``n~key_type_width~``].
-  ... Let ``int'`` be xref:pow2[2 to the power of ``n~key_remaining_width~``].
-  ... Let ``i~key_mask_value~`` be ``int`` - ``int'``.
+  ... Let ``int'`` be xref:pow2[2 to the power of ``n~key_type_width~``].
+  ... Let ``int''`` be xref:pow2[2 to the power of ``n~key_remaining_width~``].
+  ... Let ``i~key_mask_value~`` be ``int'`` - ``int''``.
   ... Let ``typedExpressionIR~mask~`` be xref:typedExpressionIR[``+D+ i~key_mask_value~`` annotated with a pair of type ``+INT+`` and compile-time known-ness ``+DYN+``].
   ... Let ``typedExpressionIR~mask_cast~`` be xref:option_get[*!*] xref:cast_control_plane[``typedExpressionIR~mask~`` from control plane cast to ``typeIR`` in ``EC``].
   ... Let ``simpleKeysetExpressionIR`` be ``typedExpressionIR~base_cast~ +&&&+ typedExpressionIR~mask_cast~``.

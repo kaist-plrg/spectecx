@@ -50,6 +50,21 @@ relation Divide_int:
 rule Divide_int:
   i_1; i_2 |- $(i_1 / i_2)
 
+relation Subtract_nat:
+  nat; nat |- int
+  hint(input %0 %1)
+
+rule Subtract_nat:
+  n_1; n_2 |- $(n_1 - n_2)
+
+relation Predecessor:
+  nat |- nat
+  hint(input %0)
+
+rule Predecessor:
+  n |- n'
+  -- if n' = $(n - 1)
+
 dec $replace(nat*, nat, nat) : nat*
 def $replace(x_1*, n, x_2) = x_1*[[n] = x_2]
 

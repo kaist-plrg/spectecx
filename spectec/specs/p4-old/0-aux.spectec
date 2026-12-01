@@ -40,13 +40,15 @@ builtin dec $strip_suffix(text, text) : text
 
 dec $init_(nat) : nat*
 def $init_(0) = eps
-def $init_(n) = $(n - 1) :: $init_($(n - 1))
-  -- otherwise
+def $init_(n) = n' :: $init_(n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 dec $repeat_<X>(X, nat) : X*
 def $repeat_<X>(X, 0) = eps
-def $repeat_<X>(X, n) = X ++ $repeat_<X>(X, $(n - 1))
-  -- otherwise
+def $repeat_<X>(X, n) = X ++ $repeat_<X>(X, n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 builtin dec $rev_<X>(X*) : X*
 

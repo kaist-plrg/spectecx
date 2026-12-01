@@ -34,6 +34,17 @@ let run () =
     ~relation:"Divide_int"
     ~args:(fun () -> [ V.int (Bigint.of_int (-7)); V.int (Bigint.of_int 2) ])
     (H.returns (fun () -> [ V.int (Bigint.of_int (-3)) ]));
+  H.check spec ~name:"natural subtraction yields an integer"
+    ~relation:"Subtract_nat"
+    ~args:(fun () -> [ nat 2; nat 5 ])
+    (H.returns (fun () -> [ V.int (Bigint.of_int (-3)) ]));
+  H.check spec ~name:"natural binding of a difference" ~relation:"Predecessor"
+    ~args:(fun () -> [ nat 3 ])
+    (H.returns (fun () -> [ nat 2 ]));
+  H.check spec ~name:"natural binding of a negative difference fails"
+    ~relation:"Predecessor"
+    ~args:(fun () -> [ nat 0 ])
+    H.fails;
   H.check spec ~name:"function returns indexed list update" ~relation:"Replace"
     ~args:(fun () -> [ nats [ 2; 4; 6 ]; nat 1; nat 9 ])
     (H.returns (fun () -> [ nats [ 2; 9; 6 ] ]));
