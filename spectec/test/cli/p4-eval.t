@@ -4,6 +4,14 @@ Run a P4 program on STF packets with the eBPF architecture.
   Transmitted (0) 001B17000130B88198B7AEB70800450000344A6F4000400653920A0198453212C86ACF2C01BBD0FA585C4CCCB2AC80100353C31400000101080A0192463911A0C06F
   Transmitted (0) 001B17000130B88198B7AEB70800450000344A6F4000400653920A0198453212C86ACF2C01BBD0FA585C4CCCB2AC80100353C31400000101080A0192463911A0C06E
 
+With no breakpoints, `run` in `p4 debug eval` transmits the same packets as `p4 eval`.
+
+  $ printf 'r\n' | spectec p4 debug eval --spec-dir ../../specs/p4 -i ../../testdata/interp/p4/p4c/includes -p ../../testdata/interp/p4/p4c/p4_16_samples/valid_ebpf.p4 -stf ../../testdata/interp/p4/p4c/p4_16_samples/valid_ebpf.stf --color never 2>/dev/null
+  Set breakpoints, then `run` to start. `help` lists commands.
+  (dbg) r
+  Transmitted (0) 001B17000130B88198B7AEB70800450000344A6F4000400653920A0198453212C86ACF2C01BBD0FA585C4CCCB2AC80100353C31400000101080A0192463911A0C06F
+  Transmitted (0) 001B17000130B88198B7AEB70800450000344A6F4000400653920A0198453212C86ACF2C01BBD0FA585C4CCCB2AC80100353C31400000101080A0192463911A0C06E
+
 Run every eBPF program that has an STF file in a directory. The batch run
 requires -p and -stf but does not use their values, and it indents each
 transmitted packet under its program.

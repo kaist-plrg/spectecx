@@ -31,8 +31,9 @@ module Config : sig
   val close_outputs : t -> unit
 end
 
-(** Every built-in handler spec. Add a new handler by appending here and nowhere
-    else — the CLI discovers handlers through this list. *)
+(** Every built-in handler enabled by [--handler.param] flags. The CLI discovers
+    handlers through this list. To enable a handler through flags, append it
+    here. *)
 val builtin_handler_specs : Handler.Spec.t list
 
 (** [with_instrumentation config spec f] initializes static analyses, starts the
