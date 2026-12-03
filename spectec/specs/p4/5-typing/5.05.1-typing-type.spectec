@@ -40,11 +40,11 @@ rule Type_ok/arbitraryInt:
 ;;;;; INT `< `( expression ) >
 
 
-rule Type_ok/integer:
+rule Type_ok/fixedInt/integer:
   p TC |- INT `< n `> : (INT `< n `>) '#' eps
   -- if $(n > 0)
 
-rule Type_ok/expression:
+rule Type_ok/fixedInt/expression:
   p TC |- INT `< `( expression `) `> : (INT `< n `>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
@@ -58,13 +58,13 @@ rule Type_ok/expression:
 ;;;;; BIT `< `( expression ) >
 
 
-rule Type_ok/none:
+rule Type_ok/fixedBit/none:
   p TC |- BIT : (BIT `< 1 `>) '#' eps
 
-rule Type_ok/integer:
+rule Type_ok/fixedBit/integer:
   p TC |- BIT `< n `> : (BIT `< n `>) '#' eps
 
-rule Type_ok/expression:
+rule Type_ok/fixedBit/expression:
   p TC |- BIT `< `( expression `) `> : (BIT `< n `>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
@@ -76,10 +76,10 @@ rule Type_ok/expression:
 ;;;;; VARBIT `< `( expression ) >
 
 
-rule Type_ok/integer:
+rule Type_ok/variableBit/integer:
   p TC |- VARBIT `< n `> : (VARBIT `< n `>) '#' eps
 
-rule Type_ok/expression:
+rule Type_ok/variableBit/expression:
   p TC |- VARBIT `< `( expression `) `> : (VARBIT `< n `>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
@@ -95,18 +95,18 @@ rule Type_ok/expression:
 ;;; syntax identifier = _ID text
 
 
-rule Type_ok/identifier:
+rule Type_ok/prefixedTypeName-identifier/identifier:
   p TC |- _ID typeId : typeIR '#' typeId_fresh*
   -- Type_ok: p TC |- _TID typeId : typeIR '#' typeId_fresh*
 
-rule Type_ok/monomorphic:
+rule Type_ok/prefixedTypeName-identifier/monomorphic:
   p TC |- prefixedTypeName : typeIR '#' eps
   -- if prefixedNameIR = $prefixedTypeName(prefixedTypeName)
   -- if typeDefIR = $find_typeDef_t(p, TC, prefixedNameIR)
   -- if $is_monomorphic_typeDefIR(typeDefIR)
   -- if typeIR = $typeIR_of_typeDefIR(typeDefIR)
 
-rule Type_ok/polymorphic:
+rule Type_ok/prefixedTypeName-identifier/polymorphic:
   p TC |- prefixedTypeName : typeIR '#' eps
   -- if prefixedNameIR = $prefixedTypeName(prefixedTypeName)
   -- if typeDefIR = $find_typeDef_t(p, TC, prefixedNameIR)

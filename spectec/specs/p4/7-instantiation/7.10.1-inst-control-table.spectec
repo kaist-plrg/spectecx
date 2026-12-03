@@ -4,72 +4,20 @@
 ;; syntax tableActionIR
 ;;
 
-
-rule TableAction_inst/name-annotation-dot-prefix:
+rule TableAction_inst:
   IC STO |- annotationList tableActionReferenceIR
             '#' `( parameterListIR ',' parameterListIR_control `) ';'
           : STO tableActionIR
   -- if tableActionReferenceIR
       = prefixedNameIR _ `( argumentListIR `)
-  -- if (cursor, _, actionDef)
+  ---- ;; take the control-plane name from the action definition
+  -- if (_, _, actionDef)
       = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `( _ `) _
-      = actionDef
-  -- if nameIR_anno = $name_annotation(annotationList_actionDef)
-  ---- ;; if name annotation has dot prefix, use a standalone name
-  -- if $starts_with(nameIR_anno, ".")
-  -- if controlPlaneNameIR = $strip_prefix(nameIR_anno, ".")
+  -- if _ ACTION _ nameIR_controlPlane `( _ `) _ = actionDef
   -- if tableActionReferenceIR'
-      = prefixedNameIR controlPlaneNameIR `( argumentListIR `)
+      = prefixedNameIR nameIR_controlPlane `( argumentListIR `)
   -- if tableActionIR = annotationList tableActionReferenceIR'
         '#' `( parameterListIR ',' parameterListIR_control `) ';'
-
-rule TableAction_inst/name-annotation:
-  IC STO |- annotationList tableActionReferenceIR
-            '#' `( parameterListIR ',' parameterListIR_control `) ';'
-          : STO tableActionIR
-  -- if tableActionReferenceIR
-      = prefixedNameIR _ `( argumentListIR `)
-  -- if (cursor, _, actionDef)
-      = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `( _ `) _
-      = actionDef
-  -- if nameIR_anno = $name_annotation(annotationList_actionDef)
-  -- if ~$starts_with(nameIR_anno, ".")
-  -- if controlPlaneNameIR
-      = $ite<controlPlaneNameIR>(
-          cursor = GLOBAL,
-          nameIR_anno,
-          $join_text(IC.PATH ++ nameIR_anno, ".")
-        )
-  -- if tableActionReferenceIR'
-      = prefixedNameIR controlPlaneNameIR `( argumentListIR `)
-  -- if tableActionIR = annotationList tableActionReferenceIR'
-        '#' `( parameterListIR ',' parameterListIR_control `) ';'
-
-rule TableAction_inst/no-name-annotation:
-  IC STO |- annotationList tableActionReferenceIR
-            '#' `( parameterListIR ',' parameterListIR_control `) ';'
-          : STO tableActionIR
-  -- if tableActionReferenceIR
-      = prefixedNameIR _ `( argumentListIR `)
-  -- if (cursor, _, actionDef)
-      = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `( _ `) _
-      = actionDef
-  ---- ;; todo
-  -- if eps = $name_annotation(annotationList_actionDef)
-  -- if controlPlaneNameIR
-      = $ite<controlPlaneNameIR>(
-          cursor = GLOBAL,
-          nameIR,
-          $join_text(IC.PATH ++ nameIR, ".")
-        )
-  -- if tableActionReferenceIR'
-      = prefixedNameIR controlPlaneNameIR `( argumentListIR `)
-  -- if tableActionIR = annotationList tableActionReferenceIR'
-        '#' `( parameterListIR ',' parameterListIR_control `) ';'
-
 
 ;;
 ;; Table actions instantiation
@@ -124,7 +72,7 @@ rule TableProperty_inst/tableEntriesPropertyIR:
 ;;; annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';'
 
 
-rule TableProperty_inst/custom:
+rule TableProperty_inst/tableCustomPropertyIR/custom:
   IC STO_0 |- annotationList constOptIR CUSTOM nameIR ('=' typedExpressionIR) ';'
             : STO_1 tableCustomPropertyIR_inst
   ---- ;; instantiate expression and replace custom property with evaluated result
@@ -133,7 +81,7 @@ rule TableProperty_inst/custom:
   -- if tableCustomPropertyIR_inst
       = annotationList constOptIR CUSTOM_CONST nameIR ('=' _VALUE value) ';'
 
-rule TableProperty_inst/custom-const:
+rule TableProperty_inst/tableCustomPropertyIR/custom-const:
   IC STO |- annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';'
           : STO tableCustomPropertyIR_inst
   -- if tableCustomPropertyIR_inst
@@ -158,6 +106,16 @@ rule TableProperties_inst/cons:
   -- TableProperties_inst:
       IC STO_1 |- tablePropertyIR_t* : STO_2 tablePropertyIR_t_inst*
 
+
+;;
+;; Table object identifier
+;;
+
+dec $objectId_of_table(objectId, annotationList, nameIR) : objectId
+
+def $objectId_of_table(objectId, annotationList, nameIR)
+  = $qualify_objectId(objectId, nameIR_local)
+  -- if nameIR_local = $name_annotation_default(annotationList, nameIR)
 
 ;;
 ;; Create runtime representation of table

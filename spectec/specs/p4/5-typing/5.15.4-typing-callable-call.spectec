@@ -123,7 +123,7 @@ rule CallableType_ok/builtinMethodTypeIR-header-stack-pop-front:
   -- if methodTypeIR = BUILTIN_POP_FRONT
 
 
-rule CallableType_ok/isValid:
+rule CallableType_ok/builtinMethodTypeIR-header/isValid:
   p TC |- (typedExpressionIR_base '.' "isValid") `< eps `> `( eps `)
         : methodTypeIR `< '#' eps `> `( '#' eps '#' eps `)
   ---- ;; check that the base type is a header
@@ -132,7 +132,7 @@ rule CallableType_ok/isValid:
   ---- ;; create callable type
   -- if methodTypeIR = BUILTIN_IS_VALID
 
-rule CallableType_ok/setValid:
+rule CallableType_ok/builtinMethodTypeIR-header/setValid:
   p TC |- (typedExpressionIR_base '.' "setValid") `< eps `> `( eps `)
         : methodTypeIR `< '#' eps `> `( '#' eps '#' eps `)
   ---- ;; check that the base type is a header
@@ -145,7 +145,7 @@ rule CallableType_ok/setValid:
   ---- ;; create callable type
   -- if methodTypeIR = BUILTIN_SET_VALID
 
-rule CallableType_ok/setInvalid:
+rule CallableType_ok/builtinMethodTypeIR-header/setInvalid:
   p TC |- (typedExpressionIR_base '.' "setInvalid") `< eps `> `( eps `)
         : methodTypeIR `< '#' eps `> `( '#' eps '#' eps `)
   ---- ;; check that the base type is a header
@@ -160,7 +160,7 @@ rule CallableType_ok/setInvalid:
 
 
 
-rule CallableType_ok/isValid:
+rule CallableType_ok/builtinMethodTypeIR-header-union/isValid:
   p TC |- (typedExpressionIR_base '.' "isValid") `< eps `> `( eps `)
         : methodTypeIR `< '#' eps `> `( '#' eps '#' eps `)
   ---- ;; check that the base type is a header
@@ -421,7 +421,7 @@ def $callable_externMethod(BLOCK, TC)
 def $callable_externMethod(LOCAL, TC) = true
 
 
-rule Call_ok/non-abstract:
+rule Call_ok/externMethodTypeIR/non-abstract:
   p TC |- externMethodTypeIR `< typeArgumentIR* '#' typeId_infer* `>
             `( argumentIR* '#' id_default* '#' id_optional* `)
         : typeIR_ret_inferred `< typeArgumentIR_inferred* `> `( argumentIR_cast* `)
@@ -451,7 +451,7 @@ rule Call_ok/non-abstract:
       p TC NOACTION |- parameterIR_aligned_inferred* '@' argumentIR*
                      : argumentIR_cast*
 
-rule Call_ok/abstract:
+rule Call_ok/externMethodTypeIR/abstract:
   p TC |- externMethodTypeIR `< typeArgumentIR* '#' typeId_infer* `>
             `( argumentIR* '#' id_default* '#' id_optional* `)
         : typeIR_ret_inferred `< typeArgumentIR_inferred* `> `( argumentIR_cast* `)

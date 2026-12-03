@@ -118,8 +118,7 @@ rule Constructor_call/externConstructorDef:
   ---- ;; create an extern object with the final callee context
   -- if `{ (callableId ':' externMethodDef)* `} = IC_callee_4.BLOCK.CALLABLE
   ---- ;; initialize extern state
-  -- if (_ _ _ id_cparam_default _ = constructorParameterIR_default)*
-  -- if id_cparam* = id_aligned* ++ id_cparam_default*
+  -- if id_cparam* = id_aligned* ++ id_default*
   -- if (value_cparam
       = $find_map<id, value>(IC_callee_4.BLOCK.FRAME, id_cparam))*
   -- if objectState

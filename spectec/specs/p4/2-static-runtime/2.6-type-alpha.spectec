@@ -43,11 +43,11 @@ rule Type_alpha/nameTypeIR:
 ;;; Alias types
 
 
-rule Type_alpha/left:
+rule Type_alpha/typedefTypeIR/left:
   (TYPEDEF _ typeIR_a) ~~ typeIR_b
   -- Type_alpha: typeIR_a ~~ typeIR_b
 
-rule Type_alpha/right:
+rule Type_alpha/typedefTypeIR/right:
   typeIR_a ~~ (TYPEDEF _ typeIR_b)
   -- if ~(typeIR_a <: typedefTypeIR)
   -- Type_alpha: typeIR_a ~~ typeIR_b
@@ -91,10 +91,10 @@ rule Type_alpha/headerUnionTypeIR:
   -- (Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*
 
 
-rule Type_alpha/non-serializable:
+rule Type_alpha/enumTypeIR/non-serializable:
   (ENUM typeId `{ nameIR_field* `}) ~~ (ENUM typeId `{ nameIR_field* `})
 
-rule Type_alpha/serializable:
+rule Type_alpha/enumTypeIR/serializable:
   (ENUM typeId `< typeIR_a `> `{ (nameIR_field '=' value_field ';')* `})
   ~~ (ENUM typeId `< typeIR_b `> `{ (nameIR_field '=' value_field ';')* `})
   -- Type_alpha: typeIR_a ~~ typeIR_b
@@ -134,22 +134,22 @@ rule Type_alpha/invalidHeaderTypeIR:
   HEADER_INVALID ~~ HEADER_INVALID
 
 
-rule Type_alpha/non-default:
+rule Type_alpha/sequenceTypeIR/non-default:
   (SEQ `< typeIR_a* `>) ~~ (SEQ `< typeIR_b* `>)
   -- (Type_alpha: typeIR_a ~~ typeIR_b)*
 
-rule Type_alpha/default:
+rule Type_alpha/sequenceTypeIR/default:
   (SEQ `< typeIR_a* ',' '...' `>) ~~ (SEQ `< typeIR_b* ',' '...' `>)
   -- (Type_alpha: typeIR_a ~~ typeIR_b)*
 
 
 
-rule Type_alpha/non-default:
+rule Type_alpha/recordTypeIR/non-default:
   (RECORD `{ (annotationList typeIR_field_a nameIR_field ';')* `})
   ~~ (RECORD `{ (annotationList typeIR_field_b nameIR_field ';')* `})
   -- (Type_alpha: typeIR_field_a ~~ typeIR_field_b)*
 
-rule Type_alpha/default:
+rule Type_alpha/recordTypeIR/default:
   (RECORD `{ (annotationList typeIR_field_a nameIR_field ';')* ',' '...' `})
   ~~ (RECORD `{ (annotationList typeIR_field_b nameIR_field ';')* ',' '...' `})
   -- (Type_alpha: typeIR_field_a ~~ typeIR_field_b)*

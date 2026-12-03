@@ -228,6 +228,8 @@ let () =
         ~stf:"eval-ternary.stf";
       check_evaluation spec_al mode (samples ^ "test_ebpf.p4")
         ~stf:"eval-key-forms.stf";
+      check_evaluation spec_al mode "eval-shared-name.p4"
+        ~stf:"eval-shared-name.stf";
       match run spec_al mode "unsupported.p4" with
       | Ok _ -> failwith (name ^ ": unsupported object was instantiated")
       | Error error ->

@@ -351,7 +351,7 @@ relation Call_action_default_ok:
                  : parameterIR* ',' parameterIR* '@' argumentListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing action call on" %1 "with" %2#", under context" %0)
-  hint(prose_out "parameters" %3 "for data-plane," %4 "for control-plane,"#
+  hint(prose_out "parameters" %3 "for data-plane," %4 "for control-plane,"
                  "and casted" %5)
 
 relation TableDefaultAction_ok:

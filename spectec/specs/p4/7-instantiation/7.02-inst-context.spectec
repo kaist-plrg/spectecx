@@ -236,9 +236,9 @@ def $find_callableDef_non_overload_i(LOCAL, IC, _BARE nameIR)
 ;;; Adder for constructor definitions
 
 dec $add_constructorDef_i(instContext, callableId, constructorDef) : instContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 dec $add_constructorDefs_i(instContext, callableId*, constructorDef*) : instContext
-  hint(prose_in "where each of" %1 "to each of" %2 "are added to" %0)
+  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added")
 
 def $add_constructorDef_i(IC, callableId, constructorDef)
   = IC[ .GLOBAL.CONSTRUCTOR = constructorDefEnv ]

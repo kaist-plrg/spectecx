@@ -81,6 +81,8 @@ relation Block_inst:
 relation ExternMethod_inst:
   instContext |- externMethodPrototypeIR : instContext
   hint(input %0 %1)
+  hint(prose_in "compile-time evaluation of" %1#", under context" %0)
+  hint(prose_out "context" %2)
 
 relation ExternMethods_inst:
   instContext |- externMethodPrototypeIR* : instContext
@@ -98,8 +100,8 @@ relation ParserStmt_inst:
   hint(input %0 %1 %2)
   hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
-  hint(prose_out "context" %3
-                 "and store" %4)
+  hint(prose_out "context" %3#
+                 ", store" %4#", and" %5)
 
 relation ParserBlockElementStmt_inst:
   instContext store |- parserBlockElementStatementIR
@@ -171,7 +173,7 @@ relation ParserLocalDecls_inst:
 relation TableAction_inst:
   instContext store |- tableActionIR : store tableActionIR
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "store" %3 "and" %4)
 
@@ -179,7 +181,7 @@ relation TableActions_inst:
   instContext store |- tableActionIR*
                      : store tableActionIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "store" %3 "and" %4)
 
@@ -187,7 +189,7 @@ relation TableProperty_inst:
   instContext store |- tablePropertyIR
                      : store tablePropertyIR
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "store" %3 "and" %4)
 
@@ -195,7 +197,7 @@ relation TableProperties_inst:
   instContext store |- tablePropertyIR*
                      : store tablePropertyIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "store" %3 "and" %4)
 
@@ -203,7 +205,7 @@ relation ControlLocalDecl_inst:
   instContext store |- controlLocalDeclarationIR
                      : instContext store controlLocalDeclarationIR?
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3#
                  ", store" %4#", and" %5)
@@ -212,7 +214,7 @@ relation ControlLocalDecls_inst:
   instContext store |- controlLocalDeclarationIR*
                      : instContext store controlLocalDeclarationIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#
+  hint(prose_in "compile-time evaluation of" %2#", under context" %0
                 "and store" %1)
   hint(prose_out "context" %3#
                  ", store" %4#", and" %5)

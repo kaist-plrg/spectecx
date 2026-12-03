@@ -30,14 +30,14 @@ rule Call_convention_expr_ok/out-inout:
 ;;; _EMPTY
 
 
-rule Call_convention_expr_ok/action:
+rule Call_convention_expr_ok/directionless/action:
   p TC ACTION |- (_ _EMPTY typeIR_param _ _) '@' typedExpressionIR_arg
                : typedExpressionIR_arg_cast
   ---- ;; may insert implicit casts for directionless action argument
   -- if typedExpressionIR_arg_cast
       = $cast_unary(typedExpressionIR_arg, typeIR_param)
 
-rule Call_convention_expr_ok/non-action:
+rule Call_convention_expr_ok/directionless/non-action:
   p TC NOACTION |- (_ _EMPTY typeIR_param _ _) '@' typedExpressionIR_arg
                  : typedExpressionIR_arg_cast
   ---- ;; may insert implicit casts for directionless non-action argument

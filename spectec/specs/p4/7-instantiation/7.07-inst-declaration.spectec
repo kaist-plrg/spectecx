@@ -199,12 +199,22 @@ rule Decl_inst/functionDeclarationIR:
 ;;; syntax actionDeclarationIR =
 ;;;   annotationList ACTION nameIR `( parameterListIR ) blockStatementIR
 
+dec $controlPlaneName_of_action(objectId, annotationList, nameIR) : nameIR
+
+def $controlPlaneName_of_action(objectId, annotationList, nameIR)
+  = $join_text($qualify_objectId(objectId, nameIR_local), ".")
+  -- if nameIR_local = $name_annotation_default(annotationList, nameIR)
+
 rule ActionDecl_inst:
   p IC_0 |- annotationList ACTION nameIR `( parameterListIR `) blockStatementIR
           : IC_1
+  ---- ;; determine the control-plane name, using name annotation if exists
+  -- if nameIR_controlPlane
+      = $controlPlaneName_of_action(IC_0.PATH, annotationList, nameIR)
   ---- ;; bind action definition to callable environment
   -- if callableId = $callableId_IR(nameIR, parameterListIR)
-  -- if actionDef = annotationList ACTION nameIR `( parameterListIR `) blockStatementIR
+  -- if actionDef
+      = annotationList ACTION nameIR nameIR_controlPlane `( parameterListIR `) blockStatementIR
   -- if IC_1 = $add_callableDef_non_overload_i(p, IC_0, callableId, actionDef)
 
 rule Decl_inst/actionDeclarationIR:
@@ -293,7 +303,7 @@ def $constructor_of_externConstructorPrototypeIR(
           `( parameterIR* `) `{ externMethodPrototypeListIR `}
 
 
-rule Decl_inst/non-constructor:
+rule Decl_inst/externObjectDeclarationIR/non-constructor:
   IC_0 STO |- annotationList EXTERN nameIR
                 `< typeParameterListIR ',' `>
                 `{ eps externMethodPrototypeIR* `}
@@ -316,7 +326,7 @@ rule Decl_inst/non-constructor:
           `{ externMethodPrototypeIR* `}
   -- if IC_2 = $add_constructorDef_i(IC_1, callableId_constructor, constructorDef)
 
-rule Decl_inst/constructor:
+rule Decl_inst/externObjectDeclarationIR/constructor:
   IC_0 STO |- annotationList EXTERN nameIR
                 `< typeParameterListIR ',' `>
                 `{ externConstructorPrototypeIR* externMethodPrototypeIR* `}
@@ -487,14 +497,14 @@ rule Decl_inst/headerUnionTypeDeclarationIR:
 ;;;;;; derivedTypeDeclarationIR
 
 
-rule Decl_inst/typeIR:
+rule Decl_inst/typedefDeclarationIR-typedef/typeIR:
   IC_0 STO |- annotationList TYPEDEF typeIR nameIR ';'
             : IC_1 STO
   ---- ;; bind type to typedef environment
   -- if aliasTypeDefIR = TYPEDEF nameIR typeIR
   -- if IC_1 = $add_typeDef_i(GLOBAL, IC_0, nameIR, aliasTypeDefIR)
 
-rule Decl_inst/derivedTypeDeclarationIR-monomorphic:
+rule Decl_inst/typedefDeclarationIR-typedef/derivedTypeDeclarationIR-monomorphic:
   IC_0 STO |- annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
             : IC_2 STO
   ---- ;; instantiate type declaration
@@ -513,7 +523,7 @@ rule Decl_inst/derivedTypeDeclarationIR-monomorphic:
   -- if aliasTypeDefIR = TYPEDEF nameIR typeIR
   -- if IC_2 = $add_typeDef_i(GLOBAL, IC_1, nameIR, aliasTypeDefIR)
 
-rule Decl_inst/derivedTypeDeclaration-poly:
+rule Decl_inst/typedefDeclarationIR-typedef/derivedTypeDeclaration-poly:
   IC_0 STO |- annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
             : IC_2 STO
   ---- ;; instantiate type declaration
