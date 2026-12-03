@@ -350,7 +350,7 @@ def $is_singleton_list_expression(expression) = false
   -- otherwise
 
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/expression/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' expression
            : (LPM n) typedExpressionIR_set
   ---- ;; check match mode
@@ -366,7 +366,7 @@ rule TableEntry_keyset_simple_ok/lpm:
   -- if typedExpressionIR_set
       = (`( typeIR_set `) typedExpressionIR) '#' `( typeIR_set ctk `)
 
-rule TableEntry_keyset_simple_ok/non-lpm-singleton-seq:
+rule TableEntry_keyset_simple_ok/expression/non-lpm-singleton-seq:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' expression
            : NON_LPM typedExpressionIR_set
   ---- ;; check match mode
@@ -385,7 +385,7 @@ rule TableEntry_keyset_simple_ok/non-lpm-singleton-seq:
   -- if typedExpressionIR_set
       = (`( typeIR_set `) typedExpressionIR) '#' `( typeIR_set ctk `)
 
-rule TableEntry_keyset_simple_ok/non-lpm-non-singleton-seq:
+rule TableEntry_keyset_simple_ok/expression/non-lpm-non-singleton-seq:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' expression
            : NON_LPM typedExpressionIR_set
   ---- ;; check match mode
@@ -407,7 +407,7 @@ rule TableEntry_keyset_simple_ok/non-lpm-non-singleton-seq:
 ;;;;;; expression '&&&' expression
 
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/mask/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' (expression_l '&&&' expression_r)
            : (LPM n_prefix) (typedExpressionIR_l_reduced '&&&' typedExpressionIR_r_reduced)
   ---- ;; check match mode
@@ -437,7 +437,7 @@ rule TableEntry_keyset_simple_ok/lpm:
   ---- ;; compute the table entry state
   -- if n_prefix = $tableEntry_lpm_prefix(n W $int_to_bitstr(n, n_r))
 
-rule TableEntry_keyset_simple_ok/ternary:
+rule TableEntry_keyset_simple_ok/mask/ternary:
   TC TBLC |- (typeIR_key ':' "ternary") '@' (expression_l '&&&' expression_r)
            : NON_LPM (typedExpressionIR_l_reduced '&&&' typedExpressionIR_r_reduced)
   ---- ;; check both sides
@@ -479,13 +479,13 @@ rule TableEntry_keyset_simple_ok/range:
 ;;;;;; DEFAULT
 
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/default/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' DEFAULT
            : (LPM n) DEFAULT
   ---- ;; check match mode
   -- if TBLC.MODE = LPM n
 
-rule TableEntry_keyset_simple_ok/non-lpm:
+rule TableEntry_keyset_simple_ok/default/non-lpm:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' DEFAULT
            : NON_LPM DEFAULT
   -- if nameIR_matchkind =/= "lpm"
@@ -496,13 +496,13 @@ rule TableEntry_keyset_simple_ok/non-lpm:
 ;;;;;; '_'
 
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/dontcare/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' '_'
            : (LPM 0) '_'
   ---- ;; check match mode
   -- if TBLC.MODE = LPM _
 
-rule TableEntry_keyset_simple_ok/non-lpm:
+rule TableEntry_keyset_simple_ok/dontcare/non-lpm:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' '_'
            : NON_LPM '_'
   -- if nameIR_matchkind =/= "lpm"
@@ -564,7 +564,7 @@ rule TableEntry_keyset_ok/expression:
 ;;;;; `( expression '&&&' expression )
 
 
-rule TableEntry_keyset_ok/simple:
+rule TableEntry_keyset_ok/mask/simple:
   TC TBLC |- expression_l '&&&' expression_r
            : TBLS simpleKeysetExpressionIR
   ---- ;; check arity
@@ -574,7 +574,7 @@ rule TableEntry_keyset_ok/simple:
       TC TBLC NON_LPM |- TBLC.KEYS '@' (expression_l '&&&' expression_r)
                        : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/tuple:
+rule TableEntry_keyset_ok/mask/tuple:
   TC TBLC |- `( expression_l '&&&' expression_r `)
            : TBLS (`( simpleKeysetExpressionIR `))
   ---- ;; check arity
@@ -589,7 +589,7 @@ rule TableEntry_keyset_ok/tuple:
 ;;;;; `( expression '..' expression )
 
 
-rule TableEntry_keyset_ok/simple:
+rule TableEntry_keyset_ok/range/simple:
   TC TBLC |- expression_l '..' expression_r
            : TBLS simpleKeysetExpressionIR
   ---- ;; check arity
@@ -599,7 +599,7 @@ rule TableEntry_keyset_ok/simple:
       TC TBLC NON_LPM |- TBLC.KEYS '@' (expression_l '..' expression_r)
                        : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/tuple:
+rule TableEntry_keyset_ok/range/tuple:
   TC TBLC |- `( expression_l '..' expression_r `)
            : TBLS (`( simpleKeysetExpressionIR `))
   ---- ;; check arity
@@ -614,22 +614,22 @@ rule TableEntry_keyset_ok/tuple:
 ;;;;; `( DEFAULT )
 
 
-rule TableEntry_keyset_ok/simple-noprilpm:
+rule TableEntry_keyset_ok/default/simple-noprilpm:
   TC TBLC |- DEFAULT : TBLS DEFAULT
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM n
 
-rule TableEntry_keyset_ok/simple-non-noprilpm:
+rule TableEntry_keyset_ok/default/simple-non-noprilpm:
   TC TBLC |- DEFAULT : TBLS DEFAULT
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
 
-rule TableEntry_keyset_ok/tuple-noprilpm:
+rule TableEntry_keyset_ok/default/tuple-noprilpm:
   TC TBLC |- `( DEFAULT `) : TBLS (`( DEFAULT `))
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM n
 
-rule TableEntry_keyset_ok/tuple-non-noprilpm:
+rule TableEntry_keyset_ok/default/tuple-non-noprilpm:
   TC TBLC |- `( DEFAULT `) : TBLS (`( DEFAULT `))
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
@@ -639,22 +639,22 @@ rule TableEntry_keyset_ok/tuple-non-noprilpm:
 ;;;;; `( '_' )
 
 
-rule TableEntry_keyset_ok/simple-noprilpm:
+rule TableEntry_keyset_ok/dontcare/simple-noprilpm:
   TC TBLC |- '_' : TBLS '_'
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM 0
 
-rule TableEntry_keyset_ok/simple-non-noprilpm:
+rule TableEntry_keyset_ok/dontcare/simple-non-noprilpm:
   TC TBLC |- '_' : TBLS '_'
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
 
-rule TableEntry_keyset_ok/tuple-noprilpm:
+rule TableEntry_keyset_ok/dontcare/tuple-noprilpm:
   TC TBLC |- `( '_' `) : TBLS (`( '_' `))
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM 0
 
-rule TableEntry_keyset_ok/tuple-non-noprilpm:
+rule TableEntry_keyset_ok/dontcare/tuple-non-noprilpm:
   TC TBLC |- `( '_' `) : TBLS (`( '_' `))
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
@@ -842,7 +842,7 @@ rule TableProperty_ok/default-action:
       = annotationList constOptIR DEFAULT_ACTION '=' tableActionReferenceIR ';'
 
 
-rule TableProperty_ok/largest-priority-wins:
+rule TableProperty_ok/priority/largest-priority-wins:
   TC TBLC_0 |- annotationList constOpt tableCustomName ('=' expression) ';'
             : TBLC_1 tablePropertyIR
   ---- ;; check that the custom property is for largest_priority_wins
@@ -863,7 +863,7 @@ rule TableProperty_ok/largest-priority-wins:
       = annotationList constOptIR CUSTOM_CONST
           "largest_priority_wins" ('=' _VALUE (_B b_lw)) ';'
 
-rule TableProperty_ok/priority-delta:
+rule TableProperty_ok/priority/priority-delta:
   TC TBLC_0 |- annotationList constOpt tableCustomName ('=' expression) ';'
              : TBLC_1 tablePropertyIR
   ---- ;; check that the custom property is for priority_delta
@@ -889,7 +889,7 @@ rule TableProperty_ok/priority-delta:
 
 
 
-rule TableProperty_ok/size:
+rule TableProperty_ok/size-and-others/size:
   TC TBLC |- annotationList constOpt tableCustomName ('=' expression) ';'
            : TBLC tablePropertyIR
   ---- ;; check that the custom property is for size
@@ -907,7 +907,7 @@ rule TableProperty_ok/size:
   -- if tablePropertyIR
       = annotationList constOptIR CUSTOM "size" ('=' typedExpressionIR) ';'
 
-rule TableProperty_ok/others:
+rule TableProperty_ok/size-and-others/others:
   TC TBLC |- annotationList constOpt tableCustomName ('=' expression) ';'
            : TBLC tablePropertyIR
   ---- ;; check that the custom property is not one of the predefined ones

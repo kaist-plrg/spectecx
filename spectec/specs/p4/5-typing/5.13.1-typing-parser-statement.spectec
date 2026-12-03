@@ -15,7 +15,7 @@ relation SelectCase_keyset_simple_ok:
 ;;;;;; expression
 
 
-rule SelectCase_keyset_simple_ok/set-alpha:
+rule SelectCase_keyset_simple_ok/expression/set-alpha:
   TC typeIR_key |- expression : typedExpressionIR
   ---- ;; check keyset expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -24,7 +24,7 @@ rule SelectCase_keyset_simple_ok/set-alpha:
   ---- ;; if the keyset type equals the key type
   -- Type_alpha: typeIR_base ~~ typeIR_key
 
-rule SelectCase_keyset_simple_ok/set-subtype:
+rule SelectCase_keyset_simple_ok/expression/set-subtype:
   TC typeIR_key |- expression : typedExpressionIR_cast
   ---- ;; check keyset expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -38,7 +38,7 @@ rule SelectCase_keyset_simple_ok/set-subtype:
   -- if typedExpressionIR_cast
       = (`( typeIR_cast `) typedExpressionIR) '#' `( typeIR_cast DYN `)
 
-rule SelectCase_keyset_simple_ok/non-set:
+rule SelectCase_keyset_simple_ok/expression/non-set:
   TC typeIR_key |- expression : typedExpressionIR_cast
   ---- ;; check keyset expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -148,48 +148,51 @@ relation SelectCase_keyset_ok:
 ;;;;;;; '_'
 
 
-rule SelectCase_keyset_ok/expression:
+rule SelectCase_keyset_ok/simpleKeysetExpression/expression:
   TC typeIR_key |- expression : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- expression : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/expression-list:
+rule SelectCase_keyset_ok/simpleKeysetExpression/expression-list:
   TC typeIR_key* |- expression : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- if typeIR_key_tuple = TUPLE `< typeIR_key* `>
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key_tuple |- expression : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/mask:
+rule SelectCase_keyset_ok/simpleKeysetExpression/mask:
   TC typeIR_key |- expression_l '&&&' expression_r : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- expression_l '&&&' expression_r : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/range:
+rule SelectCase_keyset_ok/simpleKeysetExpression/range:
   TC typeIR_key |- expression_l '..' expression_r : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- expression_l '..' expression_r : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-zero-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-zero-to-one:
   TC eps |- DEFAULT : DEFAULT
 
-rule SelectCase_keyset_ok/default-one-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-one-to-one:
   TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-many-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-many-to-one:
   TC typeIR_key* |- DEFAULT : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
       TC (SEQ `< typeIR_key* `>) |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-one-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-zero-to-one:
+  TC eps |- '_' : '_'
+
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-one-to-one:
   TC typeIR_key |- '_' : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-many-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-many-to-one:
   TC typeIR_key* |- '_' : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
@@ -206,39 +209,45 @@ rule SelectCase_keyset_ok/dontcare-many-to-one:
 ;;;;;;; `( simpleKeysetExpression ',' simpleKeysetExpressionList )
 
 
-rule SelectCase_keyset_ok/mask:
+rule SelectCase_keyset_ok/tupleKeysetExpression/mask:
   TC typeIR_key |- `( expression_l '&&&' expression_r `) : `( simpleKeysetExpressionIR `)
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- expression_l '&&&' expression_r : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/range:
+rule SelectCase_keyset_ok/tupleKeysetExpression/range:
   TC typeIR_key |- `( expression_l '..' expression_r `) : `( simpleKeysetExpressionIR `)
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- expression_l '..' expression_r : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-one-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-zero-to-one:
+  TC eps |- `( DEFAULT `) : `( DEFAULT `)
+
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-one-to-one:
   TC typeIR_key |- `( DEFAULT `) : `( simpleKeysetExpressionIR `)
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-many-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-many-to-one:
   TC typeIR_key* |- `( DEFAULT `) : `( simpleKeysetExpressionIR `)
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
       TC (SEQ `< typeIR_key* `>) |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-one-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-zero-to-one:
+  TC eps |- `( '_' `) : `( '_' `)
+
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-one-to-one:
   TC typeIR_key |- `( '_' `) : `( simpleKeysetExpressionIR `)
   -- SelectCase_keyset_simple_ok:
       TC typeIR_key |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-many-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-many-to-one:
   TC typeIR_key* |- `( '_' `) : `( simpleKeysetExpressionIR `)
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
       TC (SEQ `< typeIR_key* `>) |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/list:
+rule SelectCase_keyset_ok/tupleKeysetExpression/list:
   TC typeIR_key* |- `( simpleKeysetExpression_h ',' simpleKeysetExpressionList_t `)
                   : `( simpleKeysetExpressionIR* `)
   ---- ;; check arity
@@ -377,7 +386,7 @@ rule ParserStmt_ok/parserBlockStatement:
 ;;;; IF `( expression ) parserStatement ELSE parserStatement
 
 
-rule ParserStmt_ok/non-else:
+rule ParserStmt_ok/parserConditionalStatement/non-else:
   TC |- IF `( expression_cond `) parserStatement_then
        : TC (IF `( typedExpressionIR_cond `) parserStatementIR_then)
   ---- ;; check condition expression
@@ -390,7 +399,7 @@ rule ParserStmt_ok/non-else:
   -- ParserStmt_ok: TC |- parserStatement_then
                         : TC_then parserStatementIR_then
 
-rule ParserStmt_ok/else:
+rule ParserStmt_ok/parserConditionalStatement/else:
   TC |- IF `( expression_cond `) parserStatement_then
         ELSE parserStatement_else
       : TC (IF `( typedExpressionIR_cond `) parserStatementIR_then

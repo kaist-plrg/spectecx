@@ -70,6 +70,8 @@ relation Argument_eval:
   cursor evalContext arch |- argumentIR
                            : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "evaluating" %3#", under context" %1 "and state" %2 "at" %0)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 syntax storageReferenceResult =
   | continueResult<storageReference?>
@@ -79,6 +81,9 @@ relation Argument_eval_lvalue:
   cursor evalContext arch |- argumentIR
                            : evalContext arch storageReferenceResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "evaluating" %3 "as an l-value"#", under context" %1
+                "and state" %2 "at" %0)
+  hint(prose_out "context" %4#", state" %5#", and result" %6)
 
 ;;
 ;;;; L-value evaluation
@@ -276,6 +281,9 @@ relation Table_eval:
   evalContext arch |- typeId tableObjectProperty
                     : evalContext arch tableResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "applying table" %3 "of type" %2#", under context" %0
+                "and state" %1)
+  hint(prose_out "context" %4#", state" %5#", and table result" %6)
 
 syntax controlBodyResult =
   | exitResult
@@ -361,10 +369,8 @@ relation Copy_in_arg:
   hint(prose_in "copy-in from" %6 "at" %4 "of" %5
                 "to" %3 "in" %1 "at" %2#
                 ", under state" %0)
-  hint(prose_out "\nstate" %7#","
-                 "\n caller's context" %8#","
-                 "\n callee's context" %9#","
-                 "\n and copy-in result" %10)
+  hint(prose_out "state" %7#", caller's context" %8#
+                 ", callee's context" %9#", and copy-in result" %10)
 
 syntax copyInResult =
   | continueResult<storageReference?*>
@@ -379,10 +385,8 @@ relation Copy_in:
   hint(prose_in "copy-in from" %7 "at" %5 "of" %6
                 "to" %4 "in" %2 "at" %3#
                 ", under state" %1 "at shared" %0)
-  hint(prose_out "\nstate" %8#","
-                 "\n caller's context" %9#","
-                 "\n callee's context" %10#","
-                 "\n and copy-in result" %11)
+  hint(prose_out "state" %8#", caller's context" %9#
+                 ", callee's context" %10#", and copy-in result" %11)
 
 relation Copy_in_default:
   parameterListIR '@' cursor evalContext
@@ -398,9 +402,9 @@ relation Copy_out_argument:
      '@' cursor evalContext storageReference?
   ~> evalContext
   hint(input %0 %1 %2 %3 %4 %5 %6)
-  hint(prose_in "copy-out from" %4 "at" %2 "of" %3
-                "to" %1 "at shared" %0#
-                ", under state" %1 "at shared" %0)
+  hint(prose_in "copy-out from" %3 "at" %1 "of" %2
+                "to" %6 "at" %4 "of" %5#
+                ", under state" %0)
   hint(prose_out "context" %7)
 
 relation Copy_out:

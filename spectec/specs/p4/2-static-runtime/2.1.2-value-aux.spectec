@@ -3,7 +3,7 @@
 ;;
 
 builtin dec $bitstr_to_int(int, int) : int
-  hint(prose_in "the two's complement representation of bitstring" %1 "of width" %0)
+  hint(prose_in "the signed integer represented by bitstring" %1 "of width" %0)
 
 ;;
 ;; Convert a raw integer to a bitstring with width

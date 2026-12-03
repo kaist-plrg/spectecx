@@ -62,14 +62,14 @@ rule ParserStmt_inst/parserBlockStatementIR:
 ;;;; IF `( typedExpressionIR ) parserStatementIR ELSE parserStatementIR
 
 
-rule ParserStmt_inst/non-else:
+rule ParserStmt_inst/parserConditionalStatementIR/non-else:
   IC STO_0 |- IF `( typedExpressionIR_cond `) parserStatementIR_then
             : IC STO_1 (IF `( typedExpressionIR_cond `) parserStatementIR_then_inst)
   -- ParserStmt_inst:
       IC STO_0 |- parserStatementIR_then
                 : IC_then STO_1 parserStatementIR_then_inst
 
-rule ParserStmt_inst/else:
+rule ParserStmt_inst/parserConditionalStatementIR/else:
   IC STO_0 |- IF `( typedExpressionIR_cond `) parserStatementIR_then
               ELSE parserStatementIR_else
             : IC STO_2

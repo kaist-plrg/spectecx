@@ -18,14 +18,14 @@ rule ControlLocalDecl_eval/constantDeclarationIR:
 ;;; variableDeclarationIR
 
 
-rule ControlLocalDecl_eval/exit:
+rule ControlLocalDecl_eval/variableDeclarationIR/exit:
   EC_0 ARCH_0 |- variableDeclarationIR
                : EC_1 ARCH_1 EXIT
   -- VarDecl_eval:
       BLOCK EC_0 ARCH_0 |- variableDeclarationIR
                          : EC_1 ARCH_1 EXIT
 
-rule ControlLocalDecl_eval/cont:
+rule ControlLocalDecl_eval/variableDeclarationIR/cont:
   EC_0 ARCH_0 |- variableDeclarationIR
                : EC_1 ARCH_1 _EMPTY
   -- VarDecl_eval:
