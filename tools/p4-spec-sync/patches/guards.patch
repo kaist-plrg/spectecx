@@ -1,0 +1,196 @@
+diff --git a/spec/0-aux/0.0-stdlib.spectec b/spec/0-aux/0.0-stdlib.spectec
+index cc26bcdf7..091b26015 100644
+--- a/spec/0-aux/0.0-stdlib.spectec
++++ b/spec/0-aux/0.0-stdlib.spectec
+@@ -98,6 +98,7 @@ builtin dec $strip_all_whitespace(text) : text
+ dec $starts_with(text, text) : bool
+   hint(prose_in "the text" %0 "starts with" %1)
+ def $starts_with(t, t_prefix) = true
++  -- if $(|t_prefix| <= |t|)
+   -- if t[0 : |t_prefix|] = t_prefix
+ def $starts_with(t, t_prefix) = false
+   -- otherwise
+diff --git a/spec/0-aux/0.2-example.spectec b/spec/0-aux/0.2-example.spectec
+index 0d757e7bd..0f03ad4aa 100644
+--- a/spec/0-aux/0.2-example.spectec
++++ b/spec/0-aux/0.2-example.spectec
+@@ -2,6 +2,7 @@ dec $modulo(nat, nat) : nat?
+   hint(prose_in %0 "mod" %1)
+ 
+ def $modulo(n_a, n_b) = $(n_a \ n_b)
++  -- if n_b =/= 0
+ def $modulo(n_a, n_b) = eps
+   -- if n_b = 0
+ 
+diff --git a/spec/2-static-runtime/2.1.2-value-aux.spectec b/spec/2-static-runtime/2.1.2-value-aux.spectec
+index 9778dec8a..f43c6a098 100644
+--- a/spec/2-static-runtime/2.1.2-value-aux.spectec
++++ b/spec/2-static-runtime/2.1.2-value-aux.spectec
+@@ -134,11 +134,13 @@ def $write_value_from_bits(value, n_var, b*) = value_updated
+ 
+ def $write_value_from_bits'(_B _, n_var, b_h :: b_t*) = (_B b_h, b_t*)
+ def $write_value_from_bits'(w W _, n_var, b*) = (w W i, b_t*)
++  -- if $(|b*| >= w)
+   -- if b_h* = b*[0 : w]
+   -- if n_t = $(|b*| - w)
+   -- if b_t* = b*[w : n_t]
+   -- if i = $int_to_bitstr(w, $bits_to_int_unsigned(b_h*))
+ def $write_value_from_bits'(w S _, n_var, b*) = (w S i, b_t*)
++  -- if $(|b*| >= w)
+   -- if b_h* = b*[0 : w]
+   -- if n_t = $(|b*| - w)
+   -- if b_t* = b*[w : n_t]
+@@ -146,6 +148,7 @@ def $write_value_from_bits'(w S _, n_var, b*) = (w S i, b_t*)
+ def $write_value_from_bits'(n_max '.' _ V i, 0, b*) = (n_max '.' 0 V i, b*)
+ def $write_value_from_bits'(n_max '.' _ V _, n_var, b*) = (n_max '.' n_var V i, b_t*)
+   -- if n_var =/= 0
++  -- if $(|b*| >= n_var)
+   -- if b_h* = b*[0 : n_var]
+   -- if n_t = $(|b*| - n_var)
+   -- if b_t* = b*[n_var : n_t]
+diff --git a/spec/2-static-runtime/2.5.3-type-specialization.spectec b/spec/2-static-runtime/2.5.3-type-specialization.spectec
+index f234ec920..3058a9e45 100644
+--- a/spec/2-static-runtime/2.5.3-type-specialization.spectec
++++ b/spec/2-static-runtime/2.5.3-type-specialization.spectec
+@@ -18,6 +18,8 @@ def $specialize_typeDefIR(typeDefIR_base, typeArgumentIR*)
+       = $typeParameterListIR_of_typeDefIR(typeDefIR_base)
+   -- if typeParameterIR*
+       = typeParameterIR_expl* ++ typeParameterIR_impl*
++  ---- ;; check arity
++  -- if |typeParameterIR*| = |typeArgumentIR*|
+   ---- ;; specialize
+   -- if theta = `{ (typeParameterIR ':' typeArgumentIR)* `}
+   -- if typeIR_base = $typeIR_of_typeDefIR(typeDefIR_base)
+diff --git a/spec/3-operations/3-operations.spectec b/spec/3-operations/3-operations.spectec
+index 843d00d1c..0c67100cd 100644
+--- a/spec/3-operations/3-operations.spectec
++++ b/spec/3-operations/3-operations.spectec
+@@ -411,6 +411,7 @@ def $bin_eq(LIST `[ value_a* `], LIST `[ value_b* `])
+   -- if |value_a*| =/= |value_b*|
+ def $bin_eq(LIST `[ value_a* `], LIST `[ value_b* `])
+   = $forall_($bin_eq(value_a, value_b)*)
++  -- if |value_a*| = |value_b*|
+ def $bin_eq(TUPLE `( value_a* `), TUPLE `( value_b* `))
+   = |value_a*| = |value_b*|
+     /\ $forall_($bin_eq(value_a, value_b)*)
+@@ -419,11 +420,13 @@ def $bin_eq(SEQ `( value_a* `), SEQ `( value_b* `))
+   -- if |value_a*| =/= |value_b*|
+ def $bin_eq(SEQ `( value_a* `), SEQ `( value_b* `))
+   = $forall_($bin_eq(value_a, value_b)*)
++  -- if |value_a*| = |value_b*|
+ def $bin_eq(ARRAY `[ value_a* `], ARRAY `[ value_b* `])
+   = false
+   -- if |value_a*| =/= |value_b*|
+ def $bin_eq(ARRAY `[ value_a* `], ARRAY `[ value_b* `])
+   = $forall_($bin_eq(value_a, value_b)*)
++  -- if |value_a*| = |value_b*|
+ def $bin_eq(
+     HEADER_STACK `[ value_a* `( _ `) `],
+     HEADER_STACK `[ value_b* `( _ `) `])
+@@ -433,6 +436,7 @@ def $bin_eq(
+     HEADER_STACK `[ value_a* `( _ `) `],
+     HEADER_STACK `[ value_b* `( _ `) `])
+   = $forall_($bin_eq(value_a, value_b)*)
++  -- if |value_a*| = |value_b*|
+ def $bin_eq(
+     STRUCT typeId_a `{ fieldValue_a* `},
+     STRUCT typeId_b `{ fieldValue_b* `})
+diff --git a/spec/5-typing/5.06.1-typing-expression.spectec b/spec/5-typing/5.06.1-typing-expression.spectec
+index 94475b937..1d9c1a7cf 100644
+--- a/spec/5-typing/5.06.1-typing-expression.spectec
++++ b/spec/5-typing/5.06.1-typing-expression.spectec
+@@ -1021,6 +1021,7 @@ rulegroup Expr_ok/indexAccessExpression {
+     -- if ctk_index = LCTK
+     -- Expr_eval_lctk: p TC |- typedExpressionIR_index_reduced ~> integerValue_index
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |typeIR_e*|)
+     ---- ;; create typed expression
+     -- if expressionNoteIR = `( typeIR_e*[n_index] ctk_base `)
+ 
+diff --git a/spec/5-typing/5.06.2-typing-expression-eval.spectec b/spec/5-typing/5.06.2-typing-expression-eval.spectec
+index 0c6033488..7a72e3219 100644
+--- a/spec/5-typing/5.06.2-typing-expression-eval.spectec
++++ b/spec/5-typing/5.06.2-typing-expression-eval.spectec
+@@ -247,6 +247,7 @@ rulegroup Expr_eval_lctk/indexAccessExpressionIR {
+     -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
+     -- if TUPLE `( value_e* `) = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+   rule Expr_eval_lctk/array:
+@@ -256,6 +257,7 @@ rulegroup Expr_eval_lctk/indexAccessExpressionIR {
+     -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
+     -- if ARRAY `[ value_e* `] = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+   rule Expr_eval_lctk/stack:
+@@ -265,6 +267,7 @@ rulegroup Expr_eval_lctk/indexAccessExpressionIR {
+     -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
+     -- if HEADER_STACK `[ value_e* `( _ `) `] = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+ }
+diff --git a/spec/5-typing/5.13.1-typing-parser-statement.spectec b/spec/5-typing/5.13.1-typing-parser-statement.spectec
+index 8040d5e3f..0bf12dea4 100644
+--- a/spec/5-typing/5.13.1-typing-parser-statement.spectec
++++ b/spec/5-typing/5.13.1-typing-parser-statement.spectec
+@@ -246,11 +246,12 @@ rulegroup SelectCase_keyset_ok/tupleKeysetExpression {
+   rule SelectCase_keyset_ok/list:
+     TC typeIR_key* |- `( simpleKeysetExpression_h ',' simpleKeysetExpressionList_t `)
+                     : `( simpleKeysetExpressionIR* `)
+-    ---- ;; flatten keysets
++    ---- ;; check arity
+     -- if simpleKeysetExpression_t*
+         = $flatten_simpleKeysetExpressionList(simpleKeysetExpressionList_t)
+     -- if simpleKeysetExpression*
+         = simpleKeysetExpression_h :: simpleKeysetExpression_t*
++    -- if |typeIR_key*| = |simpleKeysetExpression*|
+     ---- ;; check keysets pairwise
+     -- (SelectCase_keyset_simple_ok:
+         TC typeIR_key |- simpleKeysetExpression : simpleKeysetExpressionIR)*
+diff --git a/spec/7-instantiation/7.04-inst-expression.spectec b/spec/7-instantiation/7.04-inst-expression.spectec
+index 7978a5d5f..cce2d0289 100644
+--- a/spec/7-instantiation/7.04-inst-expression.spectec
++++ b/spec/7-instantiation/7.04-inst-expression.spectec
+@@ -245,6 +245,7 @@ rulegroup Expr_inst/indexAccessExpressionIR {
+     -- Expr_inst: p IC STO_1 |- typedExpressionIR_index : STO_2 integerValue_index
+     -- if TUPLE `( value_e* `) = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+   rule Expr_inst/array:
+@@ -254,6 +255,7 @@ rulegroup Expr_inst/indexAccessExpressionIR {
+     -- Expr_inst: p IC STO_1 |- typedExpressionIR_index : STO_2 integerValue_index
+     -- if ARRAY `[ value_e* `] = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+   rule Expr_inst/stack:
+@@ -263,6 +265,7 @@ rulegroup Expr_inst/indexAccessExpressionIR {
+     -- Expr_inst: p IC STO_1 |- typedExpressionIR_index : STO_2 integerValue_index
+     -- if HEADER_STACK `[ value_e* `( _ `) `] = value_base
+     -- if n_index = $nat_of_integerValue(integerValue_index)
++    -- if $(n_index < |value_e*|)
+     -- if value = value_e*[n_index]
+ 
+ }
+diff --git a/spec/8-dynamic/8.05-eval-lvalue.spectec b/spec/8-dynamic/8.05-eval-lvalue.spectec
+index d9aa91e3b..340f0346f 100644
+--- a/spec/8-dynamic/8.05-eval-lvalue.spectec
++++ b/spec/8-dynamic/8.05-eval-lvalue.spectec
+@@ -219,6 +219,8 @@ rulegroup Lvalue_read/memberAccess {
+     -- if HEADER_STACK `[ value_element* `( n_idx `) `]
+         = headerStackValue_base
+     -- if nameIR = "next"
++    -- if n_size = |value_element*|
++    -- if $(n_idx < n_size)
+     -- if value = value_element*[ n_idx ]
+ 
+   rule Lvalue_read/stack-last:
