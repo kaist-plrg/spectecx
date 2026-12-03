@@ -171,7 +171,8 @@ rule Lvalue_ok/lvalue-expression-expression:
   ---- ;; check that the slice is valid
   -- if $is_valid_bitslice(typeIR_base, n_lo, n_hi)
   ---- ;; create typed lvalue
-  -- if typeIR = BIT `< $(n_hi - n_lo + 1) `>
+  -- if n_slice = $(n_hi - n_lo + 1)
+  -- if typeIR = BIT `< n_slice `>
   -- if typedLvalueIR
       = (typedLvalueIR_base
           `[ typedExpressionIR_hi_reduced ':' typedExpressionIR_lo_reduced `])

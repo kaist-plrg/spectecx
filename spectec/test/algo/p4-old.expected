@@ -35,102 +35,108 @@ def $init_(nat) : nat* =
    clause 0(nat) = []
       -- if (nat = 0)
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:43:1-44:15:
-   clause 1(n) = (n - 1) :: $init_((n - 1))
-      -- otherwise
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:43:1-45:22:
+   clause 1(n) = n' :: $init_(n')
+      -- if (n =/= 0)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:46:1-46:29:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:47:1-47:29:
 def $repeat_<X>(X, nat) : X* =
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:47:1-47:28:
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:48:1-48:28:
    clause 0(X, nat) = []
       -- if (nat = 0)
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:48:1-49:15:
-   clause 1(X, n) = [X] ++ $repeat_<X>(X, (n - 1))
-      -- otherwise
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:49:1-51:22:
+   clause 1(X, n) = [X] ++ $repeat_<X>(X, n')
+      -- if (n =/= 0)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:51:1-51:30:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:53:1-53:30:
 builtin dec $rev_<X>(X*) : X*
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:53:1-53:36:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:55:1-55:36:
 builtin dec $concat_<X>(X**) : X*
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:55:1-55:47:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:57:1-57:47:
 builtin dec $partition_<X>(X*, nat) : (X*, X*)
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:57:1-57:43:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:59:1-59:43:
 builtin dec $assoc_<X, Y>(X, (X, Y)*) : Y?
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:59:1-59:37:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:61:1-61:37:
 builtin dec $distinct_<K>(K*) : bool
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:65:17-65:25:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:67:17-67:25:
 syntax set<K> = 
    | { K* } (from set<K>)
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:67:1-67:27:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:69:1-69:27:
 def $empty_set<K> : set<K> =
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:68:1-68:30:
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:70:1-70:30:
    clause 0 = { [] }
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:70:1-70:33:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:72:1-72:33:
 def $in_set<K>(K, set<K>) : bool =
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:71:1-71:42:
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:73:1-73:42:
    clause 0(K, { K_e*{K_e <- K_e*} }) = K <- K_e*{K_e <- K_e*}
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:73:1-73:55:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:75:1-75:55:
 builtin dec $intersect_set<K>(set<K>, set<K>) : set<K>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:75:1-75:51:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:77:1-77:51:
 builtin dec $union_set<K>(set<K>, set<K>) : set<K>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:77:1-77:45:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:79:1-79:45:
 builtin dec $unions_set<K>(set<K>*) : set<K>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:79:1-79:50:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:81:1-81:50:
 builtin dec $diff_set<K>(set<K>, set<K>) : set<K>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:81:1-81:47:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:83:1-83:47:
 builtin dec $sub_set<K>(set<K>, set<K>) : bool
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:83:1-83:46:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:85:1-85:46:
 builtin dec $eq_set<K>(set<K>, set<K>) : bool
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:89:21-89:28:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:91:21-91:28:
 syntax pair<K, V> = 
    | K : V (from pair<K, V>)
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:91:20-91:35:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:93:20-93:35:
 syntax map<K, V> = set<pair<K, V>>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:93:1-93:33:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:95:1-95:33:
 def $empty_map<K, V> : map<K, V> =
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:94:1-94:33:
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:96:1-96:33:
    clause 0 = { [] }
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:96:1-96:39:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:98:1-98:39:
 def $dom_map<K, V>(map<K, V>) : set<K> =
 
-   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:97:1-97:48:
+   ;; ../../../../../spectec/specs/p4-old/0-aux.spectec:99:1-99:48:
    clause 0({ K : V*{K <- K*, V <- V*} }) = { K*{K <- K*} }
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:99:1-99:47:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:101:1-101:47:
 builtin dec $find_map<K, V>(map<K, V>, K) : V?
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:101:1-101:49:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:103:1-103:49:
 builtin dec $find_maps<K, V>(map<K, V>*, K) : V?
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:103:1-103:56:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:105:1-105:56:
 builtin dec $add_map<K, V>(map<K, V>, K, V) : map<K, V>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:105:1-105:59:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:107:1-107:59:
 builtin dec $adds_map<K, V>(map<K, V>, K*, V*) : map<K, V>
 
-;; ../../../../../spectec/specs/p4-old/0-aux.spectec:107:1-107:59:
+;; ../../../../../spectec/specs/p4-old/0-aux.spectec:109:1-109:59:
 builtin dec $update_map<K, V>(map<K, V>, K, V) : map<K, V>
 
 ;; ../../../../../spectec/specs/p4-old/1-syntax.spectec:6:1-7:8:
@@ -2481,79 +2487,82 @@ def $fresh_tids(nat) : tid* =
    clause 0(nat) = []
       -- if (nat = 0)
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:45:1-46:15:
-   clause 1(n) = $fresh_tid :: $fresh_tids((n - 1))
-      -- otherwise
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:45:1-47:22:
+   clause 1(n) = $fresh_tid :: $fresh_tids(n')
+      -- if (n =/= 0)
+      -- let int = (n - 1)
+      -- if int <: nat
+      -- let n' = int as nat
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:56:14-56:25:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:57:14-57:25:
 syntax pid = 
    | id # bool (from pid)
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:57:14-57:27:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:58:14-58:27:
 syntax rid = 
    | id ( pid* ) (from rid)
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:59:1-59:36:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:60:1-60:36:
 def $rid(name, parameterList) : rid =
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:63:1-64:43:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:64:1-65:43:
    clause 0(name, parameterList) = $name(name) ( $pids(parameterList) )
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:60:1-60:32:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:61:1-61:32:
 def $pids(parameterList) : pid* =
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:66:1-66:24:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:67:1-67:24:
    clause 0(parameterList) = []
       -- if parameterList matches `_EMPTY`
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:67:1-67:39:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:68:1-68:39:
    clause 1(parameterList) = [$pid(parameter)]
       -- if parameterList <: parameter
       -- let parameter = parameterList as parameter
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:68:1-69:56:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:69:1-70:56:
    clause 2(parameterList) = $pids(nonEmptyParameterList as parameterList) ++ [$pid(parameter)]
       -- if parameterList <: nonEmptyParameterList
       -- let nonEmptyParameterList' = parameterList as nonEmptyParameterList
       -- if nonEmptyParameterList' matches `% , %`
       -- let nonEmptyParameterList , parameter = nonEmptyParameterList'
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:61:1-61:26:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:62:1-62:26:
 def $pid(parameter) : pid =
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:71:1-71:52:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:72:1-72:52:
    clause 0(_annotationList _direction _type name initializerOpt) = $name(name) # false
       -- if initializerOpt matches `_EMPTY`
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:72:1-72:56:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:73:1-73:56:
    clause 1(_annotationList _direction _type name initializerOpt) = $name(name) # true
       -- if initializerOpt <: initializer
       -- let initializer = initializerOpt as initializer
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:78:14-78:17:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:79:14-79:17:
 syntax cid = rid
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:80:1-80:50:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:81:1-81:50:
 def $cid(name, constructorParameterListOpt) : cid =
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:82:1-82:47:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:83:1-83:47:
    clause 0(name, constructorParameterListOpt) = $name(name) ( [] )
       -- if constructorParameterListOpt matches `_EMPTY`
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:83:1-84:43:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:84:1-85:43:
    clause 1(name, constructorParameterListOpt) = $name(name) ( $pids(parameterList) )
       -- if constructorParameterListOpt matches `(%)`
       -- let ( parameterList ) = constructorParameterListOpt
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:88:1-88:48:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:89:1-89:48:
 def $expression_as_lvalue(expression) : lvalue? =
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:90:1-90:69:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:91:1-91:69:
    clause 0(expression) = ?(referenceExpression as lvalue)
       -- if expression <: referenceExpression
       -- let referenceExpression = expression as referenceExpression
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:91:1-92:51:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:92:1-93:51:
    clause 1(expression') = ?(lvalue . member)
       -- if expression' <: memberAccessExpression
       -- let memberAccessBase . member = expression' as memberAccessExpression
@@ -2563,7 +2572,7 @@ def $expression_as_lvalue(expression) : lvalue? =
       -- if lvalue'?{lvalue' <- lvalue'?} matches (_)
       -- let ?(lvalue) = lvalue'?{lvalue' <- lvalue'?}
 
-   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:93:1-94:51:
+   ;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:94:1-95:51:
    clause 2(expression') = ?(( lvalue ))
       -- if expression' <: parenthesizedExpression
       -- let ( expression ) = expression' as parenthesizedExpression
@@ -2571,7 +2580,7 @@ def $expression_as_lvalue(expression) : lvalue? =
       -- if lvalue'?{lvalue' <- lvalue'?} matches (_)
       -- let ?(lvalue) = lvalue'?{lvalue' <- lvalue'?}
 
-;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:99:14-99:17:
+;; ../../../../../spectec/specs/p4-old/2.0-domain.spectec:100:14-100:17:
 syntax oid = id*
 
 ;; ../../../../../spectec/specs/p4-old/2.1.1-value.spectec:14:1-17:17:
@@ -8652,40 +8661,43 @@ def $find_action'(matchAction*, prefixedNameIR) : (parameterTypeIR*, argumentLis
 ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:156:1-156:50:
 def $find_table_priority_last(tableContext) : nat =
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:158:1-159:36:
-   clause 0(TBLC) = n*{n <- n*}[(|n*{n <- n*}| - 1)]
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:158:1-160:29:
+   clause 0(TBLC) = n*{n <- n*}[n_last]
       -- let n*{n <- n*} = TBLC.priorities.values
+      -- let int = (|n*{n <- n*}| - 1)
+      -- if int <: nat
+      -- let n_last = int as nat
 
-;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:165:1-165:78:
+;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:166:1-166:78:
 def $join_tableEntryState(tableEntryState, tableEntryState) : tableEntryState =
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:167:1-167:48:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:168:1-168:48:
    clause 0(tableEntryState, tableEntryState') = lpm n
       -- if tableEntryState matches `NOLPM`
       -- if tableEntryState' matches `LPM %`
       -- let lpm n = tableEntryState'
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:168:1-168:48:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:169:1-169:48:
    clause 1(tableEntryState, tableEntryState') = lpm n
       -- if tableEntryState matches `LPM %`
       -- let lpm n = tableEntryState
       -- if tableEntryState' matches `NOLPM`
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:169:1-169:48:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:170:1-170:48:
    clause 2(tableEntryState, tableEntryState') = nolpm
       -- if tableEntryState matches `NOLPM`
       -- if tableEntryState' matches `NOLPM`
 
-;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:171:1-171:40:
+;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:172:1-172:40:
 def $tableEntry_lpm_prefix(value) : nat =
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:174:1-174:70:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:175:1-175:70:
    clause 0(value) = $tableEntry_lpm_prefix'(value, 0)
 
-;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:172:1-172:46:
+;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:173:1-173:46:
 def $tableEntry_lpm_prefix'(value, nat) : nat =
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:175:1-175:56:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:176:1-176:56:
    clause 0(value, n_prefix) = n_prefix
       -- if value <: number
       -- let number = value as number
@@ -8693,7 +8705,7 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
       -- let nat w _int = number
       -- if (nat = 0)
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:176:1-180:43:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:177:1-183:32:
    clause 1(value, n_prefix) = $tableEntry_lpm_prefix'(value', (n_prefix + 1))
       -- if value <: number
       -- let number = value as number
@@ -8703,9 +8715,15 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
       -- let n = int as nat
       -- if (w > 0)
       -- if ((n \ 2) =/= 0)
-      -- let value' = (w - 1) w ((n - 1) / 2) as int as value
+      -- let int' = (w - 1)
+      -- if int' <: nat
+      -- let w' = int' as nat
+      -- let int'' = (n - 1)
+      -- if int'' <: nat
+      -- let n' = int'' as nat
+      -- let value' = w' w (n' / 2) as int as value
 
-   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:181:1-185:37:
+   ;; ../../../../../spectec/specs/p4-old/5.03-table-context.spectec:184:1-189:31:
    clause 2(value, nat) = $tableEntry_lpm_prefix'(value', 0)
       -- if value <: number
       -- let number = value as number
@@ -8716,7 +8734,10 @@ def $tableEntry_lpm_prefix'(value, nat) : nat =
       -- if (nat = 0)
       -- if (w > 0)
       -- if ((n \ 2) = 0)
-      -- let value' = (w - 1) w (n / 2) as int as value
+      -- let int' = (w - 1)
+      -- if int' <: nat
+      -- let w' = int' as nat
+      -- let value' = w' w (n / 2) as int as value
 
 ;; ../../../../../spectec/specs/p4-old/5.03-wellformed.spectec:5:1-7:20:
 relation Type_wf: bound |- typeIR
@@ -12718,7 +12739,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- if (ctk_index =/= lctk)
       -- let expressionNoteIR = ( typeIR dyn )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1001:1-1048:57:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1001:1-1049:57:
    rule indexAccessExpression-bitslice: p TC |- expression : typedExpressionIR_base [ typedExpressionIR_hi_reduced : typedExpressionIR_lo_reduced ] as expressionIR # expressionNoteIR
       -- if expression <: indexAccessExpression
       -- let indexAccessExpression = expression as indexAccessExpression
@@ -12750,10 +12771,13 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- if int' <: nat
       -- let n_lo = int' as nat
       -- if $is_valid_bitslice(typeIR_base_reduced, n_lo, n_hi)
-      -- let typeIR = bit < ((n_hi - n_lo) + 1) > as typeIR
+      -- let int'' = ((n_hi - n_lo) + 1 as int)
+      -- if int'' <: nat
+      -- let n_slice = int'' as nat
+      -- let typeIR = bit < n_slice > as typeIR
       -- let expressionNoteIR = ( typeIR ctk_base_reduced )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1056:1-1079:48:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1057:1-1080:48:
    rule callExpression-routineTarget-no-typeArgumentList: p TC |- expression : callExpressionIR as expressionIR # expressionNoteIR
       -- if expression <: callExpression
       -- let callExpression = expression as callExpression
@@ -12772,7 +12796,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let callExpressionIR = routineTargetIR < typeArgumentIR_inferred*{typeArgumentIR_inferred <- typeArgumentIR_inferred*} > ( argumentIR_cast*{argumentIR_cast <- argumentIR_cast*} )
       -- let expressionNoteIR = ( typeIR_ret ctk )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1081:1-1108:48:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1082:1-1109:48:
    rule callExpression-routineTarget-typeArgumentList: p TC |- expression : callExpressionIR as expressionIR # expressionNoteIR
       -- if expression <: callExpression
       -- let callExpression = expression as callExpression
@@ -12791,7 +12815,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let callExpressionIR = routineTargetIR < typeArgumentIR_inferred*{typeArgumentIR_inferred <- typeArgumentIR_inferred*} > ( argumentIR_cast*{argumentIR_cast <- argumentIR_cast*} )
       -- let expressionNoteIR = ( typeIR_ret ctk )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1140:1-1159:51:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1141:1-1160:51:
    rule callExpression-constructorTarget-prefixedTypeName: p TC |- expression : callExpressionIR as expressionIR # expressionNoteIR
       -- if expression <: callExpression
       -- let callExpression = expression as callExpression
@@ -12808,7 +12832,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let callExpressionIR = prefixedNameIR < typeArgumentIR_inferred*{typeArgumentIR_inferred <- typeArgumentIR_inferred*} > ( argumentIR_cast*{argumentIR_cast <- argumentIR_cast*} )
       -- let expressionNoteIR = ( typeIR_object ctk )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1163:1-1187:51:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1164:1-1188:51:
    rule callExpression-constructorTarget-specializedType: p TC |- expression : callExpressionIR as expressionIR # expressionNoteIR
       -- if expression <: callExpression
       -- let callExpression = expression as callExpression
@@ -12828,7 +12852,7 @@ relation Expr_ok: cursor typingContext |- expression : typedExpressionIR
       -- let callExpressionIR = prefixedNameIR < typeArgumentIR_inferred*{typeArgumentIR_inferred <- typeArgumentIR_inferred*} > ( argumentIR_cast*{argumentIR_cast <- argumentIR_cast*} )
       -- let expressionNoteIR = ( typeIR_object ctk )
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1192:1-1195:51:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1193:1-1196:51:
    rule parenthesizedExpression: p TC |- expression' : ( typedExpressionIR ) as expressionIR # expressionNoteIR
       -- if expression' <: parenthesizedExpression
       -- let ( expression ) = expression' as parenthesizedExpression
@@ -12974,7 +12998,7 @@ relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
       -- if (ctk_index =/= lctk)
       -- let typedLvalueIR = typedLvalueIR_base [ typedExpressionIR_index_reduced ] # ( typeIR )
 
-   ;; ../../../../../spectec/specs/p4-old/5.08-typing-lvalue.spectec:137:1-178:27:
+   ;; ../../../../../spectec/specs/p4-old/5.08-typing-lvalue.spectec:137:1-179:27:
    rule lvalue-expression-expression: p TC |- lvalue : typedLvalueIR
       -- if lvalue matches `% [% : %]`
       -- let lvalue_base [ expression_hi : expression_lo ] = lvalue
@@ -13002,10 +13026,13 @@ relation Lvalue_ok: cursor typingContext |- lvalue : typedLvalueIR
       -- if int' <: nat
       -- let n_lo = int' as nat
       -- if $is_valid_bitslice(typeIR_base, n_lo, n_hi)
-      -- let typeIR = bit < ((n_hi - n_lo) + 1) > as typeIR
+      -- let int'' = ((n_hi - n_lo) + 1 as int)
+      -- if int'' <: nat
+      -- let n_slice = int'' as nat
+      -- let typeIR = bit < n_slice > as typeIR
       -- let typedLvalueIR = typedLvalueIR_base [ typedExpressionIR_hi_reduced : typedExpressionIR_lo_reduced ] # ( typeIR )
 
-   ;; ../../../../../spectec/specs/p4-old/5.08-typing-lvalue.spectec:182:1-189:57:
+   ;; ../../../../../spectec/specs/p4-old/5.08-typing-lvalue.spectec:183:1-190:57:
    rule parenthesized: p TC |- lvalue : typedLvalueIR
       -- if lvalue matches `(%)`
       -- let ( lvalue_base ) = lvalue
@@ -13999,7 +14026,9 @@ relation TableEntry_priority_ok: typingContext tableContext tableEntryState |- t
       -- if TBLC_0.priorities.largest_wins
       -- let n_size = TBLC_0.entries.size
       -- let n_delta = TBLC_0.priorities.delta
-      -- let n = (((n_size - 1) * n_delta) + 1)
+      -- let int = (((n_size - 1) * n_delta as int) + 1 as int)
+      -- if int <: nat
+      -- let n = int as nat
       -- let TBLC_1 = $add_table_priority(TBLC_0, n)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:603:1-612:48:
@@ -14018,7 +14047,9 @@ relation TableEntry_priority_ok: typingContext tableContext tableEntryState |- t
       -- if TBLC_0.priorities.largest_wins
       -- let n_last = $find_table_priority_last(TBLC_0)
       -- let n_delta = TBLC_0.priorities.delta
-      -- let n = (n_last - n_delta)
+      -- let int = (n_last - n_delta)
+      -- if int <: nat
+      -- let n = int as nat
       -- let TBLC_1 = $add_table_priority(TBLC_0, n)
 
    ;; ../../../../../spectec/specs/p4-old/5.14.1-typing-control-table.spectec:628:1-640:48:
@@ -16207,7 +16238,9 @@ def $is_valid_bitslice'(typeIR, nat, nat) : bool =
       -- let numberTypeIR = typeIR as numberTypeIR
       -- if numberTypeIR matches `INT <%>`
       -- let int < w > = numberTypeIR
-      -- let w_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let w_slice = int as nat
 
    ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:995:1-997:37:
    clause 2(typeIR, n_lo, n_hi) = ((n_hi <= w) /\ (w_slice <= w))
@@ -16215,59 +16248,61 @@ def $is_valid_bitslice'(typeIR, nat, nat) : bool =
       -- let numberTypeIR = typeIR as numberTypeIR
       -- if numberTypeIR matches `BIT <%>`
       -- let bit < w > = numberTypeIR
-      -- let w_slice = ((n_hi - n_lo) + 1)
+      -- let int = ((n_hi - n_lo) + 1 as int)
+      -- if int <: nat
+      -- let w_slice = int as nat
 
    ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:998:1-999:15:
    clause 3(_typeIR, _nat, _nat') = false
       -- otherwise
 
-;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1114:1-1114:46:
+;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1115:1-1115:46:
 def $is_concrete_extern_object(typeIR) : bool =
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1119:1-1120:50:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1120:1-1121:50:
    clause 0(typeIR) = $is_concrete_extern_object'($canon(typeIR))
 
-;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1115:1-1115:47:
+;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1116:1-1116:47:
 def $is_concrete_extern_object'(typeIR) : bool =
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1122:1-1123:42:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1123:1-1124:42:
    clause 0(typeIR) = true
       -- if ~$is_extern_object_typeIR(typeIR)
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1124:1-1125:58:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1125:1-1126:58:
    clause 1(typeIR) = true
       -- if typeIR <: externObjectTypeIR
       -- let extern _tid { _rid : routineTypeDefIR*{_rid <- _rid*, routineTypeDefIR <- routineTypeDefIR*} } = typeIR as externObjectTypeIR
       -- (if $is_concrete_extern_object''(routineTypeDefIR))*{routineTypeDefIR <- routineTypeDefIR*}
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1126:1-1127:15:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1127:1-1128:15:
    clause 2(typeIR) = false
       -- otherwise
 
-;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1116:1-1116:58:
+;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1117:1-1117:58:
 def $is_concrete_extern_object''(routineTypeDefIR) : bool =
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1129:1-1130:49:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1130:1-1131:49:
    clause 0(routineTypeDefIR) = $is_concrete_extern_object'''(routineTypeIR)
       -- if routineTypeDefIR <: routineTypeIR
       -- let routineTypeIR = routineTypeDefIR as routineTypeIR
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1131:1-1132:50:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1132:1-1133:50:
    clause 1(routineTypeDefIR) = (true = $is_concrete_extern_object'''(routineTypeIR))
       -- if routineTypeDefIR <: polyRoutineTypeDefIR
       -- let routineTypeIR < _tid*{_tid <- _tid*} , _tid'*{_tid' <- _tid'*} > = routineTypeDefIR as polyRoutineTypeDefIR
 
-;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1117:1-1117:56:
+;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1118:1-1118:56:
 def $is_concrete_extern_object'''(routineTypeIR) : bool =
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1134:1-1134:81:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1135:1-1135:81:
    clause 0(routineTypeIR) = false
       -- if routineTypeIR <: methodTypeIR
       -- let methodTypeIR = routineTypeIR as methodTypeIR
       -- if methodTypeIR matches `EXTERN_METHOD ABSTRACT (%) -> %`
       -- let extern_method abstract ( _parameterTypeIR*{_parameterTypeIR <- _parameterTypeIR*} ) -> _typeIR = methodTypeIR
 
-   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1135:1-1136:15:
+   ;; ../../../../../spectec/specs/p4-old/5.06.2-typing-expression.spectec:1136:1-1137:15:
    clause 1(_routineTypeIR) = true
       -- otherwise
 

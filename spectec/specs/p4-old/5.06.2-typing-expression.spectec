@@ -1044,7 +1044,8 @@ rule Expr_ok/indexAccessExpression-bitslice:
   ---- ;; check that the slice is valid
   -- if $is_valid_bitslice(typeIR_base_reduced, n_lo, n_hi)
   ---- ;; create typed expression
-  -- if typeIR = BIT `< $(n_hi - n_lo + 1) `>
+  -- if n_slice = $(n_hi - n_lo + 1)
+  -- if typeIR = BIT `< n_slice `>
   -- if expressionNoteIR = `( typeIR ctk_base_reduced `)
 
 ;;; callExpression

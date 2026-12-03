@@ -20,29 +20,25 @@ xref:strip_suffix[$strip_suffix(text, text')]
 
 xref:init_[$init_(nat')]
 
-. Check that ``nat'`` is equal to ``0``.
+. If ``nat'`` is equal to ``0``:
+ .. Return ``·``.
+. Else:
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
 
-. Return ``·``.
-
-. Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... Let ``nat^{asterisk}^`` be ``xref:init_[$init_(nat' - 1)]``.
-    ..... Return ``nat' - 1 {two-colons} nat^{asterisk}^``.
+ .. Let ``nat^{asterisk}^`` be ``xref:init_[$init_(n')]``.
+ .. Return ``n' {two-colons} nat^{asterisk}^``.
 
 xref:repeat_[$repeat_<X>(X, nat')]
 
-. Check that ``nat'`` is equal to ``0``.
+. If ``nat'`` is equal to ``0``:
+ .. Return ``·``.
+. Else:
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
 
-. Return ``·``.
-
-. Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... Let ``X'^{asterisk}^`` be ``xref:repeat_[$repeat_<X>(X, nat' - 1)]``.
-    ..... Return ``X`` concatenated with ``X'^{asterisk}^``.
+ .. Let ``X'^{asterisk}^`` be ``xref:repeat_[$repeat_<X>(X, n')]``.
+ .. Return ``X`` concatenated with ``X'^{asterisk}^``.
 
 xref:rev_[$rev_<X>(X^{asterisk}^)]
 
@@ -472,16 +468,14 @@ xref:fresh_tid[$fresh_tid]
 
 xref:fresh_tids[$fresh_tids(nat')]
 
-. Check that ``nat'`` is equal to ``0``.
+. If ``nat'`` is equal to ``0``:
+ .. Return ``·``.
+. Else:
+ .. Let ``int`` be ``nat'`` - ``1``.
+ .. Let!~type~ ``n'`` be ``int``.
 
-. Return ``·``.
-
-. Otherwise:
- .. Otherwise:
-  ... Try:
-   .... {empty}
-    ..... Let ``tid^{asterisk}^`` be ``xref:fresh_tids[$fresh_tids(nat' - 1)]``.
-    ..... Return ``xref:fresh_tid[$fresh_tid] {two-colons} tid^{asterisk}^``.
+ .. Let ``tid^{asterisk}^`` be ``xref:fresh_tids[$fresh_tids(n')]``.
+ .. Return ``xref:fresh_tid[$fresh_tid] {two-colons} tid^{asterisk}^``.
 
 xref:rid[$rid(name, parameterList)]
 
@@ -3809,7 +3803,10 @@ xref:find_action'[$find_action'(matchAction^{asterisk}^, prefixedNameIR)]
 xref:find_table_priority_last[$find_table_priority_last(TBLC)]
 
 . Let ``n^{asterisk}^`` be ``TBLC.+PRIORITIES+.+VALUES+``.
-. Return ``n^{asterisk}^[the length of n^{asterisk}^ - 1]``.
+. Let ``int`` be the length of ``n^{asterisk}^`` - ``1``.
+. Let!~type~ ``n~last~`` be ``int``.
+
+. Return ``n^{asterisk}^[n~last~]``.
 
 xref:join_tableEntryState[$join_tableEntryState(tableEntryState, tableEntryState')]
 
@@ -3847,7 +3844,13 @@ xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value, n~prefix'~)]
 
     ..... Check that ``n`` \ ``2`` is not equal to ``0``.
 
-    ..... Let ``value'`` be ``nat - 1 +W+ n - 1 / 2``.
+    ..... Let ``int'`` be ``nat`` - ``1``.
+    ..... Let!~type~ ``w'`` be ``int'``.
+
+    ..... Let ``int''`` be ``n`` - ``1``.
+    ..... Let!~type~ ``n'`` be ``int''``.
+
+    ..... Let ``value'`` be ``w' +W+ n' / 2``.
     ..... Return ``xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value', n~prefix'~ + 1)]``.
    .... {empty}
     ..... Check that ``n~prefix'~`` is equal to ``0``.
@@ -3856,7 +3859,10 @@ xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value, n~prefix'~)]
 
     ..... Check that ``n`` \ ``2`` is equal to ``0``.
 
-    ..... Let ``value'`` be ``nat - 1 +W+ n / 2``.
+    ..... Let ``int'`` be ``nat`` - ``1``.
+    ..... Let!~type~ ``w'`` be ``int'``.
+
+    ..... Let ``value'`` be ``w' +W+ n / 2``.
     ..... Return ``xref:tableEntry_lpm_prefix'[$tableEntry_lpm_prefix'(value', 0)]``.
 
 xref:Type_wf[Type_wf: ``bound ⊢ typeIR'''``]
@@ -6103,7 +6109,10 @@ xref:Expr_ok[Expr_ok: ``p TC ⊢ expression''' +:+ %``]
 
     ..... Check that ``xref:is_valid_bitslice[$is_valid_bitslice(typeIR~base_reduced~, n~lo~, n~hi~)]``.
 
-    ..... Let ``typeIR`` be ``+BIT+ +<+n~hi~ - n~lo~ + 1+>+``.
+    ..... Let ``int''`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+    ..... Let!~type~ ``n~slice~`` be ``int''``.
+
+    ..... Let ``typeIR`` be ``+BIT+ +<+n~slice~+>+``.
     ..... Let ``expressionNoteIR`` be ``+(+typeIR ctk~base_reduced~+)+``.
     ..... Result in ``typedExpressionIR~base~ +[+typedExpressionIR~hi_reduced~ +:+ typedExpressionIR~lo_reduced~+]+ +#+ expressionNoteIR``.
   ... Else if let ``callExpression`` be ``expression'''``:
@@ -6295,7 +6304,10 @@ xref:Lvalue_ok[Lvalue_ok: ``p TC ⊢ lvalue +:+ %``]
 
    .... Check that ``xref:is_valid_bitslice[$is_valid_bitslice(typeIR~base~, n~lo~, n~hi~)]``.
 
-   .... Let ``typeIR`` be ``+BIT+ +<+n~hi~ - n~lo~ + 1+>+``.
+   .... Let ``int''`` be ``n~hi~`` - ``n~lo~`` + ``1``.
+   .... Let!~type~ ``n~slice~`` be ``int''``.
+
+   .... Let ``typeIR`` be ``+BIT+ +<+n~slice~+>+``.
    .... Let ``typedLvalueIR`` be ``typedLvalueIR~base~ +[+typedExpressionIR~hi_reduced~ +:+ typedExpressionIR~lo_reduced~+]+ +#+ +(+typeIR+)+``.
    .... Result in ``typedLvalueIR``.
   ... Else if let ``+(+lvalue~base~+)+`` be ``lvalue``:
@@ -7124,7 +7136,9 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok: ``TC TBLC' TBLS ⊢ tableEnt
     ..... If ``TBLC'.+PRIORITIES+.+LARGEST_WINS+``:
      ...... Let ``n~size~`` be ``TBLC'.+ENTRIES+.+SIZE+``.
      ...... Let ``n~delta~`` be ``TBLC'.+PRIORITIES+.+DELTA+``.
-     ...... Let ``n`` be ``n~size~`` - ``1`` * ``n~delta~`` + ``1``.
+     ...... Let ``int`` be ``n~size~`` - ``1`` * ``n~delta~`` + ``1``.
+     ...... Let!~type~ ``n`` be ``int``.
+
      ...... Let ``TBLC~1~`` be ``xref:add_table_priority[$add_table_priority(TBLC', n)]``.
      ...... Result in ``TBLC~1~`` and ``+PRIORITY+ +=+ +D+ n +:+``.
     ..... Else:
@@ -7134,7 +7148,9 @@ xref:TableEntry_priority_ok[TableEntry_priority_ok: ``TC TBLC' TBLS ⊢ tableEnt
     ..... If ``TBLC'.+PRIORITIES+.+LARGEST_WINS+``:
      ...... Let ``n~last~`` be ``xref:find_table_priority_last[$find_table_priority_last(TBLC')]``.
      ...... Let ``n~delta~`` be ``TBLC'.+PRIORITIES+.+DELTA+``.
-     ...... Let ``n`` be ``n~last~`` - ``n~delta~``.
+     ...... Let ``int`` be ``n~last~`` - ``n~delta~``.
+     ...... Let!~type~ ``n`` be ``int``.
+
      ...... Let ``TBLC~1~`` be ``xref:add_table_priority[$add_table_priority(TBLC', n)]``.
      ...... Result in ``TBLC~1~`` and ``+PRIORITY+ +=+ +D+ n +:+``.
     ..... Else:
@@ -8808,10 +8824,14 @@ xref:is_valid_bitslice'[$is_valid_bitslice'(typeIR', ++_++, ++_++)]
 
 . If ``numberTypeIR`` matches pattern ``+INT+``: return ``true``.
 . Else if let ``+INT+ +<+w+>+`` be ``numberTypeIR``:
- .. Let ``w~slice~`` be ``++_++`` - ``++_++`` + ``1``.
+ .. Let ``int`` be ``++_++`` - ``++_++`` + ``1``.
+ .. Let!~type~ ``w~slice~`` be ``int``.
+
  .. Return ``++_++`` is less than or equal to ``w`` and ``w~slice~`` is less than or equal to ``w``.
 . Else:
- .. Let ``w~slice~`` be ``++_++`` - ``++_++`` + ``1``.
+ .. Let ``int`` be ``++_++`` - ``++_++`` + ``1``.
+ .. Let!~type~ ``w~slice~`` be ``int``.
+
  .. Return ``++_++`` is less than or equal to ``w`` and ``w~slice~`` is less than or equal to ``w``.
 
 . Otherwise:
