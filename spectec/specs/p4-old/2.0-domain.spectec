@@ -42,8 +42,9 @@ builtin dec $fresh_tid() : tid
 dec $fresh_tids(nat) : tid*
 
 def $fresh_tids(0) = eps
-def $fresh_tids(n) = $fresh_tid() :: $fresh_tids($(n - 1))
-  -- otherwise
+def $fresh_tids(n) = $fresh_tid() :: $fresh_tids(n')
+  -- if n =/= 0
+  -- if n' = $(n - 1)
 
 ;;
 ;; Routine names

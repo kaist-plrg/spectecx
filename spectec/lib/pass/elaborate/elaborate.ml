@@ -607,6 +607,11 @@ and infer_binop (ctx : Ctx.t) (at : Location.t) (binop : binop)
   let binop_candidates =
     match binop with
     | #Bool.binop -> [ (`BoolT, Il.BoolT, Il.BoolT, Il.BoolT) ]
+    | `SubOp ->
+        [
+          (`IntT, Il.NumT `NatT, Il.NumT `NatT, Il.NumT `IntT);
+          (`IntT, Il.NumT `IntT, Il.NumT `IntT, Il.NumT `IntT);
+        ]
     | #Num.binop ->
         [
           (`NatT, Il.NumT `NatT, Il.NumT `NatT, Il.NumT `NatT);
