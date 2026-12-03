@@ -811,6 +811,9 @@ relation Enum_serializable_fields_ok:
   typingContext nameIR typeIR |- namedExpression*
                                : typingContext namedValueIR*
   hint(input %0 %1 %2 %3)
+  hint(prose_in "typing the fields" %3 "of serializable enum" %1
+                "with underlying type" %2 "under context" %0)
+  hint(prose_out "context" %4 "and fields" %5)
 
 
 rule Enum_serializable_fields_ok/nil:
@@ -961,7 +964,7 @@ rule Decl_ok/headerUnionTypeDeclaration:
 ;;;;;; derivedTypeDeclaration
 
 
-rule Decl_ok/type:
+rule Decl_ok/typedefDeclaration-typedef/type:
   TC_0 |- annotationList TYPEDEF type name ';'
         : TC_1 typedefDeclarationIR
   ---- ;; collect bound variables
@@ -978,7 +981,7 @@ rule Decl_ok/type:
   -- if typedefDeclarationIR
       = annotationList TYPEDEF typeIR nameIR ';'
 
-rule Decl_ok/derivedTypeDeclaration-mono:
+rule Decl_ok/typedefDeclaration-typedef/derivedTypeDeclaration-mono:
   TC_0 |- annotationList TYPEDEF derivedTypeDeclaration name ';'
         : TC_2 typedefDeclarationIR
   ---- ;; check type
@@ -1001,7 +1004,7 @@ rule Decl_ok/derivedTypeDeclaration-mono:
   -- if typedefDeclarationIR
       = annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
 
-rule Decl_ok/derivedTypeDeclaration-poly:
+rule Decl_ok/typedefDeclaration-typedef/derivedTypeDeclaration-poly:
   TC_0 |- annotationList TYPEDEF derivedTypeDeclaration name ';'
         : TC_2 typedefDeclarationIR
   ---- ;; check type

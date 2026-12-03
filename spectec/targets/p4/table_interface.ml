@@ -49,7 +49,7 @@ let find_table ~eval_func arch ~table_name =
   let names = String.split_on_char '.' table_name in
   let unqualified = Value.text (List.hd (List.rev names)) in
   let find_unqualified () =
-    let* table = eval_func "find_object_unqualified_e" [ arch; unqualified ] in
+    let* table = eval_func "find_table_unqualified_e" [ arch; unqualified ] in
     let* table = option_of_value table in
     match table with
     | Some table -> Ok (table, Unqualified unqualified)
@@ -59,7 +59,7 @@ let find_table ~eval_func arch ~table_name =
   | [ _ ] -> find_unqualified ()
   | _ -> (
       let qualified = Value.list (typ "nameIR") (List.map Value.text names) in
-      let* table = eval_func "find_object_qualified_e" [ arch; qualified ] in
+      let* table = eval_func "find_table_qualified_e" [ arch; qualified ] in
       let* table = option_of_value table in
       match table with
       | Some table -> Ok (table, Qualified qualified)
@@ -68,8 +68,7 @@ let find_table ~eval_func arch ~table_name =
 let update_table ~eval_func arch ~table_id ~table =
   match table_id with
   | Qualified id -> eval_func "update_object_qualified_e" [ arch; id; table ]
-  | Unqualified id ->
-      eval_func "update_object_unqualified_e" [ arch; id; table ]
+  | Unqualified id -> eval_func "update_table_unqualified_e" [ arch; id; table ]
 
 (* Selector keys take no value from STF. *)
 let required_key_names ~eval_func table =

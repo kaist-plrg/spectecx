@@ -243,6 +243,7 @@ def $empty_set<K> = `{eps`}
 
 dec $in_set<K>(K, set<K>) : bool
   hint(prose_true %0 "is an element of the set" %1)
+  hint(prose_false %0 "is not an element of the set" %1)
 
 def $in_set<K>(K, `{K_e*`}) = K <- K_e*
 
@@ -845,8 +846,8 @@ def $expression_as_expressionNonBrace(expression_base `[expression_index`])
         = $expression_as_expressionNonBrace(expression_base)
 
 def $expression_as_expressionNonBrace(expression_base
-                                      `[expression_hi ':' expression_lo`])
-  = expressionNonBrace_base `[expression_hi ':' expression_lo`]
+                                      `[expression_hi sliceop expression_lo`])
+  = expressionNonBrace_base `[expression_hi sliceop expression_lo`]
   -- if expressionNonBrace_base
         = $expression_as_expressionNonBrace(expression_base)
 
@@ -1989,10 +1990,7 @@ syntax value =
   | synthesizedValue
 ;; === 2-static-runtime/2.1.2-value-aux.spectec ===
 builtin dec $bitstr_to_int(int, int) : int
-  hint(prose_in "the two's complement representation of bitstring"
-                %1
-                "of width"
-                %0)
+  hint(prose_in "the signed integer represented by bitstring" %1 "of width" %0)
 
 builtin dec $int_to_bitstr(int, int) : int
   hint(prose_in "the bitstring of width" %0 "representing the integer" %1)
@@ -3916,11 +3914,11 @@ rule Type_alpha/baseTypeIR:
 rule Type_alpha/nameTypeIR:
   (_NAME typeId) ~~ (_NAME typeId)
 
-rule Type_alpha/left:
+rule Type_alpha/typedefTypeIR/left:
   (TYPEDEF _ typeIR_a) ~~ typeIR_b
   -- Type_alpha: typeIR_a ~~ typeIR_b
 
-rule Type_alpha/right:
+rule Type_alpha/typedefTypeIR/right:
   typeIR_a ~~ (TYPEDEF _ typeIR_b)
   -- if ~(typeIR_a <: typedefTypeIR)
   -- Type_alpha: typeIR_a ~~ typeIR_b
@@ -3960,10 +3958,10 @@ rule Type_alpha/headerUnionTypeIR:
     ~~ (HEADER_UNION typeId `<typeArgumentIR_b*`> `{_`})
   -- (Type_alpha: typeArgumentIR_a ~~ typeArgumentIR_b)*
 
-rule Type_alpha/non-serializable:
+rule Type_alpha/enumTypeIR/non-serializable:
   (ENUM typeId `{nameIR_field*`}) ~~ (ENUM typeId `{nameIR_field*`})
 
-rule Type_alpha/serializable:
+rule Type_alpha/enumTypeIR/serializable:
   (ENUM typeId `<typeIR_a`> `{(nameIR_field '=' value_field ';')*`})
     ~~ (ENUM typeId `<typeIR_b`> `{(nameIR_field '=' value_field ';')*`})
   -- Type_alpha: typeIR_a ~~ typeIR_b
@@ -3994,20 +3992,20 @@ rule Type_alpha/defaultTypeIR:
 rule Type_alpha/invalidHeaderTypeIR:
   HEADER_INVALID ~~ HEADER_INVALID
 
-rule Type_alpha/non-default:
+rule Type_alpha/sequenceTypeIR/non-default:
   (SEQ `<typeIR_a*`>) ~~ (SEQ `<typeIR_b*`>)
   -- (Type_alpha: typeIR_a ~~ typeIR_b)*
 
-rule Type_alpha/default:
+rule Type_alpha/sequenceTypeIR/default:
   (SEQ `<typeIR_a* ',' '...'`>) ~~ (SEQ `<typeIR_b* ',' '...'`>)
   -- (Type_alpha: typeIR_a ~~ typeIR_b)*
 
-rule Type_alpha/non-default:
+rule Type_alpha/recordTypeIR/non-default:
   (RECORD `{(annotationList typeIR_field_a nameIR_field ';')*`})
     ~~ (RECORD `{(annotationList typeIR_field_b nameIR_field ';')*`})
   -- (Type_alpha: typeIR_field_a ~~ typeIR_field_b)*
 
-rule Type_alpha/default:
+rule Type_alpha/recordTypeIR/default:
   (RECORD `{(annotationList typeIR_field_a nameIR_field ';')* ',' '...'`})
     ~~ (RECORD `{(annotationList typeIR_field_b nameIR_field ';')* ',' '...'`})
   -- (Type_alpha: typeIR_field_a ~~ typeIR_field_b)*
@@ -4110,7 +4108,7 @@ builtin dec $shr_arith(int, int, int) : int
                 %2)
 
 builtin dec $bneg(int) : int
-  hint(prose_in "the two's complement negation of" %0)
+  hint(prose_in "the bitwise complement of" %0)
 
 builtin dec $band(int, int) : int
   hint(prose_in "the bitwise and of" %0 "and" %1)
@@ -6085,6 +6083,7 @@ def $partition_parameterListIR(parameterIR_h :: parameterIR_t*,
                                      nameIR_default*,
                                      nameIR_optional*)
   -- if _ _ _ nameIR_h _ = parameterIR_h
+  -- if ~(nameIR_h <- nameIR_default*)
   -- if nameIR_h <- nameIR_optional*
 
 def $partition_parameterListIR(parameterIR_h :: parameterIR_t*,
@@ -6525,6 +6524,15 @@ def $name_annotation_default(annotationList, nameIR) = nameIR_found
 def $name_annotation_default(annotationList, nameIR) = nameIR
   -- if eps = $name_annotation(annotationList)
 
+dec $qualify_objectId(objectId, nameIR) : objectId
+
+def $qualify_objectId(objectId, nameIR)
+  = $split_text($strip_prefix(nameIR, "."), ".")
+  -- if $starts_with(nameIR, ".")
+
+def $qualify_objectId(objectId, nameIR) = objectId ++ nameIR
+  -- otherwise
+
 dec $has_at_most_one_name_annotation(annotationList) : bool
   hint(prose_true %0 "has at most one name annotation")
   hint(prose_false %0 "has more than one name annotation")
@@ -6768,8 +6776,6 @@ def $lift_baseTypeIR(BOOL) = BOOL
 
 def $lift_baseTypeIR(ERROR) = ERROR
 
-def $lift_baseTypeIR(ERROR) = ERROR
-
 def $lift_baseTypeIR(MATCH_KIND) = MATCH_KIND
 
 def $lift_baseTypeIR(STRING) = STRING
@@ -6781,6 +6787,10 @@ def $lift_baseTypeIR(INT `<w`>) = INT `<w`>
 def $lift_baseTypeIR(BIT `<w`>) = BIT `<w`>
 
 def $lift_baseTypeIR(VARBIT `<w`>) = VARBIT `<w`>
+
+def $lift_baseTypeIR(baseTypeIR) = eps
+  -- debug baseTypeIR
+  -- otherwise
 
 dec $lift_typeDefIR_as_typeName(typeDefIR) : typeName?
   hint(testgen_ignore)
@@ -7249,9 +7259,9 @@ dec $lift_sliceAccessExpressionIR(sliceAccessExpressionIR)
 
 def $lift_sliceAccessExpressionIR(typedExpressionIR_base
                                   `[typedExpressionIR_hi
-                                    ':'
+                                    sliceop
                                     typedExpressionIR_lo`])
-  = expression_base `[expression_hi ':' expression_lo`]
+  = expression_base `[expression_hi sliceop expression_lo`]
   -- if expression_base = $lift_typedExpressionIR(typedExpressionIR_base)
   -- if expression_hi = $lift_typedExpressionIR(typedExpressionIR_hi)
   -- if expression_lo = $lift_typedExpressionIR(typedExpressionIR_lo)
@@ -7623,6 +7633,7 @@ def $lift_callStatementIR(callableTargetIR
                           `(argumentIR*`)
                           ';')
   = lvalue `<typeArgumentList`> `(argumentList`) ';'
+  -- if typeArgumentIR* =/= eps
   -- if lvalue = $lift_callableTargetIR_as_lvalue(callableTargetIR)
   -- if typeArgumentList = $lift_typeArgumentListIR(typeArgumentIR*)
   -- if argumentList = $lift_argumentListIR(argumentIR*)
@@ -7855,10 +7866,10 @@ def $lift_typedLvalueIR((typedLvalueIR `[typedExpressionIR`]) '#' _)
   -- if expression = $lift_typedExpressionIR(typedExpressionIR)
 
 def $lift_typedLvalueIR((typedLvalueIR
-                         `[typedExpressionIR_hi ':' typedExpressionIR_lo`])
+                         `[typedExpressionIR_hi sliceop typedExpressionIR_lo`])
                         '#'
                         _)
-  = lvalue `[expression_hi ':' expression_lo`]
+  = lvalue `[expression_hi sliceop expression_lo`]
   -- if lvalue = $lift_typedLvalueIR(typedLvalueIR)
   -- if expression_hi = $lift_typedExpressionIR(typedExpressionIR_hi)
   -- if expression_lo = $lift_typedExpressionIR(typedExpressionIR_lo)
@@ -9489,17 +9500,17 @@ def $add_callableDef_non_overload_t(BLOCK, TC, callableId, callableTypeDefIR)
 
 dec $add_constructorDef_t(typingContext, callableId, constructorTypeDefIR)
   : typingContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 
 dec $add_constructorDef_non_overload_t(typingContext,
                                        callableId,
                                        constructorTypeDefIR)
   : typingContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 
 dec $add_constructorDefs_t(typingContext, callableId*, constructorTypeDefIR*)
   : typingContext
-  hint(prose_in "where each of" %1 "to each of" %2 "are added to" %0)
+  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added")
 
 def $add_constructorDef_t(TC, callableId, constructorTypeDefIR) = TC'
   -- if constructorTypeDefEnv = TC.GLOBAL.CONSTRUCTOR
@@ -10446,11 +10457,11 @@ def $nestable_new_in_enum_serializable(newTypeIR) = true
 def $nestable_new_in_enum_serializable(_) = false
   -- otherwise
 
-rule Type_wf/non-serializable:
+rule Type_wf/enumTypeIR/non-serializable:
   B |- ENUM _ `{nameIR_field*`}
   -- if $distinct_<nameIR>(nameIR_field*)
 
-rule Type_wf/serializable:
+rule Type_wf/enumTypeIR/serializable:
   B |- ENUM _ `<typeIR`> `{(nameIR_field '=' _ ';')*`}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- if $nestable_enum_serializable(typeIR)
@@ -10482,20 +10493,20 @@ rule Type_wf/defaultTypeIR:
 rule Type_wf/invalidHeaderTypeIR:
   B |- HEADER_INVALID
 
-rule Type_wf/non-default:
+rule Type_wf/sequenceTypeIR/non-default:
   B |- SEQ `<typeIR*`>
   -- (Type_wf: B |- typeIR)*
 
-rule Type_wf/default:
+rule Type_wf/sequenceTypeIR/default:
   B |- SEQ `<typeIR* ',' '...'`>
   -- (Type_wf: B |- typeIR)*
 
-rule Type_wf/non-default:
+rule Type_wf/recordTypeIR/non-default:
   B |- RECORD `{(_ typeIR_field nameIR_field ';')*`}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- (Type_wf: B |- typeIR_field)*
 
-rule Type_wf/default:
+rule Type_wf/recordTypeIR/default:
   B |- RECORD `{(_ typeIR_field nameIR_field ';')* ',' '...'`}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- (Type_wf: B |- typeIR_field)*
@@ -10585,11 +10596,11 @@ rule Type_wf/setTypeIR:
   -- if $nestable_set(typeIR)
   -- Type_wf: B |- typeIR
 
-rule Type_wf/enum:
+rule Type_wf/tableMetadataTypeIR/enum:
   B |- TABLE_ENUM _ `{nameIR*`}
   -- if $distinct_<nameIR>(nameIR*)
 
-rule Type_wf/struct:
+rule Type_wf/tableMetadataTypeIR/struct:
   B
     |- TABLE_STRUCT
        _
@@ -10745,14 +10756,14 @@ def $nestable_externMethod(tableObjectTypeIR) = false
 def $nestable_externMethod(_) = true
   -- otherwise
 
-rule CallableType_wf/non-abstract:
+rule CallableType_wf/externMethodTypeIR/non-abstract:
   B |- EXTERN_METHOD _ `(parameterIR*`) ':' typeIR_ret
   -- (ParameterType_wf: B |- parameterIR)*
   -- (if (_ _ typeIR _ _ = parameterIR))*
   -- (if $nestable_externMethod(typeIR))*
   -- ReturnType_wf: B |- typeIR_ret
 
-rule CallableType_wf/abstract:
+rule CallableType_wf/externMethodTypeIR/abstract:
   B |- EXTERN_METHOD ABSTRACT _ `(parameterIR*`) ':' typeIR_ret
   -- (ParameterType_wf: B |- parameterIR)*
   -- (if (~$is_optional_parameterIR(parameterIR)))*
@@ -11292,7 +11303,12 @@ relation Call_action_default_ok:
     : parameterIR* ',' parameterIR* '@' argumentListIR
   hint(input %0 %1 %2)
   hint(prose_in "typing action call on" %1 "with" %2#", under context" %0)
-  hint(prose_out "parameters" %3 "for data-plane," %4 "for control-plane,"#"and casted"
+  hint(prose_out "parameters"
+                 %3
+                 "for data-plane,"
+                 %4
+                 "for control-plane,"
+                 "and casted"
                  %5)
 
 relation TableDefaultAction_ok:
@@ -11600,11 +11616,11 @@ rule Type_ok/string:
 rule Type_ok/arbitraryInt:
   p TC |- INT : INT '#' eps
 
-rule Type_ok/integer:
+rule Type_ok/fixedInt/integer:
   p TC |- INT `<n`> : (INT `<n`>) '#' eps
   -- if $(n > 0)
 
-rule Type_ok/expression:
+rule Type_ok/fixedInt/expression:
   p TC |- INT `<`(expression`)`> : (INT `<n`>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
@@ -11612,41 +11628,41 @@ rule Type_ok/expression:
   -- if n = $nat_of_integerValue(integerValue)
   -- if $(n > 0)
 
-rule Type_ok/none:
+rule Type_ok/fixedBit/none:
   p TC |- BIT : (BIT `<1`>) '#' eps
 
-rule Type_ok/integer:
+rule Type_ok/fixedBit/integer:
   p TC |- BIT `<n`> : (BIT `<n`>) '#' eps
 
-rule Type_ok/expression:
+rule Type_ok/fixedBit/expression:
   p TC |- BIT `<`(expression`)`> : (BIT `<n`>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
   -- Expr_eval_lctk: p TC |- typedExpressionIR ~> integerValue
   -- if n = $nat_of_integerValue(integerValue)
 
-rule Type_ok/integer:
+rule Type_ok/variableBit/integer:
   p TC |- VARBIT `<n`> : (VARBIT `<n`>) '#' eps
 
-rule Type_ok/expression:
+rule Type_ok/variableBit/expression:
   p TC |- VARBIT `<`(expression`)`> : (VARBIT `<n`>) '#' eps
   -- Expr_ok: p TC |- expression : typedExpressionIR
   -- if LCTK = $ctk_of_typedExpressionIR(typedExpressionIR)
   -- Expr_eval_lctk: p TC |- typedExpressionIR ~> integerValue
   -- if n = $nat_of_integerValue(integerValue)
 
-rule Type_ok/identifier:
+rule Type_ok/prefixedTypeName-identifier/identifier:
   p TC |- _ID typeId : typeIR '#' typeId_fresh*
   -- Type_ok: p TC |- _TID typeId : typeIR '#' typeId_fresh*
 
-rule Type_ok/monomorphic:
+rule Type_ok/prefixedTypeName-identifier/monomorphic:
   p TC |- prefixedTypeName : typeIR '#' eps
   -- if prefixedNameIR = $prefixedTypeName(prefixedTypeName)
   -- if typeDefIR = $find_typeDef_t(p, TC, prefixedNameIR)
   -- if $is_monomorphic_typeDefIR(typeDefIR)
   -- if typeIR = $typeIR_of_typeDefIR(typeDefIR)
 
-rule Type_ok/polymorphic:
+rule Type_ok/prefixedTypeName-identifier/polymorphic:
   p TC |- prefixedTypeName : typeIR '#' eps
   -- if prefixedNameIR = $prefixedTypeName(prefixedTypeName)
   -- if typeDefIR = $find_typeDef_t(p, TC, prefixedNameIR)
@@ -11764,80 +11780,103 @@ rule Cast_expl/not-equals:
 rule Cast_expl_neq/boolean-fixBit:
   BOOL -> BIT `<1`> : OK ([BIT `<1`>])
 
-rule Cast_expl_neq/boolean:
+rule Cast_expl_neq/arbitraryInt/boolean:
   INT -> BOOL : OK ([BOOL])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/arbitraryInt/fixInt:
   INT -> INT `<w`> : OK ([INT `<w`>])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/arbitraryInt/fixBit:
   INT -> BIT `<w`> : OK ([BIT `<w`>])
 
-rule Cast_expl_neq/arbitraryInt:
+rule Cast_expl_neq/fixInt/arbitraryInt:
   INT `<_`> -> INT : OK ([INT])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/fixInt/fixInt:
   INT `<w_a`> -> INT `<w_b`> : OK ([INT `<w_b`>])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/fixInt/fixBit:
   INT `<w`> -> BIT `<w`> : OK ([BIT `<w`>])
 
-rule Cast_expl_neq/boolean:
+rule Cast_expl_neq/fixBit/boolean:
   BIT `<1`> -> BOOL : OK ([BOOL])
 
-rule Cast_expl_neq/arbitraryInt:
+rule Cast_expl_neq/fixBit/arbitraryInt:
   BIT `<_`> -> INT : OK ([INT])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/fixBit/fixInt:
   BIT `<w`> -> INT `<w`> : OK ([INT `<w`>])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/fixBit/fixBit:
   BIT `<w_a`> -> BIT `<w_b`> : OK ([BIT `<w_b`>])
 
-rule Cast_expl_neq/left:
-  TYPE _ typeIR_a -> typeIR_b : OK (typeIR_a :: typeIR_cast*)
+rule Cast_expl_neq/newTypeIR/left:
+  newTypeIR_a -> typeIR_b : OK typeIR_cast'*
+  -- if TYPE _ typeIR_a = newTypeIR_a
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_a :: typeIR_cast*
 
-rule Cast_expl_neq/right:
-  typeIR_a -> newTypeIR : OK (typeIR_cast* ++ [newTypeIR])
-  -- if TYPE _ typeIR_b = newTypeIR
-  -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+rule Cast_expl_neq/newTypeIR/both:
+  newTypeIR_a -> newTypeIR_b : OK typeIR_cast'*
+  -- if TYPE _ typeIR_a = newTypeIR_a
+  -- if TYPE _ typeIR_b = newTypeIR_b
+  -- Cast_impl: typeIR_a -> newTypeIR_b : FAIL
+  -- Cast_impl: newTypeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [newTypeIR_b]
 
-rule Cast_expl_neq/left:
-  ENUM _ `<typeIR_a`> `{_`} -> typeIR_b : OK (typeIR_a :: typeIR_cast*)
+rule Cast_expl_neq/newTypeIR/right:
+  typeIR_a -> newTypeIR_b : OK typeIR_cast'*
+  -- if ~(typeIR_a <: newTypeIR)
+  -- if TYPE _ typeIR_b = newTypeIR_b
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [newTypeIR_b]
 
-rule Cast_expl_neq/right:
-  typeIR_a -> serializableEnumTypeIR
-    : OK (typeIR_cast* ++ [serializableEnumTypeIR])
-  -- if ENUM _ `<typeIR_b`> `{_`} = serializableEnumTypeIR
+rule Cast_expl_neq/enumTypeIR-serializable/left:
+  serializableEnumTypeIR_a -> typeIR_b : OK typeIR_cast'*
+  -- if ENUM _ `<typeIR_a`> `{_`} = serializableEnumTypeIR_a
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_a :: typeIR_cast*
+
+rule Cast_expl_neq/enumTypeIR-serializable/both:
+  serializableEnumTypeIR_a -> serializableEnumTypeIR_b : OK typeIR_cast'*
+  -- if ENUM _ `<typeIR_a`> `{_`} = serializableEnumTypeIR_a
+  -- if ENUM _ `<typeIR_b`> `{_`} = serializableEnumTypeIR_b
+  -- Cast_impl: typeIR_a -> serializableEnumTypeIR_b : FAIL
+  -- Cast_impl: serializableEnumTypeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [serializableEnumTypeIR_b]
+
+rule Cast_expl_neq/enumTypeIR-serializable/right:
+  typeIR_a -> serializableEnumTypeIR_b : OK typeIR_cast'*
+  -- if ~(typeIR_a <: serializableEnumTypeIR)
+  -- if ENUM _ `<typeIR_b`> `{_`} = serializableEnumTypeIR_b
+  -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [serializableEnumTypeIR_b]
 
 rule Cast_expl_neq/defaultTypeIR:
   DEFAULT -> typeIR_b : OK ([typeIR_b])
   -- if $is_defaultable_typeIR(typeIR_b)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/invalidHeaderTypeIR/headerTypeIR:
   HEADER_INVALID -> headerTypeIR : OK ([headerTypeIR])
 
-rule Cast_expl_neq/headerUnionTypeIR:
+rule Cast_expl_neq/invalidHeaderTypeIR/headerUnionTypeIR:
   HEADER_INVALID -> headerUnionTypeIR : OK ([headerUnionTypeIR])
 
-rule Cast_expl_neq/listTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/listTypeIR:
   SEQ `<typeIR_a*`> -> listTypeIR : OK typeIR_cast_agg*
   -- if LIST `<typeIR_b`> = listTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, listTypeIR)
 
-rule Cast_expl_neq/tupleTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/tupleTypeIR:
   SEQ `<typeIR_a*`> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `<typeIR_b*`> = tupleTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_expl_neq/arrayTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/arrayTypeIR:
   SEQ `<typeIR_a*`> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[n_size`] = arrayTypeIR
   -- if |typeIR_a*| = n_size
@@ -11845,7 +11884,7 @@ rule Cast_expl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_expl_neq/headerStackTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/headerStackTypeIR:
   SEQ `<typeIR_a*`> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[n_size`] = headerStackTypeIR
   -- if |typeIR_a*| = n_size
@@ -11855,21 +11894,21 @@ rule Cast_expl_neq/headerStackTypeIR:
                                       typeIR_cast**,
                                       headerStackTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/structTypeIR:
   SEQ `<typeIR_a*`> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b _ ';')*`} = structTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/headerTypeIR:
   SEQ `<typeIR_a*`> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b _ ';')*`} = headerTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, headerTypeIR)
 
-rule Cast_expl_neq/tupleTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/tupleTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `<typeIR_b*`> = tupleTypeIR
   -- if $(|typeIR_a*| < |typeIR_b*|)
@@ -11882,7 +11921,7 @@ rule Cast_expl_neq/tupleTypeIR:
                                               typeIR_cast**,
                                               tupleTypeIR)
 
-rule Cast_expl_neq/arrayTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/arrayTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[n_size`] = arrayTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -11893,7 +11932,7 @@ rule Cast_expl_neq/arrayTypeIR:
                                               typeIR_cast**,
                                               arrayTypeIR)
 
-rule Cast_expl_neq/headerStackTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/headerStackTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[n_size`] = headerStackTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -11904,7 +11943,7 @@ rule Cast_expl_neq/headerStackTypeIR:
                                               typeIR_cast**,
                                               headerStackTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/structTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b _ ';')*`} = structTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -11917,7 +11956,7 @@ rule Cast_expl_neq/structTypeIR:
                                               typeIR_cast**,
                                               structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/headerTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b _ ';')*`} = headerTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -11930,7 +11969,7 @@ rule Cast_expl_neq/headerTypeIR:
                                               typeIR_cast**,
                                               headerTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/recordTypeIR-non-default/structTypeIR:
   RECORD `{fieldTypeIR_a*`} -> structTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = structTypeIR
@@ -11946,7 +11985,7 @@ rule Cast_expl_neq/structTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/recordTypeIR-non-default/headerTypeIR:
   RECORD `{fieldTypeIR_a*`} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = headerTypeIR
@@ -11962,7 +12001,7 @@ rule Cast_expl_neq/headerTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, headerTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/recordTypeIR-default/structTypeIR:
   RECORD `{fieldTypeIR_a* ',' '...'`} -> structTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = structTypeIR
@@ -11986,7 +12025,7 @@ rule Cast_expl_neq/structTypeIR:
                                             typeIR_cast**,
                                             structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/recordTypeIR-default/headerTypeIR:
   RECORD `{fieldTypeIR_a* ',' '...'`} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = headerTypeIR
@@ -12027,10 +12066,10 @@ rule Cast_impl/not-equals:
   -- Type_alpha:/ typeIR_a_unroll ~~ typeIR_b_unroll
   -- Cast_impl_neq: typeIR_a_unroll -> typeIR_b_unroll : castResult
 
-rule Cast_impl_neq/fixInt:
+rule Cast_impl_neq/arbitraryInt/fixInt:
   INT -> INT `<w`> : OK ([INT `<w`>])
 
-rule Cast_impl_neq/fixBit:
+rule Cast_impl_neq/arbitraryInt/fixBit:
   INT -> BIT `<w`> : OK ([BIT `<w`>])
 
 rule Cast_impl_neq/enumTypeIR-serializable:
@@ -12041,27 +12080,27 @@ rule Cast_impl_neq/defaultTypeIR:
   DEFAULT -> typeIR_b : OK ([typeIR_b])
   -- if $is_defaultable_typeIR(typeIR_b)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/invalidHeaderTypeIR/headerTypeIR:
   HEADER_INVALID -> headerTypeIR : OK ([headerTypeIR])
 
-rule Cast_impl_neq/headerUnionTypeIR:
+rule Cast_impl_neq/invalidHeaderTypeIR/headerUnionTypeIR:
   HEADER_INVALID -> headerUnionTypeIR : OK ([headerUnionTypeIR])
 
-rule Cast_impl_neq/listTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/listTypeIR:
   SEQ `<typeIR_a*`> -> listTypeIR : OK typeIR_cast_agg*
   -- if LIST `<typeIR_b`> = listTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, listTypeIR)
 
-rule Cast_impl_neq/tupleTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/tupleTypeIR:
   SEQ `<typeIR_a*`> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `<typeIR_b*`> = tupleTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_impl_neq/arrayTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/arrayTypeIR:
   SEQ `<typeIR_a*`> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[n_size`] = arrayTypeIR
   -- if |typeIR_a*| = n_size
@@ -12069,7 +12108,7 @@ rule Cast_impl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_impl_neq/headerStackTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/headerStackTypeIR:
   SEQ `<typeIR_a*`> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[n_size`] = headerStackTypeIR
   -- if |typeIR_a*| = n_size
@@ -12079,21 +12118,21 @@ rule Cast_impl_neq/headerStackTypeIR:
                                       typeIR_cast**,
                                       headerStackTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/structTypeIR:
   SEQ `<typeIR_a*`> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b _ ';')*`} = structTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/headerTypeIR:
   SEQ `<typeIR_a*`> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b _ ';')*`} = headerTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, headerTypeIR)
 
-rule Cast_impl_neq/sequenceTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/sequenceTypeIR:
   SEQ `<typeIR_a*`> -> sequenceTypeIR_b : OK typeIR_cast_agg*
   -- if sequenceTypeIR_a = SEQ `<typeIR_a*`>
   -- if SEQ `<typeIR_b*`> = sequenceTypeIR_b
@@ -12101,7 +12140,7 @@ rule Cast_impl_neq/sequenceTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, sequenceTypeIR_b)
 
-rule Cast_impl_neq/tupleTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/tupleTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `<typeIR_b*`> = tupleTypeIR
   -- if $(|typeIR_a*| < |typeIR_b*|)
@@ -12114,7 +12153,7 @@ rule Cast_impl_neq/tupleTypeIR:
                                               typeIR_cast**,
                                               tupleTypeIR)
 
-rule Cast_impl_neq/arrayTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/arrayTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[n_size`] = arrayTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -12125,7 +12164,7 @@ rule Cast_impl_neq/arrayTypeIR:
                                               typeIR_cast**,
                                               arrayTypeIR)
 
-rule Cast_impl_neq/headerStackTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/headerStackTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[n_size`] = headerStackTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -12136,7 +12175,7 @@ rule Cast_impl_neq/headerStackTypeIR:
                                               typeIR_cast**,
                                               headerStackTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/structTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b _ ';')*`} = structTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -12149,7 +12188,7 @@ rule Cast_impl_neq/structTypeIR:
                                               typeIR_cast**,
                                               structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/headerTypeIR:
   SEQ `<typeIR_a* ',' '...'`> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b _ ';')*`} = headerTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -12162,7 +12201,7 @@ rule Cast_impl_neq/headerTypeIR:
                                               typeIR_cast**,
                                               headerTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/recordTypeIR-non-default/structTypeIR:
   RECORD `{fieldTypeIR_a*`} -> structTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = structTypeIR
@@ -12178,7 +12217,7 @@ rule Cast_impl_neq/structTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/recordTypeIR-non-default/headerTypeIR:
   RECORD `{fieldTypeIR_a*`} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = headerTypeIR
@@ -12194,7 +12233,7 @@ rule Cast_impl_neq/headerTypeIR:
   -- if typeIR_cast_agg*
         = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, headerTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/recordTypeIR-default/structTypeIR:
   RECORD `{fieldTypeIR_a* ',' '...'`} -> structTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = structTypeIR
@@ -12218,7 +12257,7 @@ rule Cast_impl_neq/structTypeIR:
                                             typeIR_cast**,
                                             structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/recordTypeIR-default/headerTypeIR:
   RECORD `{fieldTypeIR_a* ',' '...'`} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `<_`> `{(_ typeIR_field_b id_field_b ';')*`} = headerTypeIR
@@ -12441,36 +12480,36 @@ rule TypeParameterListOpt_ok:
   -- (if (typeId = $name(typeParameter)))*
   -- if TC_1 = $add_typeParameters_t(p, TC_0, typeId*)
 ;; === 5-typing/5.06.1-typing-expression.spectec ===
-rule Expr_ok/booleanLiteral:
+rule Expr_ok/literalExpression/booleanLiteral:
   p TC |- booleanLiteral : booleanLiteral '#' expressionNoteIR
   -- if expressionNoteIR = `(BOOL LCTK`)
 
-rule Expr_ok/integerLiteral-arbint:
+rule Expr_ok/literalExpression/integerLiteral-arbint:
   p TC |- D i : (D i) '#' expressionNoteIR
   -- if expressionNoteIR = `(INT LCTK`)
 
-rule Expr_ok/integerLiteral-fixint:
+rule Expr_ok/literalExpression/integerLiteral-fixint:
   p TC |- n S i : (n S i_norm) '#' expressionNoteIR
   -- if i_norm = $int_to_bitstr(n, i)
   -- if expressionNoteIR = `((INT `<n`>) LCTK`)
   -- if $(n > 0)
 
-rule Expr_ok/integerLiteral-fixbit:
+rule Expr_ok/literalExpression/integerLiteral-fixbit:
   p TC |- n W i : (n W i_norm) '#' expressionNoteIR
   -- if i_norm = $int_to_bitstr(n, i)
   -- if expressionNoteIR = `((BIT `<n`>) LCTK`)
 
-rule Expr_ok/stringLiteral:
+rule Expr_ok/literalExpression/stringLiteral:
   p TC |- stringLiteral : stringLiteral '#' expressionNoteIR
   -- if expressionNoteIR = `(STRING LCTK`)
 
-rule Expr_ok/prefixedNonTypeName:
+rule Expr_ok/referenceExpression/prefixedNonTypeName:
   p TC |- prefixedNonTypeName : prefixedNameIR '#' expressionNoteIR
   -- if prefixedNameIR = $prefixedNonTypeName(prefixedNonTypeName)
   -- if _ typeIR ctk _ = $find_var_t(prefixedNameIR, p, TC)
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/this:
+rule Expr_ok/referenceExpression/this:
   p TC |- THIS : prefixedNameIR '#' expressionNoteIR
   -- if prefixedNameIR = _BARE "this"
   -- if _ typeIR ctk _ = $find_var_t(prefixedNameIR, p, TC)
@@ -12635,7 +12674,7 @@ def $compat_divmod(typeIR_l, TYPEDEF _ typeIR_r)
 def $compat_divmod(_, _) = false
   -- otherwise
 
-rule Expr_ok/rhs-lctk:
+rule Expr_ok/binaryExpression-divmod/rhs-lctk:
   p TC
     |- expression_l binop expression_r
     : (typedExpressionIR_l_reduced binop typedExpressionIR_r_reduced)
@@ -12660,7 +12699,7 @@ rule Expr_ok/rhs-lctk:
   -- if ctk_reduced = $join_ctk(ctk_l_reduced, ctk_r_reduced)
   -- if expressionNoteIR = `(typeIR_reduced ctk_reduced`)
 
-rule Expr_ok/rhs-non-lctk:
+rule Expr_ok/binaryExpression-divmod/rhs-non-lctk:
   p TC
     |- expression_l binop expression_r
     : (typedExpressionIR_l_reduced binop typedExpressionIR_r_reduced)
@@ -12712,7 +12751,7 @@ def $compat_shift(typeIR_l, TYPEDEF _ typeIR_r)
 def $compat_shift(_, _) = false
   -- otherwise
 
-rule Expr_ok/rhs-fixbit:
+rule Expr_ok/binaryExpression-shift/rhs-fixbit:
   p TC
     |- expression_l binop expression_r
     : (typedExpressionIR_l_reduced binop typedExpressionIR_r_reduced)
@@ -12736,7 +12775,7 @@ rule Expr_ok/rhs-fixbit:
   -- if ctk_reduced = $join_ctk(ctk_l_reduced, ctk_r_reduced)
   -- if expressionNoteIR = `(typeIR_l_reduced ctk_reduced`)
 
-rule Expr_ok/rhs-non-fixbit:
+rule Expr_ok/binaryExpression-shift/rhs-non-fixbit:
   p TC
     |- expression_l binop expression_r
     : (typedExpressionIR_l_reduced binop typedExpressionIR_r_reduced)
@@ -12755,7 +12794,7 @@ rule Expr_ok/rhs-non-fixbit:
   -- if typeIR_r_reduced
         = $type_of_typedExpressionIR(typedExpressionIR_r_reduced)
   -- if ctk_r_reduced = $ctk_of_typedExpressionIR(typedExpressionIR_r_reduced)
-  -- if ~(typeIR_r_reduced <: fixedBitTypeIR)
+  -- if ~($unroll_typeIR(typeIR_r_reduced) <: fixedBitTypeIR)
   -- if ctk_r_reduced = LCTK
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r_reduced ~> integerValue_r
   -- if i_r = $int_of_integerValue(integerValue_r)
@@ -12998,7 +13037,7 @@ rule Expr_ok/invalidHeaderExpression:
   p TC |- '{#}' : '{#}' '#' expressionNoteIR
   -- if expressionNoteIR = `(HEADER_INVALID LCTK`)
 
-rule Expr_ok/non-default:
+rule Expr_ok/sequenceExpression/non-default:
   p TC
     |- `{expressionList _`}
     : (SEQ `{typedExpressionIR_e*`}) '#' expressionNoteIR
@@ -13011,7 +13050,7 @@ rule Expr_ok/non-default:
   -- if ctk = $joins_ctk(ctk_e*)
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/default:
+rule Expr_ok/sequenceExpression/default:
   p TC
     |- `{expressionList _`}
     : (SEQ `{typedExpressionIR_e_h* ',' '...'`}) '#' expressionNoteIR
@@ -13027,7 +13066,7 @@ rule Expr_ok/default:
   -- if ctk = $joins_ctk(ctk_e_h*)
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/single-non-default:
+rule Expr_ok/recordExpression/single-non-default:
   p TC
     |- `{(name_f '=' expression_f) _`}
     : (RECORD `{(nameIR_f '=' typedExpressionIR_f)`}) '#' expressionNoteIR
@@ -13038,7 +13077,7 @@ rule Expr_ok/single-non-default:
   -- if typeIR = RECORD `{(_EMPTY typeIR_f nameIR_f ';')`}
   -- if expressionNoteIR = `(typeIR ctk_f`)
 
-rule Expr_ok/single-default:
+rule Expr_ok/recordExpression/single-default:
   p TC
     |- `{(name_f '=' expression_f ',' '...') _`}
     : (RECORD `{(nameIR_f '=' typedExpressionIR_f) ',' '...'`})
@@ -13051,7 +13090,7 @@ rule Expr_ok/single-default:
   -- if typeIR = RECORD `{(_EMPTY typeIR_f nameIR_f ';') ',' '...'`}
   -- if expressionNoteIR = `(typeIR ctk_f`)
 
-rule Expr_ok/multiple-non-default:
+rule Expr_ok/recordExpression/multiple-non-default:
   p TC
     |- `{(name_f_h '=' expression_f_h ',' namedExpressionList_t) _`}
     : (RECORD `{(nameIR_f '=' typedExpressionIR_f)*`}) '#' expressionNoteIR
@@ -13068,7 +13107,7 @@ rule Expr_ok/multiple-non-default:
   -- if ctk = $joins_ctk(ctk_f*)
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/multiple-default:
+rule Expr_ok/recordExpression/multiple-default:
   p TC
     |- `{(name_f_h '=' expression_f_h ',' namedExpressionList_t ',' '...') _`}
     : (RECORD `{(nameIR_f '=' typedExpressionIR_f)* ',' '...'`})
@@ -13094,7 +13133,7 @@ rule Expr_ok/errorAccessExpression:
   -- if ERROR '.' nameIR = $find_var_value_t(_BARE nameIR_error, p, TC)
   -- if expressionNoteIR = `(ERROR LCTK`)
 
-rule Expr_ok/enum:
+rule Expr_ok/memberAccessExpression-type/enum:
   p TC
     |- prefixedTypeName_base '.' member
     : ((TYPE prefixedNameIR_base) '.' nameIR) '#' expressionNoteIR
@@ -13107,7 +13146,7 @@ rule Expr_ok/enum:
   -- if nameIR <- nameIR_field*
   -- if expressionNoteIR = `(typeIR_base LCTK`)
 
-rule Expr_ok/serenum:
+rule Expr_ok/memberAccessExpression-type/serenum:
   p TC
     |- prefixedTypeName_base '.' member
     : ((TYPE prefixedNameIR_base) '.' nameIR) '#' expressionNoteIR
@@ -13120,7 +13159,7 @@ rule Expr_ok/serenum:
   -- if nameIR <- nameIR_field*
   -- if expressionNoteIR = `(typeIR_base LCTK`)
 
-rule Expr_ok/headerStack-size:
+rule Expr_ok/memberAccessExpression-expression/headerStack-size:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' "size") '#' expressionNoteIR
@@ -13130,7 +13169,7 @@ rule Expr_ok/headerStack-size:
   -- if "size" = $name(member)
   -- if expressionNoteIR = `((BIT `<32`>) LCTK`)
 
-rule Expr_ok/headerStack-lastIndex:
+rule Expr_ok/memberAccessExpression-expression/headerStack-lastIndex:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' "lastIndex") '#' expressionNoteIR
@@ -13142,7 +13181,7 @@ rule Expr_ok/headerStack-lastIndex:
         \/ (p = LOCAL /\ TC.LOCAL.KIND = PARSER_STATE)
   -- if expressionNoteIR = `((BIT `<32`>) DYN`)
 
-rule Expr_ok/headerStack-last:
+rule Expr_ok/memberAccessExpression-expression/headerStack-last:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' "last") '#' expressionNoteIR
@@ -13154,7 +13193,7 @@ rule Expr_ok/headerStack-last:
         \/ (p = LOCAL /\ TC.LOCAL.KIND = PARSER_STATE)
   -- if expressionNoteIR = `(typeIR DYN`)
 
-rule Expr_ok/headerStack-next:
+rule Expr_ok/memberAccessExpression-expression/headerStack-next:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' "next") '#' expressionNoteIR
@@ -13166,7 +13205,7 @@ rule Expr_ok/headerStack-next:
         \/ (p = LOCAL /\ TC.LOCAL.KIND = PARSER_STATE)
   -- if expressionNoteIR = `(typeIR DYN`)
 
-rule Expr_ok/struct:
+rule Expr_ok/memberAccessExpression-expression/struct:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13179,7 +13218,7 @@ rule Expr_ok/struct:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_f, typeIR_f)*)
   -- if expressionNoteIR = `(typeIR ctk_base`)
 
-rule Expr_ok/header:
+rule Expr_ok/memberAccessExpression-expression/header:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13192,7 +13231,7 @@ rule Expr_ok/header:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_f, typeIR_f)*)
   -- if expressionNoteIR = `(typeIR ctk_base`)
 
-rule Expr_ok/header-union:
+rule Expr_ok/memberAccessExpression-expression/header-union:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13205,7 +13244,7 @@ rule Expr_ok/header-union:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_f, typeIR_f)*)
   -- if expressionNoteIR = `(typeIR ctk_base`)
 
-rule Expr_ok/table-struct-hit:
+rule Expr_ok/memberAccessExpression-expression/table-struct-hit:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13217,7 +13256,7 @@ rule Expr_ok/table-struct-hit:
   -- if nameIR = "hit"
   -- if expressionNoteIR = `(boolTypeIR DYN`)
 
-rule Expr_ok/table-struct-miss:
+rule Expr_ok/memberAccessExpression-expression/table-struct-miss:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13229,7 +13268,7 @@ rule Expr_ok/table-struct-miss:
   -- if nameIR = "miss"
   -- if expressionNoteIR = `(boolTypeIR DYN`)
 
-rule Expr_ok/table-struct-action_run:
+rule Expr_ok/memberAccessExpression-expression/table-struct-action_run:
   p TC
     |- expression_base '.' member
     : (typedExpressionIR_base '.' nameIR) '#' expressionNoteIR
@@ -13258,7 +13297,7 @@ def $compat_array_index(TYPEDEF _ typeIR) = $compat_array_index(typeIR)
 def $compat_array_index(_) = false
   -- otherwise
 
-rule Expr_ok/tuple:
+rule Expr_ok/indexAccessExpression/tuple:
   p TC
     |- expression_base `[expression_index`]
     : (typedExpressionIR_base `[typedExpressionIR_index_reduced`])
@@ -13280,7 +13319,7 @@ rule Expr_ok/tuple:
   -- if $(n_index < |typeIR_e*|)
   -- if expressionNoteIR = `(typeIR_e*[n_index] ctk_base`)
 
-rule Expr_ok/array-lctk:
+rule Expr_ok/indexAccessExpression/array-lctk:
   p TC
     |- expression_base `[expression_index`]
     : (typedExpressionIR_base `[typedExpressionIR_index_reduced`])
@@ -13302,7 +13341,7 @@ rule Expr_ok/array-lctk:
   -- if $(n_index < n_size)
   -- if expressionNoteIR = `(typeIR ctk_base`)
 
-rule Expr_ok/array-non-lctk:
+rule Expr_ok/indexAccessExpression/array-non-lctk:
   p TC
     |- expression_base `[expression_index`]
     : (typedExpressionIR_base `[typedExpressionIR_index_reduced`])
@@ -13321,7 +13360,7 @@ rule Expr_ok/array-non-lctk:
   -- if ctk = $join_ctk(ctk_base, ctk_index)
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/headerStack-lctk:
+rule Expr_ok/indexAccessExpression/headerStack-lctk:
   p TC
     |- expression_base `[expression_index`]
     : (typedExpressionIR_base `[typedExpressionIR_index_reduced`])
@@ -13343,7 +13382,7 @@ rule Expr_ok/headerStack-lctk:
   -- if $(n_index < n_size)
   -- if expressionNoteIR = `(typeIR ctk_base`)
 
-rule Expr_ok/headerStack-non-lctk:
+rule Expr_ok/indexAccessExpression/headerStack-non-lctk:
   p TC
     |- expression_base `[expression_index`]
     : (typedExpressionIR_base `[typedExpressionIR_index_reduced`])
@@ -13445,7 +13484,7 @@ def $is_valid_bitslice(TYPEDEF _ typeIR, n_lo, n_hi)
 def $is_valid_bitslice(_, _, _) = false
   -- otherwise
 
-rule Expr_ok/range:
+rule Expr_ok/sliceAccessExpression/range:
   p TC
     |- expression_base `[expression_hi ':' expression_lo`]
     : (typedExpressionIR_base
@@ -13485,7 +13524,7 @@ rule Expr_ok/range:
   -- if typeIR = BIT `<n_slice`>
   -- if expressionNoteIR = `(typeIR ctk_base_reduced`)
 
-rule Expr_ok/offset-lo-lctk:
+rule Expr_ok/sliceAccessExpression/offset-lo-lctk:
   p TC
     |- expression_base `[expression_l '+:' expression_w`]
     : (typedExpressionIR_base
@@ -13525,7 +13564,7 @@ rule Expr_ok/offset-lo-lctk:
   -- if typeIR = BIT `<n_w`>
   -- if expressionNoteIR = `(typeIR ctk_base_reduced`)
 
-rule Expr_ok/offset-lo-non-lctk:
+rule Expr_ok/sliceAccessExpression/offset-lo-non-lctk:
   p TC
     |- expression_base `[expression_l '+:' expression_w`]
     : (typedExpressionIR_base
@@ -13563,7 +13602,7 @@ rule Expr_ok/offset-lo-non-lctk:
   -- if ctk = $joins_ctk([ctk_base_reduced, ctk_l_reduced, ctk_w_reduced])
   -- if expressionNoteIR = `(typeIR ctk`)
 
-rule Expr_ok/non-typeArgumentList-static_assert:
+rule Expr_ok/callExpression-callable/non-typeArgumentList-static_assert:
   p TC
     |- callableTarget `(argumentList`)
     : literalExpressionIR '#' expressionNoteIR
@@ -13592,7 +13631,7 @@ rule Expr_ok/non-typeArgumentList-static_assert:
        p TC |- (callExpressionIR '#' expressionNoteIR) ~> (_B true)
   -- if literalExpressionIR = TRUE
 
-rule Expr_ok/non-typeArgumentList:
+rule Expr_ok/callExpression-callable/non-typeArgumentList:
   p TC
     |- callableTarget `(argumentList`)
     : callExpressionIR '#' expressionNoteIR
@@ -13618,7 +13657,7 @@ rule Expr_ok/non-typeArgumentList:
         = callableTargetIR `<typeArgumentIR_inferred*`> `(argumentIR_cast*`)
   -- if expressionNoteIR = `(typeIR_ret ctk`)
 
-rule Expr_ok/typeArgumentList:
+rule Expr_ok/callExpression-callable/typeArgumentList:
   p TC
     |- callableTarget `<realTypeArgumentList`> `(argumentList`)
     : callExpressionIR '#' expressionNoteIR
@@ -13676,7 +13715,7 @@ def $is_concrete_extern_object''(EXTERN_METHOD _ `<_ ',' _`> `(_`) ':' _) = true
 def $is_concrete_extern_object''(externMethodTypeDefIR) = false
   -- otherwise
 
-rule Expr_ok/prefixedTypeName:
+rule Expr_ok/callExpression-constructor/prefixedTypeName:
   p TC
     |- prefixedTypeName `(argumentList`)
     : callExpressionIR '#' expressionNoteIR
@@ -13701,7 +13740,7 @@ rule Expr_ok/prefixedTypeName:
         = (prefixedNameIR `<typeArgumentIR_inferred*`>) `(argumentIR_cast*`)
   -- if expressionNoteIR = `(typeIR_object CTK`)
 
-rule Expr_ok/specializedType:
+rule Expr_ok/callExpression-constructor/specializedType:
   p TC
     |- (prefixedTypeName `<typeArgumentList`>) `(argumentList`)
     : callExpressionIR '#' expressionNoteIR
@@ -13736,14 +13775,14 @@ rule Expr_ok/parenthesizedExpression:
   -- if ctk = $ctk_of_typedExpressionIR(typedExpressionIR)
   -- if expressionNoteIR = `(typeIR ctk`)
 ;; === 5-typing/5.06.2-typing-expression-eval.spectec ===
-rule Expr_eval_lctk/booleanLiteral:
+rule Expr_eval_lctk/literalExpressionIR/booleanLiteral:
   p TC |- booleanLiteral '#' _ ~> boolValue
   -- if boolValue = $ite<boolValue>(booleanLiteral = TRUE, _B true, _B false)
 
-rule Expr_eval_lctk/integerLiteral:
+rule Expr_eval_lctk/literalExpressionIR/integerLiteral:
   p TC |- integerLiteral '#' _ ~> integerLiteral
 
-rule Expr_eval_lctk/stringLiteral:
+rule Expr_eval_lctk/literalExpressionIR/stringLiteral:
   p TC |- stringLiteral '#' _ ~> stringLiteral
 
 rule Expr_eval_lctk/referenceExpressionIR:
@@ -13757,7 +13796,7 @@ rule Expr_eval_lctk/unaryExpressionIR:
   p TC |- (unop typedExpressionIR) '#' _ ~> $un_op(unop, value)
   -- Expr_eval_lctk: p TC |- typedExpressionIR ~> value
 
-rule Expr_eval_lctk/non-short-circuit:
+rule Expr_eval_lctk/binaryExpressionIR/non-short-circuit:
   p TC
     |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
     ~> $bin_op(binop, value_l, value_r)
@@ -13765,25 +13804,25 @@ rule Expr_eval_lctk/non-short-circuit:
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> value_l
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r ~> value_r
 
-rule Expr_eval_lctk/land-false:
+rule Expr_eval_lctk/binaryExpressionIR/land-false:
   p TC |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _ ~> (_B false)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B false)
 
-rule Expr_eval_lctk/land-true:
+rule Expr_eval_lctk/binaryExpressionIR/land-true:
   p TC |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _ ~> value_r
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r ~> value_r
 
-rule Expr_eval_lctk/lor-true:
+rule Expr_eval_lctk/binaryExpressionIR/lor-true:
   p TC |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _ ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B true)
 
-rule Expr_eval_lctk/lor-false:
+rule Expr_eval_lctk/binaryExpressionIR/lor-false:
   p TC |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _ ~> value_r
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B false)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r ~> value_r
 
-rule Expr_eval_lctk/true:
+rule Expr_eval_lctk/ternaryExpressionIR/true:
   p TC
     |- (typedExpressionIR_cond
         '?'
@@ -13796,7 +13835,7 @@ rule Expr_eval_lctk/true:
   -- Expr_eval_lctk: p TC |- typedExpressionIR_cond ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_true ~> value_true
 
-rule Expr_eval_lctk/false:
+rule Expr_eval_lctk/ternaryExpressionIR/false:
   p TC
     |- (typedExpressionIR_cond
         '?'
@@ -13817,23 +13856,23 @@ rule Expr_eval_lctk/castExpressionIR:
 rule Expr_eval_lctk/invalidHeaderExpressionIR:
   p TC |- '{#}' '#' _ ~> '{#}'
 
-rule Expr_eval_lctk/non-default:
+rule Expr_eval_lctk/sequenceExpressionIR/non-default:
   p TC |- (SEQ `{typedExpressionIR*`}) '#' _ ~> SEQ `(value*`)
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
-rule Expr_eval_lctk/default:
+rule Expr_eval_lctk/sequenceExpressionIR/default:
   p TC
     |- (SEQ `{typedExpressionIR* ',' '...'`}) '#' _
     ~> SEQ `(value* ',' '...'`)
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
-rule Expr_eval_lctk/non-default:
+rule Expr_eval_lctk/recordExpressionIR/non-default:
   p TC
     |- (RECORD `{(nameIR '=' typedExpressionIR)*`}) '#' _
     ~> RECORD `{(value nameIR ';')*`}
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
-rule Expr_eval_lctk/default:
+rule Expr_eval_lctk/recordExpressionIR/default:
   p TC
     |- (RECORD `{(nameIR '=' typedExpressionIR)* ',' '...'`}) '#' _
     ~> RECORD `{(value nameIR ';')* ',' '...'`}
@@ -13844,7 +13883,7 @@ rule Expr_eval_lctk/errorAccessExpressionIR:
   -- if nameIR_error = "error." ++ nameIR
   -- if value_error = $find_var_value_t(_BARE nameIR_error, p, TC)
 
-rule Expr_eval_lctk/enum:
+rule Expr_eval_lctk/memberAccessExpressionIR-type/enum:
   p TC |- ((TYPE prefixedNameIR_base) '.' nameIR) '#' _ ~> typeId '.' nameIR
   -- if typeDefIR_base = $find_typeDef_t(p, TC, prefixedNameIR_base)
   -- if $is_monomorphic_typeDefIR(typeDefIR_base)
@@ -13852,7 +13891,7 @@ rule Expr_eval_lctk/enum:
   -- if ENUM typeId `{nameIR_field*`} = $unroll_typeIR(typeIR_base)
   -- if nameIR <- nameIR_field*
 
-rule Expr_eval_lctk/serenum:
+rule Expr_eval_lctk/memberAccessExpressionIR-type/serenum:
   p TC
     |- ((TYPE prefixedNameIR_base) '.' nameIR) '#' _
     ~> typeId '.' nameIR '.' value
@@ -13863,31 +13902,31 @@ rule Expr_eval_lctk/serenum:
         = $unroll_typeIR(typeIR_base)
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/header-stack-size:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header-stack-size:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _ ~> 32 W n_size
   -- if typeIR_base = $type_of_typedExpressionIR(typedExpressionIR_base)
   -- if HEADER_STACK _ `[n_size`] = $unroll_typeIR(typeIR_base)
   -- if nameIR = "size"
 
-rule Expr_eval_lctk/struct:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/struct:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> structValue
   -- if STRUCT _ `{(value_field nameIR_field ';')*`} = structValue
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/header:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> headerValue
   -- if HEADER _ `{_ ';' (value_field nameIR_field ';')*`} = headerValue
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/header-union:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header-union:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> headerUnionValue
   -- if HEADER_UNION _ `{(value_field nameIR_field ';')*`} = headerUnionValue
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/tuple:
+rule Expr_eval_lctk/indexAccessExpressionIR/tuple:
   p TC |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
   -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
@@ -13896,7 +13935,7 @@ rule Expr_eval_lctk/tuple:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_eval_lctk/array:
+rule Expr_eval_lctk/indexAccessExpressionIR/array:
   p TC |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
   -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
@@ -13905,7 +13944,7 @@ rule Expr_eval_lctk/array:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_eval_lctk/stack:
+rule Expr_eval_lctk/indexAccessExpressionIR/stack:
   p TC |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _ ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
   -- Expr_eval_lctk: p TC |- typedExpressionIR_index ~> integerValue_index
@@ -13914,7 +13953,7 @@ rule Expr_eval_lctk/stack:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_eval_lctk/range:
+rule Expr_eval_lctk/sliceAccessExpressionIR/range:
   p TC
     |- (typedExpressionIR_base `[typedExpressionIR_hi ':' typedExpressionIR_lo`])
        '#'
@@ -13924,7 +13963,7 @@ rule Expr_eval_lctk/range:
   -- Expr_eval_lctk: p TC |- typedExpressionIR_hi ~> value_hi
   -- Expr_eval_lctk: p TC |- typedExpressionIR_lo ~> value_lo
 
-rule Expr_eval_lctk/offset:
+rule Expr_eval_lctk/sliceAccessExpressionIR/offset:
   p TC
     |- (typedExpressionIR_base `[typedExpressionIR_l '+:' typedExpressionIR_w`])
        '#'
@@ -13934,7 +13973,7 @@ rule Expr_eval_lctk/offset:
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> value_l
   -- Expr_eval_lctk: p TC |- typedExpressionIR_w ~> value_w
 
-rule Expr_eval_lctk/static_assert:
+rule Expr_eval_lctk/callExpressionIR/static_assert:
   p TC
     |- (prefixedNameIR `<typeArgumentIR*`> `(argumentIR*`)) '#' _
     ~> boolValue
@@ -13962,7 +14001,7 @@ rule Expr_eval_lctk/static_assert:
        TC_callee_1 |- "static_assert" `(nameIR_param*`) ~> boolValue
   -- if _B true = boolValue
 
-rule Expr_eval_lctk/size-expression:
+rule Expr_eval_lctk/callExpressionIR/size-expression:
   p TC
     |- ((typedExpressionIR_base '.' nameIR) `<_`> `(_`)) '#' _
     ~> $sizeof(typeIR_base, nameIR)
@@ -13972,7 +14011,7 @@ rule Expr_eval_lctk/size-expression:
                    "maxSizeInBits",
                    "maxSizeInBytes"]
 
-rule Expr_eval_lctk/size-type-monomorphic:
+rule Expr_eval_lctk/callExpressionIR/size-type-monomorphic:
   p TC
     |- ((TYPE prefixedNameIR '.' nameIR) `<_`> `(_`)) '#' _
     ~> $sizeof(typeIR_base, nameIR)
@@ -13984,7 +14023,7 @@ rule Expr_eval_lctk/size-type-monomorphic:
                    "maxSizeInBits",
                    "maxSizeInBytes"]
 
-rule Expr_eval_lctk/size-type-polymorphic:
+rule Expr_eval_lctk/callExpressionIR/size-type-polymorphic:
   p TC
     |- ((TYPE prefixedNameIR '.' nameIR) `<_`> `(_`)) '#' _
     ~> $sizeof(typeIR_base, nameIR)
@@ -13997,7 +14036,7 @@ rule Expr_eval_lctk/size-type-polymorphic:
                    "maxSizeInBits",
                    "maxSizeInBytes"]
 
-rule Expr_eval_lctk/callExpressionIR-parenthesized:
+rule Expr_eval_lctk/callExpressionIR/callExpressionIR-parenthesized:
   p TC
     |- ((`(callableTargetIR`)) `<typeArgumentIR*`> `(argumentIR*`))
        '#'
@@ -14049,7 +14088,7 @@ rule Lvalue_ok/referenceExpression:
   -- if direction typeIR DYN eps = $find_var_t(prefixedNameIR, p, TC)
   -- if direction = OUT \/ direction = INOUT
 
-rule Lvalue_ok/headerStackTypeIR-next-last:
+rule Lvalue_ok/memberAccess/headerStackTypeIR-next-last:
   p TC |- lvalue_base '.' member : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14060,7 +14099,7 @@ rule Lvalue_ok/headerStackTypeIR-next-last:
         \/ (p = LOCAL /\ TC.LOCAL.KIND = PARSER_STATE)
   -- if typedLvalueIR = (typedLvalueIR_base '.' nameIR) '#' `(typeIR`)
 
-rule Lvalue_ok/structTypeIR:
+rule Lvalue_ok/memberAccess/structTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14070,7 +14109,7 @@ rule Lvalue_ok/structTypeIR:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_field, typeIR_field)*)
   -- if typedLvalueIR = (typedLvalueIR_base '.' nameIR) '#' `(typeIR`)
 
-rule Lvalue_ok/headerTypeIR:
+rule Lvalue_ok/memberAccess/headerTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14080,7 +14119,7 @@ rule Lvalue_ok/headerTypeIR:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_field, typeIR_field)*)
   -- if typedLvalueIR = (typedLvalueIR_base '.' nameIR) '#' `(typeIR`)
 
-rule Lvalue_ok/headerUnionTypeIR:
+rule Lvalue_ok/memberAccess/headerUnionTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14090,7 +14129,7 @@ rule Lvalue_ok/headerUnionTypeIR:
   -- if typeIR = $assoc_<nameIR, typeIR>(nameIR, (nameIR_field, typeIR_field)*)
   -- if typedLvalueIR = (typedLvalueIR_base '.' nameIR) '#' `(typeIR`)
 
-rule Lvalue_ok/array-lctk:
+rule Lvalue_ok/indexAccess/array-lctk:
   p TC |- lvalue_base `[expression_index`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14109,7 +14148,7 @@ rule Lvalue_ok/array-lctk:
           '#'
           `(typeIR`)
 
-rule Lvalue_ok/array-non-lctk:
+rule Lvalue_ok/indexAccess/array-non-lctk:
   p TC |- lvalue_base `[expression_index`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14124,7 +14163,7 @@ rule Lvalue_ok/array-non-lctk:
           '#'
           `(typeIR`)
 
-rule Lvalue_ok/headerStack-lctk:
+rule Lvalue_ok/indexAccess/headerStack-lctk:
   p TC |- lvalue_base `[expression_index`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14143,7 +14182,7 @@ rule Lvalue_ok/headerStack-lctk:
           '#'
           `(typeIR`)
 
-rule Lvalue_ok/headerStack-non-lctk:
+rule Lvalue_ok/indexAccess/headerStack-non-lctk:
   p TC |- lvalue_base `[expression_index`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14158,7 +14197,7 @@ rule Lvalue_ok/headerStack-non-lctk:
           '#'
           `(typeIR`)
 
-rule Lvalue_ok/range:
+rule Lvalue_ok/sliceAccess/range:
   p TC |- lvalue_base `[expression_hi ':' expression_lo`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14190,7 +14229,7 @@ rule Lvalue_ok/range:
           '#'
           `(typeIR`)
 
-rule Lvalue_ok/offset:
+rule Lvalue_ok/sliceAccess/offset:
   p TC |- lvalue_base `[expression_l '+:' expression_w`] : typedLvalueIR
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
   -- if _ '#' `(typeIR_base`) = typedLvalueIR_base
@@ -14303,7 +14342,7 @@ rule ConstructorParameterListOpt_ok:
 rule Stmt_ok/emptyStatement:
   p TC |- ';' : TC ';'
 
-rule Stmt_ok/eq:
+rule Stmt_ok/assignmentStatement/eq:
   p TC
     |- lvalue '=' expression ';'
     : TC (typedLvalueIR '=' typedExpressionIR_cast ';')
@@ -14313,7 +14352,7 @@ rule Stmt_ok/eq:
   -- if typeIR_r = $type_of_typedExpressionIR(typedExpressionIR)
   -- if typedExpressionIR_cast = $cast_unary(typedExpressionIR, typeIR_l)
 
-rule Stmt_ok/compound:
+rule Stmt_ok/assignmentStatement/compound:
   p TC
     |- lvalue assignop expression ';'
     : TC (typedLvalueIR assignop typedExpressionIR_cast ';')
@@ -14327,7 +14366,7 @@ rule Stmt_ok/compound:
   -- if (_ binop typedExpressionIR_cast) '#' _
         = $cast_unary(typedExpressionIR_binary, typeIR_lvalue)
 
-rule Stmt_ok/callStatement-no-typeArgumentList-static_assert:
+rule Stmt_ok/callStatement/callStatement-no-typeArgumentList-static_assert:
   p TC |- lvalue_callable `(argumentList`) ';' : TC emptyStatementIR
   -- CallableTarget_lvalue_ok: p TC |- lvalue_callable : callableTargetIR
   -- ArgumentList_ok: p TC |- argumentList : argumentIR*
@@ -14352,7 +14391,7 @@ rule Stmt_ok/callStatement-no-typeArgumentList-static_assert:
        p TC |- (callExpressionIR '#' expressionNoteIR) ~> (_B true)
   -- if emptyStatementIR = ';'
 
-rule Stmt_ok/callStatement-no-typeArgumentList:
+rule Stmt_ok/callStatement/callStatement-no-typeArgumentList:
   p TC |- lvalue_callable `(argumentList`) ';' : TC callStatementIR
   -- CallableTarget_lvalue_ok: p TC |- lvalue_callable : callableTargetIR
   -- ArgumentList_ok: p TC |- argumentList : argumentIR*
@@ -14373,7 +14412,7 @@ rule Stmt_ok/callStatement-no-typeArgumentList:
   -- if callStatementIR
         = callableTargetIR `<typeArgumentIR_inferred*`> `(argumentIR_cast*`) ';'
 
-rule Stmt_ok/callStatement-typeArgumentList:
+rule Stmt_ok/callStatement/callStatement-typeArgumentList:
   p TC
     |- lvalue_callable `<typeArgumentList`> `(argumentList`) ';'
     : TC callStatementIR
@@ -14421,12 +14460,12 @@ rule Stmt_ok/directApplicationStatement:
   -- if directApplicationStatementIR
         = constructorTargetIR '.' APPLY `(argumentIR_cast*`) ';'
 
-rule Stmt_ok/non-expression:
+rule Stmt_ok/returnStatement/non-expression:
   LOCAL TC_0 |- RETURN ';' : TC_1 (RETURN ';')
   -- if VOID = $find_local_return_type_t(TC_0)
   -- if TC_1 = $set_control_t(TC_0, RET)
 
-rule Stmt_ok/expression:
+rule Stmt_ok/returnStatement/expression:
   LOCAL TC_0 |- RETURN expression ';' : TC_1 (RETURN typedExpressionIR_cast ';')
   -- Expr_ok: LOCAL TC_0 |- expression : typedExpressionIR
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -14443,7 +14482,7 @@ rule Stmt_ok/blockStatement:
   -- Block_ok: TC_1 |- blockStatement : TC_2 blockStatementIR
   -- if TC_3 = $exit_t(TC_2)
 
-rule Stmt_ok/non-else:
+rule Stmt_ok/conditionalStatement/non-else:
   p TC |- IF `(expression_cond`) statement_then : TC_post conditionalStatementIR
   -- Expr_ok: p TC |- expression_cond : typedExpressionIR_cond
   -- if typeIR_cond = $type_of_typedExpressionIR(typedExpressionIR_cond)
@@ -14452,7 +14491,7 @@ rule Stmt_ok/non-else:
   -- if TC_post = $set_control_t(TC_then, TC.CONTROL)
   -- if conditionalStatementIR = IF `(typedExpressionIR_cond`) statementIR_then
 
-rule Stmt_ok/else:
+rule Stmt_ok/conditionalStatement/else:
   p TC
     |- IF `(expression_cond`) statement_then ELSE statement_else
     : TC_post conditionalStatementIR
@@ -14620,7 +14659,7 @@ def $compat_range(typeIR_l, TYPEDEF _ typeIR_r)
 def $compat_range(_, _) = false
   -- otherwise
 
-rule ForCollectionExpr_ok/list:
+rule ForCollectionExpr_ok/expression/list:
   TC typeIR_var |- expression : typedExpressionIR_cast
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR_expression = $type_of_typedExpressionIR(typedExpressionIR)
@@ -14630,21 +14669,21 @@ rule ForCollectionExpr_ok/list:
   -- if typedExpressionIR_cast
         = $apply_cast(typedExpressionIR, typeIR_cast_list*)
 
-rule ForCollectionExpr_ok/array:
+rule ForCollectionExpr_ok/expression/array:
   TC typeIR_var |- expression : typedExpressionIR
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR_expression = $type_of_typedExpressionIR(typedExpressionIR)
   -- if ARRAY typeIR_e `[_`] = $unroll_typeIR(typeIR_expression)
   -- Type_alpha: typeIR_e ~~ typeIR_var
 
-rule ForCollectionExpr_ok/header-stack:
+rule ForCollectionExpr_ok/expression/header-stack:
   TC typeIR_var |- expression : typedExpressionIR
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR_expression = $type_of_typedExpressionIR(typedExpressionIR)
   -- if HEADER_STACK typeIR_e `[_`] = $unroll_typeIR(typeIR_expression)
   -- Type_alpha: typeIR_e ~~ typeIR_var
 
-rule ForCollectionExpr_ok:
+rule ForCollectionExpr_ok/range:
   TC typeIR_var
     |- expression_l '..' expression_r
     : typedExpressionIR_l_casted '..' typedExpressionIR_r_casted
@@ -14658,7 +14697,7 @@ rule ForCollectionExpr_ok:
   -- if typeIR_r = $type_of_typedExpressionIR(typedExpressionIR_r_casted)
   -- if $compat_range(typeIR_l, typeIR_r)
 
-rule Stmt_ok/no-annotations:
+rule Stmt_ok/forStatement-in/no-annotations:
   LOCAL TC_0
     |- annotationList FOR `(type name IN forCollectionExpression`) statement
     : TC_7 forStatementIR
@@ -14681,7 +14720,7 @@ rule Stmt_ok/no-annotations:
           `(typeIR nameIR IN forCollectionExpressionIR`)
           statementIR
 
-rule Stmt_ok/annotations:
+rule Stmt_ok/forStatement-in/annotations:
   LOCAL TC_0
     |- annotationList
        FOR
@@ -14898,7 +14937,7 @@ rule Switch_general_ok:
   -- SwitchCaseList_general_ok:
        TC_0 typeIR_switch |- switchCaseList : TC_1 switchCaseIR*
 
-rule Stmt_ok/table:
+rule Stmt_ok/switchStatement/table:
   LOCAL TC_0
     |- SWITCH `(expression_switch`) `{switchCaseList`}
     : TC_1 switchStatementIR
@@ -14916,7 +14955,7 @@ rule Stmt_ok/table:
   -- if switchStatementIR
         = SWITCH `(typedExpressionIR_switch`) `{switchCaseIR*`}
 
-rule Stmt_ok/general:
+rule Stmt_ok/switchStatement/general:
   LOCAL TC_0
     |- SWITCH `(expression_switch`) `{switchCaseList`}
     : TC_1 switchStatementIR
@@ -15722,6 +15761,15 @@ rule Enum_serializable_field_ok:
 relation Enum_serializable_fields_ok:
   typingContext nameIR typeIR |- namedExpression* : typingContext namedValueIR*
   hint(input %0 %1 %2 %3)
+  hint(prose_in "typing the fields"
+                %3
+                "of serializable enum"
+                %1
+                "with underlying type"
+                %2
+                "under context"
+                %0)
+  hint(prose_out "context" %4 "and fields" %5)
 
 rule Enum_serializable_fields_ok/nil:
   TC nameIR_enum typeIR |- eps : TC eps
@@ -15852,7 +15900,7 @@ rule Decl_ok/headerUnionTypeDeclaration:
           `<typeId*`>
           `{(annotationList_f typeIR_f nameIR_f ';')*`}
 
-rule Decl_ok/type:
+rule Decl_ok/typedefDeclaration-typedef/type:
   TC_0 |- annotationList TYPEDEF type name ';' : TC_1 typedefDeclarationIR
   -- if B = $bound(GLOBAL, TC_0)
   -- Type_ok: GLOBAL TC_0 |- type : typeIR '#' eps
@@ -15863,7 +15911,7 @@ rule Decl_ok/type:
   -- if TC_1 = $add_typeDef_t(GLOBAL, TC_0, nameIR, typeDefIR_typedef)
   -- if typedefDeclarationIR = annotationList TYPEDEF typeIR nameIR ';'
 
-rule Decl_ok/derivedTypeDeclaration-mono:
+rule Decl_ok/typedefDeclaration-typedef/derivedTypeDeclaration-mono:
   TC_0
     |- annotationList TYPEDEF derivedTypeDeclaration name ';'
     : TC_2 typedefDeclarationIR
@@ -15881,7 +15929,7 @@ rule Decl_ok/derivedTypeDeclaration-mono:
   -- if typedefDeclarationIR
         = annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
 
-rule Decl_ok/derivedTypeDeclaration-poly:
+rule Decl_ok/typedefDeclaration-typedef/derivedTypeDeclaration-poly:
   TC_0
     |- annotationList TYPEDEF derivedTypeDeclaration name ';'
     : TC_2 typedefDeclarationIR
@@ -16100,14 +16148,14 @@ relation SelectCase_keyset_simple_ok:
   hint(prose_in "typing" %2 "under context" %0 "with key type" %1)
   hint(prose_out %3)
 
-rule SelectCase_keyset_simple_ok/set-alpha:
+rule SelectCase_keyset_simple_ok/expression/set-alpha:
   TC typeIR_key |- expression : typedExpressionIR
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
   -- if SET `<typeIR_base`> = $unroll_typeIR(typeIR)
   -- Type_alpha: typeIR_base ~~ typeIR_key
 
-rule SelectCase_keyset_simple_ok/set-subtype:
+rule SelectCase_keyset_simple_ok/expression/set-subtype:
   TC typeIR_key |- expression : typedExpressionIR_cast
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -16118,7 +16166,7 @@ rule SelectCase_keyset_simple_ok/set-subtype:
   -- if typedExpressionIR_cast
         = (`(typeIR_cast`) typedExpressionIR) '#' `(typeIR_cast DYN`)
 
-rule SelectCase_keyset_simple_ok/non-set:
+rule SelectCase_keyset_simple_ok/expression/non-set:
   TC typeIR_key |- expression : typedExpressionIR_cast
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
   -- if typeIR = $type_of_typedExpressionIR(typedExpressionIR)
@@ -16196,58 +16244,61 @@ relation SelectCase_keyset_ok:
   hint(prose_in "typing" %2 "under context" %0 "with key types" %1)
   hint(prose_out %3)
 
-rule SelectCase_keyset_ok/expression:
+rule SelectCase_keyset_ok/simpleKeysetExpression/expression:
   TC typeIR_key |- expression : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key |- expression : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/expression-list:
+rule SelectCase_keyset_ok/simpleKeysetExpression/expression-list:
   TC typeIR_key* |- expression : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- if typeIR_key_tuple = TUPLE `<typeIR_key*`>
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key_tuple |- expression : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/mask:
+rule SelectCase_keyset_ok/simpleKeysetExpression/mask:
   TC typeIR_key |- expression_l '&&&' expression_r : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key
          |- expression_l '&&&' expression_r
          : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/range:
+rule SelectCase_keyset_ok/simpleKeysetExpression/range:
   TC typeIR_key |- expression_l '..' expression_r : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key
          |- expression_l '..' expression_r
          : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-zero-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-zero-to-one:
   TC eps |- DEFAULT : DEFAULT
 
-rule SelectCase_keyset_ok/default-one-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-one-to-one:
   TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-many-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/default-many-to-one:
   TC typeIR_key* |- DEFAULT : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
        TC (SEQ `<typeIR_key*`>) |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-one-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-zero-to-one:
+  TC eps |- '_' : '_'
+
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-one-to-one:
   TC typeIR_key |- '_' : simpleKeysetExpressionIR
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-many-to-one:
+rule SelectCase_keyset_ok/simpleKeysetExpression/dontcare-many-to-one:
   TC typeIR_key* |- '_' : simpleKeysetExpressionIR
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
        TC (SEQ `<typeIR_key*`>) |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/mask:
+rule SelectCase_keyset_ok/tupleKeysetExpression/mask:
   TC typeIR_key
     |- `(expression_l '&&&' expression_r`)
     : `(simpleKeysetExpressionIR`)
@@ -16256,7 +16307,7 @@ rule SelectCase_keyset_ok/mask:
          |- expression_l '&&&' expression_r
          : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/range:
+rule SelectCase_keyset_ok/tupleKeysetExpression/range:
   TC typeIR_key
     |- `(expression_l '..' expression_r`)
     : `(simpleKeysetExpressionIR`)
@@ -16265,29 +16316,35 @@ rule SelectCase_keyset_ok/range:
          |- expression_l '..' expression_r
          : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-one-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-zero-to-one:
+  TC eps |- `(DEFAULT`) : `(DEFAULT`)
+
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-one-to-one:
   TC typeIR_key |- `(DEFAULT`) : `(simpleKeysetExpressionIR`)
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/default-many-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/default-many-to-one:
   TC typeIR_key* |- `(DEFAULT`) : `(simpleKeysetExpressionIR`)
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
        TC (SEQ `<typeIR_key*`>) |- DEFAULT : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-one-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-zero-to-one:
+  TC eps |- `('_'`) : `('_'`)
+
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-one-to-one:
   TC typeIR_key |- `('_'`) : `(simpleKeysetExpressionIR`)
   -- SelectCase_keyset_simple_ok:
        TC typeIR_key |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/dontcare-many-to-one:
+rule SelectCase_keyset_ok/tupleKeysetExpression/dontcare-many-to-one:
   TC typeIR_key* |- `('_'`) : `(simpleKeysetExpressionIR`)
   -- if $(|typeIR_key*| > 1)
   -- SelectCase_keyset_simple_ok:
        TC (SEQ `<typeIR_key*`>) |- '_' : simpleKeysetExpressionIR
 
-rule SelectCase_keyset_ok/list:
+rule SelectCase_keyset_ok/tupleKeysetExpression/list:
   TC typeIR_key*
     |- `(simpleKeysetExpression_h ',' simpleKeysetExpressionList_t`)
     : `(simpleKeysetExpressionIR*`)
@@ -16378,7 +16435,7 @@ rule ParserStmt_ok/parserBlockStatement:
   -- ParserBlock_ok: TC_1 |- parserBlockStatement : TC_2 parserBlockStatementIR
   -- if TC_3 = $exit_t(TC_2)
 
-rule ParserStmt_ok/non-else:
+rule ParserStmt_ok/parserConditionalStatement/non-else:
   TC
     |- IF `(expression_cond`) parserStatement_then
     : TC (IF `(typedExpressionIR_cond`) parserStatementIR_then)
@@ -16387,7 +16444,7 @@ rule ParserStmt_ok/non-else:
   -- if BOOL = $unroll_typeIR(typeIR_cond)
   -- ParserStmt_ok: TC |- parserStatement_then : TC_then parserStatementIR_then
 
-rule ParserStmt_ok/else:
+rule ParserStmt_ok/parserConditionalStatement/else:
   TC
     |- IF `(expression_cond`) parserStatement_then ELSE parserStatement_else
     : TC
@@ -16842,7 +16899,7 @@ def $is_singleton_list_expression(expression) = true
 def $is_singleton_list_expression(expression) = false
   -- otherwise
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/expression/lpm:
   TC TBLC
     |- (typeIR_key ':' "lpm") '@' expression
     : (LPM n) typedExpressionIR_set
@@ -16855,7 +16912,7 @@ rule TableEntry_keyset_simple_ok/lpm:
   -- if typedExpressionIR_set
         = (`(typeIR_set`) typedExpressionIR) '#' `(typeIR_set ctk`)
 
-rule TableEntry_keyset_simple_ok/non-lpm-singleton-seq:
+rule TableEntry_keyset_simple_ok/expression/non-lpm-singleton-seq:
   TC TBLC
     |- (typeIR_key ':' nameIR_matchkind) '@' expression
     : NON_LPM typedExpressionIR_set
@@ -16870,7 +16927,7 @@ rule TableEntry_keyset_simple_ok/non-lpm-singleton-seq:
   -- if typedExpressionIR_set
         = (`(typeIR_set`) typedExpressionIR) '#' `(typeIR_set ctk`)
 
-rule TableEntry_keyset_simple_ok/non-lpm-non-singleton-seq:
+rule TableEntry_keyset_simple_ok/expression/non-lpm-non-singleton-seq:
   TC TBLC
     |- (typeIR_key ':' nameIR_matchkind) '@' expression
     : NON_LPM typedExpressionIR_set
@@ -16884,7 +16941,7 @@ rule TableEntry_keyset_simple_ok/non-lpm-non-singleton-seq:
   -- if typedExpressionIR_set
         = (`(typeIR_set`) typedExpressionIR) '#' `(typeIR_set ctk`)
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/mask/lpm:
   TC TBLC
     |- (typeIR_key ':' "lpm") '@' (expression_l '&&&' expression_r)
     : (LPM n_prefix)
@@ -16904,7 +16961,7 @@ rule TableEntry_keyset_simple_ok/lpm:
   -- if n_r = $nat_of_integerValue(integerValue_r)
   -- if n_prefix = $tableEntry_lpm_prefix(n W $int_to_bitstr(n, n_r))
 
-rule TableEntry_keyset_simple_ok/ternary:
+rule TableEntry_keyset_simple_ok/mask/ternary:
   TC TBLC
     |- (typeIR_key ':' "ternary") '@' (expression_l '&&&' expression_r)
     : NON_LPM (typedExpressionIR_l_reduced '&&&' typedExpressionIR_r_reduced)
@@ -16930,20 +16987,20 @@ rule TableEntry_keyset_simple_ok/range:
                                  typedExpressionIR_r_cast,
                                  def $compat_range)
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/default/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' DEFAULT : (LPM n) DEFAULT
   -- if TBLC.MODE = LPM n
 
-rule TableEntry_keyset_simple_ok/non-lpm:
+rule TableEntry_keyset_simple_ok/default/non-lpm:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' DEFAULT : NON_LPM DEFAULT
   -- if nameIR_matchkind =/= "lpm"
   -- if nameIR_matchkind =/= "exact"
 
-rule TableEntry_keyset_simple_ok/lpm:
+rule TableEntry_keyset_simple_ok/dontcare/lpm:
   TC TBLC |- (typeIR_key ':' "lpm") '@' '_' : (LPM 0) '_'
   -- if TBLC.MODE = LPM _
 
-rule TableEntry_keyset_simple_ok/non-lpm:
+rule TableEntry_keyset_simple_ok/dontcare/non-lpm:
   TC TBLC |- (typeIR_key ':' nameIR_matchkind) '@' '_' : NON_LPM '_'
   -- if nameIR_matchkind =/= "lpm"
   -- if nameIR_matchkind =/= "exact"
@@ -16984,7 +17041,7 @@ rule TableEntry_keyset_ok/expression:
          |- TBLC.KEYS '@' expression
          : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/simple:
+rule TableEntry_keyset_ok/mask/simple:
   TC TBLC |- expression_l '&&&' expression_r : TBLS simpleKeysetExpressionIR
   -- if |TBLC.KEYS| = 1
   -- TableEntry_keysets_simple_ok:
@@ -16992,7 +17049,7 @@ rule TableEntry_keyset_ok/simple:
          |- TBLC.KEYS '@' (expression_l '&&&' expression_r)
          : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/tuple:
+rule TableEntry_keyset_ok/mask/tuple:
   TC TBLC
     |- `(expression_l '&&&' expression_r`)
     : TBLS (`(simpleKeysetExpressionIR`))
@@ -17002,7 +17059,7 @@ rule TableEntry_keyset_ok/tuple:
          |- TBLC.KEYS '@' (expression_l '&&&' expression_r)
          : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/simple:
+rule TableEntry_keyset_ok/range/simple:
   TC TBLC |- expression_l '..' expression_r : TBLS simpleKeysetExpressionIR
   -- if |TBLC.KEYS| = 1
   -- TableEntry_keysets_simple_ok:
@@ -17010,7 +17067,7 @@ rule TableEntry_keyset_ok/simple:
          |- TBLC.KEYS '@' (expression_l '..' expression_r)
          : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/tuple:
+rule TableEntry_keyset_ok/range/tuple:
   TC TBLC
     |- `(expression_l '..' expression_r`)
     : TBLS (`(simpleKeysetExpressionIR`))
@@ -17020,42 +17077,42 @@ rule TableEntry_keyset_ok/tuple:
          |- TBLC.KEYS '@' (expression_l '..' expression_r)
          : TBLS simpleKeysetExpressionIR
 
-rule TableEntry_keyset_ok/simple-noprilpm:
+rule TableEntry_keyset_ok/default/simple-noprilpm:
   TC TBLC |- DEFAULT : TBLS DEFAULT
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM n
 
-rule TableEntry_keyset_ok/simple-non-noprilpm:
+rule TableEntry_keyset_ok/default/simple-non-noprilpm:
   TC TBLC |- DEFAULT : TBLS DEFAULT
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
 
-rule TableEntry_keyset_ok/tuple-noprilpm:
+rule TableEntry_keyset_ok/default/tuple-noprilpm:
   TC TBLC |- `(DEFAULT`) : TBLS (`(DEFAULT`))
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM n
 
-rule TableEntry_keyset_ok/tuple-non-noprilpm:
+rule TableEntry_keyset_ok/default/tuple-non-noprilpm:
   TC TBLC |- `(DEFAULT`) : TBLS (`(DEFAULT`))
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
 
-rule TableEntry_keyset_ok/simple-noprilpm:
+rule TableEntry_keyset_ok/dontcare/simple-noprilpm:
   TC TBLC |- '_' : TBLS '_'
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM 0
 
-rule TableEntry_keyset_ok/simple-non-noprilpm:
+rule TableEntry_keyset_ok/dontcare/simple-non-noprilpm:
   TC TBLC |- '_' : TBLS '_'
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
 
-rule TableEntry_keyset_ok/tuple-noprilpm:
+rule TableEntry_keyset_ok/dontcare/tuple-noprilpm:
   TC TBLC |- `('_'`) : TBLS (`('_'`))
   -- if TBLC.MODE = LPM n
   -- if TBLS = LPM 0
 
-rule TableEntry_keyset_ok/tuple-non-noprilpm:
+rule TableEntry_keyset_ok/dontcare/tuple-non-noprilpm:
   TC TBLC |- `('_'`) : TBLS (`('_'`))
   -- if TBLC.MODE = NONE \/ TBLC.MODE = PRI
   -- if TBLS = NON_LPM
@@ -17193,7 +17250,7 @@ rule TableProperty_ok/default-action:
           tableActionReferenceIR
           ';'
 
-rule TableProperty_ok/largest-priority-wins:
+rule TableProperty_ok/priority/largest-priority-wins:
   TC TBLC_0
     |- annotationList constOpt tableCustomName ('=' expression) ';'
     : TBLC_1 tablePropertyIR
@@ -17213,7 +17270,7 @@ rule TableProperty_ok/largest-priority-wins:
           ('=' _VALUE (_B b_lw))
           ';'
 
-rule TableProperty_ok/priority-delta:
+rule TableProperty_ok/priority/priority-delta:
   TC TBLC_0
     |- annotationList constOpt tableCustomName ('=' expression) ';'
     : TBLC_1 tablePropertyIR
@@ -17236,7 +17293,7 @@ rule TableProperty_ok/priority-delta:
           ('=' _VALUE (D n_delta))
           ';'
 
-rule TableProperty_ok/size:
+rule TableProperty_ok/size-and-others/size:
   TC TBLC
     |- annotationList constOpt tableCustomName ('=' expression) ';'
     : TBLC tablePropertyIR
@@ -17250,7 +17307,7 @@ rule TableProperty_ok/size:
   -- if tablePropertyIR
         = annotationList constOptIR CUSTOM "size" ('=' typedExpressionIR) ';'
 
-rule TableProperty_ok/others:
+rule TableProperty_ok/size-and-others/others:
   TC TBLC
     |- annotationList constOpt tableCustomName ('=' expression) ';'
     : TBLC tablePropertyIR
@@ -17482,14 +17539,14 @@ rule Call_convention_expr_ok/out-inout:
   -- if lvalue_arg = $lift_typedLvalueIR(typedLvalueIR_arg)
   -- Lvalue_ok: p TC |- lvalue_arg : _
 
-rule Call_convention_expr_ok/action:
+rule Call_convention_expr_ok/directionless/action:
   p TC ACTION
     |- (_ _EMPTY typeIR_param _ _) '@' typedExpressionIR_arg
     : typedExpressionIR_arg_cast
   -- if typedExpressionIR_arg_cast
         = $cast_unary(typedExpressionIR_arg, typeIR_param)
 
-rule Call_convention_expr_ok/non-action:
+rule Call_convention_expr_ok/directionless/non-action:
   p TC NOACTION
     |- (_ _EMPTY typeIR_param _ _) '@' typedExpressionIR_arg
     : typedExpressionIR_arg_cast
@@ -18085,7 +18142,7 @@ rule CallableType_ok/builtinMethodTypeIR-header-stack-pop-front:
   -- Lvalue_ok: p TC |- lvalue_base : _
   -- if methodTypeIR = BUILTIN_POP_FRONT
 
-rule CallableType_ok/isValid:
+rule CallableType_ok/builtinMethodTypeIR-header/isValid:
   p TC
     |- (typedExpressionIR_base '.' "isValid") `<eps`> `(eps`)
     : methodTypeIR `<'#' eps`> `('#' eps '#' eps`)
@@ -18093,7 +18150,7 @@ rule CallableType_ok/isValid:
   -- if HEADER _ `<_`> `{_`} = $unroll_typeIR(typeIR_base)
   -- if methodTypeIR = BUILTIN_IS_VALID
 
-rule CallableType_ok/setValid:
+rule CallableType_ok/builtinMethodTypeIR-header/setValid:
   p TC
     |- (typedExpressionIR_base '.' "setValid") `<eps`> `(eps`)
     : methodTypeIR `<'#' eps`> `('#' eps '#' eps`)
@@ -18105,7 +18162,7 @@ rule CallableType_ok/setValid:
   -- Lvalue_ok: p TC |- lvalue_base : _
   -- if methodTypeIR = BUILTIN_SET_VALID
 
-rule CallableType_ok/setInvalid:
+rule CallableType_ok/builtinMethodTypeIR-header/setInvalid:
   p TC
     |- (typedExpressionIR_base '.' "setInvalid") `<eps`> `(eps`)
     : methodTypeIR `<'#' eps`> `('#' eps '#' eps`)
@@ -18117,7 +18174,7 @@ rule CallableType_ok/setInvalid:
   -- Lvalue_ok: p TC |- lvalue_base : _
   -- if methodTypeIR = BUILTIN_SET_INVALID
 
-rule CallableType_ok/isValid:
+rule CallableType_ok/builtinMethodTypeIR-header-union/isValid:
   p TC
     |- (typedExpressionIR_base '.' "isValid") `<eps`> `(eps`)
     : methodTypeIR `<'#' eps`> `('#' eps '#' eps`)
@@ -18360,7 +18417,7 @@ def $callable_externMethod(BLOCK, TC)
 
 def $callable_externMethod(LOCAL, TC) = true
 
-rule Call_ok/non-abstract:
+rule Call_ok/externMethodTypeIR/non-abstract:
   p TC
     |- externMethodTypeIR
        `<typeArgumentIR* '#' typeId_infer*`>
@@ -18396,7 +18453,7 @@ rule Call_ok/non-abstract:
          |- parameterIR_aligned_inferred* '@' argumentIR*
          : argumentIR_cast*
 
-rule Call_ok/abstract:
+rule Call_ok/externMethodTypeIR/abstract:
   p TC
     |- externMethodTypeIR
        `<typeArgumentIR* '#' typeId_infer*`>
@@ -18515,7 +18572,7 @@ syntax storageReference =
 syntax stateEnv, actionDefEnv, frame, tableObjectProperty
 
 syntax actionDef =
-  | annotationList ACTION nameIR `(parameterListIR`) blockStatementIR
+  | annotationList ACTION nameIR nameIR `(parameterListIR`) blockStatementIR
 
 syntax definedFunctionDef =
   | FUNCTION nameIR `<typeParameterListIR`> `(parameterListIR`) blockStatementIR
@@ -18563,7 +18620,12 @@ dec $parameterListIR_of_callableDef(callableDef) : parameterIR*
 
 dec $parameterListIR_of_actionDef(actionDef) : parameterIR*
 
-def $parameterListIR_of_actionDef(annotationList ACTION _ `(parameterListIR`) _)
+def $parameterListIR_of_actionDef(annotationList
+                                  ACTION
+                                  _
+                                  _
+                                  `(parameterListIR`)
+                                  _)
   = parameterListIR
 
 def $parameterListIR_of_callableDef(actionDef)
@@ -18883,6 +18945,7 @@ dec $add_store(store, objectId, object) : store
   hint(prose_in %0 "where" %1 "to" %2 "is added")
 
 def $add_store(store, objectId, object) = store'
+  -- if ~$in_set<objectId>(objectId, $dom_map<objectId, object>(store))
   -- if store' = $add_map<objectId, object>(store, objectId, object)
 
 dec $find_store(store, objectId) : object
@@ -19122,11 +19185,11 @@ def $find_callableDef_non_overload_i(LOCAL, IC, _BARE nameIR)
   = $find_callableDef_non_overload_i(BLOCK, IC, _BARE nameIR)
 
 dec $add_constructorDef_i(instContext, callableId, constructorDef) : instContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 
 dec $add_constructorDefs_i(instContext, callableId*, constructorDef*)
   : instContext
-  hint(prose_in "where each of" %1 "to each of" %2 "are added to" %0)
+  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added")
 
 def $add_constructorDef_i(IC, callableId, constructorDef)
   = IC[.GLOBAL.CONSTRUCTOR = constructorDefEnv]
@@ -19292,6 +19355,8 @@ relation Block_inst:
 
 relation ExternMethod_inst: instContext |- externMethodPrototypeIR : instContext
   hint(input %0 %1)
+  hint(prose_in "compile-time evaluation of" %1#", under context" %0)
+  hint(prose_out "context" %2)
 
 relation ExternMethods_inst:
   instContext |- externMethodPrototypeIR* : instContext
@@ -19306,7 +19371,7 @@ relation ParserStmt_inst:
                 %0
                 "and store"
                 %1)
-  hint(prose_out "context" %3 "and store" %4)
+  hint(prose_out "context" %3#", store" %4#", and" %5)
 
 relation ParserBlockElementStmt_inst:
   instContext store
@@ -19378,28 +19443,36 @@ relation ParserLocalDecls_inst:
 relation TableAction_inst:
   instContext store |- tableActionIR : store tableActionIR
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "store" %3 "and" %4)
 
 relation TableActions_inst:
   instContext store |- tableActionIR* : store tableActionIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "store" %3 "and" %4)
 
 relation TableProperty_inst:
   instContext store |- tablePropertyIR : store tablePropertyIR
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "store" %3 "and" %4)
 
 relation TableProperties_inst:
   instContext store |- tablePropertyIR* : store tablePropertyIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "store" %3 "and" %4)
 
@@ -19408,7 +19481,9 @@ relation ControlLocalDecl_inst:
     |- controlLocalDeclarationIR
     : instContext store controlLocalDeclarationIR?
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "context" %3#", store" %4#", and" %5)
 
@@ -19417,7 +19492,9 @@ relation ControlLocalDecls_inst:
     |- controlLocalDeclarationIR*
     : instContext store controlLocalDeclarationIR*
   hint(input %0 %1 %2)
-  hint(prose_in "compile-time evaluation of" %2#", under context" %0#"and store"
+  hint(prose_in "compile-time evaluation of" %2#", under context"
+                %0
+                "and store"
                 %1)
   hint(prose_out "context" %3#", store" %4#", and" %5)
 
@@ -19529,14 +19606,14 @@ relation Constructor_call:
                 %0)
   hint(prose_out "store" %8 "and instantiated" %9)
 ;; === 7-instantiation/7.04-inst-expression.spectec ===
-rule Expr_inst/booleanLiteral:
+rule Expr_inst/literalExpressionIR/booleanLiteral:
   p IC STO |- booleanLiteral '#' _ : STO boolValue
   -- if boolValue = $ite<boolValue>(booleanLiteral = TRUE, _B true, _B false)
 
-rule Expr_inst/integerLiteral:
+rule Expr_inst/literalExpressionIR/integerLiteral:
   p IC STO |- integerLiteral '#' _ : STO integerLiteral
 
-rule Expr_inst/stringLiteral:
+rule Expr_inst/literalExpressionIR/stringLiteral:
   p IC STO |- stringLiteral '#' _ : STO stringLiteral
 
 rule Expr_inst/referenceExpressionIR:
@@ -19550,7 +19627,7 @@ rule Expr_inst/unaryExpressionIR:
   p IC STO_0 |- (unop typedExpressionIR) '#' _ : STO_1 $un_op(unop, value)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR : STO_1 value
 
-rule Expr_inst/non-short-circuit:
+rule Expr_inst/binaryExpressionIR/non-short-circuit:
   p IC STO_0
     |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
     : STO_2 $bin_op(binop, value_l, value_r)
@@ -19558,33 +19635,33 @@ rule Expr_inst/non-short-circuit:
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 value_l
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_r : STO_2 value_r
 
-rule Expr_inst/land-false:
+rule Expr_inst/binaryExpressionIR/land-false:
   p IC STO_0
     |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
     : STO_1 (_B false)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B false)
 
-rule Expr_inst/land-true:
+rule Expr_inst/binaryExpressionIR/land-true:
   p IC STO_0
     |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
     : STO_2 value_r
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B true)
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_r : STO_2 value_r
 
-rule Expr_inst/lor-true:
+rule Expr_inst/binaryExpressionIR/lor-true:
   p IC STO_0
     |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
     : STO_1 (_B true)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B true)
 
-rule Expr_inst/lor-false:
+rule Expr_inst/binaryExpressionIR/lor-false:
   p IC STO_0
     |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
     : STO_2 value_r
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B false)
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_r : STO_2 value_r
 
-rule Expr_inst/true:
+rule Expr_inst/ternaryExpressionIR/true:
   p IC STO_0
     |- (typedExpressionIR_cond
         '?'
@@ -19597,7 +19674,7 @@ rule Expr_inst/true:
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_cond : STO_1 (_B true)
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_true : STO_2 value_true
 
-rule Expr_inst/false:
+rule Expr_inst/ternaryExpressionIR/false:
   p IC STO_0
     |- (typedExpressionIR_cond
         '?'
@@ -19618,23 +19695,23 @@ rule Expr_inst/castExpressionIR:
 rule Expr_inst/invalidHeaderExpressionIR:
   p IC STO |- '{#}' '#' _ : STO '{#}'
 
-rule Expr_inst/non-default:
+rule Expr_inst/sequenceExpressionIR/non-default:
   p IC STO_0 |- (SEQ `{typedExpressionListIR`}) '#' _ : STO_1 (SEQ `(value*`))
   -- Exprs_inst: p IC STO_0 |- typedExpressionListIR : STO_1 value*
 
-rule Expr_inst/default:
+rule Expr_inst/sequenceExpressionIR/default:
   p IC STO_0
     |- (SEQ `{typedExpressionListIR ',' '...'`}) '#' _
     : STO_1 (SEQ `(value* ',' '...'`))
   -- Exprs_inst: p IC STO_0 |- typedExpressionListIR : STO_1 value*
 
-rule Expr_inst/non-default:
+rule Expr_inst/recordExpressionIR/non-default:
   p IC STO_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)*`}) '#' _
     : STO_1 (RECORD `{(value nameIR ';')*`})
   -- Exprs_inst: p IC STO_0 |- typedExpressionIR* : STO_1 value*
 
-rule Expr_inst/default:
+rule Expr_inst/recordExpressionIR/default:
   p IC STO_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)* ',' '...'`}) '#' _
     : STO_1 (RECORD `{(value nameIR ';')* ',' '...'`})
@@ -19645,13 +19722,13 @@ rule Expr_inst/errorAccessExpressionIR:
   -- if nameIR_error = "error." ++ nameIR
   -- if value_error = $find_var_i(_BARE nameIR_error, p, IC)
 
-rule Expr_inst/enum:
+rule Expr_inst/memberAccessExpressionIR-type/enum:
   p IC STO |- ((TYPE prefixedNameIR) '.' nameIR) '#' _ : STO (typeId '.' nameIR)
   -- if typeDefIR_base = $find_typeDef_i(p, IC, prefixedNameIR)
   -- if typeIR_base = $typeIR_of_typeDefIR(typeDefIR_base)
   -- if ENUM typeId `{_`} = $unroll_typeIR(typeIR_base)
 
-rule Expr_inst/serenum:
+rule Expr_inst/memberAccessExpressionIR-type/serenum:
   p IC STO
     |- ((TYPE prefixedNameIR) '.' nameIR) '#' _
     : STO (typeId '.' nameIR '.' value)
@@ -19661,31 +19738,31 @@ rule Expr_inst/serenum:
         = $unroll_typeIR(typeIR_base)
   -- if value = $assoc_<nameIR, value>(nameIR, (id_member, value_member)*)
 
-rule Expr_inst/header-stack-size:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header-stack-size:
   p IC STO |- (typedExpressionIR_base '.' nameIR) '#' _ : STO (32 W n_size)
   -- if typeIR_base = $type_of_typedExpressionIR(typedExpressionIR_base)
   -- if HEADER_STACK _ `[n_size`] = $unroll_typeIR(typeIR_base)
   -- if nameIR = "size"
 
-rule Expr_inst/struct:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/struct:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _ : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 structValue
   -- if STRUCT _ `{(value_field id_field ';')*`} = structValue
   -- if value = $assoc_<id, value>(nameIR, (id_field, value_field)*)
 
-rule Expr_inst/header:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _ : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 headerValue
   -- if HEADER _ `{_ ';' (value_field id_field ';')*`} = headerValue
   -- if value = $assoc_<id, value>(nameIR, (id_field, value_field)*)
 
-rule Expr_inst/header-union:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header-union:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _ : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 headerUnionValue
   -- if HEADER_UNION _ `{(value_field id_field ';')*`} = headerUnionValue
   -- if value = $assoc_<id, value>(nameIR, (id_field, value_field)*)
 
-rule Expr_inst/tuple:
+rule Expr_inst/indexAccessExpressionIR/tuple:
   p IC STO_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : STO_2 value
@@ -19696,7 +19773,7 @@ rule Expr_inst/tuple:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_inst/array:
+rule Expr_inst/indexAccessExpressionIR/array:
   p IC STO_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : STO_2 value
@@ -19707,7 +19784,7 @@ rule Expr_inst/array:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_inst/stack:
+rule Expr_inst/indexAccessExpressionIR/stack:
   p IC STO_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : STO_2 value
@@ -19718,7 +19795,7 @@ rule Expr_inst/stack:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_inst/range:
+rule Expr_inst/sliceAccessExpressionIR/range:
   p IC STO_0
     |- (typedExpressionIR_base `[typedExpressionIR_hi ':' typedExpressionIR_lo`])
        '#'
@@ -19728,7 +19805,7 @@ rule Expr_inst/range:
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_hi : STO_2 value_hi
   -- Expr_inst: p IC STO_2 |- typedExpressionIR_lo : STO_3 value_lo
 
-rule Expr_inst/offset:
+rule Expr_inst/sliceAccessExpressionIR/offset:
   p IC STO_0
     |- (typedExpressionIR_base `[typedExpressionIR_l '+:' typedExpressionIR_w`])
        '#'
@@ -19757,7 +19834,7 @@ rule Expr_inst/callExpressionIR-constructor:
   -- if STO_2 = $add_store(STO_1, IC.PATH, object)
   -- if value_ref = REF IC.PATH
 
-rule Expr_inst/expression:
+rule Expr_inst/callExpressionIR-callable/expression:
   p IC STO
     |- ((typedExpressionIR_base '.' nameIR) `<_`> `(_`)) '#' _
     : STO $sizeof(typeIR_base, nameIR)
@@ -19767,7 +19844,7 @@ rule Expr_inst/expression:
                    "maxSizeInBits",
                    "maxSizeInBytes"]
 
-rule Expr_inst/type-monomorphic:
+rule Expr_inst/callExpressionIR-callable/type-monomorphic:
   p IC STO
     |- ((TYPE prefixedNameIR '.' nameIR) `<_`> `(_`)) '#' _
     : STO $sizeof(typeIR_base, nameIR)
@@ -19779,7 +19856,7 @@ rule Expr_inst/type-monomorphic:
                    "maxSizeInBits",
                    "maxSizeInBytes"]
 
-rule Expr_inst/type-polymorphic:
+rule Expr_inst/callExpressionIR-callable/type-polymorphic:
   p IC STO
     |- ((TYPE prefixedNameIR '.' nameIR) `<_`> `(_`)) '#' _
     : STO $sizeof(typeIR_base, nameIR)
@@ -19858,7 +19935,7 @@ rule DirectApplicationStmt_inst:
   -- if typeId_fresh = $fresh_typeId
   -- if typeIR = _NAME typeId
   -- if nameIR = $concat_text([typeId, "_", typeId_fresh])
-  -- if objectId = IC.PATH ++ typeId
+  -- if objectId = IC.PATH ++ nameIR
   -- if STO_2 = $add_store(STO_1, objectId, object)
   -- if constantDeclarationIR
         = _EMPTY CONST typeIR nameIR ('=' _VALUE (REF objectId)) ';'
@@ -19892,14 +19969,14 @@ rule Stmt_inst/blockStatementIR:
          : IC_2 STO_1 (_ `{blockElementStatementListIR_inst`})
   -- if IC_3 = $exit_i(IC_2)
 
-rule Stmt_inst/non-else:
+rule Stmt_inst/conditionalStatementIR/non-else:
   p IC STO_0
     |- IF `(typedExpressionIR_cond`) statementIR_then
     : IC STO_1 (IF `(typedExpressionIR_cond`) statementIR_then_inst)
   -- Stmt_inst:
        p IC STO_0 |- statementIR_then : IC_then STO_1 statementIR_then_inst
 
-rule Stmt_inst/else:
+rule Stmt_inst/conditionalStatementIR/else:
   p IC STO_0
     |- IF `(typedExpressionIR_cond`) statementIR_then ELSE statementIR_else
     : IC
@@ -19936,7 +20013,7 @@ rule Stmt_inst/forStatementIR-three-clause:
             forUpdateStatementListIR`)
           statementIR_body
 
-rule Stmt_inst/no-annotations:
+rule Stmt_inst/forStatementIR-in/no-annotations:
   p IC STO_0
     |- annotationList
        FOR
@@ -19950,7 +20027,7 @@ rule Stmt_inst/no-annotations:
           `(typeIR nameIR IN forCollectionExpressionIR`)
           statementIR_body
 
-rule Stmt_inst/annotations:
+rule Stmt_inst/forStatementIR-in/annotations:
   p IC STO_0
     |- annotationList
        FOR
@@ -20235,13 +20312,26 @@ rule Decl_inst/functionDeclarationIR:
   IC_0 STO |- functionDeclarationIR : IC_1 STO
   -- FuncDecl_inst: GLOBAL IC_0 |- functionDeclarationIR : IC_1
 
+dec $controlPlaneName_of_action(objectId, annotationList, nameIR) : nameIR
+
+def $controlPlaneName_of_action(objectId, annotationList, nameIR)
+  = $join_text($qualify_objectId(objectId, nameIR_local), ".")
+  -- if nameIR_local = $name_annotation_default(annotationList, nameIR)
+
 rule ActionDecl_inst:
   p IC_0
     |- annotationList ACTION nameIR `(parameterListIR`) blockStatementIR
     : IC_1
+  -- if nameIR_controlPlane
+        = $controlPlaneName_of_action(IC_0.PATH, annotationList, nameIR)
   -- if callableId = $callableId_IR(nameIR, parameterListIR)
   -- if actionDef
-        = annotationList ACTION nameIR `(parameterListIR`) blockStatementIR
+        = annotationList
+          ACTION
+          nameIR
+          nameIR_controlPlane
+          `(parameterListIR`)
+          blockStatementIR
   -- if IC_1 = $add_callableDef_non_overload_i(p, IC_0, callableId, actionDef)
 
 rule Decl_inst/actionDeclarationIR:
@@ -20339,7 +20429,7 @@ def $constructor_of_externConstructorPrototypeIR(typeParameterListIR_expl,
           `(parameterIR*`)
           `{externMethodPrototypeListIR`}
 
-rule Decl_inst/non-constructor:
+rule Decl_inst/externObjectDeclarationIR/non-constructor:
   IC_0 STO
     |- annotationList
        EXTERN
@@ -20366,7 +20456,7 @@ rule Decl_inst/non-constructor:
   -- if IC_2
         = $add_constructorDef_i(IC_1, callableId_constructor, constructorDef)
 
-rule Decl_inst/constructor:
+rule Decl_inst/externObjectDeclarationIR/constructor:
   IC_0 STO
     |- annotationList
        EXTERN
@@ -20495,12 +20585,12 @@ rule Decl_inst/headerUnionTypeDeclarationIR:
           `{(annotationList_field typeIR_field nameIR_field ';')*`}
   -- if IC_1 = $add_typeDef_i(GLOBAL, IC_0, nameIR, headerUnionTypeDefIR)
 
-rule Decl_inst/typeIR:
+rule Decl_inst/typedefDeclarationIR-typedef/typeIR:
   IC_0 STO |- annotationList TYPEDEF typeIR nameIR ';' : IC_1 STO
   -- if aliasTypeDefIR = TYPEDEF nameIR typeIR
   -- if IC_1 = $add_typeDef_i(GLOBAL, IC_0, nameIR, aliasTypeDefIR)
 
-rule Decl_inst/derivedTypeDeclarationIR-monomorphic:
+rule Decl_inst/typedefDeclarationIR-typedef/derivedTypeDeclarationIR-monomorphic:
   IC_0 STO
     |- annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
     : IC_2 STO
@@ -20514,7 +20604,7 @@ rule Decl_inst/derivedTypeDeclarationIR-monomorphic:
   -- if aliasTypeDefIR = TYPEDEF nameIR typeIR
   -- if IC_2 = $add_typeDef_i(GLOBAL, IC_1, nameIR, aliasTypeDefIR)
 
-rule Decl_inst/derivedTypeDeclaration-poly:
+rule Decl_inst/typedefDeclarationIR-typedef/derivedTypeDeclaration-poly:
   IC_0 STO
     |- annotationList TYPEDEF derivedTypeDeclarationIR nameIR ';'
     : IC_2 STO
@@ -20686,7 +20776,7 @@ rule ParserStmt_inst/parserBlockStatementIR:
          : IC_2 STO_1 parserBlockStatementIR_inst
   -- if IC_3 = $exit_i(IC_2)
 
-rule ParserStmt_inst/non-else:
+rule ParserStmt_inst/parserConditionalStatementIR/non-else:
   IC STO_0
     |- IF `(typedExpressionIR_cond`) parserStatementIR_then
     : IC STO_1 (IF `(typedExpressionIR_cond`) parserStatementIR_then_inst)
@@ -20695,7 +20785,7 @@ rule ParserStmt_inst/non-else:
          |- parserStatementIR_then
          : IC_then STO_1 parserStatementIR_then_inst
 
-rule ParserStmt_inst/else:
+rule ParserStmt_inst/parserConditionalStatementIR/else:
   IC STO_0
     |- IF
        `(typedExpressionIR_cond`)
@@ -20832,7 +20922,7 @@ rule ParserLocalDecls_inst/cons:
          |- parserLocalDeclarationIR_t*
          : IC_2 STO_2 parserLocalDeclarationIR_t_inst*
 ;; === 7-instantiation/7.10.1-inst-control-table.spectec ===
-rule TableAction_inst/name-annotation-dot-prefix:
+rule TableAction_inst:
   IC STO
     |- annotationList
        tableActionReferenceIR
@@ -20841,67 +20931,11 @@ rule TableAction_inst/name-annotation-dot-prefix:
        ';'
     : STO tableActionIR
   -- if tableActionReferenceIR = prefixedNameIR _ `(argumentListIR`)
-  -- if (cursor, _, actionDef)
+  -- if (_, _, actionDef)
         = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `(_`) _ = actionDef
-  -- if nameIR_anno = $name_annotation(annotationList_actionDef)
-  -- if $starts_with(nameIR_anno, ".")
-  -- if controlPlaneNameIR = $strip_prefix(nameIR_anno, ".")
+  -- if _ ACTION _ nameIR_controlPlane `(_`) _ = actionDef
   -- if tableActionReferenceIR'
-        = prefixedNameIR controlPlaneNameIR `(argumentListIR`)
-  -- if tableActionIR
-        = annotationList
-          tableActionReferenceIR'
-          '#'
-          `(parameterListIR ',' parameterListIR_control`)
-          ';'
-
-rule TableAction_inst/name-annotation:
-  IC STO
-    |- annotationList
-       tableActionReferenceIR
-       '#'
-       `(parameterListIR ',' parameterListIR_control`)
-       ';'
-    : STO tableActionIR
-  -- if tableActionReferenceIR = prefixedNameIR _ `(argumentListIR`)
-  -- if (cursor, _, actionDef)
-        = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `(_`) _ = actionDef
-  -- if nameIR_anno = $name_annotation(annotationList_actionDef)
-  -- if ~$starts_with(nameIR_anno, ".")
-  -- if controlPlaneNameIR
-        = $ite<controlPlaneNameIR>(cursor = GLOBAL,
-                                   nameIR_anno,
-                                   $join_text(IC.PATH ++ nameIR_anno, "."))
-  -- if tableActionReferenceIR'
-        = prefixedNameIR controlPlaneNameIR `(argumentListIR`)
-  -- if tableActionIR
-        = annotationList
-          tableActionReferenceIR'
-          '#'
-          `(parameterListIR ',' parameterListIR_control`)
-          ';'
-
-rule TableAction_inst/no-name-annotation:
-  IC STO
-    |- annotationList
-       tableActionReferenceIR
-       '#'
-       `(parameterListIR ',' parameterListIR_control`)
-       ';'
-    : STO tableActionIR
-  -- if tableActionReferenceIR = prefixedNameIR _ `(argumentListIR`)
-  -- if (cursor, _, actionDef)
-        = $find_callableDef_non_overload_i(LOCAL, IC, prefixedNameIR)
-  -- if annotationList_actionDef ACTION nameIR `(_`) _ = actionDef
-  -- if eps = $name_annotation(annotationList_actionDef)
-  -- if controlPlaneNameIR
-        = $ite<controlPlaneNameIR>(cursor = GLOBAL,
-                                   nameIR,
-                                   $join_text(IC.PATH ++ nameIR, "."))
-  -- if tableActionReferenceIR'
-        = prefixedNameIR controlPlaneNameIR `(argumentListIR`)
+        = prefixedNameIR nameIR_controlPlane `(argumentListIR`)
   -- if tableActionIR
         = annotationList
           tableActionReferenceIR'
@@ -20935,7 +20969,7 @@ rule TableProperty_inst/tableDefaultActionPropertyIR:
 rule TableProperty_inst/tableEntriesPropertyIR:
   IC STO |- tableEntriesPropertyIR : STO tableEntriesPropertyIR
 
-rule TableProperty_inst/custom:
+rule TableProperty_inst/tableCustomPropertyIR/custom:
   IC STO_0
     |- annotationList constOptIR CUSTOM nameIR ('=' typedExpressionIR) ';'
     : STO_1 tableCustomPropertyIR_inst
@@ -20944,7 +20978,7 @@ rule TableProperty_inst/custom:
   -- if tableCustomPropertyIR_inst
         = annotationList constOptIR CUSTOM_CONST nameIR ('=' _VALUE value) ';'
 
-rule TableProperty_inst/custom-const:
+rule TableProperty_inst/tableCustomPropertyIR/custom-const:
   IC STO
     |- annotationList constOptIR CUSTOM_CONST nameIR constantInitializerIR ';'
     : STO tableCustomPropertyIR_inst
@@ -20967,6 +21001,12 @@ rule TableProperties_inst/cons:
        IC STO_0 |- tablePropertyIR_h : STO_1 tablePropertyIR_h_inst
   -- TableProperties_inst:
        IC STO_1 |- tablePropertyIR_t* : STO_2 tablePropertyIR_t_inst*
+
+dec $objectId_of_table(objectId, annotationList, nameIR) : objectId
+
+def $objectId_of_table(objectId, annotationList, nameIR)
+  = $qualify_objectId(objectId, nameIR_local)
+  -- if nameIR_local = $name_annotation_default(annotationList, nameIR)
 
 dec $init_table(tablePropertyListIR) : tableObjectProperty
 
@@ -21029,42 +21069,20 @@ rule ControlLocalDecl_inst/actionDeclarationIR:
   IC_0 STO |- actionDeclarationIR : IC_1 STO eps
   -- ActionDecl_inst: BLOCK IC_0 |- actionDeclarationIR : IC_1
 
-rule ControlLocalDecl_inst/tableDeclarationIR-no-name-annotation:
+rule ControlLocalDecl_inst/tableDeclarationIR:
   IC_0 STO_0
     |- annotationList TABLE typeIR nameIR `{tablePropertyListIR`}
     : IC_1 STO_2 constantDeclarationIR
+  -- if objectId = $objectId_of_table(IC_0.PATH, annotationList, nameIR)
   -- if IC_callee_0 = $inherit_i(BLOCK, IC_0)
-  -- if IC_frame = $enter_i(IC_callee_0)
+  -- if IC_callee_1 = IC_callee_0[.PATH = objectId]
+  -- if IC_frame = $enter_i(IC_callee_1)
   -- TableProperties_inst:
        IC_frame STO_0 |- tablePropertyListIR : STO_1 tablePropertyListIR_inst
   -- if TBL = $init_table(tablePropertyListIR_inst)
   -- if frame :: _ = IC_frame.LOCAL.FRAMES
   -- if object_table = TABLE nameIR `{frame TBL`}
-  -- if nameIR_object = $name_annotation_default(annotationList, nameIR)
-  -- if objectId = IC_0.PATH ++ nameIR_object
   -- if STO_2 = $add_store(STO_1, objectId, object_table)
-  -- if eps = $name_annotation(annotationList)
-  -- if IC_1 = $add_var_i(BLOCK, IC_0, nameIR, REF objectId)
-  -- if constantDeclarationIR
-        = _EMPTY CONST typeIR nameIR ('=' _VALUE (REF objectId)) ';'
-
-rule ControlLocalDecl_inst/tableDeclarationIR-name-annotation:
-  IC_0 STO_0
-    |- annotationList TABLE typeIR nameIR `{tablePropertyListIR`}
-    : IC_1 STO_3 constantDeclarationIR
-  -- if IC_callee_0 = $inherit_i(BLOCK, IC_0)
-  -- if IC_frame = $enter_i(IC_callee_0)
-  -- TableProperties_inst:
-       IC_frame STO_0 |- tablePropertyListIR : STO_1 tablePropertyListIR_inst
-  -- if TBL = $init_table(tablePropertyListIR_inst)
-  -- if frame :: _ = IC_frame.LOCAL.FRAMES
-  -- if object_table = TABLE nameIR `{frame TBL`}
-  -- if nameIR_object = $name_annotation_default(annotationList, nameIR)
-  -- if objectId = IC_0.PATH ++ nameIR_object
-  -- if STO_2 = $add_store(STO_1, objectId, object_table)
-  -- if nameIR_annotation = $name_annotation(annotationList)
-  -- if objectId_annotation = IC_0.PATH ++ nameIR_annotation
-  -- if STO_3 = $add_store(STO_2, objectId_annotation, object_table)
   -- if IC_1 = $add_var_i(BLOCK, IC_0, nameIR, REF objectId)
   -- if constantDeclarationIR
         = _EMPTY CONST typeIR nameIR ('=' _VALUE (REF objectId)) ';'
@@ -21220,8 +21238,7 @@ rule Constructor_call/externConstructorDef:
          ~> STO_2 IC_callee_3
   -- ExternMethods_inst: IC_callee_3 |- externMethodPrototypeIR* : IC_callee_4
   -- if `{(callableId ':' externMethodDef)*`} = IC_callee_4.BLOCK.CALLABLE
-  -- (if (_ _ _ id_cparam_default _ = constructorParameterIR_default))*
-  -- if id_cparam* = id_aligned* ++ id_cparam_default*
+  -- if id_cparam* = id_aligned* ++ id_default*
   -- (if (value_cparam
          = $find_map<id, value>(IC_callee_4.BLOCK.FRAME, id_cparam)))*
   -- if objectState
@@ -21526,9 +21543,7 @@ dec $find_callableDef_overloaded_e(cursor,
                                    prefixedNameIR,
                                    argumentIR*)
   : callResolution<(cursor, callableDef)>?
-  hint(prose_in "the overloaded callable definition of" %2#"("
-                %3
-                ")"
+  hint(prose_in "the overloaded callable definition of" %2#"("#%3#")"
                 "in the"
                 %0
                 "layer of"
@@ -21657,15 +21672,34 @@ dec $find_object_qualified_e(arch, objectId) : object?
 
 def $find_object_qualified_e(ARCH, objectId) = $find_object_e(ARCH, objectId)
 
-dec $find_object_unqualified_e(arch, id) : object?
+dec $is_table_named(objectId, object, id) : bool
+  hint(prose_true %1 "is a table whose name" %0 "ends with" %2)
+  hint(prose_false %1 "is not a table whose name" %0 "ends with" %2)
 
-def $find_object_unqualified_e(ARCH, id) = object_id_found
+def $is_table_named(objectId, object, id) = $objectId_ends_with(objectId, id)
+  -- if object <: tableObject
+
+def $is_table_named(objectId, object, id) = false
+  -- otherwise
+
+dec $find_table_qualified_e(arch, objectId) : object?
+
+def $find_table_qualified_e(ARCH, objectId) = object
+  -- if object = $find_object_e(ARCH, objectId)
+  -- if object <: tableObject
+
+def $find_table_qualified_e(ARCH, objectId) = eps
+  -- otherwise
+
+dec $find_table_unqualified_e(arch, id) : object?
+
+def $find_table_unqualified_e(ARCH, id) = object_id_found
   -- if `{(objectId ':' object)*`} = ARCH.STORE
   -- (if (object_id?
-         = $ite<object?>($objectId_ends_with(objectId, id), object, eps)))*
+         = $ite<object?>($is_table_named(objectId, object, id), object, eps)))*
   -- if object_id_found = $filter_<object?>(object_id?*, (object_id? =/= eps)*)
 
-def $find_object_unqualified_e(ARCH, id) = eps
+def $find_table_unqualified_e(ARCH, id) = eps
   -- otherwise
 
 dec $find_objectState_e(arch, objectId) : objectState?
@@ -21687,12 +21721,14 @@ def $update_object_qualified_e(ARCH_0, objectId, object) = ARCH_1
   -- if eps =/= $find_object_qualified_e(ARCH_0, objectId)
   -- if ARCH_1 = $add_object_e(ARCH_0, objectId, object)
 
-dec $update_object_unqualified_e(arch, id, object) : arch
+dec $update_table_unqualified_e(arch, id, object) : arch
 
-def $update_object_unqualified_e(ARCH_0, id, object) = ARCH_1
-  -- if `{(objectId ':' _)*`} = ARCH_0.STORE
+def $update_table_unqualified_e(ARCH_0, id, object) = ARCH_1
+  -- if `{(objectId ':' object_stored)*`} = ARCH_0.STORE
   -- (if (objectId_id?
-         = $ite<objectId?>($objectId_ends_with(objectId, id), objectId, eps)))*
+         = $ite<objectId?>($is_table_named(objectId, object_stored, id),
+                           objectId,
+                           eps)))*
   -- if objectId_found
         = $filter_<objectId?>(objectId_id?*, (objectId_id? =/= eps)*)
   -- if ARCH_1 = $add_object_e(ARCH_0, objectId_found, object)
@@ -21773,6 +21809,8 @@ relation Eval_keyset:
 relation Argument_eval:
   cursor evalContext arch |- argumentIR : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "evaluating" %3#", under context" %1 "and state" %2 "at" %0)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 syntax storageReferenceResult =
   | continueResult<storageReference?>
@@ -21783,6 +21821,13 @@ relation Argument_eval_lvalue:
     |- argumentIR
     : evalContext arch storageReferenceResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "evaluating" %3 "as an l-value"#", under context"
+                %1
+                "and state"
+                %2
+                "at"
+                %0)
+  hint(prose_out "context" %4#", state" %5#", and result" %6)
 
 relation Lvalue_eval:
   cursor evalContext arch
@@ -21952,6 +21997,11 @@ syntax tableResult =
 relation Table_eval:
   evalContext arch |- typeId tableObjectProperty : evalContext arch tableResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "applying table" %3 "of type" %2#", under context"
+                %0
+                "and state"
+                %1)
+  hint(prose_out "context" %4#", state" %5#", and table result" %6)
 
 syntax controlBodyResult =
   | exitResult
@@ -22029,10 +22079,7 @@ relation Copy_in_arg:
   hint(input %0 %1 %2 %3 %4 %5 %6)
   hint(prose_in "copy-in from" %6 "at" %4 "of" %5 "to" %3 "in" %1 "at" %2#", under state"
                 %0)
-  hint(prose_out "\nstate" %7#"," "\n caller's context" %8#","
-                 "\n callee's context"
-                 %9#","
-                 "\n and copy-in result"
+  hint(prose_out "state" %7#", caller's context" %8#", callee's context" %9#", and copy-in result"
                  %10)
 
 syntax copyInResult =
@@ -22048,10 +22095,7 @@ relation Copy_in:
                 %1
                 "at shared"
                 %0)
-  hint(prose_out "\nstate" %8#"," "\n caller's context" %9#","
-                 "\n callee's context"
-                 %10#","
-                 "\n and copy-in result"
+  hint(prose_out "state" %8#", caller's context" %9#", callee's context" %10#", and copy-in result"
                  %11)
 
 relation Copy_in_default: parameterListIR '@' cursor evalContext ~> evalContext
@@ -22064,9 +22108,7 @@ relation Copy_out_argument:
     |- cursor evalContext parameterIR '@' cursor evalContext storageReference?
     ~> evalContext
   hint(input %0 %1 %2 %3 %4 %5 %6)
-  hint(prose_in "copy-out from" %4 "at" %2 "of" %3 "to" %1 "at shared" %0#", under state"
-                %1
-                "at shared"
+  hint(prose_in "copy-out from" %3 "at" %1 "of" %2 "to" %6 "at" %4 "of" %5#", under state"
                 %0)
   hint(prose_out "context" %7)
 
@@ -22117,16 +22159,16 @@ relation ExternMethodCall_eval:
                 %1)
   hint(prose_out "context" %5#", state" %6#", and call result" %7)
 ;; === 8-dynamic/8.03.1-eval-expression.spectec ===
-rule Expr_eval/booleanLiteral:
+rule Expr_eval/literalExpressionIR/booleanLiteral:
   p EC ARCH |- booleanLiteral '#' _ : EC ARCH expressionResult
   -- if boolValue = $ite<boolValue>(booleanLiteral = TRUE, _B true, _B false)
   -- if expressionResult = _CONT boolValue
 
-rule Expr_eval/integerLiteral:
+rule Expr_eval/literalExpressionIR/integerLiteral:
   p EC ARCH |- integerLiteral '#' _ : EC ARCH expressionResult
   -- if expressionResult = _CONT integerLiteral
 
-rule Expr_eval/stringLiteral:
+rule Expr_eval/literalExpressionIR/stringLiteral:
   p EC ARCH |- stringLiteral '#' _ : EC ARCH expressionResult
   -- if expressionResult = _CONT stringLiteral
 
@@ -22139,16 +22181,16 @@ rule Expr_eval/defaultExpressionIR:
   p EC ARCH |- '...' '#' _ : EC ARCH expressionResult
   -- if expressionResult = _CONT DEFAULT
 
-rule Expr_eval/abort:
+rule Expr_eval/unaryExpressionIR/abort:
   p EC_0 ARCH_0 |- (unop typedExpressionIR) '#' _ : EC_1 ARCH_1 abortResult
   -- Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/cont:
+rule Expr_eval/unaryExpressionIR/cont:
   p EC_0 ARCH_0 |- (unop typedExpressionIR) '#' _ : EC_1 ARCH_1 expressionResult
   -- Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT value)
   -- if expressionResult = _CONT $un_op(unop, value)
 
-rule Expr_eval/non-short-circuit-abort:
+rule Expr_eval/binaryExpressionIR/non-short-circuit-abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 abortResult
@@ -22158,7 +22200,7 @@ rule Expr_eval/non-short-circuit-abort:
          |- [typedExpressionIR_l, typedExpressionIR_r]
          : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/non-short-circuit-cont:
+rule Expr_eval/binaryExpressionIR/non-short-circuit-cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22169,13 +22211,13 @@ rule Expr_eval/non-short-circuit-cont:
          : EC_1 ARCH_1 (_CONT ([value_l, value_r]))
   -- if expressionResult = _CONT $bin_op(binop, value_l, value_r)
 
-rule Expr_eval/land-abort:
+rule Expr_eval/binaryExpressionIR/land-abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 abortResult
   -- Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/land-false:
+rule Expr_eval/binaryExpressionIR/land-false:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22183,7 +22225,7 @@ rule Expr_eval/land-false:
        p EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 (_CONT (_B false))
   -- if expressionResult = _CONT (_B false)
 
-rule Expr_eval/land-true:
+rule Expr_eval/binaryExpressionIR/land-true:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
     : EC_2 ARCH_2 expressionResult_r
@@ -22192,13 +22234,13 @@ rule Expr_eval/land-true:
   -- Expr_eval:
        p EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 expressionResult_r
 
-rule Expr_eval/lor-abort:
+rule Expr_eval/binaryExpressionIR/lor-abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 abortResult
   -- Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/lor-true:
+rule Expr_eval/binaryExpressionIR/lor-true:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22206,7 +22248,7 @@ rule Expr_eval/lor-true:
        p EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 (_CONT (_B true))
   -- if expressionResult = _CONT (_B true)
 
-rule Expr_eval/lor-false:
+rule Expr_eval/binaryExpressionIR/lor-false:
   p EC_0 ARCH_0
     |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
     : EC_2 ARCH_2 expressionResult_r
@@ -22215,7 +22257,7 @@ rule Expr_eval/lor-false:
   -- Expr_eval:
        p EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 expressionResult_r
 
-rule Expr_eval/cond-abort:
+rule Expr_eval/ternaryExpressionIR/cond-abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_cond
         '?'
@@ -22228,7 +22270,7 @@ rule Expr_eval/cond-abort:
   -- Expr_eval:
        p EC_0 ARCH_0 |- typedExpressionIR_cond : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/cond-true:
+rule Expr_eval/ternaryExpressionIR/cond-true:
   p EC_0 ARCH_0
     |- (typedExpressionIR_cond
         '?'
@@ -22245,7 +22287,7 @@ rule Expr_eval/cond-true:
          |- typedExpressionIR_true
          : EC_2 ARCH_2 expressionResult_true
 
-rule Expr_eval/cond-false:
+rule Expr_eval/ternaryExpressionIR/cond-false:
   p EC_0 ARCH_0
     |- (typedExpressionIR_cond
         '?'
@@ -22262,13 +22304,13 @@ rule Expr_eval/cond-false:
          |- typedExpressionIR_false
          : EC_2 ARCH_2 expressionResult_false
 
-rule Expr_eval/abort:
+rule Expr_eval/castExpressionIR/abort:
   p EC_0 ARCH_0
     |- (`(typeIR`) typedExpressionIR) '#' _
     : EC_1 ARCH_1 abortResult
   -- Expr_eval: p EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/cont:
+rule Expr_eval/castExpressionIR/cont:
   p EC_0 ARCH_0
     |- (`(typeIR`) typedExpressionIR) '#' _
     : EC_1 ARCH_1 (_CONT value_cast)
@@ -22279,14 +22321,14 @@ rule Expr_eval/invalidHeaderExpressionIR:
   p EC ARCH |- '{#}' '#' _ : EC ARCH expressionResult
   -- if expressionResult = _CONT '{#}'
 
-rule Expr_eval/non-default-abort:
+rule Expr_eval/sequenceExpressionIR/non-default-abort:
   p EC_0 ARCH_0
     |- (SEQ `{typedExpressionListIR`}) '#' _
     : EC_1 ARCH_1 abortResult
   -- Exprs_eval:
        p EC_0 ARCH_0 |- typedExpressionListIR : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/non-default-cont:
+rule Expr_eval/sequenceExpressionIR/non-default-cont:
   p EC_0 ARCH_0
     |- (SEQ `{typedExpressionListIR`}) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22294,14 +22336,14 @@ rule Expr_eval/non-default-cont:
        p EC_0 ARCH_0 |- typedExpressionListIR : EC_1 ARCH_1 (_CONT value*)
   -- if expressionResult = _CONT (SEQ `(value*`))
 
-rule Expr_eval/default-abort:
+rule Expr_eval/sequenceExpressionIR/default-abort:
   p EC_0 ARCH_0
     |- (SEQ `{typedExpressionListIR ',' '...'`}) '#' _
     : EC_1 ARCH_1 abortResult
   -- Exprs_eval:
        p EC_0 ARCH_0 |- typedExpressionListIR : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/default-cont:
+rule Expr_eval/sequenceExpressionIR/default-cont:
   p EC_0 ARCH_0
     |- (SEQ `{typedExpressionListIR ',' '...'`}) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22315,7 +22357,7 @@ rule Expr_eval/non-default-abort:
     : EC_1 ARCH_1 abortResult
   -- Exprs_eval: p EC_0 ARCH_0 |- typedExpressionIR* : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/non-default-cont:
+rule Expr_eval/recordExpressionIR/non-default-cont:
   p EC_0 ARCH_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)*`}) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22323,13 +22365,13 @@ rule Expr_eval/non-default-cont:
        p EC_0 ARCH_0 |- typedExpressionIR* : EC_1 ARCH_1 (_CONT value*)
   -- if expressionResult = _CONT (RECORD `{(value nameIR ';')*`})
 
-rule Expr_eval/default-abort:
+rule Expr_eval/recordExpressionIR/default-abort:
   p EC_0 ARCH_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)* ',' '...'`}) '#' _
     : EC_1 ARCH_1 abortResult
   -- Exprs_eval: p EC_0 ARCH_0 |- typedExpressionIR* : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/default-cont:
+rule Expr_eval/recordExpressionIR/default-cont:
   p EC_0 ARCH_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)* ',' '...'`}) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22343,7 +22385,7 @@ rule Expr_eval/errorAccessExpressionIR:
   -- if value_error = $find_var_e(_BARE nameIR_error, p, EC)
   -- if expressionResult = _CONT value_error
 
-rule Expr_eval/enum:
+rule Expr_eval/memberAccessExpressionIR-type/enum:
   p EC ARCH
     |- ((TYPE prefixedNameIR) '.' nameIR) '#' _
     : EC ARCH expressionResult
@@ -22352,7 +22394,7 @@ rule Expr_eval/enum:
   -- if ENUM typeId `{_`} = $unroll_typeIR(typeIR_base)
   -- if expressionResult = _CONT (typeId '.' nameIR)
 
-rule Expr_eval/serenum:
+rule Expr_eval/memberAccessExpressionIR-type/serenum:
   p EC ARCH
     |- ((TYPE prefixedNameIR) '.' nameIR) '#' _
     : EC ARCH expressionResult
@@ -22363,14 +22405,14 @@ rule Expr_eval/serenum:
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_member, value_member)*)
   -- if expressionResult = _CONT (typeId '.' nameIR '.' value)
 
-rule Expr_eval/abort:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 abortResult
   -- Expr_eval:
        p EC_0 ARCH_0 |- typedExpressionIR_base : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/stack-size:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/stack-size:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22383,7 +22425,7 @@ rule Expr_eval/stack-size:
   -- if n_size = |value_elem*|
   -- if expressionResult = _CONT (32 W n_size)
 
-rule Expr_eval/stack-last-out-of-bounds:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/stack-last-out-of-bounds:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 rejectTransitionResult
@@ -22398,7 +22440,7 @@ rule Expr_eval/stack-last-out-of-bounds:
   -- if b_out_of_bounds
   -- if rejectTransitionResult = REJECT (ERROR '.' "StackOutOfBounds")
 
-rule Expr_eval/stack-last-in-bounds:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/stack-last-in-bounds:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22415,7 +22457,7 @@ rule Expr_eval/stack-last-in-bounds:
   -- if value_last = value_elem*[n_idx_last]
   -- if expressionResult = _CONT value_last
 
-rule Expr_eval/stack-lastIndex:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/stack-lastIndex:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22429,7 +22471,7 @@ rule Expr_eval/stack-lastIndex:
   -- if value_idx_last = 32 W n_idx_last
   -- if expressionResult = _CONT value_idx_last
 
-rule Expr_eval/struct:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/struct:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22441,7 +22483,7 @@ rule Expr_eval/struct:
   -- if value_member = $assoc_<nameIR, value>(nameIR, (id_field, value_field)*)
   -- if expressionResult = _CONT value_member
 
-rule Expr_eval/header:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/header:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22453,7 +22495,7 @@ rule Expr_eval/header:
   -- if value_member = $assoc_<nameIR, value>(nameIR, (id_field, value_field)*)
   -- if expressionResult = _CONT value_member
 
-rule Expr_eval/headerunion:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/headerunion:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' `(typeIR_base _`)
     : EC_1 ARCH_1 expressionResult
@@ -22465,7 +22507,7 @@ rule Expr_eval/headerunion:
   -- if value_member = $assoc_<nameIR, value>(nameIR, (id_field, value_field)*)
   -- if expressionResult = _CONT value_member
 
-rule Expr_eval/tableMetadataStructValue-hit:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/tableMetadataStructValue-hit:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22478,7 +22520,7 @@ rule Expr_eval/tableMetadataStructValue-hit:
   -- if nameIR = "hit"
   -- if expressionResult = _CONT boolValue_hit
 
-rule Expr_eval/tableMetadataStructValue-miss:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/tableMetadataStructValue-miss:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22491,7 +22533,7 @@ rule Expr_eval/tableMetadataStructValue-miss:
   -- if nameIR = "miss"
   -- if expressionResult = _CONT boolValue_miss
 
-rule Expr_eval/tableMetadataStructValue-action_run:
+rule Expr_eval/memberAccessExpressionIR-typedExpressionIR/tableMetadataStructValue-action_run:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base '.' nameIR) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22506,7 +22548,7 @@ rule Expr_eval/tableMetadataStructValue-action_run:
   -- if nameIR = "action_run"
   -- if expressionResult = _CONT tableMetadataEnumValue
 
-rule Expr_eval/abort:
+rule Expr_eval/indexAccessExpressionIR/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : EC_1 ARCH_1 abortResult
@@ -22515,7 +22557,7 @@ rule Expr_eval/abort:
          |- [typedExpressionIR_base, typedExpressionIR_index]
          : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/tuple:
+rule Expr_eval/indexAccessExpressionIR/tuple:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22527,7 +22569,7 @@ rule Expr_eval/tuple:
   -- if n_index = $nat_of_integerValue(integerValue_index)
   -- if expressionResult = _CONT value_elem*[n_index]
 
-rule Expr_eval/array:
+rule Expr_eval/indexAccessExpressionIR/array:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22542,7 +22584,7 @@ rule Expr_eval/array:
   -- if n_idx = $ite<int>(b_in_bounds, i_index, $(n_size - 1))
   -- if expressionResult = _CONT value_elem*[n_idx]
 
-rule Expr_eval/headerStack:
+rule Expr_eval/indexAccessExpressionIR/headerStack:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_index`]) '#' _
     : EC_1 ARCH_1 expressionResult
@@ -22557,7 +22599,7 @@ rule Expr_eval/headerStack:
   -- if n_idx = $ite<int>(b_in_bounds, i_index, $(n_size - 1))
   -- if expressionResult = _CONT value_elem*[n_idx]
 
-rule Expr_eval/abort:
+rule Expr_eval/sliceAccessExpressionIR/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base
         `[typedExpressionIR_hi sliceop typedExpressionIR_lo`])
@@ -22569,7 +22611,7 @@ rule Expr_eval/abort:
          |- [typedExpressionIR_base, typedExpressionIR_hi, typedExpressionIR_lo]
          : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/cont-range:
+rule Expr_eval/sliceAccessExpressionIR/cont-range:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_hi ':' typedExpressionIR_lo`])
        '#'
@@ -22582,7 +22624,7 @@ rule Expr_eval/cont-range:
   -- if expressionResult
         = _CONT $bitacc_range_op(value_base, value_hi, value_lo)
 
-rule Expr_eval/cont-offset:
+rule Expr_eval/sliceAccessExpressionIR/cont-offset:
   p EC_0 ARCH_0
     |- (typedExpressionIR_base `[typedExpressionIR_l '+:' typedExpressionIR_w`])
        '#'
@@ -22594,7 +22636,7 @@ rule Expr_eval/cont-offset:
          : EC_1 ARCH_1 (_CONT ([value_base, value_l, value_w]))
   -- if expressionResult = _CONT $bitacc_offset_op(value_base, value_l, value_w)
 
-rule Expr_eval/callee-abort:
+rule Expr_eval/callExpressionIR/callee-abort:
   p EC_0 ARCH_0
     |- (callableTargetIR `<typeArgumentIR*`> `(argumentIR*`)) '#' _
     : EC_1 ARCH_1 abortResult
@@ -22603,7 +22645,7 @@ rule Expr_eval/callee-abort:
          |- callableTargetIR `<'_'`> `(argumentIR*`)
          : EC_1 ARCH_1 abortResult
 
-rule Expr_eval/callee-cont-call-abort:
+rule Expr_eval/callExpressionIR/callee-cont-call-abort:
   p EC_0 ARCH_0
     |- (callableTargetIR `<typeArgumentIR*`> `(argumentIR*`)) '#' _
     : EC_2 ARCH_2 abortResult
@@ -22616,7 +22658,7 @@ rule Expr_eval/callee-cont-call-abort:
          |- callee '@' `<typeArgumentIR*`> `(argumentIR*`)
          : EC_2 ARCH_2 abortResult
 
-rule Expr_eval/callee-cont-call-return:
+rule Expr_eval/callExpressionIR/callee-cont-call-return:
   p EC_0 ARCH_0
     |- (callableTargetIR `<typeArgumentIR*`> `(argumentIR*`)) '#' _
     : EC_2 ARCH_2 (_CONT value)
@@ -22710,16 +22752,16 @@ relation Eval_keyset_simple:
   hint(prose_in "evaluating" %2#", under context" %0 "and state" %1)
   hint(prose_out "context" %3#", state" %4#", and result" %5)
 
-rule Eval_keyset_simple/abort:
+rule Eval_keyset_simple/typedExpressionIR/abort:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
   -- Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/cont-setValue:
+rule Eval_keyset_simple/typedExpressionIR/cont-setValue:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT setValue)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT setValue)
 
-rule Eval_keyset_simple/cont-objectReferenceValue:
+rule Eval_keyset_simple/typedExpressionIR/cont-objectReferenceValue:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT setValue)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0
@@ -22728,14 +22770,14 @@ rule Eval_keyset_simple/cont-objectReferenceValue:
   -- if VALUE_SET `{value* `(n_size`)`} = $find_object_e(ARCH_1, objectId)
   -- if setValue = SET `{value* `(n_size`)`}
 
-rule Eval_keyset_simple/left-abort:
+rule Eval_keyset_simple/mask/left-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '&&&' typedExpressionIR_r
     : EC_1 ARCH_1 abortResult
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/left-cont-right-abort:
+rule Eval_keyset_simple/mask/left-cont-right-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '&&&' typedExpressionIR_r
     : EC_2 ARCH_2 abortResult
@@ -22744,7 +22786,7 @@ rule Eval_keyset_simple/left-cont-right-abort:
   -- Expr_eval:
        LOCAL EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 abortResult
 
-rule Eval_keyset_simple/left-cont-right-cont:
+rule Eval_keyset_simple/mask/left-cont-right-cont:
   EC_0 ARCH_0
     |- typedExpressionIR_l '&&&' typedExpressionIR_r
     : EC_2 ARCH_2 (_CONT setValue)
@@ -22754,14 +22796,14 @@ rule Eval_keyset_simple/left-cont-right-cont:
        LOCAL EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 (_CONT value_r)
   -- if setValue = SET `{value_l '&&&' value_r`}
 
-rule Eval_keyset_simple/left-abort:
+rule Eval_keyset_simple/range/left-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_1 ARCH_1 abortResult
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/left-cont-right-abort:
+rule Eval_keyset_simple/range/left-cont-right-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_2 ARCH_2 abortResult
@@ -22770,7 +22812,7 @@ rule Eval_keyset_simple/left-cont-right-abort:
   -- Expr_eval:
        LOCAL EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 abortResult
 
-rule Eval_keyset_simple/left-cont-right-cont:
+rule Eval_keyset_simple/range/left-cont-right-cont:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_2 ARCH_2 (_CONT setValue)
@@ -22790,6 +22832,8 @@ relation Eval_keysets_simple:
     |- simpleKeysetExpressionListIR
     : evalContext arch keysetExpressionResult
   hint(input %0 %1 %2)
+  hint(prose_in "evaluating" %2#", under context" %0 "and state" %1)
+  hint(prose_out "context" %3#", state" %4#", and result" %5)
 
 rule Eval_keysets_simple/nil:
   EC ARCH |- eps : EC ARCH (_CONT eps)
@@ -22870,11 +22914,11 @@ rule Lvalue_eval/referenceExpressionIR:
     |- referenceExpressionIR '#' _
     : EC ARCH (_CONT referenceExpressionIR)
 
-rule Lvalue_eval/abort:
+rule Lvalue_eval/memberAccess/abort:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _ : EC_1 ARCH_1 abortResult
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/stack-next-out-of-bounds:
+rule Lvalue_eval/memberAccess/stack-next-out-of-bounds:
   p EC_0 ARCH_0
     |- (typedLvalueIR '.' nameIR) '#' _
     : EC_1 ARCH_1 rejectTransitionResult
@@ -22887,7 +22931,7 @@ rule Lvalue_eval/stack-next-out-of-bounds:
   -- if $(n_idx >= n_size)
   -- if rejectTransitionResult = REJECT (ERROR '.' "StackOutOfBounds")
 
-rule Lvalue_eval/stack-next-in-bounds:
+rule Lvalue_eval/memberAccess/stack-next-in-bounds:
   p EC_0 ARCH_0
     |- (typedLvalueIR '.' nameIR) '#' _
     : EC_1 ARCH_1 storageReferenceResult
@@ -22900,7 +22944,7 @@ rule Lvalue_eval/stack-next-in-bounds:
   -- if $(n_idx < n_size)
   -- if storageReferenceResult = _CONT (storageReference '.' nameIR)
 
-rule Lvalue_eval/stack-last-out-of-bounds:
+rule Lvalue_eval/memberAccess/stack-last-out-of-bounds:
   p EC_0 ARCH_0
     |- (typedLvalueIR '.' nameIR) '#' _
     : EC_1 ARCH_1 rejectTransitionResult
@@ -22913,7 +22957,7 @@ rule Lvalue_eval/stack-last-out-of-bounds:
   -- if ($(n_idx < 1) \/ $(n_idx > n_size))
   -- if rejectTransitionResult = REJECT (ERROR '.' "StackOutOfBounds")
 
-rule Lvalue_eval/stack-last-in-bounds:
+rule Lvalue_eval/memberAccess/stack-last-in-bounds:
   p EC_0 ARCH_0
     |- (typedLvalueIR '.' nameIR) '#' _
     : EC_1 ARCH_1 storageReferenceResult
@@ -22926,7 +22970,7 @@ rule Lvalue_eval/stack-last-in-bounds:
   -- if ~($(n_idx < 1) \/ $(n_idx > n_size))
   -- if storageReferenceResult = _CONT (storageReference '.' nameIR)
 
-rule Lvalue_eval/cont:
+rule Lvalue_eval/memberAccess/cont:
   p EC_0 ARCH_0
     |- (typedLvalueIR '.' nameIR) '#' _
     : EC_1 ARCH_1 storageReferenceResult
@@ -22936,13 +22980,13 @@ rule Lvalue_eval/cont:
   -- if ~(value <: headerStackValue)
   -- if storageReferenceResult = _CONT (storageReference '.' nameIR)
 
-rule Lvalue_eval/base-abort:
+rule Lvalue_eval/indexAccess/base-abort:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR`]) '#' _
     : EC_1 ARCH_1 abortResult
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/base-cont-index-abort:
+rule Lvalue_eval/indexAccess/base-cont-index-abort:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR`]) '#' _
     : EC_2 ARCH_2 abortResult
@@ -22950,7 +22994,7 @@ rule Lvalue_eval/base-cont-index-abort:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- Expr_eval: p EC_1 ARCH_1 |- typedExpressionIR : EC_2 ARCH_2 abortResult
 
-rule Lvalue_eval/base-cont-index-cont:
+rule Lvalue_eval/indexAccess/base-cont-index-cont:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR`]) '#' _
     : EC_2 ARCH_2 storageReferenceResult
@@ -22962,13 +23006,13 @@ rule Lvalue_eval/base-cont-index-cont:
          : EC_2 ARCH_2 (_CONT integerValue_index)
   -- if storageReferenceResult = _CONT (storageReference `[integerValue_index`])
 
-rule Lvalue_eval/abort:
+rule Lvalue_eval/sliceAccess/abort:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR_l sliceop typedExpressionIR_r`]) '#' _
     : EC_1 ARCH_1 abortResult
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/cont-abort:
+rule Lvalue_eval/sliceAccess/cont-abort:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR_l sliceop typedExpressionIR_r`]) '#' _
     : EC_2 ARCH_2 abortResult
@@ -22979,10 +23023,10 @@ rule Lvalue_eval/cont-abort:
          |- [typedExpressionIR_l, typedExpressionIR_r]
          : EC_2 ARCH_2 abortResult
 
-rule Lvalue_eval/cont-index:
+rule Lvalue_eval/sliceAccess/cont-index:
   p EC_0 ARCH_0
     |- (typedLvalueIR `[typedExpressionIR_l sliceop typedExpressionIR_r`]) '#' _
-    : EC_1 ARCH_1 storageReferenceResult
+    : EC_2 ARCH_2 storageReferenceResult
   -- Lvalue_eval:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- Exprs_eval:
@@ -23003,14 +23047,14 @@ rule Lvalue_read/referenceExpressionIR:
   p EC ARCH |- prefixedNameIR : value
   -- if value = $find_var_e(prefixedNameIR, p, EC)
 
-rule Lvalue_read/package:
+rule Lvalue_read/memberAccess/package:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : value_base
   -- if REF objectId = value_base
   -- if PACKAGE `<_`> `{frame`} = $find_object_e(ARCH, objectId)
   -- if value = $find_map<nameIR, value>(frame, nameIR)
 
-rule Lvalue_read/stack-next:
+rule Lvalue_read/memberAccess/stack-next:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue_base
@@ -23019,7 +23063,7 @@ rule Lvalue_read/stack-next:
   -- if $(n_idx < n_size)
   -- if value = value_element*[n_idx]
 
-rule Lvalue_read/stack-last:
+rule Lvalue_read/memberAccess/stack-last:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue_base
@@ -23029,26 +23073,26 @@ rule Lvalue_read/stack-last:
   -- if n_idx_last = $(n_idx - 1)
   -- if value = value_element*[n_idx_last]
 
-rule Lvalue_read/struct:
+rule Lvalue_read/memberAccess/struct:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : structValue_base
   -- if STRUCT _ `{(value_field nameIR_field ';')*`} = structValue_base
   -- if value = $assoc_<id, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Lvalue_read/header:
+rule Lvalue_read/memberAccess/header:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerValue_base
   -- if HEADER _ `{_ ';' (value_field nameIR_field ';')*`} = headerValue_base
   -- if value = $assoc_<id, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Lvalue_read/header-union:
+rule Lvalue_read/memberAccess/header-union:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerUnionValue_base
   -- if HEADER_UNION _ `{(value_field nameIR_field ';')*`}
         = headerUnionValue_base
   -- if value = $assoc_<id, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Lvalue_read/array-in-bounds:
+rule Lvalue_read/indexAccess/array-in-bounds:
   p EC_0 ARCH |- storageReference `[integerValue_index`] : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : arrayValue_base
   -- if ARRAY `[value_element*`] = arrayValue_base
@@ -23059,7 +23103,7 @@ rule Lvalue_read/array-in-bounds:
   -- if n_idx = i_idx
   -- if value = value_element*[n_idx]
 
-rule Lvalue_read/array-out-of-bounds:
+rule Lvalue_read/indexAccess/array-out-of-bounds:
   p EC_0 ARCH |- storageReference `[integerValue_index`] : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : arrayValue_base
   -- if ARRAY `[value_element*`] = arrayValue_base
@@ -23070,7 +23114,7 @@ rule Lvalue_read/array-out-of-bounds:
   -- if HEADER typeId `{b_valid ';' fieldValue*`} = value_element*[0]
   -- if value = HEADER typeId `{false ';' fieldValue*`}
 
-rule Lvalue_read/stack-in-bounds:
+rule Lvalue_read/indexAccess/stack-in-bounds:
   p EC_0 ARCH |- storageReference `[integerValue_index`] : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(_`)`] = headerStackValue_base
@@ -23081,7 +23125,7 @@ rule Lvalue_read/stack-in-bounds:
   -- if n_idx = i_idx
   -- if value = value_element*[n_idx]
 
-rule Lvalue_read/stack-out-of-bounds:
+rule Lvalue_read/indexAccess/stack-out-of-bounds:
   p EC_0 ARCH |- storageReference `[integerValue_index`] : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(_`)`] = headerStackValue_base
@@ -23092,12 +23136,12 @@ rule Lvalue_read/stack-out-of-bounds:
   -- if HEADER typeId `{b_valid ';' fieldValue*`} = value_element*[0]
   -- if value = HEADER typeId `{false ';' fieldValue*`}
 
-rule Lvalue_read/range:
+rule Lvalue_read/sliceAccess/range:
   p EC_0 ARCH |- (storageReference `[value_hi ':' value_lo`]) : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : value_base
   -- if value = $bitacc_range_op(value_base, value_hi, value_lo)
 
-rule Lvalue_read/offset:
+rule Lvalue_read/sliceAccess/offset:
   p EC_0 ARCH |- (storageReference `[value_l '+:' value_w`]) : value
   -- Lvalue_read: p EC_0 ARCH |- storageReference : value_base
   -- if value = $bitacc_offset_op(value_base, value_l, value_w)
@@ -23106,7 +23150,7 @@ rule Lvalue_write/referenceExpressionIR:
   p EC_0 ARCH |- prefixedNameIR := value : EC_1
   -- if EC_1 = $update_var_e(p, EC_0, prefixedNameIR, value)
 
-rule Lvalue_write/stack-next:
+rule Lvalue_write/memberAccess/stack-next:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue_base
@@ -23117,7 +23161,7 @@ rule Lvalue_write/stack-next:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/stack-last:
+rule Lvalue_write/memberAccess/stack-last:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue_base
@@ -23129,7 +23173,7 @@ rule Lvalue_write/stack-last:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/struct:
+rule Lvalue_write/memberAccess/struct:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : structValue_base
   -- if STRUCT typeId `{fieldValue*`} = structValue_base
@@ -23138,7 +23182,7 @@ rule Lvalue_write/struct:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := structValue_base_update : EC_1
 
-rule Lvalue_write/header:
+rule Lvalue_write/memberAccess/header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerValue_base
   -- if HEADER typeId `{b_valid ';' fieldValue*`} = headerValue_base
@@ -23148,7 +23192,7 @@ rule Lvalue_write/header:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerValue_base_update : EC_1
 
-rule Lvalue_write/header-union-keep-valid-header:
+rule Lvalue_write/memberAccess/header-union-keep-valid-header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerUnionValue_base
   -- if HEADER_UNION typeId `{fieldValue*`} = headerUnionValue_base
@@ -23165,7 +23209,7 @@ rule Lvalue_write/header-union-keep-valid-header:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerUnionValue_base_update : EC_1
 
-rule Lvalue_write/header-union-replace-valid-header:
+rule Lvalue_write/memberAccess/header-union-replace-valid-header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerUnionValue_base
   -- if HEADER_UNION typeId `{fieldValue*`} = headerUnionValue_base
@@ -23183,7 +23227,7 @@ rule Lvalue_write/header-union-replace-valid-header:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerUnionValue_base_update : EC_1
 
-rule Lvalue_write/array-in-bounds:
+rule Lvalue_write/indexAccess/array-in-bounds:
   p EC_0 ARCH |- (storageReference `[integerValue_index`]) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : arrayValue_base
   -- if ARRAY `[value_element*`] = arrayValue_base
@@ -23197,7 +23241,7 @@ rule Lvalue_write/array-in-bounds:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := arrayValue_base_update : EC_1
 
-rule Lvalue_write/array-out-of-bounds:
+rule Lvalue_write/indexAccess/array-out-of-bounds:
   p EC_0 ARCH |- (storageReference `[integerValue_index`]) := value : EC_0
   -- Lvalue_read: p EC_0 ARCH |- storageReference : arrayValue_base
   -- if ARRAY `[value_element*`] = arrayValue_base
@@ -23206,7 +23250,7 @@ rule Lvalue_write/array-out-of-bounds:
   -- if b_in_bounds = ($(i_idx < n_size) /\ $(i_idx >= 0))
   -- if ~b_in_bounds
 
-rule Lvalue_write/stack-in-bounds:
+rule Lvalue_write/indexAccess/stack-in-bounds:
   p EC_0 ARCH |- (storageReference `[integerValue_index`]) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(n_base_idx`)`] = headerStackValue_base
@@ -23221,7 +23265,7 @@ rule Lvalue_write/stack-in-bounds:
   -- Lvalue_write:
        p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/stack-out-of-bounds:
+rule Lvalue_write/indexAccess/stack-out-of-bounds:
   p EC_0 ARCH |- (storageReference `[integerValue_index`]) := value : EC_0
   -- Lvalue_read: p EC_0 ARCH |- storageReference : headerStackValue_base
   -- if HEADER_STACK `[value_element* `(_`)`] = headerStackValue_base
@@ -23230,14 +23274,14 @@ rule Lvalue_write/stack-out-of-bounds:
   -- if b_in_bounds = ($(i_idx < n_size) /\ $(i_idx >= 0))
   -- if ~b_in_bounds
 
-rule Lvalue_write/range:
+rule Lvalue_write/sliceAccess/range:
   p EC_0 ARCH |- (storageReference `[value_hi ':' value_lo`]) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : value_base
   -- if value_base_update
         = $bitacc_range_replace_op(value_base, value_hi, value_lo, value)
   -- Lvalue_write: p EC_0 ARCH |- storageReference := value_base_update : EC_1
 
-rule Lvalue_write/offset:
+rule Lvalue_write/sliceAccess/offset:
   p EC_0 ARCH |- (storageReference `[value_l '+:' value_w`]) := value : EC_1
   -- Lvalue_read: p EC_0 ARCH |- storageReference : value_base
   -- if value_base_update
@@ -23247,13 +23291,13 @@ rule Lvalue_write/offset:
 rule Stmt_eval/emptyStatementIR:
   p EC ARCH |- ';' : EC ARCH _EMPTY
 
-rule Stmt_eval/typedLvalueIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-abort:
   p EC_0 ARCH_0
     |- typedLvalueIR assignop typedExpressionIR ';'
     : EC_1 ARCH_1 abortResult
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-eq-typedExpressionIR-abort:
   p EC_0 ARCH_0
     |- typedLvalueIR assignop typedExpressionIR ';'
     : EC_2 ARCH_2 abortResult
@@ -23262,7 +23306,7 @@ rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-abort:
   -- if assignop = '='
   -- Expr_eval: p EC_1 ARCH_1 |- typedExpressionIR : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-compound-typedExpressionIR-abort:
   p EC_0 ARCH_0
     |- typedLvalueIR assignop typedExpressionIR ';'
     : EC_2 ARCH_2 abortResult
@@ -23271,7 +23315,7 @@ rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-abort:
   -- if assignop =/= '='
   -- Expr_eval: p EC_1 ARCH_1 |- typedExpressionIR : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-cont:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-eq-typedExpressionIR-cont:
   p EC_0 ARCH_0
     |- typedLvalueIR assignop typedExpressionIR ';'
     : EC_3 ARCH_2 _EMPTY
@@ -23281,7 +23325,7 @@ rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-cont:
   -- Expr_eval: p EC_1 ARCH_1 |- typedExpressionIR : EC_2 ARCH_2 (_CONT value)
   -- Lvalue_write: p EC_2 ARCH_2 |- storageReference := value : EC_3
 
-rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-cont:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-compound-typedExpressionIR-cont:
   p EC_0 ARCH_0
     |- typedLvalueIR assignop typedExpressionIR ';'
     : EC_3 ARCH_2 _EMPTY
@@ -23294,7 +23338,7 @@ rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-cont:
   -- if value_new = $bin_op(binop, value_lvalue, value)
   -- Lvalue_write: p EC_2 ARCH_2 |- storageReference := value_new : EC_3
 
-rule Stmt_eval/callee-abort:
+rule Stmt_eval/callStatementIR/callee-abort:
   p EC_0 ARCH_0
     |- callableTargetIR `<typeArgumentIR*`> `(argumentIR*`) ';'
     : EC_1 ARCH_1 abortResult
@@ -23303,7 +23347,7 @@ rule Stmt_eval/callee-abort:
          |- callableTargetIR `<'_'`> `(argumentIR*`)
          : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/callee-cont-call-abort:
+rule Stmt_eval/callStatementIR/callee-cont-call-abort:
   p EC_0 ARCH_0
     |- callableTargetIR `<typeArgumentIR*`> `(argumentIR*`) ';'
     : EC_2 ARCH_2 abortResult
@@ -23316,7 +23360,7 @@ rule Stmt_eval/callee-cont-call-abort:
          |- callee '@' `<typeArgumentIR*`> `(argumentIR*`)
          : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/callee-cont-call-return:
+rule Stmt_eval/callStatementIR/callee-cont-call-return:
   p EC_0 ARCH_0
     |- callableTargetIR `<typeArgumentIR*`> `(argumentIR*`) ';'
     : EC_2 ARCH_2 _EMPTY
@@ -23329,14 +23373,14 @@ rule Stmt_eval/callee-cont-call-return:
          |- callee '@' `<typeArgumentIR*`> `(argumentIR*`)
          : EC_2 ARCH_2 returnResult
 
-rule Stmt_eval/non-expression:
+rule Stmt_eval/returnStatementIR/non-expression:
   LOCAL EC ARCH |- RETURN ';' : EC ARCH (RETURN eps)
 
-rule Stmt_eval/expression-abort:
+rule Stmt_eval/returnStatementIR/expression-abort:
   LOCAL EC_0 ARCH_0 |- RETURN typedExpressionIR ';' : EC_1 ARCH_1 abortResult
   -- Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/expression-cont:
+rule Stmt_eval/returnStatementIR/expression-cont:
   LOCAL EC_0 ARCH_0 |- RETURN typedExpressionIR ';' : EC_1 ARCH_1 (RETURN value)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT value)
@@ -23350,14 +23394,14 @@ rule Stmt_eval/blockStatementIR:
   -- Block_eval: EC_1 ARCH_0 |- blockStatementIR : EC_2 ARCH_1 statementResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule Stmt_eval/non-else-abort:
+rule Stmt_eval/conditionalStatementIR/non-else-abort:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then
     : EC_cond ARCH_cond abortResult
   -- Expr_eval:
        p EC ARCH |- typedExpressionIR_cond : EC_cond ARCH_cond abortResult
 
-rule Stmt_eval/non-else-cont-true:
+rule Stmt_eval/conditionalStatementIR/non-else-cont-true:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then
     : EC_then ARCH_then statementResult
@@ -23368,7 +23412,7 @@ rule Stmt_eval/non-else-cont-true:
          |- statementIR_then
          : EC_then ARCH_then statementResult
 
-rule Stmt_eval/non-else-cont-false:
+rule Stmt_eval/conditionalStatementIR/non-else-cont-false:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then
     : EC_cond ARCH_cond _EMPTY
@@ -23377,14 +23421,14 @@ rule Stmt_eval/non-else-cont-false:
          |- typedExpressionIR_cond
          : EC_cond ARCH_cond (_CONT (_B false))
 
-rule Stmt_eval/else-abort:
+rule Stmt_eval/conditionalStatementIR/else-abort:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then ELSE statementIR_else
     : EC_cond ARCH_cond abortResult
   -- Expr_eval:
        p EC ARCH |- typedExpressionIR_cond : EC_cond ARCH_cond abortResult
 
-rule Stmt_eval/else-cont-true:
+rule Stmt_eval/conditionalStatementIR/else-cont-true:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then ELSE statementIR_else
     : EC_then ARCH_then statementResult
@@ -23395,7 +23439,7 @@ rule Stmt_eval/else-cont-true:
          |- statementIR_then
          : EC_then ARCH_then statementResult
 
-rule Stmt_eval/else-cont-false:
+rule Stmt_eval/conditionalStatementIR/else-cont-false:
   p EC ARCH
     |- IF `(typedExpressionIR_cond`) statementIR_then ELSE statementIR_else
     : EC_else ARCH_else statementResult
@@ -23415,7 +23459,7 @@ relation ForUpdateStmt_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %3#", state" %4#", and" %5)
+  hint(prose_out "context" %3#", state" %4#", and" %5)
 
 rule ForUpdateStmt_eval/call:
   EC_0 ARCH_0
@@ -23444,7 +23488,7 @@ relation ForUpdateStmts_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %3#", state" %4#", and" %5)
+  hint(prose_out "context" %3#", state" %4#", and" %5)
 
 rule ForUpdateStmts_eval/nil:
   EC ARCH |- eps : EC ARCH _EMPTY
@@ -23472,7 +23516,7 @@ relation ForInitStmt_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %3#", state" %4#", and" %5)
+  hint(prose_out "context" %3#", state" %4#", and" %5)
 
 rule ForInitStmt_eval/variableDeclarationIR-non-initializer:
   EC_0 ARCH |- annotationList typeIR nameIR eps : EC_1 ARCH _EMPTY
@@ -23509,7 +23553,7 @@ relation ForInitStmts_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %3#", state" %4#", and" %5)
+  hint(prose_out "context" %3#", state" %4#", and" %5)
 
 rule ForInitStmts_eval/nil:
   EC ARCH |- eps : EC ARCH _EMPTY
@@ -23538,7 +23582,7 @@ relation ForThreeClauseStmt_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %5#", state" %6#", and" %7)
+  hint(prose_out "context" %5#", state" %6#", and" %7)
 
 rule ForThreeClauseStmt_eval/cond-abort:
   EC_0 ARCH_0
@@ -23605,7 +23649,7 @@ rule ForThreeClauseStmt_eval/cond-true-loop-cont-update-cont:
          |- typedExpressionIR statementIR forUpdateStatementListIR
          : EC_4 ARCH_4 statementResult
 
-rule Stmt_eval/init-abort:
+rule Stmt_eval/forStatementIR-three-clause/init-abort:
   LOCAL EC_0 ARCH_0
     |- annotationList
        FOR
@@ -23621,7 +23665,7 @@ rule Stmt_eval/init-abort:
        EC_1 ARCH_0 |- forInitStatementListIR : EC_2 ARCH_1 abortResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule Stmt_eval/init-cont:
+rule Stmt_eval/forStatementIR-three-clause/init-cont:
   LOCAL EC_0 ARCH_0
     |- annotationList
        FOR
@@ -23650,25 +23694,25 @@ relation ForCollectionExpr_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %3#", state" %4#", and" %5)
+  hint(prose_out "context" %3#", state" %4#", and" %5)
 
-rule ForCollectionExpr_eval/abort:
+rule ForCollectionExpr_eval/typedExpressionIR/abort:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
   -- Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule ForCollectionExpr_eval/list:
+rule ForCollectionExpr_eval/typedExpressionIR/list:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT listValue)
   -- if LIST `[value*`] = listValue
 
-rule ForCollectionExpr_eval/array:
+rule ForCollectionExpr_eval/typedExpressionIR/array:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT arrayValue)
   -- if ARRAY `[value*`] = arrayValue
 
-rule ForCollectionExpr_eval/header-stack:
+rule ForCollectionExpr_eval/typedExpressionIR/header-stack:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
        LOCAL EC_0 ARCH_0
@@ -23692,14 +23736,14 @@ def $values_of_setValue(SET `<typeIR`>, SET `{value_l '..' value_r`}) = value_l
 def $values_of_setValue(SET `<typeIR`>, SET `{value_l '..' value_r`}) = eps
   -- if $bin_gt(value_l, value_r)
 
-rule ForCollectionExpr_eval/left-abort:
+rule ForCollectionExpr_eval/range/left-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_1 ARCH_1 abortResult
   -- Expr_eval:
        LOCAL EC_0 ARCH_0 |- typedExpressionIR_l : EC_1 ARCH_1 abortResult
 
-rule ForCollectionExpr_eval/left-cont-right-abort:
+rule ForCollectionExpr_eval/range/left-cont-right-abort:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_2 ARCH_2 abortResult
@@ -23708,7 +23752,7 @@ rule ForCollectionExpr_eval/left-cont-right-abort:
   -- Expr_eval:
        LOCAL EC_1 ARCH_1 |- typedExpressionIR_r : EC_2 ARCH_2 abortResult
 
-rule ForCollectionExpr_eval/left-cont-right-cont:
+rule ForCollectionExpr_eval/range/left-cont-right-cont:
   EC_0 ARCH_0
     |- typedExpressionIR_l '..' typedExpressionIR_r
     : EC_2 ARCH_2 (_CONT value*)
@@ -23729,7 +23773,7 @@ relation ForInStmt_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "\nthe updated evaluation context" %5#", state" %6#", and" %7)
+  hint(prose_out "context" %5#", state" %6#", and" %7)
 
 rule ForInStmt_eval/nil:
   EC ARCH |- nameIR eps statementIR : EC ARCH _EMPTY
@@ -23764,7 +23808,7 @@ rule ForInStmt_eval/cons-loop-cont:
   -- ForInStmt_eval:
        EC_2 ARCH_1 |- nameIR value_t* statementIR : EC_3 ARCH_2 statementResult
 
-rule Stmt_eval/no-annotations-collection-abort:
+rule Stmt_eval/forStatementIR-in/no-annotations-collection-abort:
   LOCAL EC_0 ARCH_0
     |- annotationList
        FOR
@@ -23776,7 +23820,7 @@ rule Stmt_eval/no-annotations-collection-abort:
        EC_1 ARCH_0 |- forCollectionExpressionIR : EC_2 ARCH_1 abortResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule Stmt_eval/no-annotations-collection-loop:
+rule Stmt_eval/forStatementIR-in/no-annotations-collection-loop:
   LOCAL EC_0 ARCH_0
     |- annotationList
        FOR
@@ -23793,7 +23837,7 @@ rule Stmt_eval/no-annotations-collection-loop:
        EC_3 ARCH_1 |- nameIR value* statementIR : EC_4 ARCH_2 statementResult
   -- if EC_5 = $exit_e(EC_4)
 
-rule Stmt_eval/annotations:
+rule Stmt_eval/forStatementIR-in/annotations:
   LOCAL EC_0 ARCH_0
     |- annotationList
        FOR
@@ -23819,6 +23863,11 @@ relation Switch_table_eval:
     |- SWITCH `(id`) `{switchCaseIR*`}
     : evalContext arch statementResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "runtime evaluation of" %3 "on the action run" %2#", under context"
+                %0
+                "and state"
+                %1)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 dec $match_switchLabelIR_table(id, switchLabelIR) : bool
   hint(prose_true %0 "matches" %1)
@@ -23897,15 +23946,22 @@ relation Switch_general_eval:
     |- SWITCH `(value`) `{switchCaseIR*`}
     : evalContext arch statementResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "runtime evaluation of" %3 "on the switch value" %2#", under context"
+                %0
+                "and state"
+                %1)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 relation SwitchLabel_general_eval:
   cursor evalContext arch |- switchLabelIR : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
-  hint(prose_in "runtime evaluation of" %2#", under evaluation context"
-                %0
+  hint(prose_in "runtime evaluation of" %3#", under context"
+                %1
                 "and state"
-                %1)
-  hint(prose_out "\nthe updated evaluation context" %4#", state" %5#", and" %6)
+                %2
+                "at"
+                %0)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 rule SwitchLabel_general_eval/default:
   LOCAL EC_0 ARCH_0 |- DEFAULT : EC_0 ARCH_0 (_CONT DEFAULT)
@@ -23929,13 +23985,13 @@ relation SwitchCases_general_eval:
     |- switchCaseListIR
     : evalContext arch blockStatementIR?
   hint(input %0 %1 %2 %3 %4)
-  hint(prose_in "runtime evaluation of" %4#", under evaluation context"
-                %0
-                "and state"
+  hint(prose_in "runtime evaluation of" %4 "with switch key" %3#", under context"
                 %1
-                "with switch key"
-                %3)
-  hint(prose_out "\nthe updated evaluation context" %5#", state" %6#", and" %7)
+                "and state"
+                %2
+                "at"
+                %0)
+  hint(prose_out "context" %5#", state" %6#", and" %7)
 
 rule SwitchCases_general_eval/nil:
   LOCAL EC_0 ARCH_0 value |- eps : EC_0 ARCH_0 eps
@@ -24013,13 +24069,13 @@ rule Switch_general_eval/match:
   -- Stmt_eval:
        LOCAL EC_1 ARCH_1 |- blockStatementIR : EC_2 ARCH_2 statementResult
 
-rule Stmt_eval/target-abort:
+rule Stmt_eval/switchStatementIR/target-abort:
   LOCAL EC_0 ARCH_0
     |- SWITCH `(typedExpressionIR`) `{switchCaseIR*`}
     : EC_1 ARCH_1 abortResult
   -- Expr_eval: LOCAL EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/target-cont-table:
+rule Stmt_eval/switchStatementIR/target-cont-table:
   LOCAL EC_0 ARCH_0
     |- SWITCH `(typedExpressionIR`) `{switchCaseIR*`}
     : EC_2 ARCH_2 statementResult
@@ -24031,7 +24087,7 @@ rule Stmt_eval/target-cont-table:
          |- SWITCH `(id_enum`) `{switchCaseIR*`}
          : EC_2 ARCH_2 statementResult
 
-rule Stmt_eval/target-cont-general:
+rule Stmt_eval/switchStatementIR/target-cont-general:
   LOCAL EC_0 ARCH_0
     |- SWITCH `(typedExpressionIR`) `{switchCaseIR*`}
     : EC_2 ARCH_2 statementResult
@@ -24156,7 +24212,7 @@ relation SelectCases_match:
 rule SelectCases_match/nil:
   EC ARCH value_key* |- eps : EC ARCH (_CONT eps)
 
-rule SelectCases_match/cons-head-match:
+rule SelectCases_match/cons-head-reject:
   EC_0 ARCH_0 value_key*
     |- selectCaseIR_h :: selectCaseIR_t*
     : EC_1 ARCH_1 rejectTransitionResult
@@ -24261,23 +24317,23 @@ rule ParserStmt_eval/emptyStatementIR:
   EC_0 ARCH_0 |- emptyStatementIR : EC_1 ARCH_1 _EMPTY
   -- Stmt_eval: LOCAL EC_0 ARCH_0 |- emptyStatementIR : EC_1 ARCH_1 _EMPTY
 
-rule ParserStmt_eval/reject:
+rule ParserStmt_eval/assignmentStatementIR/reject:
   EC_0 ARCH_0 |- assignmentStatementIR : EC_1 ARCH_1 rejectTransitionResult
   -- Stmt_eval:
        LOCAL EC_0 ARCH_0
          |- assignmentStatementIR
          : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserStmt_eval/cont:
+rule ParserStmt_eval/assignmentStatementIR/cont:
   EC_0 ARCH_0 |- assignmentStatementIR : EC_1 ARCH_1 _EMPTY
   -- Stmt_eval: LOCAL EC_0 ARCH_0 |- assignmentStatementIR : EC_1 ARCH_1 _EMPTY
 
-rule ParserStmt_eval/reject:
+rule ParserStmt_eval/callStatementIR/reject:
   EC_0 ARCH_0 |- callStatementIR : EC_1 ARCH_1 rejectTransitionResult
   -- Stmt_eval:
        LOCAL EC_0 ARCH_0 |- callStatementIR : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserStmt_eval/cont:
+rule ParserStmt_eval/callStatementIR/cont:
   EC_0 ARCH_0 |- callStatementIR : EC_1 ARCH_1 _EMPTY
   -- Stmt_eval: LOCAL EC_0 ARCH_0 |- callStatementIR : EC_1 ARCH_1 _EMPTY
 
@@ -24288,7 +24344,7 @@ rule ParserStmt_eval/parserBlockStatementIR:
        EC_1 ARCH_0 |- parserBlockStatementIR : EC_2 ARCH_1 parserStatementResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule ParserStmt_eval/non-else-reject:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-reject:
   EC ARCH
     |- IF `(typedExpressionIR_cond`) parserStatementIR_then
     : EC_cond ARCH_cond rejectTransitionResult
@@ -24297,7 +24353,7 @@ rule ParserStmt_eval/non-else-reject:
          |- typedExpressionIR_cond
          : EC_cond ARCH_cond rejectTransitionResult
 
-rule ParserStmt_eval/non-else-cont-true:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-cont-true:
   EC ARCH
     |- IF `(typedExpressionIR_cond`) parserStatementIR_then
     : EC_then ARCH_then parserStatementResult
@@ -24310,7 +24366,7 @@ rule ParserStmt_eval/non-else-cont-true:
          |- parserStatementIR_then
          : EC_then ARCH_then parserStatementResult
 
-rule ParserStmt_eval/non-else-cont-false:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-cont-false:
   EC ARCH
     |- IF `(typedExpressionIR_cond`) parserStatementIR_then
     : EC_cond ARCH_cond _EMPTY
@@ -24319,7 +24375,7 @@ rule ParserStmt_eval/non-else-cont-false:
          |- typedExpressionIR_cond
          : EC_cond ARCH_cond (_CONT (_B false))
 
-rule ParserStmt_eval/else-reject:
+rule ParserStmt_eval/parserConditionalStatementIR/else-reject:
   EC ARCH
     |- IF
        `(typedExpressionIR_cond`)
@@ -24332,7 +24388,7 @@ rule ParserStmt_eval/else-reject:
          |- typedExpressionIR_cond
          : EC_cond ARCH_cond rejectTransitionResult
 
-rule ParserStmt_eval/else-cont-true:
+rule ParserStmt_eval/parserConditionalStatementIR/else-cont-true:
   EC ARCH
     |- IF
        `(typedExpressionIR_cond`)
@@ -24349,7 +24405,7 @@ rule ParserStmt_eval/else-cont-true:
          |- parserStatementIR_then
          : EC_then ARCH_then parserStatementResult
 
-rule ParserStmt_eval/else-cont-false:
+rule ParserStmt_eval/parserConditionalStatementIR/else-cont-false:
   EC ARCH
     |- IF
        `(typedExpressionIR_cond`)
@@ -24424,14 +24480,14 @@ rule ParserLocalDecl_eval/constantDeclarationIR:
   EC_0 ARCH |- constantDeclarationIR : EC_1 ARCH _EMPTY
   -- ConstDecl_eval: BLOCK EC_0 |- constantDeclarationIR : EC_1
 
-rule ParserLocalDecl_eval/reject:
+rule ParserLocalDecl_eval/variableDeclarationIR/reject:
   EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 rejectTransitionResult
   -- VarDecl_eval:
        BLOCK EC_0 ARCH_0
          |- variableDeclarationIR
          : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserLocalDecl_eval/cont:
+rule ParserLocalDecl_eval/variableDeclarationIR/cont:
   EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 _EMPTY
   -- VarDecl_eval:
        BLOCK EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 _EMPTY
@@ -24519,7 +24575,7 @@ relation TableKey_eval:
   evalContext arch |- tableKeyIR : evalContext arch tableKeyResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2 "under context" %0 "and state" %1)
-  hint(prose_out "context" %3#", state" %4 ", and result" %5)
+  hint(prose_out "context" %3#", state" %4#", and result" %5)
 
 rule TableKey_eval/exit:
   EC_0 ARCH_0 |- typedExpressionIR '#' _ ':' nameIR _ ';' : EC_1 ARCH_1 EXIT
@@ -24541,7 +24597,7 @@ relation TableKeys_eval:
   evalContext arch |- tableKeyListIR : evalContext arch tableKeysResult
   hint(input %0 %1 %2)
   hint(prose_in "evaluating" %2 "under context" %0 "and state" %1)
-  hint(prose_out "context" %3#", state" %4 ", and result" %5)
+  hint(prose_out "context" %3#", state" %4#", and result" %5)
 
 rule TableKeys_eval/nil:
   EC ARCH |- eps : EC ARCH (_CONT eps)
@@ -24590,7 +24646,7 @@ relation TableMatch_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "context" %4#", state" %5 ", and result" %6)
+  hint(prose_out "context" %4#", state" %5#", and result" %6)
 
 rule TableMatch_eval/exit:
   EC_0 ARCH_0 |- tableKeyValue* '@' tableEntryIR : EC_1 ARCH_1 EXIT
@@ -24653,7 +24709,7 @@ relation TableMatches_eval:
                 %0
                 "and state"
                 %1)
-  hint(prose_out "context" %4#", state" %5 ", and result" %6)
+  hint(prose_out "context" %4#", state" %5#", and result" %6)
 
 rule TableMatches_eval/nil:
   EC ARCH |- tableKeyValue* '@' eps : EC ARCH (_CONT eps)
@@ -24821,11 +24877,11 @@ rule ControlLocalDecl_eval/constantDeclarationIR:
   EC_0 ARCH |- constantDeclarationIR : EC_1 ARCH _EMPTY
   -- ConstDecl_eval: BLOCK EC_0 |- constantDeclarationIR : EC_1
 
-rule ControlLocalDecl_eval/exit:
+rule ControlLocalDecl_eval/variableDeclarationIR/exit:
   EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 EXIT
   -- VarDecl_eval: BLOCK EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 EXIT
 
-rule ControlLocalDecl_eval/cont:
+rule ControlLocalDecl_eval/variableDeclarationIR/cont:
   EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 _EMPTY
   -- VarDecl_eval:
        BLOCK EC_0 ARCH_0 |- variableDeclarationIR : EC_1 ARCH_1 _EMPTY
@@ -24860,7 +24916,7 @@ rule Callee_eval/actionCallee:
                                          EC,
                                          referenceExpressionIR,
                                          argumentListIR)
-  -- if _ ACTION nameIR `(parameterListIR`) blockStatementIR = actionDef
+  -- if _ ACTION nameIR _ `(parameterListIR`) blockStatementIR = actionDef
   -- if actionCallee
         = ACTION
           p_ref
@@ -24908,14 +24964,14 @@ rule Callee_eval/definedFunctionCallee:
           `(parameterListIR '#' id_default*`)
           blockStatementIR
 
-rule Callee_eval/abort:
+rule Callee_eval/builtinPushFrontMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "push_front") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinPushFrontMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "push_front") `<'_'`> `(argumentIR`)
     : EC_1 ARCH_1 (_CONT builtinPushFrontMethodCallee)
@@ -24924,14 +24980,14 @@ rule Callee_eval/cont:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- if builtinPushFrontMethodCallee = BUILTIN_PUSH_FRONT storageReference
 
-rule Callee_eval/abort:
+rule Callee_eval/builtinPopFrontMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "pop_front") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinPopFrontMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "pop_front") `<'_'`> `(argumentIR`)
     : EC_1 ARCH_1 (_CONT builtinPopFrontMethodCallee)
@@ -24940,14 +24996,14 @@ rule Callee_eval/cont:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- if builtinPopFrontMethodCallee = BUILTIN_POP_FRONT storageReference
 
-rule Callee_eval/abort:
+rule Callee_eval/builtinIsValidMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "isValid") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinIsValidMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "isValid") `<'_'`> `(eps`)
     : EC_1 ARCH_1 (_CONT builtinIsValidMethodCallee)
@@ -24956,14 +25012,14 @@ rule Callee_eval/cont:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- if builtinIsValidMethodCallee = BUILTIN_IS_VALID storageReference
 
-rule Callee_eval/abort:
+rule Callee_eval/builtinSetValidMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "setValid") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinSetValidMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "setValid") `<'_'`> `(eps`)
     : EC_1 ARCH_1 (_CONT builtinSetValidMethodCallee)
@@ -24972,14 +25028,14 @@ rule Callee_eval/cont:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- if builtinSetValidMethodCallee = BUILTIN_SET_VALID storageReference
 
-rule Callee_eval/abort:
+rule Callee_eval/builtinSetInvalidMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "setInvalid") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinSetInvalidMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "setInvalid") `<'_'`> `(eps`)
     : EC_1 ARCH_1 (_CONT builtinSetInvalidMethodCallee)
@@ -24988,7 +25044,7 @@ rule Callee_eval/cont:
        p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 (_CONT storageReference)
   -- if builtinSetInvalidMethodCallee = BUILTIN_SET_INVALID storageReference
 
-rule Callee_eval/cont:
+rule Callee_eval/builtinSizeMethodCallee/cont:
   p EC ARCH
     |- (typedExpressionIR_base '.' nameIR) `<'_'`> `(eps`)
     : EC ARCH (_CONT builtinSizeMethodCallee)
@@ -24999,14 +25055,14 @@ rule Callee_eval/cont:
   -- if _ '#' `(typeIR_base _`) = typedExpressionIR_base
   -- if builtinSizeMethodCallee = BUILTIN_SIZE_OF nameIR typeIR_base
 
-rule Callee_eval/abort:
+rule Callee_eval/externMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' nameIR) `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/externMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' nameIR) `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 (_CONT externMethodCallee)
@@ -25036,14 +25092,14 @@ rule Callee_eval/cont:
           `(parameterListIR '#' id_default* '#' id_optional*`)
           `{theta ';' frame ';' blockStatementIR?`}
 
-rule Callee_eval/abort:
+rule Callee_eval/parserApplyMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/parserApplyMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 (_CONT parserApplyMethodCallee)
@@ -25076,14 +25132,14 @@ rule Callee_eval/cont:
           `(parameterListIR '#' id_default*`)
           `{theta ';' frame ';' parserLocalDeclarationListIR ';' stateEnv`}
 
-rule Callee_eval/abort:
+rule Callee_eval/controlApplyMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/controlApplyMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(argumentListIR`)
     : EC_1 ARCH_1 (_CONT controlApplyMethodCallee)
@@ -25124,14 +25180,14 @@ rule Callee_eval/cont:
             ';'
             controlBodyIR`}
 
-rule Callee_eval/abort:
+rule Callee_eval/tableApplyMethodCallee/abort:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(eps`)
     : EC_1 ARCH_1 abortResult
   -- if typedLvalueIR = $typedExpressionIR_as_typedLvalueIR(typedExpressionIR)
   -- Lvalue_eval: p EC_0 ARCH_0 |- typedLvalueIR : EC_1 ARCH_1 abortResult
 
-rule Callee_eval/cont:
+rule Callee_eval/tableApplyMethodCallee/cont:
   p EC_0 ARCH_0
     |- (typedExpressionIR '.' "apply") `<'_'`> `(eps`)
     : EC_1 ARCH_1 (_CONT tableApplyMethodCallee)
@@ -25151,7 +25207,7 @@ rule Callee_eval/parenthesized:
          |- callableTargetIR `<'_'`> `(argumentListIR`)
          : EC_1 ARCH_1 calleeResult
 ;; === 8-dynamic/8.10.2-eval-call-copyin.spectec ===
-rule Copy_in_arg/abort:
+rule Copy_in_arg/directionless-in/abort:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25167,7 +25223,7 @@ rule Copy_in_arg/abort:
          |- argumentIR
          : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/directionless-in/cont:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25184,7 +25240,7 @@ rule Copy_in_arg/cont:
          : EC_caller_1 ARCH_1 (_CONT value)
   -- if EC_callee_1 = $add_var_e(p_callee, EC_callee_0, _BARE nameIR, value)
 
-rule Copy_in_arg/abort:
+rule Copy_in_arg/inout/abort:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25199,7 +25255,7 @@ rule Copy_in_arg/abort:
          |- argumentIR
          : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/inout/cont:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25216,7 +25272,7 @@ rule Copy_in_arg/cont:
   -- Lvalue_read: p_caller EC_caller_1 ARCH_1 |- storageReference : value
   -- if EC_callee_1 = $add_var_e(p_callee, EC_callee_0, _BARE nameIR, value)
 
-rule Copy_in_arg/abort:
+rule Copy_in_arg/out/abort:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25231,7 +25287,7 @@ rule Copy_in_arg/abort:
          |- argumentIR
          : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/out/cont:
   ARCH_0
     |- p_caller
        EC_caller_0
@@ -25358,7 +25414,7 @@ rule Copy_out_argument/in-directionless:
     ~> EC_caller_0
   -- if direction = IN \/ direction = _EMPTY
 
-rule Copy_out_argument/dontcare:
+rule Copy_out_argument/out-inout/dontcare:
   ARCH
     |- p_caller
        EC_caller
@@ -25370,7 +25426,7 @@ rule Copy_out_argument/dontcare:
     ~> EC_caller
   -- if direction = OUT \/ direction = INOUT
 
-rule Copy_out_argument/non-dontcare:
+rule Copy_out_argument/out-inout/non-dontcare:
   ARCH
     |- p_caller
        EC_caller_0
@@ -25396,7 +25452,7 @@ relation Copy_out_inner:
        storageReference?*
     ~> evalContext
   hint(input %0 %1 %2 %3 %4 %5 %6)
-  hint(prose_in "copy-in from" %6 "at" %4 "of" %5 "to" %3 "in" %1 "at" %2#", under state"
+  hint(prose_in "copy-out from" %3 "at" %1 "of" %2 "to" %6 "at" %4 "of" %5#", under state"
                 %0)
   hint(prose_out "caller's context" %7)
 
@@ -25478,7 +25534,7 @@ rule ActionBody_eval/return-void:
   EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 (RETURN eps)
   -- Block_eval: EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 (RETURN eps)
 
-rule Call_eval/copyin-exit:
+rule Call_eval/actionCallee/copyin-exit:
   p EC_0 ARCH_0
     |- actionCallee '@' `<eps`> `(argumentListIR`)
     : EC_1 ARCH_1 EXIT
@@ -25497,7 +25553,7 @@ rule Call_eval/copyin-exit:
          |- p EC_0 parameterIR_aligned* '@' LOCAL EC_callee_0 argumentListIR
          ~> ARCH_1 EC_1 EC_callee_1 '#' EXIT
 
-rule Call_eval/copyin-cont-ActionBody-exit:
+rule Call_eval/actionCallee/copyin-cont-ActionBody-exit:
   p EC_0 ARCH_0
     |- actionCallee '@' `<eps`> `(argumentListIR`)
     : EC_2 ARCH_2 EXIT
@@ -25523,7 +25579,7 @@ rule Call_eval/copyin-cont-ActionBody-exit:
          |- p EC_1 parameterIR_aligned* '@' LOCAL EC_callee_3 storageReference?*
          ~> EC_2
 
-rule Call_eval/return:
+rule Call_eval/actionCallee/return:
   p EC_0 ARCH_0
     |- actionCallee '@' `<eps`> `(argumentListIR`)
     : EC_2 ARCH_2 (RETURN eps)
@@ -25574,7 +25630,7 @@ rule DefinedFunctionBody_eval/return-void:
   EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 returnResult
   -- Block_eval: EC_0 ARCH_0 |- blockStatementIR : EC_1 ARCH_1 returnResult
 
-rule Call_eval/definedFunctionCallee-copyin-abort:
+rule Call_eval/definedFunctionCallee/definedFunctionCallee-copyin-abort:
   p EC_0 ARCH_0
     |- definedFunctionCallee '@' `<typeArgumentIR*`> `(argumentListIR`)
     : EC_1 ARCH_1 abortResult
@@ -25595,7 +25651,7 @@ rule Call_eval/definedFunctionCallee-copyin-abort:
          |- p EC_0 parameterIR_aligned* '@' LOCAL EC_callee_1 argumentListIR
          ~> ARCH_1 EC_1 EC_callee_2 '#' abortResult
 
-rule Call_eval/definedFunctionCallee-cont:
+rule Call_eval/definedFunctionCallee/definedFunctionCallee-cont:
   p EC_0 ARCH_0
     |- definedFunctionCallee '@' `<typeArgumentIR*`> `(argumentListIR`)
     : EC_2 ARCH_2 definedFunctionResult
@@ -25625,7 +25681,7 @@ rule Call_eval/definedFunctionCallee-cont:
          |- p EC_1 parameterIR_aligned* '@' LOCAL EC_callee_4 storageReference?*
          ~> EC_2
 
-rule Call_eval/externFunctionCallee-copyin-abort:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-abort:
   p EC_0 ARCH_0
     |- externFunctionCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_1 ARCH_1 abortResult
@@ -25648,7 +25704,7 @@ rule Call_eval/externFunctionCallee-copyin-abort:
          |- p EC_0 parameterIR_aligned* '@' LOCAL EC_callee_1 argumentIR*
          ~> ARCH_1 EC_1 EC_callee_2 '#' abortResult
 
-rule Call_eval/externFunctionCallee-copyin-cont-call-reject:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-cont-call-reject:
   p EC_0 ARCH_0
     |- externFunctionCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_1 ARCH_2 rejectTransitionResult
@@ -25677,7 +25733,7 @@ rule Call_eval/externFunctionCallee-copyin-cont-call-reject:
          |- nameIR `(nameIR_param*`)
          : EC_callee_4 ARCH_2 rejectTransitionResult
 
-rule Call_eval/externFunctionCallee-copyin-cont-call-non-reject:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-cont-call-non-reject:
   p EC_0 ARCH_0
     |- externFunctionCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_2 ARCH_2 callResult
@@ -25711,7 +25767,7 @@ rule Call_eval/externFunctionCallee-copyin-cont-call-non-reject:
          |- p EC_1 parameterIR_aligned* '@' LOCAL EC_callee_4 storageReference?*
          ~> EC_2
 
-rule Call_eval/abort:
+rule Call_eval/builtinPushFrontMethodCallee/abort:
   p EC_0 ARCH_0
     |- builtinPushFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_1 ARCH_1 abortResult
@@ -25720,7 +25776,7 @@ rule Call_eval/abort:
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue
   -- Argument_eval: p EC_0 ARCH_0 |- argumentIR : EC_1 ARCH_1 abortResult
 
-rule Call_eval/cont:
+rule Call_eval/builtinPushFrontMethodCallee/cont:
   p EC_0 ARCH_0
     |- builtinPushFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_2 ARCH_1 (RETURN eps)
@@ -25743,7 +25799,7 @@ rule Call_eval/cont:
   -- Lvalue_write:
        p EC_1 ARCH_1 |- storageReference := headerStackValue_updated : EC_2
 
-rule Call_eval/cont-overflow:
+rule Call_eval/builtinPushFrontMethodCallee/cont-overflow:
   p EC_0 ARCH_0
     |- builtinPushFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_2 ARCH_1 (RETURN eps)
@@ -25762,7 +25818,7 @@ rule Call_eval/cont-overflow:
   -- Lvalue_write:
        p EC_1 ARCH_1 |- storageReference := headerStackValue_updated : EC_2
 
-rule Call_eval/abort:
+rule Call_eval/builtinPopFrontMethodCallee/abort:
   p EC_0 ARCH_0
     |- builtinPopFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_1 ARCH_1 abortResult
@@ -25771,7 +25827,7 @@ rule Call_eval/abort:
   -- if HEADER_STACK `[value_element* `(n_idx`)`] = headerStackValue
   -- Argument_eval: p EC_0 ARCH_0 |- argumentIR : EC_1 ARCH_1 abortResult
 
-rule Call_eval/cont:
+rule Call_eval/builtinPopFrontMethodCallee/cont:
   p EC_0 ARCH_0
     |- builtinPopFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_2 ARCH_1 (RETURN eps)
@@ -25794,7 +25850,7 @@ rule Call_eval/cont:
   -- Lvalue_write:
        p EC_1 ARCH_1 |- storageReference := headerStackValue_updated : EC_2
 
-rule Call_eval/cont-overflow:
+rule Call_eval/builtinPopFrontMethodCallee/cont-overflow:
   p EC_0 ARCH_0
     |- builtinPopFrontMethodCallee '@' `<eps`> `(argumentIR`)
     : EC_2 ARCH_1 (RETURN eps)
@@ -25864,7 +25920,7 @@ rule Call_eval/builtinSizeMethodCallee:
   -- if BUILTIN_SIZE_OF nameIR typeIR_base = builtinSizeMethodCallee
   -- if returnResult = RETURN $sizeof(typeIR_base, nameIR)
 
-rule Call_eval/copyin-abort-initializer:
+rule Call_eval/externMethodCallee/copyin-abort-initializer:
   p EC_0 ARCH_0
     |- externMethodCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_1 ARCH_1 abortResult
@@ -25892,7 +25948,7 @@ rule Call_eval/copyin-abort-initializer:
          |- p EC_0 parameterIR_aligned* '@' LOCAL EC_callee_3 argumentIR*
          ~> ARCH_1 EC_1 EC_callee_4 '#' abortResult
 
-rule Call_eval/copyin-cont-initializer:
+rule Call_eval/externMethodCallee/copyin-cont-initializer:
   p EC_0 ARCH_0
     |- externMethodCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_2 ARCH_2 definedFunctionResult
@@ -25929,7 +25985,7 @@ rule Call_eval/copyin-cont-initializer:
          |- p EC_1 parameterIR_aligned* '@' LOCAL EC_callee_6 storageReference?*
          ~> EC_2
 
-rule Call_eval/copyin-abort:
+rule Call_eval/externMethodCallee/copyin-abort:
   p EC_0 ARCH_0
     |- externMethodCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_1 ARCH_1 abortResult
@@ -25957,7 +26013,7 @@ rule Call_eval/copyin-abort:
          |- p EC_0 parameterIR_aligned* '@' LOCAL EC_callee_3 argumentIR*
          ~> ARCH_1 EC_1 EC_callee_4 '#' abortResult
 
-rule Call_eval/copyin-cont-non-abstract-reject:
+rule Call_eval/externMethodCallee/copyin-cont-non-abstract-reject:
   p EC_0 ARCH_0
     |- externMethodCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_1 ARCH_2 rejectTransitionResult
@@ -25991,7 +26047,7 @@ rule Call_eval/copyin-cont-non-abstract-reject:
          |- objectId '.' nameIR `(nameIR_param*`)
          : EC_callee_6 ARCH_2 rejectTransitionResult
 
-rule Call_eval/copyin-cont-non-abstract-non-reject:
+rule Call_eval/externMethodCallee/copyin-cont-non-abstract-non-reject:
   p EC_0 ARCH_0
     |- externMethodCallee '@' `<typeArgumentIR*`> `(argumentIR*`)
     : EC_2 ARCH_2 callResult
@@ -26030,7 +26086,7 @@ rule Call_eval/copyin-cont-non-abstract-non-reject:
          |- p EC_1 parameterIR_aligned* '@' LOCAL EC_callee_6 storageReference?*
          ~> EC_2
 
-rule Call_eval/copyin-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-reject:
   p EC_0 ARCH_0
     |- parserApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_1 ARCH_1 rejectTransitionResult
@@ -26055,7 +26111,7 @@ rule Call_eval/copyin-reject:
          |- p EC_0 parameterIR_aligned* '@' BLOCK EC_callee_1 argumentListIR
          ~> ARCH_1 EC_1 EC_callee_2 '#' rejectTransitionResult
 
-rule Call_eval/copyin-cont-parserLocalDeclarationListIR-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-cont-parserLocalDeclarationListIR-reject:
   p EC_0 ARCH_0
     |- parserApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_2 rejectTransitionResult
@@ -26089,7 +26145,7 @@ rule Call_eval/copyin-cont-parserLocalDeclarationListIR-reject:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_4 storageReference?*
          ~> EC_2
 
-rule Call_eval/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
   p EC_0 ARCH_0
     |- parserApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_3 rejectTransitionResult
@@ -26127,7 +26183,7 @@ rule Call_eval/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_5 storageReference?*
          ~> EC_2
 
-rule Call_eval/parserLocalDeclarationListIR-cont-transition-accept:
+rule Call_eval/parserApplyMethodCallee/parserLocalDeclarationListIR-cont-transition-accept:
   p EC_0 ARCH_0
     |- parserApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_3 (RETURN eps)
@@ -26163,7 +26219,7 @@ rule Call_eval/parserLocalDeclarationListIR-cont-transition-accept:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_5 storageReference?*
          ~> EC_2
 
-rule Call_eval/controlApplyMethodCallee-copyin-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-copyin-exit:
   p EC_0 ARCH_0
     |- controlApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_1 ARCH_1 EXIT
@@ -26199,7 +26255,7 @@ rule Call_eval/controlApplyMethodCallee-copyin-exit:
          |- p EC_0 parameterIR_aligned* '@' BLOCK EC_callee_1 argumentListIR
          ~> ARCH_1 EC_1 EC_callee_2 '#' EXIT
 
-rule Call_eval/controlApplyMethodCallee-localDecl-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-localDecl-exit:
   p EC_0 ARCH_0
     |- controlApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_2 EXIT
@@ -26244,7 +26300,7 @@ rule Call_eval/controlApplyMethodCallee-localDecl-exit:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_4 storageReference?*
          ~> EC_2
 
-rule Call_eval/controlApplyMethodCallee-controlBodyIR-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-controlBodyIR-exit:
   p EC_0 ARCH_0
     |- controlApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_3 EXIT
@@ -26291,7 +26347,7 @@ rule Call_eval/controlApplyMethodCallee-controlBodyIR-exit:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_5 storageReference?*
          ~> EC_2
 
-rule Call_eval/controlApplyMethodCallee-cont:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-cont:
   p EC_0 ARCH_0
     |- controlApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_2 ARCH_3 (RETURN eps)

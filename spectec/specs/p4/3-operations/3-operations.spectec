@@ -13,7 +13,7 @@ builtin dec $shr_arith(int, int, int) : int
   hint(prose_in "the arithmetic right shift of" %0 "by" %1 "with sign extension" %2)
 
 builtin dec $bneg(int) : int
-  hint(prose_in "the two's complement negation of" %0)
+  hint(prose_in "the bitwise complement of" %0)
 builtin dec $band(int, int) : int
   hint(prose_in "the bitwise and of" %0 "and" %1)
 builtin dec $bxor(int, int) : int

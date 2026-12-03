@@ -14,15 +14,15 @@
 ;;;;; stringLiteral
 
 
-rule Expr_eval_lctk/booleanLiteral:
+rule Expr_eval_lctk/literalExpressionIR/booleanLiteral:
   p TC |- booleanLiteral '#' _ ~> boolValue
   -- if boolValue
       = $ite<boolValue>(booleanLiteral = TRUE, _B true, _B false)
 
-rule Expr_eval_lctk/integerLiteral:
+rule Expr_eval_lctk/literalExpressionIR/integerLiteral:
   p TC |- integerLiteral '#' _ ~> integerLiteral
 
-rule Expr_eval_lctk/stringLiteral:
+rule Expr_eval_lctk/literalExpressionIR/stringLiteral:
   p TC |- stringLiteral '#' _ ~> stringLiteral
 
 
@@ -51,30 +51,30 @@ rule Expr_eval_lctk/unaryExpressionIR:
 ;;;;  typedExpressionIR binop typedExpressionIR
 
 
-rule Expr_eval_lctk/non-short-circuit:
+rule Expr_eval_lctk/binaryExpressionIR/non-short-circuit:
   p TC |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
        ~> $bin_op(binop, value_l, value_r)
   -- if ~(binop <- [ '&&', '||' ])
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> value_l
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r ~> value_r
 
-rule Expr_eval_lctk/land-false:
+rule Expr_eval_lctk/binaryExpressionIR/land-false:
   p TC |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
        ~> (_B false)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B false)
 
-rule Expr_eval_lctk/land-true:
+rule Expr_eval_lctk/binaryExpressionIR/land-true:
   p TC |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
        ~> value_r
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_r ~> value_r
 
-rule Expr_eval_lctk/lor-true:
+rule Expr_eval_lctk/binaryExpressionIR/lor-true:
   p TC |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
        ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B true)
 
-rule Expr_eval_lctk/lor-false:
+rule Expr_eval_lctk/binaryExpressionIR/lor-false:
   p TC |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
        ~> value_r
   -- Expr_eval_lctk: p TC |- typedExpressionIR_l ~> (_B false)
@@ -85,14 +85,14 @@ rule Expr_eval_lctk/lor-false:
 ;;;;   typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR
 
 
-rule Expr_eval_lctk/true:
+rule Expr_eval_lctk/ternaryExpressionIR/true:
   p TC |- (typedExpressionIR_cond '?' typedExpressionIR_true ':' typedExpressionIR_false)
           '#' _
        ~> value_true
   -- Expr_eval_lctk: p TC |- typedExpressionIR_cond ~> (_B true)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_true ~> value_true
 
-rule Expr_eval_lctk/false:
+rule Expr_eval_lctk/ternaryExpressionIR/false:
   p TC |- (typedExpressionIR_cond '?' typedExpressionIR_true ':' typedExpressionIR_false)
           '#' _
        ~> value_false
@@ -123,11 +123,11 @@ rule Expr_eval_lctk/invalidHeaderExpressionIR:
 ;;;;;; SEQ `{ typedExpressionListIR ',' '...' }
 
 
-rule Expr_eval_lctk/non-default:
+rule Expr_eval_lctk/sequenceExpressionIR/non-default:
   p TC |- (SEQ `{ typedExpressionIR* `}) '#' _ ~> SEQ `( value* `)
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
-rule Expr_eval_lctk/default:
+rule Expr_eval_lctk/sequenceExpressionIR/default:
   p TC |- (SEQ `{ typedExpressionIR* ',' '...' `}) '#' _ ~> SEQ `( value* ',' '...' `)
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
@@ -138,12 +138,12 @@ rule Expr_eval_lctk/default:
 ;;;;;; RECORD `{ namedExpressionListIR ',' '...' }
 
 
-rule Expr_eval_lctk/non-default:
+rule Expr_eval_lctk/recordExpressionIR/non-default:
   p TC |- (RECORD `{ (nameIR '=' typedExpressionIR)* `}) '#' _
       ~> RECORD `{ (value nameIR ';')* `}
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
 
-rule Expr_eval_lctk/default:
+rule Expr_eval_lctk/recordExpressionIR/default:
   p TC |- (RECORD `{ (nameIR '=' typedExpressionIR)* ',' '...' `}) '#' _
       ~> RECORD `{ (value nameIR ';')* ',' '...' `}
   -- (Expr_eval_lctk: p TC |- typedExpressionIR ~> value)*
@@ -167,7 +167,7 @@ rule Expr_eval_lctk/errorAccessExpressionIR:
 ;;;;;;; TYPE prefixedNameIR
 
 
-rule Expr_eval_lctk/enum:
+rule Expr_eval_lctk/memberAccessExpressionIR-type/enum:
   p TC |- ((TYPE prefixedNameIR_base) '.' nameIR) '#' _
        ~> typeId '.' nameIR
   -- if typeDefIR_base = $find_typeDef_t(p, TC, prefixedNameIR_base)
@@ -176,7 +176,7 @@ rule Expr_eval_lctk/enum:
   -- if ENUM typeId `{ nameIR_field* `} = $unroll_typeIR(typeIR_base)
   -- if nameIR <- nameIR_field*
 
-rule Expr_eval_lctk/serenum:
+rule Expr_eval_lctk/memberAccessExpressionIR-type/serenum:
   p TC |- ((TYPE prefixedNameIR_base) '.' nameIR) '#' _
        ~> typeId '.' nameIR '.' value
   -- if typeDefIR_base = $find_typeDef_t(p, TC, prefixedNameIR_base)
@@ -191,28 +191,28 @@ rule Expr_eval_lctk/serenum:
 ;;;;;;; typedExpressionIR
 
 
-rule Expr_eval_lctk/header-stack-size:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header-stack-size:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _
        ~> 32 W n_size
   -- if typeIR_base = $type_of_typedExpressionIR(typedExpressionIR_base)
   -- if HEADER_STACK _ `[ n_size `] = $unroll_typeIR(typeIR_base)
   -- if nameIR = "size"
 
-rule Expr_eval_lctk/struct:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/struct:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> structValue
   -- if STRUCT _ `{ (value_field nameIR_field ';')* `} = structValue
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/header:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> headerValue
   -- if HEADER _ `{ _ ';' (value_field nameIR_field ';')* `} = headerValue
   -- if value = $assoc_<nameIR, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Expr_eval_lctk/header-union:
+rule Expr_eval_lctk/memberAccessExpressionIR-typedExpressionIR/header-union:
   p TC |- (typedExpressionIR_base '.' nameIR) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> headerUnionValue
@@ -225,7 +225,7 @@ rule Expr_eval_lctk/header-union:
 ;;;;;   typedExpressionIR `[ typedExpressionIR ]
 
 
-rule Expr_eval_lctk/tuple:
+rule Expr_eval_lctk/indexAccessExpressionIR/tuple:
   p TC |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
@@ -235,7 +235,7 @@ rule Expr_eval_lctk/tuple:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_eval_lctk/array:
+rule Expr_eval_lctk/indexAccessExpressionIR/array:
   p TC |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
@@ -245,7 +245,7 @@ rule Expr_eval_lctk/array:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_eval_lctk/stack:
+rule Expr_eval_lctk/indexAccessExpressionIR/stack:
   p TC |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
        ~> value
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
@@ -262,14 +262,14 @@ rule Expr_eval_lctk/stack:
 ;;;;;;  typedExpressionIR `[ typedExpressionIR '+:' typedExpressionIR ]
 
 
-rule Expr_eval_lctk/range:
+rule Expr_eval_lctk/sliceAccessExpressionIR/range:
   p TC |- (typedExpressionIR_base `[ typedExpressionIR_hi ':' typedExpressionIR_lo `]) '#' _
        ~> $bitacc_range_op(value_base, value_hi, value_lo)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
   -- Expr_eval_lctk: p TC |- typedExpressionIR_hi ~> value_hi
   -- Expr_eval_lctk: p TC |- typedExpressionIR_lo ~> value_lo
 
-rule Expr_eval_lctk/offset:
+rule Expr_eval_lctk/sliceAccessExpressionIR/offset:
   p TC |- (typedExpressionIR_base `[ typedExpressionIR_l '+:' typedExpressionIR_w `]) '#' _
        ~> $bitacc_offset_op(value_base, value_l, value_w)
   -- Expr_eval_lctk: p TC |- typedExpressionIR_base ~> value_base
@@ -293,7 +293,7 @@ rule Expr_eval_lctk/offset:
 ;;;;;;; `( callableTargetIR )
 
 
-rule Expr_eval_lctk/static_assert:
+rule Expr_eval_lctk/callExpressionIR/static_assert:
   p TC |- (prefixedNameIR `< typeArgumentIR* `> `( argumentIR* `)) '#' _
        ~> boolValue
   ---- ;; resolve the callee
@@ -324,14 +324,14 @@ rule Expr_eval_lctk/static_assert:
   ---- ;; static_assert should return true
   -- if _B true = boolValue
 
-rule Expr_eval_lctk/size-expression:
+rule Expr_eval_lctk/callExpressionIR/size-expression:
   p TC |- ((typedExpressionIR_base '.' nameIR) `< _ `> `( _ `)) '#' _
       ~> $sizeof(typeIR_base, nameIR)
   -- if _ '#' `( typeIR_base _ `) = typedExpressionIR_base
   -- if nameIR <- [ "minSizeInBits", "minSizeInBytes",
                     "maxSizeInBits", "maxSizeInBytes" ]
 
-rule Expr_eval_lctk/size-type-monomorphic:
+rule Expr_eval_lctk/callExpressionIR/size-type-monomorphic:
   p TC |- ((TYPE prefixedNameIR '.' nameIR) `< _ `> `( _ `)) '#' _
       ~> $sizeof(typeIR_base, nameIR)
   -- if typeDefIR_base = $find_typeDef_t(p, TC, prefixedNameIR)
@@ -340,7 +340,7 @@ rule Expr_eval_lctk/size-type-monomorphic:
   -- if nameIR <- [ "minSizeInBits", "minSizeInBytes",
                     "maxSizeInBits", "maxSizeInBytes" ]
 
-rule Expr_eval_lctk/size-type-polymorphic:
+rule Expr_eval_lctk/callExpressionIR/size-type-polymorphic:
   p TC |- ((TYPE prefixedNameIR '.' nameIR) `< _ `> `( _ `)) '#' _
       ~> $sizeof(typeIR_base, nameIR)
   -- if typeDefIR_base = $find_typeDef_t(p, TC, prefixedNameIR)
@@ -350,7 +350,7 @@ rule Expr_eval_lctk/size-type-polymorphic:
   -- if nameIR <- [ "minSizeInBits", "minSizeInBytes",
                     "maxSizeInBits", "maxSizeInBytes" ]
 
-rule Expr_eval_lctk/callExpressionIR-parenthesized:
+rule Expr_eval_lctk/callExpressionIR/callExpressionIR-parenthesized:
   p TC |- ((`( callableTargetIR `)) `< typeArgumentIR* `> `( argumentIR* `))
           '#' `( typeIR ctk `)
         ~> value

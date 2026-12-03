@@ -557,8 +557,8 @@ def $expression_as_expressionNonBrace(
   = expressionNonBrace_base `[ expression_index `]
   -- if expressionNonBrace_base = $expression_as_expressionNonBrace(expression_base)
 def $expression_as_expressionNonBrace(
-    expression_base `[ expression_hi ':' expression_lo `])
-  = expressionNonBrace_base `[ expression_hi ':' expression_lo `]
+    expression_base `[ expression_hi sliceop expression_lo `])
+  = expressionNonBrace_base `[ expression_hi sliceop expression_lo `]
   -- if expressionNonBrace_base = $expression_as_expressionNonBrace(expression_base)
 def $expression_as_expressionNonBrace(
     expression `( argumentList `))

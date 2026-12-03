@@ -14,15 +14,15 @@
 ;;;;; stringLiteral
 
 
-rule Expr_inst/booleanLiteral:
+rule Expr_inst/literalExpressionIR/booleanLiteral:
   p IC STO |- booleanLiteral '#' _ : STO boolValue
   -- if boolValue
       = $ite<boolValue>(booleanLiteral = TRUE, _B true, _B false)
 
-rule Expr_inst/integerLiteral:
+rule Expr_inst/literalExpressionIR/integerLiteral:
   p IC STO |- integerLiteral '#' _ : STO integerLiteral
 
-rule Expr_inst/stringLiteral:
+rule Expr_inst/literalExpressionIR/stringLiteral:
   p IC STO |- stringLiteral '#' _ : STO stringLiteral
 
 
@@ -50,30 +50,30 @@ rule Expr_inst/unaryExpressionIR:
 ;;;;   typedExpressionIR binop typedExpressionIR
 
 
-rule Expr_inst/non-short-circuit:
+rule Expr_inst/binaryExpressionIR/non-short-circuit:
   p IC STO_0 |- (typedExpressionIR_l binop typedExpressionIR_r) '#' _
             : STO_2 $bin_op(binop, value_l, value_r)
   -- if ~(binop <- [ '&&', '||' ])
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 value_l
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_r : STO_2 value_r
 
-rule Expr_inst/land-false:
+rule Expr_inst/binaryExpressionIR/land-false:
   p IC STO_0 |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
             : STO_1 (_B false)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B false)
 
-rule Expr_inst/land-true:
+rule Expr_inst/binaryExpressionIR/land-true:
   p IC STO_0 |- (typedExpressionIR_l '&&' typedExpressionIR_r) '#' _
             : STO_2 value_r
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B true)
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_r : STO_2 value_r
 
-rule Expr_inst/lor-true:
+rule Expr_inst/binaryExpressionIR/lor-true:
   p IC STO_0 |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
             : STO_1 (_B true)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B true)
 
-rule Expr_inst/lor-false:
+rule Expr_inst/binaryExpressionIR/lor-false:
   p IC STO_0 |- (typedExpressionIR_l '||' typedExpressionIR_r) '#' _
             : STO_2 value_r
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_l : STO_1 (_B false)
@@ -85,14 +85,14 @@ rule Expr_inst/lor-false:
 ;;;;   typedExpressionIR '?' typedExpressionIR ':' typedExpressionIR
 
 
-rule Expr_inst/true:
+rule Expr_inst/ternaryExpressionIR/true:
   p IC STO_0 |- (typedExpressionIR_cond '?' typedExpressionIR_true
                                         ':' typedExpressionIR_false) '#' _
             : STO_2 value_true
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_cond : STO_1 (_B true)
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_true : STO_2 value_true
 
-rule Expr_inst/false:
+rule Expr_inst/ternaryExpressionIR/false:
   p IC STO_0 |- (typedExpressionIR_cond '?' typedExpressionIR_true
                                         ':' typedExpressionIR_false) '#' _
             : STO_2 value_false
@@ -123,12 +123,12 @@ rule Expr_inst/invalidHeaderExpressionIR:
 ;;;;;; SEQ `{ typedExpressionListIR ',' '...' }
 
 
-rule Expr_inst/non-default:
+rule Expr_inst/sequenceExpressionIR/non-default:
   p IC STO_0 |- (SEQ `{ typedExpressionListIR `}) '#' _
             : STO_1 (SEQ `( value* `))
   -- Exprs_inst: p IC STO_0 |- typedExpressionListIR : STO_1 value*
 
-rule Expr_inst/default:
+rule Expr_inst/sequenceExpressionIR/default:
   p IC STO_0 |- (SEQ `{ typedExpressionListIR ',' '...' `}) '#' _
             : STO_1 (SEQ `( value* ',' '...' `))
   -- Exprs_inst: p IC STO_0 |- typedExpressionListIR : STO_1 value*
@@ -140,12 +140,12 @@ rule Expr_inst/default:
 ;;;;;; RECORD `{ namedExpressionListIR ',' '...' }
 
 
-rule Expr_inst/non-default:
+rule Expr_inst/recordExpressionIR/non-default:
   p IC STO_0 |- (RECORD `{ (nameIR '=' typedExpressionIR)* `}) '#' _
             : STO_1 (RECORD `{ (value nameIR ';')* `})
   -- Exprs_inst: p IC STO_0 |- typedExpressionIR* : STO_1 value*
 
-rule Expr_inst/default:
+rule Expr_inst/recordExpressionIR/default:
   p IC STO_0 |- (RECORD `{ (nameIR '=' typedExpressionIR)* ',' '...' `}) '#' _
             : STO_1 (RECORD `{ (value nameIR ';')* ',' '...' `})
   -- Exprs_inst: p IC STO_0 |- typedExpressionIR* : STO_1 value*
@@ -169,14 +169,14 @@ rule Expr_inst/errorAccessExpressionIR:
 ;;;;;;; TYPE prefixedNameIR
 
 
-rule Expr_inst/enum:
+rule Expr_inst/memberAccessExpressionIR-type/enum:
   p IC STO |- ((TYPE prefixedNameIR) '.' nameIR) '#' _
           : STO (typeId '.' nameIR)
   -- if typeDefIR_base = $find_typeDef_i(p, IC, prefixedNameIR)
   -- if typeIR_base = $typeIR_of_typeDefIR(typeDefIR_base)
   -- if ENUM typeId `{ _ `} = $unroll_typeIR(typeIR_base)
 
-rule Expr_inst/serenum:
+rule Expr_inst/memberAccessExpressionIR-type/serenum:
   p IC STO |- ((TYPE prefixedNameIR) '.' nameIR) '#' _
           : STO (typeId '.' nameIR '.' value)
   -- if typeDefIR_base = $find_typeDef_i(p, IC, prefixedNameIR)
@@ -189,28 +189,28 @@ rule Expr_inst/serenum:
 ;;;;;;; typedExpressionIR
 
 
-rule Expr_inst/header-stack-size:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header-stack-size:
   p IC STO |- (typedExpressionIR_base '.' nameIR) '#' _
             : STO (32 W n_size)
   -- if typeIR_base = $type_of_typedExpressionIR(typedExpressionIR_base)
   -- if HEADER_STACK _ `[ n_size `] = $unroll_typeIR(typeIR_base)
   -- if nameIR = "size"
 
-rule Expr_inst/struct:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/struct:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _
               : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 structValue
   -- if STRUCT _ `{ (value_field id_field ';')* `} = structValue
   -- if value = $assoc_<id, value>(nameIR, (id_field, value_field)*)
 
-rule Expr_inst/header:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _
               : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 headerValue
   -- if HEADER _ `{ _ ';' (value_field id_field ';')* `} = headerValue
   -- if value = $assoc_<id, value>(nameIR, (id_field, value_field)*)
 
-rule Expr_inst/header-union:
+rule Expr_inst/memberAccessExpressionIR-typedExpressionIR/header-union:
   p IC STO_0 |- (typedExpressionIR_base '.' nameIR) '#' _
               : STO_1 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 headerUnionValue
@@ -223,7 +223,7 @@ rule Expr_inst/header-union:
 ;;;;; typedExpressionIR `[ typedExpressionIR ]
 
 
-rule Expr_inst/tuple:
+rule Expr_inst/indexAccessExpressionIR/tuple:
   p IC STO_0 |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
               : STO_2 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 value_base
@@ -233,7 +233,7 @@ rule Expr_inst/tuple:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_inst/array:
+rule Expr_inst/indexAccessExpressionIR/array:
   p IC STO_0 |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
               : STO_2 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 value_base
@@ -243,7 +243,7 @@ rule Expr_inst/array:
   -- if $(n_index < |value_e*|)
   -- if value = value_e*[n_index]
 
-rule Expr_inst/stack:
+rule Expr_inst/indexAccessExpressionIR/stack:
   p IC STO_0 |- (typedExpressionIR_base `[ typedExpressionIR_index `]) '#' _
               : STO_2 value
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 value_base
@@ -260,14 +260,14 @@ rule Expr_inst/stack:
 ;;;;;; typedExpressionIR `[ typedExpressionIR '+:' typedExpressionIR ]
 
 
-rule Expr_inst/range:
+rule Expr_inst/sliceAccessExpressionIR/range:
   p IC STO_0 |- (typedExpressionIR_base `[ typedExpressionIR_hi ':' typedExpressionIR_lo `]) '#' _
               : STO_3 $bitacc_range_op(value_base, value_hi, value_lo)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 value_base
   -- Expr_inst: p IC STO_1 |- typedExpressionIR_hi : STO_2 value_hi
   -- Expr_inst: p IC STO_2 |- typedExpressionIR_lo : STO_3 value_lo
 
-rule Expr_inst/offset:
+rule Expr_inst/sliceAccessExpressionIR/offset:
   p IC STO_0 |- (typedExpressionIR_base `[ typedExpressionIR_l '+:' typedExpressionIR_w `]) '#' _
               : STO_3 $bitacc_offset_op(value_base, value_l, value_w)
   -- Expr_inst: p IC STO_0 |- typedExpressionIR_base : STO_1 value_base
@@ -307,14 +307,14 @@ rule Expr_inst/callExpressionIR-constructor:
 ;;;;;;; TYPE prefixedNameIR '.' nameIR
 
 
-rule Expr_inst/expression:
+rule Expr_inst/callExpressionIR-callable/expression:
   p IC STO |- ((typedExpressionIR_base '.' nameIR) `< _ `> `( _ `)) '#' _
             : STO $sizeof(typeIR_base, nameIR)
   -- if _ '#' `( typeIR_base _ `) = typedExpressionIR_base
   -- if nameIR <- [ "minSizeInBits", "minSizeInBytes",
                     "maxSizeInBits", "maxSizeInBytes" ]
 
-rule Expr_inst/type-monomorphic:
+rule Expr_inst/callExpressionIR-callable/type-monomorphic:
   p IC STO |- ((TYPE prefixedNameIR '.' nameIR) `< _ `> `( _ `)) '#' _
             : STO $sizeof(typeIR_base, nameIR)
   -- if typeDefIR_base = $find_typeDef_i(p, IC, prefixedNameIR)
@@ -323,7 +323,7 @@ rule Expr_inst/type-monomorphic:
   -- if nameIR <- [ "minSizeInBits", "minSizeInBytes",
                     "maxSizeInBits", "maxSizeInBytes" ]
 
-rule Expr_inst/type-polymorphic:
+rule Expr_inst/callExpressionIR-callable/type-polymorphic:
   p IC STO |- ((TYPE prefixedNameIR '.' nameIR) `< _ `> `( _ `)) '#' _
             : STO $sizeof(typeIR_base, nameIR)
   -- if typeDefIR_base = $find_typeDef_i(p, IC, prefixedNameIR)

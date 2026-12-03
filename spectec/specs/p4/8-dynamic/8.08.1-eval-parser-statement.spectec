@@ -56,7 +56,7 @@ relation SelectCases_match:
 rule SelectCases_match/nil:
   EC ARCH value_key* |- eps : EC ARCH (_CONT eps)
 
-rule SelectCases_match/cons-head-match:
+rule SelectCases_match/cons-head-reject:
   EC_0 ARCH_0 value_key* |- selectCaseIR_h :: selectCaseIR_t*
                           : EC_1 ARCH_1 rejectTransitionResult
   -- SelectCase_match:
@@ -194,14 +194,14 @@ rule ParserStmt_eval/emptyStatementIR:
 ;;; assignmentStatementIR
 
 
-rule ParserStmt_eval/reject:
+rule ParserStmt_eval/assignmentStatementIR/reject:
   EC_0 ARCH_0 |- assignmentStatementIR
                : EC_1 ARCH_1 rejectTransitionResult
   -- Stmt_eval:
       LOCAL EC_0 ARCH_0 |- assignmentStatementIR
                          : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserStmt_eval/cont:
+rule ParserStmt_eval/assignmentStatementIR/cont:
   EC_0 ARCH_0 |- assignmentStatementIR
                : EC_1 ARCH_1 _EMPTY
   -- Stmt_eval:
@@ -212,14 +212,14 @@ rule ParserStmt_eval/cont:
 ;;; callStatementIR
 
 
-rule ParserStmt_eval/reject:
+rule ParserStmt_eval/callStatementIR/reject:
   EC_0 ARCH_0 |- callStatementIR
                : EC_1 ARCH_1 rejectTransitionResult
   -- Stmt_eval:
       LOCAL EC_0 ARCH_0 |- callStatementIR
                          : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserStmt_eval/cont:
+rule ParserStmt_eval/callStatementIR/cont:
   EC_0 ARCH_0 |- callStatementIR
                : EC_1 ARCH_1 _EMPTY
   -- Stmt_eval:
@@ -249,14 +249,14 @@ rule ParserStmt_eval/parserBlockStatementIR:
 ;;;; IF `( typedExpressionIR ) parserStatementIR ELSE parserStatementIR
 
 
-rule ParserStmt_eval/non-else-reject:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-reject:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
            : EC_cond ARCH_cond rejectTransitionResult
   -- Expr_eval:
       LOCAL EC ARCH |- typedExpressionIR_cond
                      : EC_cond ARCH_cond rejectTransitionResult
 
-rule ParserStmt_eval/non-else-cont-true:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-cont-true:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
            : EC_then ARCH_then parserStatementResult
   -- Expr_eval:
@@ -266,14 +266,14 @@ rule ParserStmt_eval/non-else-cont-true:
       EC_cond ARCH_cond |- parserStatementIR_then
                          : EC_then ARCH_then parserStatementResult
 
-rule ParserStmt_eval/non-else-cont-false:
+rule ParserStmt_eval/parserConditionalStatementIR/non-else-cont-false:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
            : EC_cond ARCH_cond _EMPTY
   -- Expr_eval:
       LOCAL EC ARCH |- typedExpressionIR_cond
                      : EC_cond ARCH_cond (_CONT (_B false))
 
-rule ParserStmt_eval/else-reject:
+rule ParserStmt_eval/parserConditionalStatementIR/else-reject:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
               ELSE parserStatementIR_else
            : EC_cond ARCH_cond rejectTransitionResult
@@ -281,7 +281,7 @@ rule ParserStmt_eval/else-reject:
       LOCAL EC ARCH |- typedExpressionIR_cond
                      : EC_cond ARCH_cond rejectTransitionResult
 
-rule ParserStmt_eval/else-cont-true:
+rule ParserStmt_eval/parserConditionalStatementIR/else-cont-true:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
               ELSE parserStatementIR_else
            : EC_then ARCH_then parserStatementResult
@@ -292,7 +292,7 @@ rule ParserStmt_eval/else-cont-true:
       EC_cond ARCH_cond |- parserStatementIR_then
                          : EC_then ARCH_then parserStatementResult
 
-rule ParserStmt_eval/else-cont-false:
+rule ParserStmt_eval/parserConditionalStatementIR/else-cont-false:
   EC ARCH |- IF `( typedExpressionIR_cond `) parserStatementIR_then
             ELSE parserStatementIR_else
            : EC_else ARCH_else parserStatementResult

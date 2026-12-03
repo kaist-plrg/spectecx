@@ -150,13 +150,15 @@ dec $lift_baseTypeIR(baseTypeIR) : baseType?
 
 def $lift_baseTypeIR(BOOL) = BOOL
 def $lift_baseTypeIR(ERROR) = ERROR
-def $lift_baseTypeIR(ERROR) = ERROR
 def $lift_baseTypeIR(MATCH_KIND) = MATCH_KIND
 def $lift_baseTypeIR(STRING) = STRING
 def $lift_baseTypeIR(INT) = INT
 def $lift_baseTypeIR(INT `< w `>) = INT `< w `>
 def $lift_baseTypeIR(BIT `< w `>) = BIT `< w `>
 def $lift_baseTypeIR(VARBIT `< w `>) = VARBIT `< w `>
+def $lift_baseTypeIR(baseTypeIR) = eps
+  -- debug baseTypeIR
+  -- otherwise
 
 ;;
 ;;;; Named types
@@ -772,8 +774,8 @@ dec $lift_sliceAccessExpressionIR(sliceAccessExpressionIR)
 
 def $lift_sliceAccessExpressionIR(
     typedExpressionIR_base `[ typedExpressionIR_hi
-                            ':' typedExpressionIR_lo `])
-  = expression_base `[ expression_hi ':' expression_lo `]
+                              sliceop typedExpressionIR_lo `])
+  = expression_base `[ expression_hi sliceop expression_lo `]
   -- if expression_base = $lift_typedExpressionIR(typedExpressionIR_base)
   -- if expression_hi = $lift_typedExpressionIR(typedExpressionIR_hi)
   -- if expression_lo = $lift_typedExpressionIR(typedExpressionIR_lo)
@@ -1192,6 +1194,7 @@ def $lift_callStatementIR(
 def $lift_callStatementIR(
     callableTargetIR `< typeArgumentIR* `> `( argumentIR* `) ';')
   = lvalue `< typeArgumentList `> `( argumentList `) ';'
+  -- if typeArgumentIR* =/= eps
   -- if lvalue = $lift_callableTargetIR_as_lvalue(callableTargetIR)
   -- if typeArgumentList = $lift_typeArgumentListIR(typeArgumentIR*)
   -- if argumentList = $lift_argumentListIR(argumentIR*)
@@ -1479,8 +1482,8 @@ def $lift_typedLvalueIR(
   -- if expression = $lift_typedExpressionIR(typedExpressionIR)
 
 def $lift_typedLvalueIR(
-    (typedLvalueIR `[ typedExpressionIR_hi ':' typedExpressionIR_lo `]) '#' _)
-  = lvalue `[ expression_hi ':' expression_lo `]
+    (typedLvalueIR `[ typedExpressionIR_hi sliceop typedExpressionIR_lo `]) '#' _)
+  = lvalue `[ expression_hi sliceop expression_lo `]
   -- if lvalue = $lift_typedLvalueIR(typedLvalueIR)
   -- if expression_hi = $lift_typedExpressionIR(typedExpressionIR_hi)
   -- if expression_lo = $lift_typedExpressionIR(typedExpressionIR_lo)

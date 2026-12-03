@@ -18,14 +18,14 @@ rule ParserLocalDecl_eval/constantDeclarationIR:
 ;;; variableDeclarationIR
 
 
-rule ParserLocalDecl_eval/reject:
+rule ParserLocalDecl_eval/variableDeclarationIR/reject:
   EC_0 ARCH_0 |- variableDeclarationIR
               : EC_1 ARCH_1 rejectTransitionResult
   -- VarDecl_eval:
       BLOCK EC_0 ARCH_0 |- variableDeclarationIR
                         : EC_1 ARCH_1 rejectTransitionResult
 
-rule ParserLocalDecl_eval/cont:
+rule ParserLocalDecl_eval/variableDeclarationIR/cont:
   EC_0 ARCH_0 |- variableDeclarationIR
               : EC_1 ARCH_1 _EMPTY
   -- VarDecl_eval:

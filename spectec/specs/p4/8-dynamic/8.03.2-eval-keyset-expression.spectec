@@ -54,19 +54,19 @@ relation Eval_keyset_simple:
 ;;; typedExpressionIR
 
 
-rule Eval_keyset_simple/abort:
+rule Eval_keyset_simple/typedExpressionIR/abort:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
                          : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/cont-setValue:
+rule Eval_keyset_simple/typedExpressionIR/cont-setValue:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT setValue)
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
                          : EC_1 ARCH_1 (_CONT setValue)
 
-rule Eval_keyset_simple/cont-objectReferenceValue:
+rule Eval_keyset_simple/typedExpressionIR/cont-objectReferenceValue:
   EC_0 ARCH_0 |- typedExpressionIR : EC_1 ARCH_1 (_CONT setValue)
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
@@ -79,14 +79,14 @@ rule Eval_keyset_simple/cont-objectReferenceValue:
 ;;; typedExpressionIR '&&&' typedExpressionIR
 
 
-rule Eval_keyset_simple/left-abort:
+rule Eval_keyset_simple/mask/left-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '&&&' typedExpressionIR_r
                : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR_l
                          : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/left-cont-right-abort:
+rule Eval_keyset_simple/mask/left-cont-right-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '&&&' typedExpressionIR_r
                : EC_2 ARCH_2 abortResult
   -- Expr_eval:
@@ -96,7 +96,7 @@ rule Eval_keyset_simple/left-cont-right-abort:
       LOCAL EC_1 ARCH_1 |- typedExpressionIR_r
                          : EC_2 ARCH_2 abortResult
 
-rule Eval_keyset_simple/left-cont-right-cont:
+rule Eval_keyset_simple/mask/left-cont-right-cont:
   EC_0 ARCH_0 |- typedExpressionIR_l '&&&' typedExpressionIR_r
                : EC_2 ARCH_2 (_CONT setValue)
   -- Expr_eval:
@@ -111,14 +111,14 @@ rule Eval_keyset_simple/left-cont-right-cont:
 ;;; typedExpressionIR '..' typedExpressionIR
 
 
-rule Eval_keyset_simple/left-abort:
+rule Eval_keyset_simple/range/left-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR_l
                          : EC_1 ARCH_1 abortResult
 
-rule Eval_keyset_simple/left-cont-right-abort:
+rule Eval_keyset_simple/range/left-cont-right-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_2 ARCH_2 abortResult
   -- Expr_eval:
@@ -128,7 +128,7 @@ rule Eval_keyset_simple/left-cont-right-abort:
       LOCAL EC_1 ARCH_1 |- typedExpressionIR_r
                          : EC_2 ARCH_2 abortResult
 
-rule Eval_keyset_simple/left-cont-right-cont:
+rule Eval_keyset_simple/range/left-cont-right-cont:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_2 ARCH_2 (_CONT setValue)
   -- Expr_eval:
@@ -158,6 +158,8 @@ relation Eval_keysets_simple:
   evalContext arch |- simpleKeysetExpressionListIR
                     : evalContext arch keysetExpressionResult
   hint(input %0 %1 %2)
+  hint(prose_in "evaluating" %2#", under context" %0 "and state" %1)
+  hint(prose_out "context" %3#", state" %4#", and result" %5)
 
 
 rule Eval_keysets_simple/nil:

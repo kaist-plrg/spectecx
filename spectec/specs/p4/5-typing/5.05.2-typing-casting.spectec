@@ -73,62 +73,85 @@ rule Cast_expl_neq/boolean-fixBit:
   BOOL -> BIT `< 1 `> : OK ([ BIT `< 1 `> ])
 
 
-rule Cast_expl_neq/boolean:
+rule Cast_expl_neq/arbitraryInt/boolean:
   INT -> BOOL : OK ([ BOOL ])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/arbitraryInt/fixInt:
   INT -> INT `< w `> : OK ([ INT `< w `> ])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/arbitraryInt/fixBit:
   INT -> BIT `< w `> : OK ([ BIT `< w `> ])
 
 
 
-rule Cast_expl_neq/arbitraryInt:
+rule Cast_expl_neq/fixInt/arbitraryInt:
   INT `< _ `> -> INT : OK ([ INT ])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/fixInt/fixInt:
   INT `< w_a `> -> INT `< w_b `> : OK ([ INT `< w_b `> ])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/fixInt/fixBit:
   INT `< w `> -> BIT `< w `> : OK ([ BIT `< w `> ])
 
 
 
-rule Cast_expl_neq/boolean:
+rule Cast_expl_neq/fixBit/boolean:
   BIT `< 1 `> -> BOOL : OK ([ BOOL ])
 
-rule Cast_expl_neq/arbitraryInt:
+rule Cast_expl_neq/fixBit/arbitraryInt:
   BIT `< _ `> -> INT : OK ([ INT ])
 
-rule Cast_expl_neq/fixInt:
+rule Cast_expl_neq/fixBit/fixInt:
   BIT `< w `> -> INT `< w `> : OK ([ INT `< w `> ])
 
-rule Cast_expl_neq/fixBit:
+rule Cast_expl_neq/fixBit/fixBit:
   BIT `< w_a `> -> BIT `< w_b `> : OK ([ BIT `< w_b `> ])
 
 
 
-rule Cast_expl_neq/left:
-  TYPE _ typeIR_a -> typeIR_b : OK (typeIR_a :: typeIR_cast*)
+rule Cast_expl_neq/newTypeIR/left:
+  newTypeIR_a -> typeIR_b : OK typeIR_cast'*
+  -- if TYPE _ typeIR_a = newTypeIR_a
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_a :: typeIR_cast*
 
-rule Cast_expl_neq/right:
-  typeIR_a -> newTypeIR : OK (typeIR_cast* ++ [ newTypeIR ])
-  -- if TYPE _ typeIR_b = newTypeIR
+rule Cast_expl_neq/newTypeIR/both:
+  newTypeIR_a -> newTypeIR_b : OK typeIR_cast'*
+  -- if TYPE _ typeIR_a = newTypeIR_a
+  -- if TYPE _ typeIR_b = newTypeIR_b
+  -- Cast_impl: typeIR_a -> newTypeIR_b : FAIL
+  -- Cast_impl: newTypeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [ newTypeIR_b ]
+
+rule Cast_expl_neq/newTypeIR/right:
+  typeIR_a -> newTypeIR_b : OK typeIR_cast'*
+  -- if ~(typeIR_a <: newTypeIR)
+  -- if TYPE _ typeIR_b = newTypeIR_b
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [ newTypeIR_b ]
 
 
 
-rule Cast_expl_neq/left:
-  ENUM _ `< typeIR_a `> `{ _ `} -> typeIR_b : OK (typeIR_a :: typeIR_cast*)
+rule Cast_expl_neq/enumTypeIR-serializable/left:
+  serializableEnumTypeIR_a -> typeIR_b : OK typeIR_cast'*
+  -- if ENUM _ `< typeIR_a `> `{ _ `} = serializableEnumTypeIR_a
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_a :: typeIR_cast*
 
-rule Cast_expl_neq/right:
-  typeIR_a -> serializableEnumTypeIR
-    : OK (typeIR_cast* ++ [ serializableEnumTypeIR ])
-  -- if ENUM _ `< typeIR_b `> `{ _ `} = serializableEnumTypeIR
+rule Cast_expl_neq/enumTypeIR-serializable/both:
+  serializableEnumTypeIR_a -> serializableEnumTypeIR_b : OK typeIR_cast'*
+  -- if ENUM _ `< typeIR_a `> `{ _ `} = serializableEnumTypeIR_a
+  -- if ENUM _ `< typeIR_b `> `{ _ `} = serializableEnumTypeIR_b
+  -- Cast_impl: typeIR_a -> serializableEnumTypeIR_b : FAIL
+  -- Cast_impl: serializableEnumTypeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [ serializableEnumTypeIR_b ]
+
+rule Cast_expl_neq/enumTypeIR-serializable/right:
+  typeIR_a -> serializableEnumTypeIR_b : OK typeIR_cast'*
+  -- if ~(typeIR_a <: serializableEnumTypeIR)
+  -- if ENUM _ `< typeIR_b `> `{ _ `} = serializableEnumTypeIR_b
   -- Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*
+  -- if typeIR_cast'* = typeIR_cast* ++ [ serializableEnumTypeIR_b ]
 
 
 rule Cast_expl_neq/defaultTypeIR:
@@ -136,28 +159,28 @@ rule Cast_expl_neq/defaultTypeIR:
   -- if $is_defaultable_typeIR(typeIR_b)
 
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/invalidHeaderTypeIR/headerTypeIR:
   HEADER_INVALID -> headerTypeIR : OK ([ headerTypeIR ])
 
-rule Cast_expl_neq/headerUnionTypeIR:
+rule Cast_expl_neq/invalidHeaderTypeIR/headerUnionTypeIR:
   HEADER_INVALID -> headerUnionTypeIR : OK ([ headerUnionTypeIR ])
 
 
-rule Cast_expl_neq/listTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/listTypeIR:
   SEQ `< typeIR_a* `> -> listTypeIR : OK typeIR_cast_agg*
   -- if LIST `< typeIR_b `> = listTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, listTypeIR)
 
-rule Cast_expl_neq/tupleTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/tupleTypeIR:
   SEQ `< typeIR_a* `> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `< typeIR_b* `> = tupleTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_expl_neq/arrayTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/arrayTypeIR:
   SEQ `< typeIR_a* `> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[ n_size `] = arrayTypeIR
   -- if $(|typeIR_a*| = n_size)
@@ -165,7 +188,7 @@ rule Cast_expl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_expl_neq/headerStackTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/headerStackTypeIR:
   SEQ `< typeIR_a* `> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[ n_size `] = headerStackTypeIR
   -- if $(|typeIR_a*| = n_size)
@@ -173,14 +196,14 @@ rule Cast_expl_neq/headerStackTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, headerStackTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/structTypeIR:
   SEQ `< typeIR_a* `> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = structTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-non-default/headerTypeIR:
   SEQ `< typeIR_a* `> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = headerTypeIR
   -- (Cast_expl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
@@ -189,7 +212,7 @@ rule Cast_expl_neq/headerTypeIR:
 
 
 
-rule Cast_expl_neq/tupleTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/tupleTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `< typeIR_b* `> = tupleTypeIR
   -- if $(|typeIR_a*| < |typeIR_b*|)
@@ -200,7 +223,7 @@ rule Cast_expl_neq/tupleTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_expl_neq/arrayTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/arrayTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[ n_size `] = arrayTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -209,7 +232,7 @@ rule Cast_expl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_expl_neq/headerStackTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/headerStackTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[ n_size `] = headerStackTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -219,7 +242,7 @@ rule Cast_expl_neq/headerStackTypeIR:
       = $chain_casts_sequenceTypeIR_default(
           typeIR_a*, typeIR_cast**, headerStackTypeIR)
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/structTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = structTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -230,7 +253,7 @@ rule Cast_expl_neq/structTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/sequenceTypeIR-default/headerTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = headerTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -243,7 +266,7 @@ rule Cast_expl_neq/headerTypeIR:
 
 
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/recordTypeIR-non-default/structTypeIR:
   RECORD `{ fieldTypeIR_a* `} -> structTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b id_field_b ';')* `} = structTypeIR
@@ -257,7 +280,7 @@ rule Cast_expl_neq/structTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/recordTypeIR-non-default/headerTypeIR:
   RECORD `{ fieldTypeIR_a* `} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b id_field_b ';')* `} = headerTypeIR
@@ -273,7 +296,7 @@ rule Cast_expl_neq/headerTypeIR:
 
 
 
-rule Cast_expl_neq/structTypeIR:
+rule Cast_expl_neq/recordTypeIR-default/structTypeIR:
   RECORD `{ fieldTypeIR_a* ',' '...' `}
   -> structTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
@@ -296,7 +319,7 @@ rule Cast_expl_neq/structTypeIR:
       = $chain_casts_recordTypeIR_default(
           fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_expl_neq/headerTypeIR:
+rule Cast_expl_neq/recordTypeIR-default/headerTypeIR:
   RECORD `{ fieldTypeIR_a* ',' '...' `}
   -> headerTypeIR : OK typeIR_cast_agg*
   -- if (_ typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
@@ -351,10 +374,10 @@ rule Cast_impl/not-equals:
 ;;
 
 
-rule Cast_impl_neq/fixInt:
+rule Cast_impl_neq/arbitraryInt/fixInt:
   INT -> INT `< w `> : OK ([ INT `< w `> ])
 
-rule Cast_impl_neq/fixBit:
+rule Cast_impl_neq/arbitraryInt/fixBit:
   INT -> BIT `< w `> : OK ([ BIT `< w `> ])
 
 
@@ -367,28 +390,28 @@ rule Cast_impl_neq/defaultTypeIR:
   -- if $is_defaultable_typeIR(typeIR_b)
 
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/invalidHeaderTypeIR/headerTypeIR:
   HEADER_INVALID -> headerTypeIR : OK ([ headerTypeIR ])
 
-rule Cast_impl_neq/headerUnionTypeIR:
+rule Cast_impl_neq/invalidHeaderTypeIR/headerUnionTypeIR:
   HEADER_INVALID -> headerUnionTypeIR : OK ([ headerUnionTypeIR ])
 
 
-rule Cast_impl_neq/listTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/listTypeIR:
   SEQ `< typeIR_a* `> -> listTypeIR : OK typeIR_cast_agg*
   -- if LIST `< typeIR_b `> = listTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, listTypeIR)
 
-rule Cast_impl_neq/tupleTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/tupleTypeIR:
   SEQ `< typeIR_a* `> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `< typeIR_b* `> = tupleTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_impl_neq/arrayTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/arrayTypeIR:
   SEQ `< typeIR_a* `> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[ n_size `] = arrayTypeIR
   -- if $(|typeIR_a*| = n_size)
@@ -396,7 +419,7 @@ rule Cast_impl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_impl_neq/headerStackTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/headerStackTypeIR:
   SEQ `< typeIR_a* `> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[ n_size `] = headerStackTypeIR
   -- if $(|typeIR_a*| = n_size)
@@ -404,21 +427,21 @@ rule Cast_impl_neq/headerStackTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, headerStackTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/structTypeIR:
   SEQ `< typeIR_a* `> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = structTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/headerTypeIR:
   SEQ `< typeIR_a* `> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = headerTypeIR
   -- (Cast_impl: typeIR_a -> typeIR_field_b : OK typeIR_cast*)*
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR(typeIR_a*, typeIR_cast**, headerTypeIR)
 
-rule Cast_impl_neq/sequenceTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-non-default/sequenceTypeIR:
   SEQ `< typeIR_a* `> -> sequenceTypeIR_b : OK typeIR_cast_agg*
   -- if sequenceTypeIR_a = SEQ `< typeIR_a* `>
   -- if SEQ `< typeIR_b* `> = sequenceTypeIR_b
@@ -428,7 +451,7 @@ rule Cast_impl_neq/sequenceTypeIR:
 
 
 
-rule Cast_impl_neq/tupleTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/tupleTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> tupleTypeIR : OK typeIR_cast_agg*
   -- if TUPLE `< typeIR_b* `> = tupleTypeIR
   -- if $(|typeIR_a*| < |typeIR_b*|)
@@ -439,7 +462,7 @@ rule Cast_impl_neq/tupleTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, tupleTypeIR)
 
-rule Cast_impl_neq/arrayTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/arrayTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> arrayTypeIR : OK typeIR_cast_agg*
   -- if ARRAY typeIR_b `[ n_size `] = arrayTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -448,7 +471,7 @@ rule Cast_impl_neq/arrayTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, arrayTypeIR)
 
-rule Cast_impl_neq/headerStackTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/headerStackTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> headerStackTypeIR : OK typeIR_cast_agg*
   -- if HEADER_STACK typeIR_b `[ n_size `] = headerStackTypeIR
   -- if $(|typeIR_a*| < n_size)
@@ -457,7 +480,7 @@ rule Cast_impl_neq/headerStackTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, headerStackTypeIR)
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/structTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> structTypeIR : OK typeIR_cast_agg*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = structTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -468,7 +491,7 @@ rule Cast_impl_neq/structTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_sequenceTypeIR_default(typeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/sequenceTypeIR-default/headerTypeIR:
   SEQ `< typeIR_a* ',' '...' `> -> headerTypeIR : OK typeIR_cast_agg*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b _ ';')* `} = headerTypeIR
   -- if $(|typeIR_a*| < |typeIR_field_b*|)
@@ -481,7 +504,7 @@ rule Cast_impl_neq/headerTypeIR:
 
 
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/recordTypeIR-non-default/structTypeIR:
   RECORD `{ fieldTypeIR_a* `} -> structTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if STRUCT _ `< _ `> `{ (_ typeIR_field_b id_field_b ';')* `} = structTypeIR
@@ -495,7 +518,7 @@ rule Cast_impl_neq/structTypeIR:
   -- if typeIR_cast_agg*
       = $chain_casts_recordTypeIR(fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/recordTypeIR-non-default/headerTypeIR:
   RECORD `{ fieldTypeIR_a* `} -> headerTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
   -- if HEADER _ `< _ `> `{ (_ typeIR_field_b id_field_b ';')* `} = headerTypeIR
@@ -511,7 +534,7 @@ rule Cast_impl_neq/headerTypeIR:
 
 
 
-rule Cast_impl_neq/structTypeIR:
+rule Cast_impl_neq/recordTypeIR-default/structTypeIR:
   RECORD `{ fieldTypeIR_a* ',' '...' `}
   -> structTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*
@@ -534,7 +557,7 @@ rule Cast_impl_neq/structTypeIR:
       = $chain_casts_recordTypeIR_default(
           fieldTypeIR_a*, typeIR_cast**, structTypeIR)
 
-rule Cast_impl_neq/headerTypeIR:
+rule Cast_impl_neq/recordTypeIR-default/headerTypeIR:
   RECORD `{ fieldTypeIR_a* ',' '...' `}
   -> headerTypeIR : OK typeIR_cast_agg*
   -- if (annotationList_a typeIR_field_a id_field_a ';')* = fieldTypeIR_a*

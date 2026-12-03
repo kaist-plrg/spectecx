@@ -15,7 +15,7 @@ rule Stmt_ok/emptyStatement:
 ;;;; syntax assignop
 
 
-rule Stmt_ok/eq:
+rule Stmt_ok/assignmentStatement/eq:
   p TC |- lvalue '=' expression ';'
         : TC (typedLvalueIR '=' typedExpressionIR_cast ';')
   ---- ;; check lvalue
@@ -29,7 +29,7 @@ rule Stmt_ok/eq:
   ---- ;; while inserting implicit casts if necessary
   -- if typedExpressionIR_cast = $cast_unary(typedExpressionIR, typeIR_l)
 
-rule Stmt_ok/compound:
+rule Stmt_ok/assignmentStatement/compound:
   p TC |- lvalue assignop expression ';'
         : TC (typedLvalueIR assignop typedExpressionIR_cast ';')
   ---- ;; convert assignop to binop
@@ -56,7 +56,7 @@ rule Stmt_ok/compound:
 ;;;; lvalue `< typeArgumentList > `( argumentList ) ';'
 
 
-rule Stmt_ok/callStatement-no-typeArgumentList-static_assert:
+rule Stmt_ok/callStatement/callStatement-no-typeArgumentList-static_assert:
   p TC |- lvalue_callable `( argumentList `) ';'
         : TC emptyStatementIR
   ---- ;; check base lvalue
@@ -84,7 +84,7 @@ rule Stmt_ok/callStatement-no-typeArgumentList-static_assert:
       p TC |- (callExpressionIR '#' expressionNoteIR) ~> (_B true)
   -- if emptyStatementIR = ';'
 
-rule Stmt_ok/callStatement-no-typeArgumentList:
+rule Stmt_ok/callStatement/callStatement-no-typeArgumentList:
   p TC |- lvalue_callable `( argumentList `) ';'
         : TC callStatementIR
   ---- ;; check base lvalue
@@ -108,7 +108,7 @@ rule Stmt_ok/callStatement-no-typeArgumentList:
   -- if callStatementIR
       = callableTargetIR `< typeArgumentIR_inferred* `> `( argumentIR_cast* `) ';'
 
-rule Stmt_ok/callStatement-typeArgumentList:
+rule Stmt_ok/callStatement/callStatement-typeArgumentList:
   p TC |- lvalue_callable `< typeArgumentList `> `( argumentList `) ';'
         : TC callStatementIR
   ---- ;; check base lvalue
@@ -174,7 +174,7 @@ rule Stmt_ok/directApplicationStatement:
 ;;;; RETURN expression ';'
 
 
-rule Stmt_ok/non-expression:
+rule Stmt_ok/returnStatement/non-expression:
   LOCAL TC_0 |- RETURN ';'
               : TC_1 (RETURN ';')
   ---- ;; check that the return type in the context is VOID
@@ -182,7 +182,7 @@ rule Stmt_ok/non-expression:
   ---- ;; update context
   -- if TC_1 = $set_control_t(TC_0, RET)
 
-rule Stmt_ok/expression:
+rule Stmt_ok/returnStatement/expression:
   LOCAL TC_0 |- RETURN expression ';'
               : TC_1 (RETURN typedExpressionIR_cast ';')
   ---- ;; check expression
@@ -220,7 +220,7 @@ rule Stmt_ok/blockStatement:
 ;;;; IF `( expression ) statement ELSE statement
 
 
-rule Stmt_ok/non-else:
+rule Stmt_ok/conditionalStatement/non-else:
   p TC |- IF `( expression_cond `) statement_then
         : TC_post conditionalStatementIR
   ---- ;; check condition expression
@@ -237,7 +237,7 @@ rule Stmt_ok/non-else:
   -- if conditionalStatementIR
       = IF `( typedExpressionIR_cond `) statementIR_then
 
-rule Stmt_ok/else:
+rule Stmt_ok/conditionalStatement/else:
   p TC |- IF `( expression_cond `) statement_then ELSE statement_else
         : TC_post conditionalStatementIR
   ---- ;; check condition expression
@@ -452,7 +452,7 @@ def $compat_range(_, _) = false
   -- otherwise
 
 
-rule ForCollectionExpr_ok/list:
+rule ForCollectionExpr_ok/expression/list:
   TC typeIR_var |- expression : typedExpressionIR_cast
   ---- ;; check expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -464,7 +464,7 @@ rule ForCollectionExpr_ok/list:
   -- if typedExpressionIR_cast
       = $apply_cast(typedExpressionIR, typeIR_cast_list*)
 
-rule ForCollectionExpr_ok/array:
+rule ForCollectionExpr_ok/expression/array:
   TC typeIR_var |- expression : typedExpressionIR
   ---- ;; check expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -473,7 +473,7 @@ rule ForCollectionExpr_ok/array:
   -- if ARRAY typeIR_e `[ _ `] = $unroll_typeIR(typeIR_expression)
   -- Type_alpha: typeIR_e ~~ typeIR_var
 
-rule ForCollectionExpr_ok/header-stack:
+rule ForCollectionExpr_ok/expression/header-stack:
   TC typeIR_var |- expression : typedExpressionIR
   ---- ;; check expression
   -- Expr_ok: LOCAL TC |- expression : typedExpressionIR
@@ -484,7 +484,7 @@ rule ForCollectionExpr_ok/header-stack:
 
 
 
-rule ForCollectionExpr_ok:
+rule ForCollectionExpr_ok/range:
   TC typeIR_var |- expression_l '..' expression_r
                 : typedExpressionIR_l_casted '..' typedExpressionIR_r_casted
   ---- ;; check both sides
@@ -500,7 +500,7 @@ rule ForCollectionExpr_ok:
 
 
 
-rule Stmt_ok/no-annotations:
+rule Stmt_ok/forStatement-in/no-annotations:
   LOCAL TC_0 |- annotationList FOR `( type name IN forCollectionExpression`) statement
               : TC_7 forStatementIR
   ---- ;; check type
@@ -529,7 +529,7 @@ rule Stmt_ok/no-annotations:
       = annotationList FOR `( typeIR nameIR IN forCollectionExpressionIR `)
           statementIR
 
-rule Stmt_ok/annotations:
+rule Stmt_ok/forStatement-in/annotations:
   LOCAL TC_0 |- annotationList FOR
                   `( annotationListNonEmpty
                      type name IN forCollectionExpression`) statement
@@ -826,7 +826,7 @@ rule Switch_general_ok:
       TC_0 typeIR_switch |- switchCaseList : TC_1 switchCaseIR*
 
 
-rule Stmt_ok/table:
+rule Stmt_ok/switchStatement/table:
   LOCAL TC_0 |- SWITCH `( expression_switch `) `{ switchCaseList `}
               : TC_1 switchStatementIR
   ---- ;; switch statements can only be used in a control apply block
@@ -849,7 +849,7 @@ rule Stmt_ok/table:
   -- if switchStatementIR
       = SWITCH `( typedExpressionIR_switch `) `{ switchCaseIR* `}
 
-rule Stmt_ok/general:
+rule Stmt_ok/switchStatement/general:
   LOCAL TC_0 |- SWITCH `( expression_switch `) `{ switchCaseList `}
               : TC_1 switchStatementIR
   ---- ;; switch statements can only be used in a control apply block

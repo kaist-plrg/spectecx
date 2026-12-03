@@ -15,14 +15,14 @@ rule Lvalue_eval/referenceExpressionIR:
 ;;;; typedLvalueIR '.' nameIR
 
 
-rule Lvalue_eval/abort:
+rule Lvalue_eval/memberAccess/abort:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 abortResult
   -- Lvalue_eval:
       p EC_0 ARCH_0 |- typedLvalueIR
                      : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/stack-next-out-of-bounds:
+rule Lvalue_eval/memberAccess/stack-next-out-of-bounds:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 rejectTransitionResult
   -- Lvalue_eval:
@@ -37,7 +37,7 @@ rule Lvalue_eval/stack-next-out-of-bounds:
   -- if $(n_idx >= n_size)
   -- if rejectTransitionResult = REJECT (ERROR '.' "StackOutOfBounds")
 
-rule Lvalue_eval/stack-next-in-bounds:
+rule Lvalue_eval/memberAccess/stack-next-in-bounds:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 storageReferenceResult
   -- Lvalue_eval:
@@ -53,7 +53,7 @@ rule Lvalue_eval/stack-next-in-bounds:
   -- if storageReferenceResult
       = _CONT (storageReference '.' nameIR)
 
-rule Lvalue_eval/stack-last-out-of-bounds:
+rule Lvalue_eval/memberAccess/stack-last-out-of-bounds:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 rejectTransitionResult
   -- Lvalue_eval:
@@ -68,7 +68,7 @@ rule Lvalue_eval/stack-last-out-of-bounds:
   -- if ($(n_idx < 1) \/ $(n_idx > n_size))
   -- if rejectTransitionResult = REJECT (ERROR '.' "StackOutOfBounds")
 
-rule Lvalue_eval/stack-last-in-bounds:
+rule Lvalue_eval/memberAccess/stack-last-in-bounds:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 storageReferenceResult
   -- Lvalue_eval:
@@ -84,7 +84,7 @@ rule Lvalue_eval/stack-last-in-bounds:
   -- if storageReferenceResult
       = _CONT (storageReference '.' nameIR)
 
-rule Lvalue_eval/cont:
+rule Lvalue_eval/memberAccess/cont:
   p EC_0 ARCH_0 |- (typedLvalueIR '.' nameIR) '#' _
                  : EC_1 ARCH_1 storageReferenceResult
   -- Lvalue_eval:
@@ -100,14 +100,14 @@ rule Lvalue_eval/cont:
 ;;;; typedLvalueIR `[ typedExpressionIR ]
 
 
-rule Lvalue_eval/base-abort:
+rule Lvalue_eval/indexAccess/base-abort:
   p EC_0 ARCH_0 |- (typedLvalueIR `[ typedExpressionIR `]) '#' _
                  : EC_1 ARCH_1 abortResult
   -- Lvalue_eval:
       p EC_0 ARCH_0 |- typedLvalueIR
                      : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/base-cont-index-abort:
+rule Lvalue_eval/indexAccess/base-cont-index-abort:
   p EC_0 ARCH_0 |- (typedLvalueIR `[ typedExpressionIR `]) '#' _
                  : EC_2 ARCH_2 abortResult
   -- Lvalue_eval:
@@ -117,7 +117,7 @@ rule Lvalue_eval/base-cont-index-abort:
       p EC_1 ARCH_1 |- typedExpressionIR
                      : EC_2 ARCH_2 abortResult
 
-rule Lvalue_eval/base-cont-index-cont:
+rule Lvalue_eval/indexAccess/base-cont-index-cont:
   p EC_0 ARCH_0 |- (typedLvalueIR `[ typedExpressionIR `]) '#' _
                 : EC_2 ARCH_2 storageReferenceResult
   -- Lvalue_eval:
@@ -133,7 +133,7 @@ rule Lvalue_eval/base-cont-index-cont:
 ;;;; typedLvalueIR `[ typedExpressionIR ':' typedExpressionIR ]
 
 
-rule Lvalue_eval/abort:
+rule Lvalue_eval/sliceAccess/abort:
   p EC_0 ARCH_0 |- (typedLvalueIR
                     `[ typedExpressionIR_l sliceop typedExpressionIR_r `]) '#' _
                  : EC_1 ARCH_1 abortResult
@@ -141,7 +141,7 @@ rule Lvalue_eval/abort:
       p EC_0 ARCH_0 |- typedLvalueIR
                      : EC_1 ARCH_1 abortResult
 
-rule Lvalue_eval/cont-abort:
+rule Lvalue_eval/sliceAccess/cont-abort:
   p EC_0 ARCH_0 |- (typedLvalueIR
                     `[ typedExpressionIR_l sliceop typedExpressionIR_r `]) '#' _
                  : EC_2 ARCH_2 abortResult
@@ -152,10 +152,10 @@ rule Lvalue_eval/cont-abort:
       p EC_1 ARCH_1 |- [ typedExpressionIR_l, typedExpressionIR_r ]
                      : EC_2 ARCH_2 abortResult
 
-rule Lvalue_eval/cont-index:
+rule Lvalue_eval/sliceAccess/cont-index:
   p EC_0 ARCH_0 |- (typedLvalueIR
                     `[ typedExpressionIR_l sliceop typedExpressionIR_r `]) '#' _
-                 : EC_1 ARCH_1 storageReferenceResult
+                 : EC_2 ARCH_2 storageReferenceResult
   -- Lvalue_eval:
       p EC_0 ARCH_0 |- typedLvalueIR
                      : EC_1 ARCH_1 (_CONT storageReference)
@@ -191,7 +191,7 @@ rule Lvalue_read/referenceExpressionIR:
 ;;; storageReference '.' nameIR
 
 
-rule Lvalue_read/package:
+rule Lvalue_read/memberAccess/package:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -204,7 +204,7 @@ rule Lvalue_read/package:
   -- if value
       = $find_map<nameIR, value>(frame, nameIR)
 
-rule Lvalue_read/stack-next:
+rule Lvalue_read/memberAccess/stack-next:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -216,7 +216,7 @@ rule Lvalue_read/stack-next:
   -- if $(n_idx < n_size)
   -- if value = value_element*[ n_idx ]
 
-rule Lvalue_read/stack-last:
+rule Lvalue_read/memberAccess/stack-last:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -229,7 +229,7 @@ rule Lvalue_read/stack-last:
   -- if n_idx_last = $(n_idx - 1)
   -- if value = value_element*[ n_idx_last ]
 
-rule Lvalue_read/struct:
+rule Lvalue_read/memberAccess/struct:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -241,7 +241,7 @@ rule Lvalue_read/struct:
   -- if value
       = $assoc_<id, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Lvalue_read/header:
+rule Lvalue_read/memberAccess/header:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -253,7 +253,7 @@ rule Lvalue_read/header:
   -- if value
       = $assoc_<id, value>(nameIR, (nameIR_field, value_field)*)
 
-rule Lvalue_read/header-union:
+rule Lvalue_read/memberAccess/header-union:
   p EC_0 ARCH |- storageReference '.' nameIR : value
   ---- ;; read base value
   -- Lvalue_read:
@@ -269,7 +269,7 @@ rule Lvalue_read/header-union:
 ;;; storageReference `[ value ]
 
 
-rule Lvalue_read/array-in-bounds:
+rule Lvalue_read/indexAccess/array-in-bounds:
   p EC_0 ARCH |- storageReference `[ integerValue_index `] : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : arrayValue_base
@@ -282,7 +282,7 @@ rule Lvalue_read/array-in-bounds:
   -- if n_idx = i_idx
   -- if value = value_element*[ n_idx ]
 
-rule Lvalue_read/array-out-of-bounds:
+rule Lvalue_read/indexAccess/array-out-of-bounds:
   p EC_0 ARCH |- storageReference `[ integerValue_index `] : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : arrayValue_base
@@ -296,7 +296,7 @@ rule Lvalue_read/array-out-of-bounds:
   -- if HEADER typeId `{ b_valid ';' fieldValue* `} = value_element*[ 0 ]
   -- if value = HEADER typeId `{ false ';' fieldValue* `}
 
-rule Lvalue_read/stack-in-bounds:
+rule Lvalue_read/indexAccess/stack-in-bounds:
   p EC_0 ARCH |- storageReference `[ integerValue_index `] : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : headerStackValue_base
@@ -309,7 +309,7 @@ rule Lvalue_read/stack-in-bounds:
   -- if n_idx = i_idx
   -- if value = value_element*[ n_idx ]
 
-rule Lvalue_read/stack-out-of-bounds:
+rule Lvalue_read/indexAccess/stack-out-of-bounds:
   p EC_0 ARCH |- storageReference `[ integerValue_index `] : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : headerStackValue_base
@@ -327,13 +327,13 @@ rule Lvalue_read/stack-out-of-bounds:
 ;;; storageReference `[ value sliceop value ]
 
 
-rule Lvalue_read/range:
+rule Lvalue_read/sliceAccess/range:
   p EC_0 ARCH |- (storageReference `[ value_hi ':' value_lo `]) : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : value_base
   -- if value = $bitacc_range_op(value_base, value_hi, value_lo)
 
-rule Lvalue_read/offset:
+rule Lvalue_read/sliceAccess/offset:
   p EC_0 ARCH |- (storageReference `[ value_l '+:' value_w `]) : value
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : value_base
@@ -356,7 +356,7 @@ rule Lvalue_write/referenceExpressionIR:
 ;;; storageReference '.' nameIR
 
 
-rule Lvalue_write/stack-next:
+rule Lvalue_write/memberAccess/stack-next:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -371,7 +371,7 @@ rule Lvalue_write/stack-next:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/stack-last:
+rule Lvalue_write/memberAccess/stack-last:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -387,7 +387,7 @@ rule Lvalue_write/stack-last:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/struct:
+rule Lvalue_write/memberAccess/struct:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -402,7 +402,7 @@ rule Lvalue_write/struct:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := structValue_base_update : EC_1
 
-rule Lvalue_write/header:
+rule Lvalue_write/memberAccess/header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -418,7 +418,7 @@ rule Lvalue_write/header:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := headerValue_base_update : EC_1
 
-rule Lvalue_write/header-union-keep-valid-header:
+rule Lvalue_write/memberAccess/header-union-keep-valid-header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -444,7 +444,7 @@ rule Lvalue_write/header-union-keep-valid-header:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := headerUnionValue_base_update : EC_1
 
-rule Lvalue_write/header-union-replace-valid-header:
+rule Lvalue_write/memberAccess/header-union-replace-valid-header:
   p EC_0 ARCH |- (storageReference '.' nameIR) := value : EC_1
   ---- ;; read base value
   -- Lvalue_read:
@@ -474,7 +474,7 @@ rule Lvalue_write/header-union-replace-valid-header:
 
 
 
-rule Lvalue_write/array-in-bounds:
+rule Lvalue_write/indexAccess/array-in-bounds:
   p EC_0 ARCH |- (storageReference `[ integerValue_index `]) := value : EC_1
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : arrayValue_base
@@ -492,7 +492,7 @@ rule Lvalue_write/array-in-bounds:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := arrayValue_base_update : EC_1
 
-rule Lvalue_write/array-out-of-bounds:
+rule Lvalue_write/indexAccess/array-out-of-bounds:
   p EC_0 ARCH |- (storageReference `[ integerValue_index `]) := value : EC_0
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : arrayValue_base
@@ -503,7 +503,7 @@ rule Lvalue_write/array-out-of-bounds:
   -- if b_in_bounds = ($(i_idx < n_size) /\ $(i_idx >= 0))
   -- if ~b_in_bounds
 
-rule Lvalue_write/stack-in-bounds:
+rule Lvalue_write/indexAccess/stack-in-bounds:
   p EC_0 ARCH |- (storageReference `[ integerValue_index `]) := value : EC_1
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : headerStackValue_base
@@ -521,7 +521,7 @@ rule Lvalue_write/stack-in-bounds:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := headerStackValue_base_update : EC_1
 
-rule Lvalue_write/stack-out-of-bounds:
+rule Lvalue_write/indexAccess/stack-out-of-bounds:
   p EC_0 ARCH |- (storageReference `[ integerValue_index `]) := value : EC_0
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : headerStackValue_base
@@ -534,7 +534,7 @@ rule Lvalue_write/stack-out-of-bounds:
 
 
 
-rule Lvalue_write/range:
+rule Lvalue_write/sliceAccess/range:
   p EC_0 ARCH |- (storageReference `[ value_hi ':' value_lo `]) := value : EC_1
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : value_base
@@ -543,7 +543,7 @@ rule Lvalue_write/range:
   -- Lvalue_write:
       p EC_0 ARCH |- storageReference := value_base_update : EC_1
 
-rule Lvalue_write/offset:
+rule Lvalue_write/sliceAccess/offset:
   p EC_0 ARCH |- (storageReference `[ value_l '+:' value_w `]) := value : EC_1
   -- Lvalue_read:
       p EC_0 ARCH |- storageReference : value_base
