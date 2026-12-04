@@ -22351,7 +22351,7 @@ rule Expr_eval/sequenceExpressionIR/default-cont:
        p EC_0 ARCH_0 |- typedExpressionListIR : EC_1 ARCH_1 (_CONT value*)
   -- if expressionResult = _CONT (SEQ `(value* ',' '...'`))
 
-rule Expr_eval/non-default-abort:
+rule Expr_eval/recordExpressionIR/non-default-abort:
   p EC_0 ARCH_0
     |- (RECORD `{(nameIR '=' typedExpressionIR)*`}) '#' _
     : EC_1 ARCH_1 abortResult
@@ -26394,7 +26394,7 @@ rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-cont:
          |- p EC_1 parameterIR_aligned* '@' BLOCK EC_callee_5 storageReference?*
          ~> EC_2
 
-rule Call_eval/tableApplyMethodCallee-exit:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-exit:
   p EC_0 ARCH_0
     |- tableApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_1 ARCH_1 EXIT
@@ -26405,7 +26405,7 @@ rule Call_eval/tableApplyMethodCallee-exit:
   -- Table_eval: EC_callee_1 ARCH_0 |- typeId TBL : EC_callee_2 ARCH_1 EXIT
   -- if EC_1 = $copy_e(BLOCK, EC_callee_2, EC_0)
 
-rule Call_eval/tableApplyMethodCallee-return:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-return:
   p EC_0 ARCH_0
     |- tableApplyMethodCallee '@' `<typeArgumentListIR`> `(argumentListIR`)
     : EC_1 ARCH_1 returnResult

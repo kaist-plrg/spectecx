@@ -27555,8 +27555,8 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- let value*{value <- value*} = expressionListResult as continueResult<value*>
       -- let expressionResult = seq ( value*{value <- value*} , ... ) as value as expressionResult
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:236:2-241:47:
-   rule non-default-abort: p EC_0 ARCH_0 |- expressionIR # _expressionNoteIR : EC_1 ARCH_1 abortResult as expressionResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:236:1-241:47:
+   rule recordExpressionIR/non-default-abort: p EC_0 ARCH_0 |- expressionIR # _expressionNoteIR : EC_1 ARCH_1 abortResult as expressionResult
       -- if expressionIR <: recordExpressionIR
       -- let recordExpressionIR = expressionIR as recordExpressionIR
       -- if recordExpressionIR matches `RECORD {%}`
@@ -29543,7 +29543,7 @@ relation ControlLocalDecls_eval: evalContext arch |- controlLocalDeclarationIR* 
    rule nil: EC ARCH |- controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} : EC ARCH  as controlLocalDeclarationResult
       -- if controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} matches []
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:52:2-57:38:
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:52:1-57:38:
    rule cons-head-exit: EC_0 ARCH_0 |- controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} : EC_1 ARCH_1 exit as controlLocalDeclarationResult
       -- if controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} matches _ :: _
       -- let controlLocalDeclarationIR_h :: controlLocalDeclarationListIR_t = controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*}
@@ -29552,7 +29552,7 @@ relation ControlLocalDecls_eval: evalContext arch |- controlLocalDeclarationIR* 
       -- let exitResult = controlLocalDeclarationResult as exitResult
       -- if (exitResult = exit)
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:59:2-67:63:
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:59:1-67:63:
    rule cons-head-cont: EC_0 ARCH_0 |- controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} : EC_2 ARCH_2 controlLocalDeclarationResult
       -- if controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*} matches _ :: _
       -- let controlLocalDeclarationIR_h :: controlLocalDeclarationListIR_t = controlLocalDeclarationIR*{controlLocalDeclarationIR <- controlLocalDeclarationIR*}
@@ -30716,8 +30716,8 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if (controlBodyResult = return ?() as controlBodyResult)
       -- rel Copy_out: p_shared ARCH_3 |- p EC_1 parameterIR_aligned*{parameterIR_aligned <- parameterIR_aligned*} @ block EC_callee_5 storageReference?{storageReference <- storageReference?}*{storageReference? <- storageReference?*} ~> EC_2
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1122:3-1138:51:
-   rule tableApplyMethodCallee-exit: p EC_0 ARCH_0 |- callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 exit as callResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1122:1-1138:51:
+   rule tableApplyMethodCallee/tableApplyMethodCallee-exit: p EC_0 ARCH_0 |- callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 exit as callResult
       -- if callee <: tableApplyMethodCallee
       -- let tableApplyMethodCallee = callee as tableApplyMethodCallee
       -- let table objectId . apply { frame ; TBL } = tableApplyMethodCallee
@@ -30732,8 +30732,8 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- if (exitResult = exit)
       -- let EC_1 = $copy_e(block, EC_callee_2, EC_0)
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1140:3-1156:51:
-   rule tableApplyMethodCallee-return: p EC_0 ARCH_0 |- callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 returnResult as callResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1140:1-1156:51:
+   rule tableApplyMethodCallee/tableApplyMethodCallee-return: p EC_0 ARCH_0 |- callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 returnResult as callResult
       -- if callee <: tableApplyMethodCallee
       -- let tableApplyMethodCallee = callee as tableApplyMethodCallee
       -- let table objectId . apply { frame ; TBL } = tableApplyMethodCallee

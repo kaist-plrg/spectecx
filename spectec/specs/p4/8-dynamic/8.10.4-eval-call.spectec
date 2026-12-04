@@ -1119,7 +1119,7 @@ rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-cont:
 ;;;; tableApplyMethodCallee
 
 
-  rule Call_eval/tableApplyMethodCallee-exit:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-exit:
     p EC_0 ARCH_0 |- tableApplyMethodCallee
                     '@' `< typeArgumentListIR `> `( argumentListIR `)
                    : EC_1 ARCH_1 EXIT
@@ -1137,7 +1137,7 @@ rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-cont:
     ---- ;; propagate shared layers
     -- if EC_1 = $copy_e(BLOCK, EC_callee_2, EC_0)
 
-  rule Call_eval/tableApplyMethodCallee-return:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-return:
     p EC_0 ARCH_0 |- tableApplyMethodCallee
                     '@' `< typeArgumentListIR `> `( argumentListIR `)
                    : EC_1 ARCH_1 returnResult

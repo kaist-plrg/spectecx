@@ -126,6 +126,8 @@ def convert(text: str) -> str:
             continue
         if in_group and line.startswith("  "):
             line = line[2:]
+        if in_group and re.match(r"^\s+rule ", line):
+            line = line.lstrip()
         if in_group and group_label:
             line = re.sub(
                 r"^rule ([A-Za-z_][A-Za-z0-9_']*)(/[^:\s]*)?:",

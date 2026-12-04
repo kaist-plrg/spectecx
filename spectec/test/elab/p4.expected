@@ -19376,8 +19376,8 @@ relation Expr_eval: cursor evalContext arch |- typedExpressionIR : evalContext a
       -- rel Exprs_eval: p EC_0 ARCH_0 |- typedExpressionListIR : EC_1 ARCH_1 value*{} as expressionListResult
       -- if (expressionResult = seq ( value*{} , ... ) as value as expressionResult)
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:236:2-241:47:
-   rule non-default-abort: p EC_0 ARCH_0 |- record { nameIR = typedExpressionIR*{} } as expressionIR # _expressionNoteIR : EC_1 ARCH_1 abortResult as expressionResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:236:1-241:47:
+   rule recordExpressionIR/non-default-abort: p EC_0 ARCH_0 |- record { nameIR = typedExpressionIR*{} } as expressionIR # _expressionNoteIR : EC_1 ARCH_1 abortResult as expressionResult
       -- rel Exprs_eval: p EC_0 ARCH_0 |- typedExpressionIR*{} : EC_1 ARCH_1 abortResult as expressionListResult
 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.03.1-eval-expression.spectec:243:1-249:68:
@@ -20499,11 +20499,11 @@ relation ControlLocalDecls_eval: evalContext arch |- controlLocalDeclarationIR* 
    ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:49:1-50:34:
    rule nil: EC ARCH |- [] : EC ARCH  as controlLocalDeclarationResult
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:52:2-57:38:
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:52:1-57:38:
    rule cons-head-exit: EC_0 ARCH_0 |- controlLocalDeclarationIR_h :: controlLocalDeclarationListIR_t : EC_1 ARCH_1 exit as controlLocalDeclarationResult
       -- rel ControlLocalDecl_eval: EC_0 ARCH_0 |- controlLocalDeclarationIR_h : EC_1 ARCH_1 exit as controlLocalDeclarationResult
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:59:2-67:63:
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.09.3-eval-control-declaration.spectec:59:1-67:63:
    rule cons-head-cont: EC_0 ARCH_0 |- controlLocalDeclarationIR_h :: controlLocalDeclarationListIR_t : EC_2 ARCH_2 controlLocalDeclarationResult
       -- rel ControlLocalDecl_eval: EC_0 ARCH_0 |- controlLocalDeclarationIR_h : EC_1 ARCH_1  as controlLocalDeclarationResult
       -- rel ControlLocalDecls_eval: EC_1 ARCH_1 |- controlLocalDeclarationListIR_t : EC_2 ARCH_2 controlLocalDeclarationResult
@@ -21164,8 +21164,8 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- rel ControlBody_eval: EC_callee_4 ARCH_2 |- controlBodyIR : EC_callee_5 ARCH_3 return ?() as controlBodyResult
       -- rel Copy_out: p_shared ARCH_3 |- p EC_1 parameterIR_aligned*{} @ block EC_callee_5 storageReference?{}*{} ~> EC_2
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1122:3-1138:51:
-   rule tableApplyMethodCallee-exit: p EC_0 ARCH_0 |- tableApplyMethodCallee as callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 exit as callResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1122:1-1138:51:
+   rule tableApplyMethodCallee/tableApplyMethodCallee-exit: p EC_0 ARCH_0 |- tableApplyMethodCallee as callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 exit as callResult
       -- if (table objectId . apply { frame ; TBL } = tableApplyMethodCallee)
       -- if (EC_callee_0 = $inherit_e(block, EC_0))
       -- if (EC_callee_1 = EC_callee_0[local.frames = [frame]])
@@ -21173,8 +21173,8 @@ relation Call_eval: cursor evalContext arch |- callee @ < typeArgumentListIR > (
       -- rel Table_eval: EC_callee_1 ARCH_0 |- typeId TBL : EC_callee_2 ARCH_1 exit as tableResult
       -- if (EC_1 = $copy_e(block, EC_callee_2, EC_0))
 
-   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1140:3-1156:51:
-   rule tableApplyMethodCallee-return: p EC_0 ARCH_0 |- tableApplyMethodCallee as callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 returnResult as callResult
+   ;; ../../../../../spectec/specs/p4/8-dynamic/8.10.4-eval-call.spectec:1140:1-1156:51:
+   rule tableApplyMethodCallee/tableApplyMethodCallee-return: p EC_0 ARCH_0 |- tableApplyMethodCallee as callee @ < typeArgumentListIR > ( argumentListIR ) : EC_1 ARCH_1 returnResult as callResult
       -- if (table objectId . apply { frame ; TBL } = tableApplyMethodCallee)
       -- if (EC_callee_0 = $inherit_e(block, EC_0))
       -- if (EC_callee_1 = EC_callee_0[local.frames = [frame]])

@@ -233,7 +233,7 @@ rule Expr_eval/sequenceExpressionIR/default-cont:
 ;;;;;; RECORD `{ namedExpressionListIR ',' '...' }
 
 
- rule Expr_eval/non-default-abort:
+rule Expr_eval/recordExpressionIR/non-default-abort:
   p EC_0 ARCH_0 |- (RECORD `{ (nameIR '=' typedExpressionIR)* `}) '#' _
                  : EC_1 ARCH_1 abortResult
   -- Exprs_eval:
