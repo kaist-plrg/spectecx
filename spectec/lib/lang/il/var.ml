@@ -18,3 +18,16 @@ let as_exp ({ varid; typ; iters } : var) : exp =
       (exp_base, []) iters
   in
   exp
+
+(* Variables compare by name and iteration dimensions only. The type is carried
+   for reconstruction but ignored for identity. *)
+type t = var
+
+let compare (var_a : t) (var_b : t) : int = Eq.compare_var var_a var_b
+let equal (var_a : t) (var_b : t) : bool = Eq.eq_var var_a var_b
+
+module Set = Set.Make (struct
+  type nonrec t = t
+
+  let compare = compare
+end)

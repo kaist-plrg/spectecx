@@ -7,32 +7,70 @@ open Ol.Ast
 module RTEnv = Envs.RTEnv
 module SEnv = Envs.Il.SEnv
 
-(* The algo pass ensures that each variable is bound at most once per rule.
-   Before [optimize_loop] combines rules, the renamer can therefore replace
-   [y] with [x] throughout [let y = x]'s block without checking for a nested
-   binding. *)
-let remove_let_alias (instrs : instr list) : instr list =
+let as_iterated_id_opt (exp : exp) : (id * iter) option =
+  match exp.it with
+  | IterE ({ it = VarE id; _ }, (iter, _)) -> Some (id, iter)
+  | _ -> None
+
+let as_alias_opt (exp_l : exp) (exp_r : exp) : (id * id) option =
+  match (exp_l.it, exp_r.it) with
+  | VarE id_l, VarE id_r -> Some (id_l, id_r)
+  | _ -> (
+      match (as_iterated_id_opt exp_l, as_iterated_id_opt exp_r) with
+      | Some (id_l, iter_l), Some (id_r, iter_r)
+        when Il.Eq.eq_iter iter_l iter_r ->
+          Some (id_l, id_r)
+      | _ -> None)
+
+let remove_let_alias (rtenv : RTEnv.t) (instrs : instr list) : instr list =
   Ol.Traverse.rewrite_siblings_preorder instrs ~f:(fun instr_h instrs_t ->
       match instr_h.it with
-      | LetI ({ it = VarE id_l; _ }, { it = VarE id_r; _ }, _, block) ->
-          let rename = Renamer.Rename.singleton id_l id_r in
-          Some (Renamer.rename_instrs rename block @ instrs_t)
+      | LetI (exp_l, exp_r, _, block) ->
+          as_alias_opt exp_l exp_r
+          |> Option.map (fun (id_l, id_r) ->
+                 let rename = Renamer.Rename.singleton id_l id_r in
+                 Renamer.rename_instrs ~rtenv rename block @ instrs_t)
       | _ -> None)
 
 (* Matchify equals terminal *)
 
+let as_equal_pattern_opt (exp : exp) : pattern option =
+  match exp.it with
+  | OptE None -> Some (OptP `None)
+  | ListE [] -> Some (ListP `Nil)
+  | CaseE notexp when Il.Mixfix.args notexp = [] ->
+      Some (CaseP (Il.Mixfix.to_mixop notexp))
+  | _ -> None
+
+let as_unequal_pattern_opt (exp : exp) : pattern option =
+  match exp.it with
+  | OptE None -> Some (OptP `Some)
+  | ListE [] -> Some (ListP `Cons)
+  | _ -> None
+
 let matchify_exp_eq_terminal (exp : exp) : exp =
   let at, note = (exp.at, exp.note) in
+  let match_exp exp_tested pattern =
+    MatchE (exp_tested, pattern) $$ (at, note)
+  in
+  let matchify_opt cmpop exp_tested exp_terminal =
+    match
+      ( cmpop,
+        as_equal_pattern_opt exp_terminal,
+        as_unequal_pattern_opt exp_terminal )
+    with
+    | `EqOp, Some pattern, _ -> Some (match_exp exp_tested pattern)
+    | `NeOp, _, Some pattern_unequal ->
+        Some (match_exp exp_tested pattern_unequal)
+    | `NeOp, Some pattern, None ->
+        Some (UnE (`NotOp, `BoolT, match_exp exp_tested pattern) $$ (at, note))
+    | _ -> None
+  in
   match exp.it with
-  | CmpE (`EqOp, _, exp_l, { it = CaseE notexp; _ })
-    when Il.Mixfix.args notexp = [] ->
-      MatchE (exp_l, CaseP (Il.Mixfix.to_mixop notexp)) $$ (at, note)
-  | CmpE (`NeOp, _, exp_l, { it = CaseE notexp; _ })
-    when Il.Mixfix.args notexp = [] ->
-      let exp =
-        MatchE (exp_l, CaseP (Il.Mixfix.to_mixop notexp)) $$ (at, note)
-      in
-      UnE (`NotOp, `BoolT, exp) $$ (at, note)
+  | CmpE (((`EqOp | `NeOp) as cmpop), _, exp_l, exp_r) -> (
+      match matchify_opt cmpop exp_l exp_r with
+      | Some exp -> exp
+      | None -> matchify_opt cmpop exp_r exp_l |> Option.value ~default:exp)
   | _ -> exp
 
 let matchify_if_eq_terminals (instrs : instr list) : instr list =
@@ -63,8 +101,8 @@ module Bind = struct
   (* Binding *)
 
   type t =
-    | LetBind of expunit * expunit
-    | RelBind of id * expunit list * expunit list
+    | LetBind of { input : expunit; output : expunit }
+    | RelBind of { relid : id; inputs : expunit list; outputs : expunit list }
 
   (* Constructors *)
 
@@ -87,29 +125,22 @@ module Bind = struct
 
   let init_let_bind (exp_l : exp) (exp_r : exp) (iterinstrs : iterinstr list) :
       t =
-    let expunit_l = init_expunit exp_l iterinstrs in
-    let expunit_r = init_expunit exp_r iterinstrs in
-    LetBind (expunit_l, expunit_r)
+    let input = init_expunit exp_r iterinstrs in
+    let output = init_expunit exp_l iterinstrs in
+    LetBind { input; output }
 
-  let init_rel_bind (rtenv : RTEnv.t) (id : id) (notexp : notexp)
+  let init_rel_bind (rtenv : RTEnv.t) (relid : id) (notexp : notexp)
       (iterinstrs : iterinstr list) : t =
-    let exps_l, exps_r =
+    let exps_input, exps_output =
       let exps = Il.Mixfix.args notexp in
-      let reltyp = RTEnv.find id rtenv in
+      let reltyp = RTEnv.find relid rtenv in
       Il.Mode.partition reltyp.it exps
     in
-    let expunits_l =
-      List.map (fun exp_l -> init_expunit exp_l iterinstrs) exps_l
+    let inputs = List.map (fun exp -> init_expunit exp iterinstrs) exps_input in
+    let outputs =
+      List.map (fun exp -> init_expunit exp iterinstrs) exps_output
     in
-    let expunits_r =
-      List.map (fun exp_r -> init_expunit exp_r iterinstrs) exps_r
-    in
-    RelBind (id, expunits_l, expunits_r)
-
-  (* Collapsing two bindings,
-     if two bindings have syntactically equal right-hand sides,
-     and the left-hand sides are equal up to renaming,
-     then we can collapse them into a single binding *)
+    RelBind { relid; inputs; outputs }
 
   let rec collapse_exp (rename : Renamer.t) (exp : exp) (exp_target : exp) :
       Renamer.t option =
@@ -185,17 +216,24 @@ module Bind = struct
         | None -> None)
     | _ -> None
 
+  (* Equal inputs produce equal outputs for two lets or two calls to the same
+     relation. The returned rename maps the output names in [bind_target]
+     to the corresponding names in [bind]. *)
   let collapse_bind (bind : t) (bind_target : t) : Renamer.t option =
     match (bind, bind_target) with
-    | ( LetBind (expunit_l, expunit_r),
-        LetBind (expunit_target_l, expunit_target_r) )
-      when eq_expunit expunit_r expunit_target_r ->
-        collapse_expunit Renamer.Rename.empty expunit_l expunit_target_l
-    | ( RelBind (id, expunits_l, expunits_r),
-        RelBind (id_target, expunits_target_l, expunits_target_r) )
-      when Sl.Eq.eq_id id id_target && eq_expunits expunits_r expunits_target_r
-      ->
-        collapse_expunits Renamer.Rename.empty expunits_l expunits_target_l
+    | ( LetBind { input; output },
+        LetBind { input = input_target; output = output_target } )
+      when eq_expunit input input_target ->
+        collapse_expunit Renamer.Rename.empty output output_target
+    | ( RelBind { relid; inputs; outputs },
+        RelBind
+          {
+            relid = relid_target;
+            inputs = inputs_target;
+            outputs = outputs_target;
+          } )
+      when Sl.Eq.eq_id relid relid_target && eq_expunits inputs inputs_target ->
+        collapse_expunits Renamer.Rename.empty outputs outputs_target
     | _ -> None
 end
 
@@ -241,7 +279,7 @@ let merge_binding (rtenv : RTEnv.t) (instrs : instr list) : instr list =
           | Some rename ->
               Take
                 (merge_into_block instr_earlier
-                   ~later:(Renamer.rename_instrs rename block_later))
+                   ~later:(Renamer.rename_instrs ~rtenv rename block_later))
           | None -> Stop)
       | _ -> Stop)
 
@@ -312,19 +350,30 @@ type overlap =
   | Partition of exp * guard * guard
   | Fuzzy
 
-let rec distinct_exp_literal (exp_a : exp) (exp_b : exp) : bool =
+(* Among literal pairs, only [true] and [false] are known to cover their type
+   without consulting type definitions. *)
+let partition_exp_literal (exp_a : exp) (exp_b : exp) : bool =
+  match (exp_a.it, exp_b.it) with
+  | BoolE b_a, BoolE b_b -> b_a <> b_b
+  | _ -> false
+
+let rec disjoint_exp_literal (exp_a : exp) (exp_b : exp) : bool =
   match (exp_a.it, exp_b.it) with
   | BoolE b_a, BoolE b_b -> b_a <> b_b
   | NumE n_a, NumE n_b -> not (Num.eq n_a n_b)
   | TextE t_a, TextE t_b -> t_a <> t_b
+  | UpCastE (typ_a, exp_a), UpCastE (typ_b, exp_b) when Sl.Eq.eq_typ typ_a typ_b
+    ->
+      disjoint_exp_literal exp_a exp_b
   | TupleE exps_a, TupleE exps_b ->
       assert (List.length exps_a = List.length exps_b);
-      List.exists2 distinct_exp_literal exps_a exps_b
-  | CaseE notexp_a, CaseE notexp_b
-    when Il.Mixfix.args notexp_a = [] && Il.Mixfix.args notexp_b = [] ->
-      not (Il.Mixfix.eq_mixop notexp_a notexp_b)
+      List.exists2 disjoint_exp_literal exps_a exps_b
+  | CaseE notexp_a, CaseE notexp_b ->
+      (not (Il.Mixfix.eq_mixop notexp_a notexp_b))
+      || List.exists2 disjoint_exp_literal (Il.Mixfix.args notexp_a)
+           (Il.Mixfix.args notexp_b)
   | ListE exps_a, ListE exps_b when List.length exps_a = List.length exps_b ->
-      List.exists2 distinct_exp_literal exps_a exps_b
+      List.exists2 disjoint_exp_literal exps_a exps_b
   | ListE _, ListE _ -> true
   | _ -> false
 
@@ -347,6 +396,14 @@ let overlap_typ (senv : SEnv.t) (exp : exp) (typ_a : typ) (typ_b : typ) :
       else Fuzzy
   | _ -> Fuzzy
 
+let overlap_typ_pattern (senv : SEnv.t) (exp : exp) (typ : typ)
+    (pattern : pattern) : overlap =
+  match (pattern, typ_as_variant senv typ) with
+  | CaseP mixop, Some mixops
+    when not (List.exists (Il.Mixfix.eq_mixop mixop) mixops) ->
+      Disjoint (exp, SubG typ, MatchG pattern)
+  | _ -> Fuzzy
+
 let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
   let overlap_exp_unequal () : overlap =
     match (exp_a.it, exp_b.it) with
@@ -360,7 +417,25 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
         CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
       when optyp_a = optyp_b
            && Sl.Eq.eq_exp exp_a_l exp_b_l
-           && distinct_exp_literal exp_a_r exp_b_r ->
+           && partition_exp_literal exp_a_r exp_b_r ->
+        Partition
+          ( exp_a_l,
+            CmpG (`EqOp, optyp_a, exp_a_r),
+            CmpG (`EqOp, optyp_b, exp_b_r) )
+    | ( CmpE (`EqOp, optyp_a, exp_a_l, exp_a_r),
+        CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
+      when optyp_a = optyp_b
+           && Sl.Eq.eq_exp exp_a_l exp_b_r
+           && partition_exp_literal exp_a_r exp_b_l ->
+        Partition
+          ( exp_a_l,
+            CmpG (`EqOp, optyp_a, exp_a_r),
+            CmpG (`EqOp, optyp_b, exp_b_l) )
+    | ( CmpE (`EqOp, optyp_a, exp_a_l, exp_a_r),
+        CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
+      when optyp_a = optyp_b
+           && Sl.Eq.eq_exp exp_a_l exp_b_l
+           && disjoint_exp_literal exp_a_r exp_b_r ->
         Disjoint
           ( exp_a_l,
             CmpG (`EqOp, optyp_a, exp_a_r),
@@ -369,7 +444,7 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
         CmpE (`EqOp, optyp_b, exp_b_l, exp_b_r) )
       when optyp_a = optyp_b
            && Sl.Eq.eq_exp exp_a_l exp_b_r
-           && distinct_exp_literal exp_a_r exp_b_l ->
+           && disjoint_exp_literal exp_a_r exp_b_l ->
         Disjoint
           ( exp_a_l,
             CmpG (`EqOp, optyp_a, exp_a_r),
@@ -400,13 +475,22 @@ let rec overlap_exp (senv : SEnv.t) (exp_a : exp) (exp_b : exp) : overlap =
     | MatchE (exp_a, pattern_a), MatchE (exp_b, pattern_b)
       when Sl.Eq.eq_exp exp_a exp_b ->
         overlap_pattern exp_a pattern_a pattern_b
+    | SubE (exp_a, typ_a), MatchE (exp_b, pattern_b)
+      when Sl.Eq.eq_exp exp_a exp_b ->
+        overlap_typ_pattern senv exp_a typ_a pattern_b
+    | MatchE (exp_a, pattern_a), SubE (exp_b, typ_b)
+      when Sl.Eq.eq_exp exp_a exp_b -> (
+        match overlap_typ_pattern senv exp_a typ_b pattern_a with
+        | Disjoint (exp, guard_typ, guard_pattern) ->
+            Disjoint (exp, guard_pattern, guard_typ)
+        | overlap -> overlap)
     (* Membership on literals *)
     | ( MemE (exp_e_a, ({ it = ListE exps_s_a; _ } as exp_s_a)),
         MemE (exp_e_b, ({ it = ListE exps_s_b; _ } as exp_s_b)) )
       when Sl.Eq.eq_exp exp_e_a exp_e_b
            && List.for_all
                 (fun exp_s_a ->
-                  List.for_all (distinct_exp_literal exp_s_a) exps_s_b)
+                  List.for_all (disjoint_exp_literal exp_s_a) exps_s_b)
                 exps_s_a ->
         Disjoint (exp_e_a, MemG exp_s_a, MemG exp_s_b)
     | _ -> Fuzzy
@@ -477,11 +561,13 @@ let merge_rel_assert (instrs : instr list) : instr list =
               iterexps = iterexps_later;
               block = block_later;
             } ) ->
+          (* Skipping a different assertion would let a later rule run before
+             an earlier rule that could succeed. *)
           if
             Sl.Eq.eq_relcall call_later call_earlier
             && Sl.Eq.eq_iterexps iterexps_later iterexps_earlier
           then Take (merge_into_block instr_earlier ~later:block_later)
-          else Skip
+          else Stop
       | _ -> Stop)
 
 (* Case analysis insertion *)
@@ -490,6 +576,10 @@ let merge_case (case : case) ~into:(cases : case list) ~(exp : exp)
     ~(total : bool) ~(from_earlier : bool) ~(senv : SEnv.t) : case list option =
   let rec merge_case' (cases_skipped : case list) (cases : case list) =
     match cases with
+    (* During [optimize_loop], the structurer makes a case analysis total
+       only from a [Partition] answer. The two arms of that case analysis
+       cover every value, so [overlap_guard] answers [Identical] or [Fuzzy]
+       for at least one arm when it compares that arm with the new guard. *)
     | [] when total -> assert false
     | [] -> Some (List.rev_append cases_skipped [ case ])
     | ((guard_h, _) as case_h) :: cases_t -> (
@@ -611,8 +701,8 @@ let totalize_case_analysis (senv : SEnv.t) (instrs : instr list) : instr list =
 
 (* Apply optimizations until it reaches a fixed point *)
 
-let optimize_pre (instrs : instr list) : instr list =
-  instrs |> remove_let_alias |> matchify_if_eq_terminals
+let optimize_pre (rtenv : RTEnv.t) (instrs : instr list) : instr list =
+  instrs |> remove_let_alias rtenv |> matchify_if_eq_terminals
 
 let rec optimize_loop (rtenv : RTEnv.t) (senv : SEnv.t) (instrs : instr list) :
     instr list =
@@ -628,4 +718,4 @@ let optimize_post (senv : SEnv.t) (instrs : instr list) : instr list =
 
 let optimize (rtenv : RTEnv.t) (senv : SEnv.t) (instrs : instr list) :
     instr list =
-  instrs |> optimize_pre |> optimize_loop rtenv senv |> optimize_post senv
+  instrs |> optimize_pre rtenv |> optimize_loop rtenv senv |> optimize_post senv

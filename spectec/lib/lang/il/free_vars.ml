@@ -1,31 +1,16 @@
 open Common.Annotated
-open Lang.Il.Expression
-open Lang.Il
+open Types.Expression
+open Types
 
-(* Variables compare by name and iteration dimensions only. The type is carried
-   for reconstruction but ignored for identity. *)
-module Var = struct
-  type t = var
+let empty = Var.Set.empty
+let ( + ) = Var.Set.union
+let unions (sets : Var.Set.t list) : Var.Set.t = List.fold_left ( + ) empty sets
 
-  let compare (var_a : t) (var_b : t) =
-    match String.compare var_a.varid.it var_b.varid.it with
-    | 0 -> compare var_a.iters var_b.iters
-    | n -> n
-
-  let equal (var_a : t) (var_b : t) : bool = compare var_a var_b = 0
-end
-
-module VarSet = Set.Make (Var)
-
-let empty = VarSet.empty
-let ( + ) = VarSet.union
-let unions (sets : VarSet.t list) : VarSet.t = List.fold_left ( + ) empty sets
-
-let rec free_exp (exp : exp) : VarSet.t =
+let rec free_exp (exp : exp) : Var.Set.t =
   match exp.it with
   | BoolE _ | NumE _ | TextE _ -> empty
   | VarE id ->
-      VarSet.singleton { varid = id; typ = exp.note.typ $ exp.at; iters = [] }
+      Var.Set.singleton { varid = id; typ = exp.note.typ $ exp.at; iters = [] }
   | UnE (_, _, exp) -> free_exp exp
   | BinE (_, _, exp_l, exp_r) -> free_exp exp_l + free_exp exp_r
   | CmpE (_, _, exp_l, exp_r) -> free_exp exp_l + free_exp exp_r
@@ -52,14 +37,14 @@ let rec free_exp (exp : exp) : VarSet.t =
   | CallE (_, _, args) -> free_args args
   | IterE (exp, (iter, itervars)) ->
       free_exp exp
-      |> VarSet.map (fun var ->
+      |> Var.Set.map (fun var ->
              if List.exists (Var.equal var) itervars then
                { var with iters = var.iters @ [ iter ] }
              else var)
 
-and free_exps (exps : exp list) : VarSet.t = unions (List.map free_exp exps)
+and free_exps (exps : exp list) : Var.Set.t = unions (List.map free_exp exps)
 
-and free_path (path : path) : VarSet.t =
+and free_path (path : path) : Var.Set.t =
   match path.it with
   | RootP -> empty
   | IdxP (path, exp) -> free_path path + free_exp exp
@@ -67,7 +52,7 @@ and free_path (path : path) : VarSet.t =
       free_path path + free_exp exp_l + free_exp exp_h
   | DotP (path, _) -> free_path path
 
-and free_arg (arg : arg) : VarSet.t =
+and free_arg (arg : arg) : Var.Set.t =
   match arg.it with ExpA exp -> free_exp exp | DefA _ -> empty
 
-and free_args (args : arg list) : VarSet.t = unions (List.map free_arg args)
+and free_args (args : arg list) : Var.Set.t = unions (List.map free_arg args)

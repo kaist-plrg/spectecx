@@ -8,6 +8,7 @@ module Print_debug = Print_debug
 module Free = Free
 module Fresh = Fresh
 module Var = Var
+module Free_vars = Free_vars
 
 module Value = struct
   include Value

@@ -11,9 +11,9 @@ instruction and case that never succeeded, including nested entries.
   
   === SL Instruction Coverage ===
   
-  SL Instructions: 65/149 attempted (43.62%), 65/149 succeeded (43.62%)
+  SL Instructions: 63/145 attempted (43.45%), 63/145 succeeded (43.45%)
   36 rel instructions
-  36 if and case instructions: succeeded 18/36 (50.00%), failed 2/36 (5.56%), neither 18/36 (50.00%), total 20/72 (27.78%)
+  32 if and case instructions: succeeded 16/32 (50.00%), failed 0/32 (0.00%), neither 16/32 (50.00%), total 16/64 (25.00%)
   
   Never succeeded:
     lookup:
@@ -189,13 +189,15 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       (Eval_expr: env |- e ==> literal)
     Eval_command:
-      If ((literal = (true))), then
+      Case analysis on literal
+    Eval_command:
+      Case (% = (true))
     Eval_command:
       (Eval_command: env |- c_1 -| env_1)
     Eval_command:
       Result in env_1
     Eval_command:
-      If ((literal = (false))), then
+      Case (% = (false))
     Eval_command:
       (Eval_command: env |- c_2 -| env_2)
     Eval_command:
@@ -207,11 +209,13 @@ instruction and case that never succeeded, including nested entries.
     Eval_command:
       (Eval_expr: env |- e ==> literal)
     Eval_command:
-      If ((literal = (false))), then
+      Case analysis on literal
+    Eval_command:
+      Case (% = (false))
     Eval_command:
       Result in env
     Eval_command:
-      If ((literal = (true))), then
+      Case (% = (true))
     Eval_command:
       (Eval_command: env |- c -| env_1)
     Eval_command:
@@ -229,9 +233,9 @@ An SL batch reports instruction coverage across its inputs.
   
   === SL Instruction Coverage ===
   
-  SL Instructions: 149/149 attempted (100.00%), 149/149 succeeded (100.00%)
+  SL Instructions: 145/145 attempted (100.00%), 145/145 succeeded (100.00%)
   36 rel instructions
-  36 if and case instructions: succeeded 36/36 (100.00%), failed 11/36 (30.56%), neither 0/36 (0.00%), total 47/72 (65.28%)
+  32 if and case instructions: succeeded 32/32 (100.00%), failed 7/32 (21.88%), neither 0/32 (0.00%), total 39/64 (60.94%)
   typechecker: 14/14 passed, 0 failed
   evaluator: 14/14 passed, 0 failed
 
@@ -240,4 +244,4 @@ SL typechecking over a directory reports instruction coverage across its inputs.
   $ spectec impty typecheck --spec $SPEC -p $HELLO --batch-dir ../../testdata/interp/impty/base --color never --sl --instruction-coverage.level summary | grep -A2 'SL Instruction Coverage'
   === SL Instruction Coverage ===
   
-  SL Instructions: 70/149 attempted (46.98%), 70/149 succeeded (46.98%)
+  SL Instructions: 69/145 attempted (47.59%), 69/145 succeeded (47.59%)

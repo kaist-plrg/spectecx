@@ -7,11 +7,16 @@ syntax bc = B | C
 syntax onlya = A
 syntax onlyb = B
 syntax onlyc = C
+syntax wrap = P nat | Q
 
 var n : nat
 var m : nat
+var i : int
+var b : bool
 var x : letter
 var y : letter
+var w : wrap
+var o : nat?
 var q : (nat, text, bool, letter, nat*)
 
 ;; Several relations end with a rule disjoint from all earlier rules. A false
@@ -230,6 +235,229 @@ rule Overlapping_membership/first:
 rule Overlapping_membership/second:
   q; n ==> "second"
   -- if q <- [(1, "a", true, A, [1]), (2, "b", false, B, [2])]
+
+;; Booleans_swapped checks that false = b supplies the second arm of the
+;; boolean partition when b appears on the right.
+relation Booleans_swapped: bool; nat ==> text
+  hint(input %0 %1)
+
+rule Booleans_swapped/first:
+  b; n ==> "first"
+  -- if b = true
+  -- if n = 0
+
+rule Booleans_swapped/second:
+  b; n ==> "second"
+  -- if false = b
+
+rule Booleans_swapped/other:
+  b; n ==> "other"
+  -- otherwise
+
+;; Booleans checks that b = true and b = false supply the first and second
+;; arms of the boolean partition, respectively.
+relation Booleans: bool; nat ==> text
+  hint(input %0 %1)
+
+rule Booleans/first:
+  b; n ==> "first"
+  -- if b = true
+  -- if n = 0
+
+rule Booleans/second:
+  b; n ==> "second"
+  -- if b = false
+
+rule Booleans/other:
+  b; n ==> "other"
+  -- otherwise
+
+;; The input 3 falls outside both guards for the casts of 1 and 2.
+relation Casts: int; nat ==> text
+  hint(input %0 %1)
+
+rule Casts/first:
+  i; n ==> "first"
+  -- if i = 1
+  -- if n = 0
+
+rule Casts/second:
+  i; n ==> "second"
+  -- if i = 2
+
+rule Casts/third:
+  i; n ==> "third"
+  -- if i = 3
+
+rule Casts/other:
+  i; n ==> "other"
+  -- otherwise
+
+;; The input P 3 falls outside both guards for P 1 and P 2.
+relation Constructor_arguments: wrap; nat ==> text
+  hint(input %0 %1)
+
+rule Constructor_arguments/first:
+  w; n ==> "first"
+  -- if w = P 1
+  -- if n = 0
+
+rule Constructor_arguments/second:
+  w; n ==> "second"
+  -- if w = P 2
+
+rule Constructor_arguments/third:
+  w; n ==> "third"
+  -- if w = P 3
+
+rule Constructor_arguments/other:
+  w; n ==> "other"
+  -- otherwise
+
+;; The casts of 1 and m can be equal. With i = m = n = 1, the second rule
+;; must still run when the first rule's body fails.
+relation Casts_with_variable: int; nat; nat ==> text
+  hint(input %0 %1 %2)
+
+rule Casts_with_variable/first:
+  i; m; n ==> "first"
+  -- if i = 1
+  -- if n = 0
+
+rule Casts_with_variable/second:
+  i; m; n ==> "second"
+  -- if i = m
+
+rule Casts_with_variable/other:
+  i; m; n ==> "other"
+  -- otherwise
+
+;; P 1 and P m can be equal. With w = P 1 and m = n = 1, the second rule
+;; must still run when the first rule's body fails.
+relation Constructor_arguments_with_variable: wrap; nat; nat ==> text
+  hint(input %0 %1 %2)
+
+rule Constructor_arguments_with_variable/first:
+  w; m; n ==> "first"
+  -- if w = P 1
+  -- if n = 0
+
+rule Constructor_arguments_with_variable/second:
+  w; m; n ==> "second"
+  -- if w = P m
+
+rule Constructor_arguments_with_variable/other:
+  w; m; n ==> "other"
+  -- otherwise
+
+;; Subtype_then_case checks that the subtype guard precedes the case match
+;; in the analysis for x <: ab and x = C.
+relation Subtype_then_case: letter; nat ==> text
+  hint(input %0 %1)
+
+rule Subtype_then_case/first:
+  x; n ==> "first"
+  -- if x <: ab
+  -- if n = 0
+
+rule Subtype_then_case/second:
+  x; n ==> "second"
+  -- if x = C
+
+rule Subtype_then_case/other:
+  x; n ==> "other"
+  -- otherwise
+
+;; Case_then_subtype checks that the case match precedes the subtype guard
+;; in the analysis for x = C and x <: ab.
+relation Case_then_subtype: letter; nat ==> text
+  hint(input %0 %1)
+
+rule Case_then_subtype/first:
+  x; n ==> "first"
+  -- if x = C
+  -- if n = 0
+
+rule Case_then_subtype/second:
+  x; n ==> "second"
+  -- if x <: ab
+
+rule Case_then_subtype/other:
+  x; n ==> "other"
+  -- otherwise
+
+;; The subtype ab includes A, so both guards hold for x = A.
+relation Overlapping_subtype_and_case: letter; nat ==> text
+  hint(input %0 %1)
+
+rule Overlapping_subtype_and_case/first:
+  x; n ==> "first"
+  -- if x <: ab
+  -- if n = 0
+
+rule Overlapping_subtype_and_case/second:
+  x; n ==> "second"
+  -- if x = A
+
+rule Overlapping_subtype_and_case/other:
+  x; n ==> "other"
+  -- otherwise
+
+;; Empty_option_left checks that equality to eps matches an empty option
+;; and inequality to eps matches a present one.
+relation Empty_option_left: nat?; nat ==> text
+  hint(input %0 %1)
+
+rule Empty_option_left/first:
+  o; n ==> "first"
+  -- if eps = o
+  -- if n = 0
+
+rule Empty_option_left/second:
+  o; n ==> "second"
+  -- if o =/= eps
+
+rule Empty_option_left/other:
+  o; n ==> "other"
+  -- otherwise
+
+;; Empty_list_right checks that eps =/= m* matches a non-empty list.
+relation Empty_list_right: nat*; nat ==> text
+  hint(input %0 %1)
+
+rule Empty_list_right/first:
+  m*; n ==> "first"
+  -- if m* = eps
+  -- if n = 0
+
+rule Empty_list_right/second:
+  m*; n ==> "second"
+  -- if eps =/= m*
+
+rule Empty_list_right/other:
+  m*; n ==> "other"
+  -- otherwise
+
+;; Constructor_left checks that C =/= x negates the match on C.
+relation Constructor_left: letter; nat ==> text
+  hint(input %0 %1)
+
+rule Constructor_left/first:
+  x; n ==> "first"
+  -- if A = x
+  -- if n = 0
+
+rule Constructor_left/second:
+  x; n ==> "second"
+  -- if x = B
+
+rule Constructor_left/third:
+  x; n ==> "third"
+  -- if C =/= x
+
+rule Constructor_left/other:
+  x; n ==> "other"
+  -- otherwise
 
 ;; Each relation named on_two_values applies its conditions to different
 ;; values. Structuring must not compare them as conditions on one value.

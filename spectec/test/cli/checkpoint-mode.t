@@ -17,7 +17,7 @@ Reporting a checkpoint uses its saved mode to display coverage.
   $ spectec impty checkpoint report sl.ckpt --instruction-coverage.level summary --color never | grep -A2 'SL Instruction Coverage'
   === SL Instruction Coverage ===
   
-  SL Instructions: 67/149 attempted (44.97%), 67/149 succeeded (44.97%)
+  SL Instructions: 65/145 attempted (44.83%), 65/145 succeeded (44.83%)
 
   $ spectec impty checkpoint report al.ckpt --instruction-coverage.level summary --color never | grep -A2 'Instruction Coverage'
   === AL Instruction Coverage ===
@@ -61,4 +61,4 @@ Merging two checkpoints from the same mode adds their coverage counts.
   $ spectec impty checkpoint report sl-merged.ckpt --instruction-coverage.level summary --color never | grep -A2 'SL Instruction Coverage'
   === SL Instruction Coverage ===
   
-  SL Instructions: 67/149 attempted (44.97%), 67/149 succeeded (44.97%)
+  SL Instructions: 65/145 attempted (44.83%), 65/145 succeeded (44.83%)
