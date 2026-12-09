@@ -38,14 +38,29 @@ dec $find_object_qualified_e(arch, objectId) : object?
 def $find_object_qualified_e(ARCH, objectId)
   = $find_object_e(ARCH, objectId)
 
-dec $find_object_unqualified_e(arch, id) : object?
-def $find_object_unqualified_e(ARCH, id) = object_id_found
+dec $is_table_named(objectId, object, id) : bool
+  hint(prose_true %1 "is a table whose name" %0 "ends with" %2)
+  hint(prose_false %1 "is not a table whose name" %0 "ends with" %2)
+def $is_table_named(objectId, object, id) = $objectId_ends_with(objectId, id)
+  -- if object <: tableObject
+def $is_table_named(objectId, object, id) = false
+  -- otherwise
+
+dec $find_table_qualified_e(arch, objectId) : object?
+def $find_table_qualified_e(ARCH, objectId) = object
+  -- if object = $find_object_e(ARCH, objectId)
+  -- if object <: tableObject
+def $find_table_qualified_e(ARCH, objectId) = eps
+  -- otherwise
+
+dec $find_table_unqualified_e(arch, id) : object?
+def $find_table_unqualified_e(ARCH, id) = object_id_found
   -- if `{ (objectId ':' object)* `} = ARCH.STORE
   -- if (object_id?
-      = $ite<object?>($objectId_ends_with(objectId, id), object, eps))*
+      = $ite<object?>($is_table_named(objectId, object, id), object, eps))*
   -- if object_id_found
       = $filter_<object?>(object_id?*, (object_id? =/= eps)*)
-def $find_object_unqualified_e(ARCH, id) = eps
+def $find_table_unqualified_e(ARCH, id) = eps
   -- otherwise
 
 dec $find_objectState_e(arch, objectId) : objectState?
@@ -69,12 +84,12 @@ def $update_object_qualified_e(ARCH_0, objectId, object) = ARCH_1
   -- if eps =/= $find_object_qualified_e(ARCH_0, objectId)
   -- if ARCH_1 = $add_object_e(ARCH_0, objectId, object)
 
-dec $update_object_unqualified_e(arch, id, object) : arch
+dec $update_table_unqualified_e(arch, id, object) : arch
 
-def $update_object_unqualified_e(ARCH_0, id, object) = ARCH_1
-  -- if `{ (objectId ':' _)* `} = ARCH_0.STORE
+def $update_table_unqualified_e(ARCH_0, id, object) = ARCH_1
+  -- if `{ (objectId ':' object_stored)* `} = ARCH_0.STORE
   -- if (objectId_id?
-      = $ite<objectId?>($objectId_ends_with(objectId, id), objectId, eps))*
+      = $ite<objectId?>($is_table_named(objectId, object_stored, id), objectId, eps))*
   -- if objectId_found
       = $filter_<objectId?>(objectId_id?*, (objectId_id? =/= eps)*)
   -- if ARCH_1 = $add_object_e(ARCH_0, objectId_found, object)

@@ -5,7 +5,7 @@
 ;;; _EMPTY | IN
 
 
-rule Copy_in_arg/abort:
+rule Copy_in_arg/directionless-in/abort:
   ARCH_0 |-
     p_caller EC_caller_0 (_ direction typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR
@@ -17,7 +17,7 @@ rule Copy_in_arg/abort:
       p_caller EC_caller_0 ARCH_0 |- argumentIR
                                    : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/directionless-in/cont:
   ARCH_0 |-
     p_caller EC_caller_0 (_ direction typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR
@@ -36,7 +36,7 @@ rule Copy_in_arg/cont:
 ;;; INOUT
 
 
-rule Copy_in_arg/abort:
+rule Copy_in_arg/inout/abort:
   ARCH_0 |-
     p_caller EC_caller_0 (_  INOUT typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR
@@ -46,7 +46,7 @@ rule Copy_in_arg/abort:
       p_caller EC_caller_0 ARCH_0 |- argumentIR
                                    : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/inout/cont:
   ARCH_0 |-
     p_caller EC_caller_0 (_  INOUT typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR
@@ -66,7 +66,7 @@ rule Copy_in_arg/cont:
 ;;; OUT
 
 
-rule Copy_in_arg/abort:
+rule Copy_in_arg/out/abort:
   ARCH_0 |-
     p_caller EC_caller_0 (_  OUT typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR
@@ -76,7 +76,7 @@ rule Copy_in_arg/abort:
       p_caller EC_caller_0 ARCH_0 |- argumentIR
                                    : EC_caller_1 ARCH_1 abortResult
 
-rule Copy_in_arg/cont:
+rule Copy_in_arg/out/cont:
   ARCH_0 |-
     p_caller EC_caller_0 (_  OUT typeIR nameIR _)
     '@' p_callee EC_callee_0 argumentIR

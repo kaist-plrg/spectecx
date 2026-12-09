@@ -1,0 +1,134 @@
+diff --git a/spectec/specs/p4/0-aux/0.1-stdlib-p4.spectec b/spectec/specs/p4/0-aux/0.1-stdlib-p4.spectec
+deleted file mode 100644
+index 945725890..000000000
+--- a/spectec/specs/p4/0-aux/0.1-stdlib-p4.spectec
++++ /dev/null
+@@ -1,6 +0,0 @@
+-;;
+-;; Pretty-printer
+-;;
+-
+-builtin dec $print_<X>(X) : text
+-  hint(prose_in %0 "as text")
+diff --git a/spectec/specs/p4/2-static-runtime/2.0-domain.spectec b/spectec/specs/p4/2-static-runtime/2.0-domain.spectec
+index 3c518aea0..925d77198 100644
+--- a/spectec/specs/p4/2-static-runtime/2.0-domain.spectec
++++ b/spectec/specs/p4/2-static-runtime/2.0-domain.spectec
+@@ -14,12 +14,25 @@ syntax nameIR = text
+ 
+ dec $name(name) : nameIR
+   hint(prose_in "the name of" %0)
+-def $name(name) = $print_<name>(name)
++def $name(_ID text) = text
++def $name(_TID text) = text
++def $name(APPLY) = "apply"
++def $name(KEY) = "key"
++def $name(ACTIONS) = "actions"
++def $name(STATE) = "state"
++def $name(ENTRIES) = "entries"
++def $name(TYPE) = "type"
++def $name(PRIORITY) = "priority"
++def $name(LIST) = "list"
+ 
+ dec $tableCustomName(tableCustomName) : nameIR
+   hint(prose_in "the name of" %0)
+-def $tableCustomName(tableCustomName)
+-  = $print_<tableCustomName>(tableCustomName)
++def $tableCustomName(_ID text) = text
++def $tableCustomName(_TID text) = text
++def $tableCustomName(APPLY) = "apply"
++def $tableCustomName(STATE) = "state"
++def $tableCustomName(TYPE) = "type"
++def $tableCustomName(PRIORITY) = "priority"
+ 
+ ;;
+ ;; Variable names
+diff --git a/spectec/specs/p4/4-p4-ir/4.3-annotation.spectec b/spectec/specs/p4/4-p4-ir/4.3-annotation.spectec
+index 99234e6bf..28da5d33f 100644
+--- a/spectec/specs/p4/4-p4-ir/4.3-annotation.spectec
++++ b/spectec/specs/p4/4-p4-ir/4.3-annotation.spectec
+@@ -15,11 +15,10 @@ def $name_annotation(annotationList)
+   -- if nameIR_found**
+       = $opt_as_seq_<nameIR>(nameIR_opt?)*
+ 
+-def $name_annotation_opt('@' name `( annotationBody `))
+-  = $strip_prefix($strip_suffix(nameIR, "\""), "\"")
++def $name_annotation_opt('@' name `( annotationBody `)) = text
+   -- if "name" = $name(name)
+   -- if _EMPTY annotationToken = annotationBody
+-  -- if nameIR = $print_<annotationToken>(annotationToken)
++  -- if '"' text '"' = annotationToken
+ def $name_annotation_opt(annotation) = eps
+   -- otherwise
+ 
+diff --git a/spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec b/spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec
+index f3de804b1..89db9e285 100644
+--- a/spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec
++++ b/spectec/specs/p4/5-typing/5.14.1-typing-control-table.spectec
+@@ -37,6 +37,57 @@ def $compat_table_key(nameIR, typeIR) = true
+ def $compat_table_key(nameIR, typeIR) = false
+   -- otherwise
+ 
++;;; Default name from a key expression
++;;;
++;;; Builds a textual name for an expression used as a table key,
++;;; serving as the fallback when no @name annotation is provided.
++;;; The result need not be valid P4 source -- only a deterministic
++;;; readable identifier derived from the expression's structure.
++
++dec $name_sliceop(sliceop) : nameIR
++def $name_sliceop(':') = ":"
++def $name_sliceop('+:') = "+:"
++
++dec $name_expression(expression) : nameIR
++
++;; literal expressions
++def $name_expression(TRUE) = "true"
++def $name_expression(FALSE) = "false"
++def $name_expression(D i) = $int_to_text(i)
++def $name_expression(n W i) = $int_to_text(n) ++ "w" ++ $int_to_text(i)
++def $name_expression(n S i) = $int_to_text(n) ++ "s" ++ $int_to_text(i)
++def $name_expression('"' text '"') = "\"" ++ text ++ "\""
++
++;; reference expressions
++def $name_expression(THIS) = "this"
++def $name_expression(nonTypeName) = $name(nonTypeName)
++def $name_expression(_ID '.' nonTypeName) = "." ++ $name(nonTypeName)
++
++;; access expressions
++def $name_expression(ERROR '.' member) = "error." ++ $name(member)
++def $name_expression(prefixedTypeName '.' member)
++  = $flatten_prefixedNameIR($prefixedTypeName(prefixedTypeName))
++    ++ "." ++ $name(member)
++def $name_expression(expression '.' member)
++  = $name_expression(expression) ++ "." ++ $name(member)
++def $name_expression(expression_base `[ expression_index `])
++  = $name_expression(expression_base)
++    ++ "[" ++ $name_expression(expression_index) ++ "]"
++def $name_expression(expression_base `[ expression_l sliceop expression_r `])
++  = $name_expression(expression_base) ++ "["
++    ++ $name_expression(expression_l) ++ $name_sliceop(sliceop)
++    ++ $name_expression(expression_r) ++ "]"
++
++;; parenthesized expression
++def $name_expression(`( expression `)) = "(" ++ $name_expression(expression) ++ ")"
++
++;; fallback for unary, binary, ternary, cast, call, and data expressions:
++;; these forms are not expected to appear as table keys in practice, so
++;; collapsing them to the empty string keeps the helper total without
++;; pretending to faithfully render arbitrary expressions.
++def $name_expression(_) = ""
++  -- otherwise
++
+ rule TableKey_ok:
+   TC TBLC_0 |- expression ':' name_matchkind annotationList ';'
+              : TBLC_1 tableKeyIR
+@@ -46,7 +97,7 @@ rule TableKey_ok:
+   ---- ;; check that the expression can be embedded in a set
+   -- Type_wf: $bound(LOCAL, TC) |- SET `< typeIR `>
+   ---- ;; create key name
+-  -- if nameIR_default = $strip_all_whitespace($print_<expression>(expression))
++  -- if nameIR_default = $strip_all_whitespace($name_expression(expression))
+   -- if nameIR_key = $name_annotation_default(annotationList, nameIR_default)
+   ---- ;; check match kind
+   -- if nameIR_matchkind = $name(name_matchkind)

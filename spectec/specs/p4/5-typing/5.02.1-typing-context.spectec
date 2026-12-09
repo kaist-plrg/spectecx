@@ -320,13 +320,13 @@ def $add_callableDef_non_overload_t(BLOCK, TC, callableId, callableTypeDefIR) = 
 
 dec $add_constructorDef_t(typingContext, callableId, constructorTypeDefIR)
   : typingContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 dec $add_constructorDef_non_overload_t(typingContext, callableId, constructorTypeDefIR)
   : typingContext
-  hint(prose_in "where" %1 "to" %2 "is added to" %0)
+  hint(prose_in %0 "where" %1 "to" %2 "is added")
 dec $add_constructorDefs_t(typingContext, callableId*, constructorTypeDefIR*)
   : typingContext
-  hint(prose_in "where each of" %1 "to each of" %2 "are added to" %0)
+  hint(prose_in %0 "where each of" %1 "to each of" %2 "are added")
 
 def $add_constructorDef_t(TC, callableId, constructorTypeDefIR) = TC'
   -- if constructorTypeDefEnv = TC.GLOBAL.CONSTRUCTOR

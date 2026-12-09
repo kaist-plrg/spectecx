@@ -331,11 +331,11 @@ def $nestable_new_in_enum_serializable(_) = false
   -- otherwise
 
 
-rule Type_wf/non-serializable:
+rule Type_wf/enumTypeIR/non-serializable:
   B |- ENUM _ `{ nameIR_field* `}
   -- if $distinct_<nameIR>(nameIR_field*)
 
-rule Type_wf/serializable:
+rule Type_wf/enumTypeIR/serializable:
   B |- ENUM _ `< typeIR `> `{ (nameIR_field '=' _ ';')* `}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- if $nestable_enum_serializable(typeIR)
@@ -373,22 +373,22 @@ rule Type_wf/invalidHeaderTypeIR:
   B |- HEADER_INVALID
 
 
-rule Type_wf/non-default:
+rule Type_wf/sequenceTypeIR/non-default:
   B |- SEQ `< typeIR* `>
   -- (Type_wf: B |- typeIR)*
 
-rule Type_wf/default:
+rule Type_wf/sequenceTypeIR/default:
   B |- SEQ `< typeIR* ',' '...' `>
   -- (Type_wf: B |- typeIR)*
 
 
 
-rule Type_wf/non-default:
+rule Type_wf/recordTypeIR/non-default:
   B |- RECORD `{ (_ typeIR_field nameIR_field ';')* `}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- (Type_wf: B |- typeIR_field)*
 
-rule Type_wf/default:
+rule Type_wf/recordTypeIR/default:
   B |- RECORD `{ (_ typeIR_field nameIR_field ';')* ',' '...' `}
   -- if $distinct_<nameIR>(nameIR_field*)
   -- (Type_wf: B |- typeIR_field)*
@@ -446,11 +446,11 @@ rule Type_wf/setTypeIR:
   -- Type_wf: B |- typeIR
 
 
-rule Type_wf/enum:
+rule Type_wf/tableMetadataTypeIR/enum:
   B |- TABLE_ENUM _ `{ nameIR* `}
   -- if $distinct_<nameIR>(nameIR*)
 
-rule Type_wf/struct:
+rule Type_wf/tableMetadataTypeIR/struct:
   B |- TABLE_STRUCT _ `{ HIT _ ';'
                              MISS _ ';'
                              ACTION_RUN tableMetadataEnumTypeIR ';' `}
@@ -611,14 +611,14 @@ def $nestable_externMethod(_) = true
   -- otherwise
 
 
-rule CallableType_wf/non-abstract:
+rule CallableType_wf/externMethodTypeIR/non-abstract:
   B |- EXTERN_METHOD _ `( parameterIR* `) ':' typeIR_ret
   -- (ParameterType_wf: B |- parameterIR)*
   -- if (_ _ typeIR _ _ = parameterIR)*
   -- if $nestable_externMethod(typeIR)*
   -- ReturnType_wf: B |- typeIR_ret
 
-rule CallableType_wf/abstract:
+rule CallableType_wf/externMethodTypeIR/abstract:
   B |- EXTERN_METHOD ABSTRACT _ `( parameterIR* `) ':' typeIR_ret
   -- (ParameterType_wf: B |- parameterIR)*
   -- if (~$is_optional_parameterIR(parameterIR))*

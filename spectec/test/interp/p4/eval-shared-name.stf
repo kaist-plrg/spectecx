@@ -1,0 +1,9 @@
+# The table and counter array share the name hits.
+add hits key.field0:0x01 pipe.allow()
+
+# A packet whose key matches the entry is transmitted.
+packet 0 01
+expect 0 01
+
+# A packet whose key misses the entry is dropped.
+packet 0 02

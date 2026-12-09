@@ -222,6 +222,7 @@ def $empty_set<K> = `{ eps `}
 
 dec $in_set<K>(K, set<K>) : bool
   hint(prose_true %0 "is an element of the set" %1)
+  hint(prose_false %0 "is not an element of the set" %1)
 def $in_set<K>(K, `{ K_e* `}) = K <- K_e*
 
 builtin dec $intersect_set<K>(set<K>, set<K>) : set<K>

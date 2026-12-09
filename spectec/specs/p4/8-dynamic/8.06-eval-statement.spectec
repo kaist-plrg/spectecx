@@ -13,7 +13,7 @@ rule Stmt_eval/emptyStatementIR:
 ;;; syntax assignmentStatementIR = typedLvalueIR assignop typedExpressionIR ';'
 
 
-rule Stmt_eval/typedLvalueIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-abort:
   p EC_0 ARCH_0 |- typedLvalueIR assignop typedExpressionIR ';'
                  : EC_1 ARCH_1 abortResult
   ---- ;; evaluate l-value
@@ -21,7 +21,7 @@ rule Stmt_eval/typedLvalueIR-abort:
       p EC_0 ARCH_0 |- typedLvalueIR
                      : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-eq-typedExpressionIR-abort:
   p EC_0 ARCH_0 |- typedLvalueIR assignop typedExpressionIR ';'
                  : EC_2 ARCH_2 abortResult
   ---- ;; evaluate l-value
@@ -35,7 +35,7 @@ rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-abort:
       p EC_1 ARCH_1 |- typedExpressionIR
                      : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-abort:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-compound-typedExpressionIR-abort:
   p EC_0 ARCH_0 |- typedLvalueIR assignop typedExpressionIR ';'
                  : EC_2 ARCH_2 abortResult
   ---- ;; evaluate l-value
@@ -49,7 +49,7 @@ rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-abort:
       p EC_1 ARCH_1 |- typedExpressionIR
                      : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-cont:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-eq-typedExpressionIR-cont:
   p EC_0 ARCH_0 |- typedLvalueIR assignop typedExpressionIR ';'
                  : EC_3 ARCH_2 _EMPTY
   ---- ;; evaluate l-value
@@ -66,7 +66,7 @@ rule Stmt_eval/typedLvalueIR-cont-eq-typedExpressionIR-cont:
   -- Lvalue_write:
       p EC_2 ARCH_2 |- storageReference := value : EC_3
 
-rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-cont:
+rule Stmt_eval/assignmentStatementIR/typedLvalueIR-cont-compound-typedExpressionIR-cont:
   p EC_0 ARCH_0 |- typedLvalueIR assignop typedExpressionIR ';'
                  : EC_3 ARCH_2 _EMPTY
   ---- ;; evaluate l-value
@@ -94,14 +94,14 @@ rule Stmt_eval/typedLvalueIR-cont-compound-typedExpressionIR-cont:
 ;;;   routineTargetIR `< typeArgumentListIR > `( argumentListIR ) ';'
 
 
-rule Stmt_eval/callee-abort:
+rule Stmt_eval/callStatementIR/callee-abort:
   p EC_0 ARCH_0 |- callableTargetIR `< typeArgumentIR* `> `( argumentIR* `) ';'
                  : EC_1 ARCH_1 abortResult
   -- Callee_eval:
       p EC_0 ARCH_0 |- callableTargetIR `< '_' `> `( argumentIR* `)
                      : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/callee-cont-call-abort:
+rule Stmt_eval/callStatementIR/callee-cont-call-abort:
   p EC_0 ARCH_0 |- callableTargetIR `< typeArgumentIR* `> `( argumentIR* `) ';'
                  : EC_2 ARCH_2 abortResult
   -- Callee_eval:
@@ -111,7 +111,7 @@ rule Stmt_eval/callee-cont-call-abort:
       p EC_1 ARCH_1 |- callee '@' `< typeArgumentIR* `> `( argumentIR* `)
                      : EC_2 ARCH_2 abortResult
 
-rule Stmt_eval/callee-cont-call-return:
+rule Stmt_eval/callStatementIR/callee-cont-call-return:
   p EC_0 ARCH_0 |- callableTargetIR `< typeArgumentIR* `> `( argumentIR* `) ';'
                  : EC_2 ARCH_2 _EMPTY
   -- Callee_eval:
@@ -132,17 +132,17 @@ rule Stmt_eval/callee-cont-call-return:
 ;;;; RETURN typedExpressionIR ';'
 
 
-rule Stmt_eval/non-expression:
+rule Stmt_eval/returnStatementIR/non-expression:
   LOCAL EC ARCH |- RETURN ';' : EC ARCH (RETURN eps)
 
-rule Stmt_eval/expression-abort:
+rule Stmt_eval/returnStatementIR/expression-abort:
   LOCAL EC_0 ARCH_0 |- RETURN typedExpressionIR ';'
                      : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
                          : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/expression-cont:
+rule Stmt_eval/returnStatementIR/expression-cont:
   LOCAL EC_0 ARCH_0 |- RETURN typedExpressionIR ';'
                      : EC_1 ARCH_1 (RETURN value)
   -- Expr_eval:
@@ -175,14 +175,14 @@ rule Stmt_eval/blockStatementIR:
 ;;;; IF `( typedExpressionIR ) statementIR ELSE statementIR
 
 
-rule Stmt_eval/non-else-abort:
+rule Stmt_eval/conditionalStatementIR/non-else-abort:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
              : EC_cond ARCH_cond abortResult
   -- Expr_eval:
       p EC ARCH |- typedExpressionIR_cond
                  : EC_cond ARCH_cond abortResult
 
-rule Stmt_eval/non-else-cont-true:
+rule Stmt_eval/conditionalStatementIR/non-else-cont-true:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
              : EC_then ARCH_then statementResult
   -- Expr_eval:
@@ -192,14 +192,14 @@ rule Stmt_eval/non-else-cont-true:
       p EC_cond ARCH_cond |- statementIR_then
                            : EC_then ARCH_then statementResult
 
-rule Stmt_eval/non-else-cont-false:
+rule Stmt_eval/conditionalStatementIR/non-else-cont-false:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
              : EC_cond ARCH_cond _EMPTY
   -- Expr_eval:
       p EC ARCH |- typedExpressionIR_cond
                  : EC_cond ARCH_cond (_CONT (_B false))
 
-rule Stmt_eval/else-abort:
+rule Stmt_eval/conditionalStatementIR/else-abort:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
               ELSE statementIR_else
              : EC_cond ARCH_cond abortResult
@@ -207,7 +207,7 @@ rule Stmt_eval/else-abort:
       p EC ARCH |- typedExpressionIR_cond
                  : EC_cond ARCH_cond abortResult
 
-rule Stmt_eval/else-cont-true:
+rule Stmt_eval/conditionalStatementIR/else-cont-true:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
               ELSE statementIR_else
              : EC_then ARCH_then statementResult
@@ -218,7 +218,7 @@ rule Stmt_eval/else-cont-true:
       p EC_cond ARCH_cond |- statementIR_then
                            : EC_then ARCH_then statementResult
 
-rule Stmt_eval/else-cont-false:
+rule Stmt_eval/conditionalStatementIR/else-cont-false:
   p EC ARCH |- IF `( typedExpressionIR_cond `) statementIR_then
               ELSE statementIR_else
              : EC_else ARCH_else statementResult
@@ -245,7 +245,7 @@ relation ForUpdateStmt_eval:
   hint(input %0 %1 %2)
   hint(prose_in "runtime evaluation of" %2#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %3#
+  hint(prose_out "context" %3#
                  ", state" %4#", and" %5)
 
 ;;;;;; callableTargetIR `< typeArgumentListIR > `( argumentListIR )
@@ -274,7 +274,7 @@ relation ForUpdateStmts_eval:
   hint(input %0 %1 %2)
   hint(prose_in "runtime evaluation of" %2#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %3#
+  hint(prose_out "context" %3#
                  ", state" %4#", and" %5)
 
 
@@ -304,7 +304,7 @@ relation ForInitStmt_eval:
   hint(input %0 %1 %2)
   hint(prose_in "runtime evaluation of" %2#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %3#
+  hint(prose_out "context" %3#
                  ", state" %4#", and" %5)
 
 ;;;;;; annotationList typeIR nameIR initializerOptIR
@@ -355,7 +355,7 @@ relation ForInitStmts_eval:
   hint(input %0 %1 %2)
   hint(prose_in "runtime evaluation of" %2#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %3#
+  hint(prose_out "context" %3#
                  ", state" %4#", and" %5)
 
 
@@ -387,7 +387,7 @@ relation ForThreeClauseStmt_eval:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "looping" %3 "with condition" %2 "and updates" %4#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %5#
+  hint(prose_out "context" %5#
                  ", state" %6#", and" %7)
 
 
@@ -470,7 +470,7 @@ rule ForThreeClauseStmt_eval/cond-true-loop-cont-update-cont:
 
 
 
-rule Stmt_eval/init-abort:
+rule Stmt_eval/forStatementIR-three-clause/init-abort:
   LOCAL EC_0 ARCH_0 |- annotationList FOR
                         `( forInitStatementListIR ';'
                            typedExpressionIR ';'
@@ -482,7 +482,7 @@ rule Stmt_eval/init-abort:
                    : EC_2 ARCH_1 abortResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule Stmt_eval/init-cont:
+rule Stmt_eval/forStatementIR-three-clause/init-cont:
   LOCAL EC_0 ARCH_0 |- annotationList FOR
                         `( forInitStatementListIR ';'
                            typedExpressionIR ';'
@@ -513,20 +513,20 @@ relation ForCollectionExpr_eval:
   hint(input %0 %1 %2)
   hint(prose_in "runtime evaluation of" %2#
                 ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %3#
+  hint(prose_out "context" %3#
                  ", state" %4#", and" %5)
 
 ;;;;;; typedExpressionIR
 
 
-rule ForCollectionExpr_eval/abort:
+rule ForCollectionExpr_eval/typedExpressionIR/abort:
   EC_0 ARCH_0 |- typedExpressionIR
                : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
                          : EC_1 ARCH_1 abortResult
 
-rule ForCollectionExpr_eval/list:
+rule ForCollectionExpr_eval/typedExpressionIR/list:
   EC_0 ARCH_0 |- typedExpressionIR
                : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
@@ -534,7 +534,7 @@ rule ForCollectionExpr_eval/list:
                          : EC_1 ARCH_1 (_CONT listValue)
   -- if LIST `[ value* `] = listValue
 
-rule ForCollectionExpr_eval/array:
+rule ForCollectionExpr_eval/typedExpressionIR/array:
   EC_0 ARCH_0 |- typedExpressionIR
                : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
@@ -542,7 +542,7 @@ rule ForCollectionExpr_eval/array:
                          : EC_1 ARCH_1 (_CONT arrayValue)
 -- if ARRAY `[ value* `] = arrayValue
 
-rule ForCollectionExpr_eval/header-stack:
+rule ForCollectionExpr_eval/typedExpressionIR/header-stack:
   EC_0 ARCH_0 |- typedExpressionIR
                : EC_1 ARCH_1 (_CONT value*)
   -- Expr_eval:
@@ -568,14 +568,14 @@ def $values_of_setValue(SET `< typeIR `>, SET `{ value_l '..' value_r `}) = eps
   -- if $bin_gt(value_l, value_r)
 
 
-rule ForCollectionExpr_eval/left-abort:
+rule ForCollectionExpr_eval/range/left-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_1 ARCH_1 abortResult
   -- Expr_eval:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR_l
                          : EC_1 ARCH_1 abortResult
 
-rule ForCollectionExpr_eval/left-cont-right-abort:
+rule ForCollectionExpr_eval/range/left-cont-right-abort:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_2 ARCH_2 abortResult
   -- Expr_eval:
@@ -585,7 +585,7 @@ rule ForCollectionExpr_eval/left-cont-right-abort:
       LOCAL EC_1 ARCH_1 |- typedExpressionIR_r
                          : EC_2 ARCH_2 abortResult
 
-rule ForCollectionExpr_eval/left-cont-right-cont:
+rule ForCollectionExpr_eval/range/left-cont-right-cont:
   EC_0 ARCH_0 |- typedExpressionIR_l '..' typedExpressionIR_r
                : EC_2 ARCH_2 (_CONT value*)
   -- Expr_eval:
@@ -605,7 +605,7 @@ relation ForInStmt_eval:
   hint(input %0 %1 %2 %3 %4)
   hint(prose_in "looping over" %3 "with loop variable" %2
                 "and body" %4#", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %5#
+  hint(prose_out "context" %5#
                  ", state" %6#", and" %7)
 
 
@@ -651,7 +651,7 @@ rule ForInStmt_eval/cons-loop-cont:
 
 
 
-rule Stmt_eval/no-annotations-collection-abort:
+rule Stmt_eval/forStatementIR-in/no-annotations-collection-abort:
   LOCAL EC_0 ARCH_0 |- annotationList FOR
                         `( typeIR nameIR IN forCollectionExpressionIR `)
                         statementIR
@@ -662,7 +662,7 @@ rule Stmt_eval/no-annotations-collection-abort:
                    : EC_2 ARCH_1 abortResult
   -- if EC_3 = $exit_e(EC_2)
 
-rule Stmt_eval/no-annotations-collection-loop:
+rule Stmt_eval/forStatementIR-in/no-annotations-collection-loop:
   LOCAL EC_0 ARCH_0 |- annotationList FOR
                         `( typeIR nameIR IN forCollectionExpressionIR `)
                         statementIR
@@ -682,7 +682,7 @@ rule Stmt_eval/no-annotations-collection-loop:
                    : EC_4 ARCH_2 statementResult
   -- if EC_5 = $exit_e(EC_4)
 
-rule Stmt_eval/annotations:
+rule Stmt_eval/forStatementIR-in/annotations:
   LOCAL EC_0 ARCH_0 |- annotationList FOR
                         `( annotationList_in
                            typeIR nameIR IN forCollectionExpressionIR `)
@@ -715,6 +715,9 @@ relation Switch_table_eval:
   evalContext arch |- SWITCH `( id `) `{ switchCaseIR* `}
                     : evalContext arch statementResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "runtime evaluation of" %3 "on the action run" %2#
+                ", under context" %0 "and state" %1)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 ;;;;; syntax switchLabelIR
 ;;;;;; DEFAULT
@@ -824,6 +827,9 @@ relation Switch_general_eval:
   evalContext arch |- SWITCH `( value `) `{ switchCaseIR* `}
                     : evalContext arch statementResult
   hint(input %0 %1 %2 %3)
+  hint(prose_in "runtime evaluation of" %3 "on the switch value" %2#
+                ", under context" %0 "and state" %1)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 ;;;;; syntax switchLabelIR
 ;;;;;; DEFAULT
@@ -833,10 +839,9 @@ relation SwitchLabel_general_eval:
   cursor evalContext arch |- switchLabelIR
                            : evalContext arch expressionResult
   hint(input %0 %1 %2 %3)
-  hint(prose_in "runtime evaluation of" %2#
-                ", under evaluation context" %0 "and state" %1)
-  hint(prose_out "\nthe updated evaluation context" %4#
-                 ", state" %5#", and" %6)
+  hint(prose_in "runtime evaluation of" %3#
+                ", under context" %1 "and state" %2 "at" %0)
+  hint(prose_out "context" %4#", state" %5#", and" %6)
 
 
 rule SwitchLabel_general_eval/default:
@@ -862,11 +867,9 @@ relation SwitchCases_general_eval:
   cursor evalContext arch value |- switchCaseListIR
                                  : evalContext arch blockStatementIR?
   hint(input %0 %1 %2 %3 %4)
-  hint(prose_in "runtime evaluation of" %4#
-                ", under evaluation context" %0 "and state" %1
-                "with switch key" %3)
-  hint(prose_out "\nthe updated evaluation context" %5#
-                 ", state" %6#", and" %7)
+  hint(prose_in "runtime evaluation of" %4 "with switch key" %3#
+                ", under context" %1 "and state" %2 "at" %0)
+  hint(prose_out "context" %5#", state" %6#", and" %7)
 
 
 rule SwitchCases_general_eval/nil:
@@ -967,7 +970,7 @@ rule Switch_general_eval/match:
 
 
 
-rule Stmt_eval/target-abort:
+rule Stmt_eval/switchStatementIR/target-abort:
   LOCAL EC_0 ARCH_0 |- SWITCH `( typedExpressionIR `) `{ switchCaseIR* `}
                      : EC_1 ARCH_1 abortResult
   ---- ;; evaluate switch target
@@ -975,7 +978,7 @@ rule Stmt_eval/target-abort:
       LOCAL EC_0 ARCH_0 |- typedExpressionIR
                          : EC_1 ARCH_1 abortResult
 
-rule Stmt_eval/target-cont-table:
+rule Stmt_eval/switchStatementIR/target-cont-table:
   LOCAL EC_0 ARCH_0 |- SWITCH `( typedExpressionIR `) `{ switchCaseIR* `}
                      : EC_2 ARCH_2 statementResult
   ---- ;; evaluate switch target
@@ -989,7 +992,7 @@ rule Stmt_eval/target-cont-table:
       EC_1 ARCH_1 |- SWITCH `( id_enum `) `{ switchCaseIR* `}
                    : EC_2 ARCH_2 statementResult
 
-rule Stmt_eval/target-cont-general:
+rule Stmt_eval/switchStatementIR/target-cont-general:
   LOCAL EC_0 ARCH_0 |- SWITCH `( typedExpressionIR `) `{ switchCaseIR* `}
                      : EC_2 ARCH_2 statementResult
   ---- ;; evaluate switch target

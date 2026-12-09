@@ -20,7 +20,7 @@ rule Lvalue_ok/referenceExpression:
 ;;; lvalue '.' member
 
 
-rule Lvalue_ok/headerStackTypeIR-next-last:
+rule Lvalue_ok/memberAccess/headerStackTypeIR-next-last:
   p TC |- lvalue_base '.' member : typedLvalueIR
   ---- ;; check base lvaue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -37,7 +37,7 @@ rule Lvalue_ok/headerStackTypeIR-next-last:
   -- if typedLvalueIR
       = (typedLvalueIR_base '.' nameIR) '#' `( typeIR `)
 
-rule Lvalue_ok/structTypeIR:
+rule Lvalue_ok/memberAccess/structTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   ---- ;; check base lvaue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -52,7 +52,7 @@ rule Lvalue_ok/structTypeIR:
   -- if typedLvalueIR
       = (typedLvalueIR_base '.' nameIR) '#' `( typeIR `)
 
-rule Lvalue_ok/headerTypeIR:
+rule Lvalue_ok/memberAccess/headerTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   ---- ;; check base lvaue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -67,7 +67,7 @@ rule Lvalue_ok/headerTypeIR:
   -- if typedLvalueIR
       = (typedLvalueIR_base '.' nameIR) '#' `( typeIR `)
 
-rule Lvalue_ok/headerUnionTypeIR:
+rule Lvalue_ok/memberAccess/headerUnionTypeIR:
   p TC |- lvalue_base '.' member : typedLvalueIR
   ---- ;; check base lvaue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -86,7 +86,7 @@ rule Lvalue_ok/headerUnionTypeIR:
 ;;; lvalue `[ expression ]
 
 
-rule Lvalue_ok/array-lctk:
+rule Lvalue_ok/indexAccess/array-lctk:
   p TC |- lvalue_base `[ expression_index `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -112,7 +112,7 @@ rule Lvalue_ok/array-lctk:
       = (typedLvalueIR_base `[ typedExpressionIR_index_reduced `])
           '#' `( typeIR `)
 
-rule Lvalue_ok/array-non-lctk:
+rule Lvalue_ok/indexAccess/array-non-lctk:
   p TC |- lvalue_base `[ expression_index `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -135,7 +135,7 @@ rule Lvalue_ok/array-non-lctk:
       = (typedLvalueIR_base `[ typedExpressionIR_index_reduced `])
           '#' `( typeIR `)
 
-rule Lvalue_ok/headerStack-lctk:
+rule Lvalue_ok/indexAccess/headerStack-lctk:
   p TC |- lvalue_base `[ expression_index `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -161,7 +161,7 @@ rule Lvalue_ok/headerStack-lctk:
       = (typedLvalueIR_base `[ typedExpressionIR_index_reduced `])
           '#' `( typeIR `)
 
-rule Lvalue_ok/headerStack-non-lctk:
+rule Lvalue_ok/indexAccess/headerStack-non-lctk:
   p TC |- lvalue_base `[ expression_index `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -188,7 +188,7 @@ rule Lvalue_ok/headerStack-non-lctk:
 ;;; lvalue `[ expression sliceop expression ]
 
 
-rule Lvalue_ok/range:
+rule Lvalue_ok/sliceAccess/range:
   p TC |- lvalue_base `[ expression_hi ':' expression_lo `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base
@@ -230,7 +230,7 @@ rule Lvalue_ok/range:
           `[ typedExpressionIR_hi_reduced ':' typedExpressionIR_lo_reduced `])
           '#' `( typeIR `)
 
-rule Lvalue_ok/offset:
+rule Lvalue_ok/sliceAccess/offset:
   p TC |- lvalue_base `[ expression_l '+:' expression_w `] : typedLvalueIR
   ---- ;; check base lvalue
   -- Lvalue_ok: p TC |- lvalue_base : typedLvalueIR_base

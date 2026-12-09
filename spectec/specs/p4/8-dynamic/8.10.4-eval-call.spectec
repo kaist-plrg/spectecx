@@ -43,7 +43,7 @@ rule ActionBody_eval/return-void:
 
 
 
-rule Call_eval/copyin-exit:
+rule Call_eval/actionCallee/copyin-exit:
   p EC_0 ARCH_0 |- actionCallee
                   '@' `< eps `> `( argumentListIR `)
                  : EC_1 ARCH_1 EXIT
@@ -67,7 +67,7 @@ rule Call_eval/copyin-exit:
         '@' LOCAL EC_callee_0 argumentListIR
       ~> ARCH_1 EC_1 EC_callee_1 '#' EXIT
 
-rule Call_eval/copyin-cont-ActionBody-exit:
+rule Call_eval/actionCallee/copyin-cont-ActionBody-exit:
   p EC_0 ARCH_0 |- actionCallee
                   '@' `< eps `> `( argumentListIR `)
                  : EC_2 ARCH_2 EXIT
@@ -103,7 +103,7 @@ rule Call_eval/copyin-cont-ActionBody-exit:
         '@' LOCAL EC_callee_3 storageReference?*
       ~> EC_2
 
-rule Call_eval/return:
+rule Call_eval/actionCallee/return:
   p EC_0 ARCH_0 |- actionCallee
                   '@' `< eps `> `( argumentListIR `)
                  : EC_2 ARCH_2 (RETURN eps)
@@ -178,7 +178,7 @@ rule DefinedFunctionBody_eval/return-void:
 ;;;; definedFunctionCallee
 
 
-rule Call_eval/definedFunctionCallee-copyin-abort:
+rule Call_eval/definedFunctionCallee/definedFunctionCallee-copyin-abort:
   p EC_0 ARCH_0 |- definedFunctionCallee
                   '@' `< typeArgumentIR* `> `( argumentListIR `)
                  : EC_1 ARCH_1 abortResult
@@ -204,7 +204,7 @@ rule Call_eval/definedFunctionCallee-copyin-abort:
         '@' LOCAL EC_callee_1 argumentListIR
       ~> ARCH_1 EC_1 EC_callee_2 '#' abortResult
 
-rule Call_eval/definedFunctionCallee-cont:
+rule Call_eval/definedFunctionCallee/definedFunctionCallee-cont:
   p EC_0 ARCH_0 |- definedFunctionCallee
                   '@' `< typeArgumentIR* `> `( argumentListIR `)
                  : EC_2 ARCH_2 definedFunctionResult
@@ -249,7 +249,7 @@ rule Call_eval/definedFunctionCallee-cont:
 ;;;;     `< typeParameterListIR > `( parameterListIR '#' id* )
 
 
-rule Call_eval/externFunctionCallee-copyin-abort:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-abort:
   p EC_0 ARCH_0 |- externFunctionCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_1 ARCH_1 abortResult
@@ -275,7 +275,7 @@ rule Call_eval/externFunctionCallee-copyin-abort:
         '@' LOCAL EC_callee_1 argumentIR*
       ~> ARCH_1 EC_1 EC_callee_2 '#' abortResult
 
-rule Call_eval/externFunctionCallee-copyin-cont-call-reject:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-cont-call-reject:
   p EC_0 ARCH_0 |- externFunctionCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_1 ARCH_2 rejectTransitionResult
@@ -308,7 +308,7 @@ rule Call_eval/externFunctionCallee-copyin-cont-call-reject:
       EC_callee_3 ARCH_1 |- nameIR `( nameIR_param* `)
                           : EC_callee_4 ARCH_2 rejectTransitionResult
 
-rule Call_eval/externFunctionCallee-copyin-cont-call-non-reject:
+rule Call_eval/externFunctionCallee/externFunctionCallee-copyin-cont-call-non-reject:
   p EC_0 ARCH_0 |- externFunctionCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_2 ARCH_2 callResult
@@ -356,7 +356,7 @@ rule Call_eval/externFunctionCallee-copyin-cont-call-non-reject:
 ;;;; syntax builtinPushFrontMethodCallee = BUILTIN_PUSH_FRONT storageReference
 
 
-rule Call_eval/abort:
+rule Call_eval/builtinPushFrontMethodCallee/abort:
   p EC_0 ARCH_0 |- builtinPushFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_1 ARCH_1 abortResult
   ---- ;; unpack the builtin method callee
@@ -371,7 +371,7 @@ rule Call_eval/abort:
   -- Argument_eval:
       p EC_0 ARCH_0 |- argumentIR : EC_1 ARCH_1 abortResult
 
-rule Call_eval/cont:
+rule Call_eval/builtinPushFrontMethodCallee/cont:
   p EC_0 ARCH_0 |- builtinPushFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_2 ARCH_1 (RETURN eps)
   ---- ;; unpack the builtin method callee
@@ -403,7 +403,7 @@ rule Call_eval/cont:
       p EC_1 ARCH_1 |- storageReference := headerStackValue_updated
                      : EC_2
 
-rule Call_eval/cont-overflow:
+rule Call_eval/builtinPushFrontMethodCallee/cont-overflow:
   p EC_0 ARCH_0 |- builtinPushFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_2 ARCH_1 (RETURN eps)
   ---- ;; unpack the builtin method callee
@@ -436,7 +436,7 @@ rule Call_eval/cont-overflow:
 ;;;; syntax builtinPopFrontMethodCallee = BUILTIN_POP_FRONT storageReference
 
 
-rule Call_eval/abort:
+rule Call_eval/builtinPopFrontMethodCallee/abort:
   p EC_0 ARCH_0 |- builtinPopFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_1 ARCH_1 abortResult
   ---- ;; unpack the builtin method callee
@@ -451,7 +451,7 @@ rule Call_eval/abort:
   -- Argument_eval:
       p EC_0 ARCH_0 |- argumentIR : EC_1 ARCH_1 abortResult
 
-rule Call_eval/cont:
+rule Call_eval/builtinPopFrontMethodCallee/cont:
   p EC_0 ARCH_0 |- builtinPopFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_2 ARCH_1 (RETURN eps)
   ---- ;; unpack the builtin method callee
@@ -483,7 +483,7 @@ rule Call_eval/cont:
       p EC_1 ARCH_1 |- storageReference := headerStackValue_updated
                      : EC_2
 
-rule Call_eval/cont-overflow:
+rule Call_eval/builtinPopFrontMethodCallee/cont-overflow:
   p EC_0 ARCH_0 |- builtinPopFrontMethodCallee '@' `< eps `> `( argumentIR `)
                  : EC_2 ARCH_1 (RETURN eps)
   ---- ;; unpack the builtin method callee
@@ -598,7 +598,7 @@ rule Call_eval/builtinSizeMethodCallee:
 ;;;;     `{ theta ';' frame ';' blockStatementIR? }
 
 
-rule Call_eval/copyin-abort-initializer:
+rule Call_eval/externMethodCallee/copyin-abort-initializer:
   p EC_0 ARCH_0 |- externMethodCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_1 ARCH_1 abortResult
@@ -629,7 +629,7 @@ rule Call_eval/copyin-abort-initializer:
         '@' LOCAL EC_callee_3 argumentIR*
       ~> ARCH_1 EC_1 EC_callee_4 '#' abortResult
 
-rule Call_eval/copyin-cont-initializer:
+rule Call_eval/externMethodCallee/copyin-cont-initializer:
   p EC_0 ARCH_0 |- externMethodCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_2 ARCH_2 definedFunctionResult
@@ -672,7 +672,7 @@ rule Call_eval/copyin-cont-initializer:
         '@' LOCAL EC_callee_6 storageReference?*
       ~> EC_2
 
-rule Call_eval/copyin-abort:
+rule Call_eval/externMethodCallee/copyin-abort:
   p EC_0 ARCH_0 |- externMethodCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_1 ARCH_1 abortResult
@@ -703,7 +703,7 @@ rule Call_eval/copyin-abort:
         '@' LOCAL EC_callee_3 argumentIR*
       ~> ARCH_1 EC_1 EC_callee_4 '#' abortResult
 
-rule Call_eval/copyin-cont-non-abstract-reject:
+rule Call_eval/externMethodCallee/copyin-cont-non-abstract-reject:
   p EC_0 ARCH_0 |- externMethodCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_1 ARCH_2 rejectTransitionResult
@@ -741,7 +741,7 @@ rule Call_eval/copyin-cont-non-abstract-reject:
       EC_callee_5 ARCH_1 |- objectId '.' nameIR `( nameIR_param* `)
                          : EC_callee_6 ARCH_2 rejectTransitionResult
 
-rule Call_eval/copyin-cont-non-abstract-non-reject:
+rule Call_eval/externMethodCallee/copyin-cont-non-abstract-non-reject:
   p EC_0 ARCH_0 |- externMethodCallee
                   '@' `< typeArgumentIR* `> `( argumentIR* `)
                  : EC_2 ARCH_2 callResult
@@ -790,7 +790,7 @@ rule Call_eval/copyin-cont-non-abstract-non-reject:
 ;;;; parserApplyMethodCallee
 
 
-rule Call_eval/copyin-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-reject:
   p EC_0 ARCH_0 |- parserApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_1 ARCH_1 rejectTransitionResult
@@ -819,7 +819,7 @@ rule Call_eval/copyin-reject:
         '@' BLOCK EC_callee_1 argumentListIR
       ~> ARCH_1 EC_1 EC_callee_2 '#' rejectTransitionResult
 
-rule Call_eval/copyin-cont-parserLocalDeclarationListIR-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-cont-parserLocalDeclarationListIR-reject:
   p EC_0 ARCH_0 |- parserApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_2 rejectTransitionResult
@@ -859,7 +859,7 @@ rule Call_eval/copyin-cont-parserLocalDeclarationListIR-reject:
         '@' BLOCK EC_callee_4 storageReference?*
       ~> EC_2
 
-rule Call_eval/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
+rule Call_eval/parserApplyMethodCallee/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
   p EC_0 ARCH_0 |- parserApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_3 rejectTransitionResult
@@ -903,7 +903,7 @@ rule Call_eval/copyin-cont-parserLocalDeclarationListIR-cont-transition-reject:
         '@' BLOCK EC_callee_5 storageReference?*
       ~> EC_2
 
-rule Call_eval/parserLocalDeclarationListIR-cont-transition-accept:
+rule Call_eval/parserApplyMethodCallee/parserLocalDeclarationListIR-cont-transition-accept:
   p EC_0 ARCH_0 |- parserApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_3 (RETURN eps)
@@ -951,7 +951,7 @@ rule Call_eval/parserLocalDeclarationListIR-cont-transition-accept:
 ;;;; controlApplyMethodCallee
 
 
-rule Call_eval/controlApplyMethodCallee-copyin-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-copyin-exit:
   p EC_0 ARCH_0 |- controlApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_1 ARCH_1 EXIT
@@ -981,7 +981,7 @@ rule Call_eval/controlApplyMethodCallee-copyin-exit:
         '@' BLOCK EC_callee_1 argumentListIR
       ~> ARCH_1 EC_1 EC_callee_2 '#' EXIT
 
-rule Call_eval/controlApplyMethodCallee-localDecl-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-localDecl-exit:
   p EC_0 ARCH_0 |- controlApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_2 EXIT
@@ -1023,7 +1023,7 @@ rule Call_eval/controlApplyMethodCallee-localDecl-exit:
         '@' BLOCK EC_callee_4 storageReference?*
       ~> EC_2
 
-rule Call_eval/controlApplyMethodCallee-controlBodyIR-exit:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-controlBodyIR-exit:
   p EC_0 ARCH_0 |- controlApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_3 EXIT
@@ -1069,7 +1069,7 @@ rule Call_eval/controlApplyMethodCallee-controlBodyIR-exit:
         '@' BLOCK EC_callee_5 storageReference?*
       ~> EC_2
 
-rule Call_eval/controlApplyMethodCallee-cont:
+rule Call_eval/controlApplyMethodCallee/controlApplyMethodCallee-cont:
   p EC_0 ARCH_0 |- controlApplyMethodCallee
                   '@' `< typeArgumentListIR `> `( argumentListIR `)
                  : EC_2 ARCH_3 (RETURN eps)
@@ -1119,7 +1119,7 @@ rule Call_eval/controlApplyMethodCallee-cont:
 ;;;; tableApplyMethodCallee
 
 
-  rule Call_eval/tableApplyMethodCallee-exit:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-exit:
     p EC_0 ARCH_0 |- tableApplyMethodCallee
                     '@' `< typeArgumentListIR `> `( argumentListIR `)
                    : EC_1 ARCH_1 EXIT
@@ -1137,7 +1137,7 @@ rule Call_eval/controlApplyMethodCallee-cont:
     ---- ;; propagate shared layers
     -- if EC_1 = $copy_e(BLOCK, EC_callee_2, EC_0)
 
-  rule Call_eval/tableApplyMethodCallee-return:
+rule Call_eval/tableApplyMethodCallee/tableApplyMethodCallee-return:
     p EC_0 ARCH_0 |- tableApplyMethodCallee
                     '@' `< typeArgumentListIR `> `( argumentListIR `)
                    : EC_1 ARCH_1 returnResult

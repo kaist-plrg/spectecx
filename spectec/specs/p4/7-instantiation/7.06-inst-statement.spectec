@@ -42,8 +42,8 @@ rule DirectApplicationStmt_inst:
   -- if typeId_fresh = $fresh_typeId()
   -- if typeIR = _NAME typeId
   -- if nameIR = $concat_text([ typeId, "_", typeId_fresh])
-  ---- ;; add object to store
-  -- if objectId = IC.PATH ++ typeId
+  ---- ;; add object to store under its local instance name
+  -- if objectId = IC.PATH ++ nameIR
   -- if STO_2 = $add_store(STO_1, objectId, object)
   ---- ;; replace with constant declaration and call statement
   -- if constantDeclarationIR
@@ -94,14 +94,14 @@ rule Stmt_inst/blockStatementIR:
 ;;;; IF `( typedExpressionIR ) statementIR ELSE statementIR
 
 
-rule Stmt_inst/non-else:
+rule Stmt_inst/conditionalStatementIR/non-else:
   p IC STO_0 |- IF `( typedExpressionIR_cond `) statementIR_then
               : IC STO_1 (IF `( typedExpressionIR_cond `) statementIR_then_inst)
   -- Stmt_inst:
       p IC STO_0 |- statementIR_then
                   : IC_then STO_1 statementIR_then_inst
 
-rule Stmt_inst/else:
+rule Stmt_inst/conditionalStatementIR/else:
   p IC STO_0 |- IF `( typedExpressionIR_cond `) statementIR_then ELSE statementIR_else
               : IC STO_2
                   (IF `( typedExpressionIR_cond `) statementIR_then_inst
@@ -140,7 +140,7 @@ rule Stmt_inst/forStatementIR-three-clause:
 ;;;;   statementIR
 
 
-rule Stmt_inst/no-annotations:
+rule Stmt_inst/forStatementIR-in/no-annotations:
   p IC STO_0 |- annotationList FOR
                   `( typeIR nameIR IN forCollectionExpressionIR `)
                   statementIR
@@ -150,7 +150,7 @@ rule Stmt_inst/no-annotations:
       = annotationList FOR `( typeIR nameIR IN forCollectionExpressionIR `)
           statementIR_body
 
-rule Stmt_inst/annotations:
+rule Stmt_inst/forStatementIR-in/annotations:
   p IC STO_0 |- annotationList FOR
                   `( annotationList typeIR nameIR IN forCollectionExpressionIR `)
                   statementIR
