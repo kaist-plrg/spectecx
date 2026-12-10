@@ -40,6 +40,9 @@ let string_of_atoms atoms =
 
 let string_of_mixop mixop = Mixfix.to_string mixop
 
+let is_delimited notation =
+  List.length notation <= 1 || Mixfix.is_bracketed notation
+
 (* Iterators *)
 
 let string_of_iter iter = match iter with Opt -> "?" | List -> "*"
@@ -150,20 +153,8 @@ and string_of_notval ?(parens = false) ?(level = 0) notval =
 
 and needs_parens value =
   match value.it with
-  | CaseV notval -> (
-      let visible =
-        List.filter
-          (function
-            | Mixfix.Atom atom -> string_of_atom atom <> ""
-            | Mixfix.Arg _ -> true)
-          notval
-      in
-      Mixfix.arity notval > 0
-      &&
-      match (visible, List.rev visible) with
-      | first :: _ :: _, last :: _ ->
-          not (Mixfix.opens_bracket first && Mixfix.closes_bracket last)
-      | _ -> false)
+  (* A case value without arguments has no nested values to group. *)
+  | CaseV notval -> Mixfix.arity notval > 0 && not (is_delimited notval)
   | _ -> false
 
 (* Operators *)
@@ -238,29 +229,6 @@ and string_of_hints hints = String.concat "" (List.map string_of_hint hints)
 let rec is_var exp =
   match exp.it with VarE _ -> true | IterE (exp, _) -> is_var exp | _ -> false
 
-let is_single_mixeme notexp = List.length notexp <= 1
-
-let is_bracketed notexp =
-  match notexp with
-  | Mixfix.Atom { it = opening; _ } :: (_ :: _ as rest) -> (
-      match Atom.closer_of opening with
-      | None -> false
-      | Some closing ->
-          let depth_after depth = function
-            | Mixfix.Atom { it; _ } when Atom.eq it opening -> depth + 1
-            | Mixfix.Atom { it; _ } when Atom.eq it closing -> depth - 1
-            | _ -> depth
-          in
-          let rec closes_at_last depth = function
-            | [] -> false
-            | [ mixeme ] -> depth_after depth mixeme = 0
-            | mixeme :: rest ->
-                let depth = depth_after depth mixeme in
-                depth > 0 && closes_at_last depth rest
-          in
-          closes_at_last 1 rest)
-  | _ -> false
-
 (* The definitions of string_of_rule, string_of_clause and string_of_prem fix
    expression annotations to unit and must stay separate from string_of_exp
    so Pl.Print can pass expressions annotated with Annot.hints. *)
@@ -325,9 +293,7 @@ and string_of_nested_exp exp =
   | UnE _ | UpCastE _ | DownCastE _ | SubE _ | MatchE _ | ConsE _ | CatE _
   | MemE _ ->
       "(" ^ string_of_exp exp ^ ")"
-  (* fact: A case expression enclosed by one matching bracket pair stays bare, because its brackets already show where it ends. *)
-  | CaseE notexp when not (is_single_mixeme notexp || is_bracketed notexp) ->
-      "(" ^ string_of_exp exp ^ ")"
+  | CaseE notexp when not (is_delimited notexp) -> "(" ^ string_of_exp exp ^ ")"
   | _ -> string_of_exp exp
 
 and string_of_iterated_body exp =

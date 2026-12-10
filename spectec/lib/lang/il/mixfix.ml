@@ -105,6 +105,27 @@ let is_close_bracket : Xl.Atom.t -> bool = function
 let opens_bracket = function Atom a -> is_open_bracket a.it | Arg _ -> false
 let closes_bracket = function Atom a -> is_close_bracket a.it | Arg _ -> false
 
+let is_bracketed (mixfix : 'a t) : bool =
+  match mixfix with
+  | Atom { it = opening; _ } :: (_ :: _ as rest) -> (
+      match Xl.Atom.closer_of opening with
+      | None -> false
+      | Some closing ->
+          let depth_after depth = function
+            | Atom { it; _ } when Xl.Atom.eq it opening -> depth + 1
+            | Atom { it; _ } when Xl.Atom.eq it closing -> depth - 1
+            | _ -> depth
+          in
+          let rec closes_at_last depth = function
+            | [] -> false
+            | [ mixeme ] -> depth_after depth mixeme = 0
+            | mixeme :: rest ->
+                let depth = depth_after depth mixeme in
+                depth > 0 && closes_at_last depth rest
+          in
+          closes_at_last 1 rest)
+  | _ -> false
+
 let rec render_with ~(pad_brackets : bool) (of_mixeme : 'a mixeme -> string)
     (mixfix : 'a t) : string =
   match mixfix with
