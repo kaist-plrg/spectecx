@@ -176,7 +176,7 @@ let run () =
         ~args:(fun () -> [ nat 0 ])
         (H.fails_with message))
     [
-      ("Fatal", "callback exploded");
+      ("Fatal", "Builtin runtime error: callback exploded");
       ("Bad_input", "function keep input");
       ("Bad_arity", "function keep input: arity mismatch");
       ("Bad_type_arity", "function keep input: arity mismatch in type arguments");
