@@ -272,7 +272,7 @@ let callback (ctx : context) : Builtins.Callback.t =
 
 (* Load definitions into the context *)
 
-let global_definition_of_def ~opaque_types (def : def) :
+let global_definition_of_def (def : def) :
     (func_body, rel_body) Ctx.Global.definition =
   let input_types params =
     List.map
@@ -282,9 +282,6 @@ let global_definition_of_def ~opaque_types (def : def) :
   in
   match def.it with
   | TypD { synid = id; tparams; deftyp } ->
-      (match Opaque_types.check_declaration opaque_types ~id ~deftyp with
-      | Ok () -> ()
-      | Error message -> error id.at message);
       Ctx.Global.Syntax (id, (tparams, deftyp))
   | RelD { relid = id; reltyp; rules } ->
       let mode = Mode.with_inputs reltyp.it (Mode.inputs reltyp.it) in
@@ -296,8 +293,7 @@ let global_definition_of_def ~opaque_types (def : def) :
       Ctx.Global.Function
         (id, Ctx.Defined ({ tparams; typs_input = input_types params }, clauses))
 
-let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
-    ~check_determinism : context =
-  let definitions = List.map (global_definition_of_def ~opaque_types) spec in
-  let global = Ctx.Global.of_definitions_exn definitions in
-  Ctx.make global ~builtins ~cache ~opaque_types ~check_determinism
+let context_of_spec (spec : spec) ~target ~check_determinism : context =
+  Ctx.make_exn
+    (List.map global_definition_of_def spec)
+    ~target ~check_determinism

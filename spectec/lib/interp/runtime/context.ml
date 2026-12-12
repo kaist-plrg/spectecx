@@ -111,9 +111,30 @@ type ('func_body, 'rel_body) t = {
 let empty_local =
   { syntaxes = SEnv.empty; functions = FIdMap.empty; values = VEnv.empty }
 
-let make global ~builtins ~cache ~opaque_types ~check_determinism =
+let check_opaque_declarations opaque_types definitions =
+  List.iter
+    (function
+      | Global.Syntax (id, (_, deftyp)) -> (
+          match Opaque_types.check_declaration opaque_types ~id ~deftyp with
+          | Ok () -> ()
+          | Result.Error message -> raise (Error (id.at, message)))
+      | Global.Function _ | Global.Relation _ -> ())
+    definitions
+
+let make_exn definitions ~target:(module T : Target.S) ~check_determinism =
+  let builtins = Builtins.make T.builtins in
+  let cache =
+    Cache.make ~is_impure_func:T.is_impure_func ~is_impure_rel:T.is_impure_rel
+      ~state_version:T.state_version
+  in
+  let opaque_types =
+    match Opaque_types.make T.opaque_types with
+    | Ok types -> types
+    | Result.Error message -> raise (Error (Location.Unknown, message))
+  in
+  check_opaque_declarations opaque_types definitions;
   {
-    global;
+    global = Global.of_definitions_exn definitions;
     local = empty_local;
     builtins;
     cache;

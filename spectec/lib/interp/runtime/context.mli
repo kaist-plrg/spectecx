@@ -28,23 +28,20 @@ val signature_of_args :
 type ('func_body, 'rel_body) t
 
 module Global : sig
-  type ('func_body, 'rel_body) t
-
   type ('func_body, 'rel_body) definition =
     | Syntax of TId.t * Syntax.t
     | Function of FId.t * 'func_body func
     | Relation of RId.t * 'rel_body rel
-
-  (** Reject duplicate identifiers within each definition category. *)
-  val of_definitions_exn :
-    ('func_body, 'rel_body) definition list -> ('func_body, 'rel_body) t
 end
 
-val make :
-  ('f, 'r) Global.t ->
-  builtins:Builtins.t ->
-  cache:Cache.t ->
-  opaque_types:Opaque_types.t ->
+(** [make_exn] builds the builtins, invocation cache and opaque types from
+    [target]. It raises [Error] for duplicate opaque type bindings, opaque
+    declarations without a target binding, or duplicate identifiers within a
+    definition category. It raises [Failure] for duplicate builtin definitions
+    in the target. *)
+val make_exn :
+  ('f, 'r) Global.definition list ->
+  target:(module Target.S) ->
   check_determinism:bool ->
   ('f, 'r) t
 

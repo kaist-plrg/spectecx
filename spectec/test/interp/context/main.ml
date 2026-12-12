@@ -29,16 +29,19 @@ let expect_failure expected = function
       check ("unexpected iteration failure: " ^ message) (message = expected)
   | _ -> failwith ("expected iteration failure: " ^ expected)
 
-let make global =
-  let builtins = Builtins.make [] in
-  let cache =
-    Interp_runtime.Cache.make
-      ~is_impure_func:(fun _ -> false)
-      ~is_impure_rel:(fun _ -> false)
-      ~state_version:(ref 0)
-  in
-  let opaque_types = Opaque_types.make [] |> Result.get_ok in
-  Ctx.make global ~builtins ~cache ~opaque_types ~check_determinism:false
+module Empty_target : Target.S = struct
+  let builtins = []
+  let opaque_types = []
+  let with_state f = f ()
+  let is_impure_func _ = false
+  let is_impure_rel _ = false
+  let state_version = ref 0
+end
+
+let make_context definitions =
+  Ctx.make_exn definitions
+    ~target:(module Empty_target)
+    ~check_determinism:false
 
 let () =
   let definitions =
@@ -49,16 +52,14 @@ let () =
         Relation (id "r", rel "body");
       ]
   in
-  let global = Ctx.Global.of_definitions_exn definitions in
-  let ctx = make global in
+  let ctx = make_context definitions in
   check "global type" (Ctx.find_syntax_exn ctx ~id:(id "T") = syntax);
   check "global function" (Ctx.find_func_exn ctx ~id:(id "f") = func 17);
   check "global relation" (Ctx.find_rel_exn ctx ~id:(id "r") = rel "body");
   check "global function is not local"
     (not (Ctx.has_local_func ctx ~id:(id "f")));
   expect_error "function `f` was already defined" (fun () ->
-      Ctx.Global.of_definitions_exn
-        (definitions @ [ Function (id "f", func 18) ]));
+      make_context (definitions @ [ Function (id "f", func 18) ]));
   expect_error "function `f` was already defined" (fun () ->
       Ctx.add_func_exn ctx ~id:(id "f") ~func:(func 18));
   let ctx_bound = Ctx.add_value_exn ctx ~var:(var "x") ~value:(nat 1) in

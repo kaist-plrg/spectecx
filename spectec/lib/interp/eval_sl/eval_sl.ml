@@ -21,21 +21,9 @@ let catch (f : unit -> 'a) : ('a, error) result =
   try Ok (f ())
   with InterpError (at, msg) | Ctx.Error (at, msg) -> Error (at, msg)
 
-let context_of_spec ?(check_determinism = false) (module T : Target.S)
-    (spec : spec) : (context, error) result =
-  catch (fun () ->
-      let builtins = Builtins.make T.builtins in
-      let cache =
-        Interp_runtime.Cache.make ~is_impure_func:T.is_impure_func
-          ~is_impure_rel:T.is_impure_rel ~state_version:T.state_version
-      in
-      let opaque_types =
-        match Opaque_types.make T.opaque_types with
-        | Ok types -> types
-        | Error message -> Error.error Location.Unknown message
-      in
-      Interp.context_of_spec spec ~builtins ~cache ~check_determinism
-        ~opaque_types)
+let context_of_spec ?(check_determinism = false) target (spec : spec) :
+    (context, error) result =
+  catch (fun () -> Interp.context_of_spec spec ~target ~check_determinism)
 
 let eval_rel (context : context) ~rel ~values =
   catch (fun () -> invoke_relation context rel values)
