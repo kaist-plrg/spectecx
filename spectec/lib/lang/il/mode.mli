@@ -56,7 +56,3 @@ val render :
   string_of_out:('o -> string) ->
   ('i, 'o) t ->
   string
-
-(** Render input payloads only, joined by [sep]. *)
-val render_inputs :
-  sep:string -> string_of_arg:('i -> string) -> ('i, 'o) t -> string

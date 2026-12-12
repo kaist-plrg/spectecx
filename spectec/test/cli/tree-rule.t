@@ -25,8 +25,8 @@ tagged with the rule that fired:
               -- Eval_expr/id
               -- Eval_expr/num
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 On failure the rule level renders the partial derivation down to the rule that

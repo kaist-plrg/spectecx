@@ -177,7 +177,8 @@ module M : Instrumentation_api.Handler.S = struct
                 Hashtbl.find_opt State.rules_hit (rel, r)
                 |> Option.value ~default:0
               in
-              Format.fprintf !fmt "  %s  rule %s\n" (format_count count) r)
+              Format.fprintf !fmt "  %s  %s\n" (format_count count)
+                (Il.Print.string_of_rule_header r))
             rules;
           Format.fprintf !fmt "\n")
         rules_by_rel);
@@ -193,7 +194,7 @@ module M : Instrumentation_api.Handler.S = struct
             |> List.length
           in
           let total = List.length idxs in
-          Format.fprintf !fmt "def $%s: (%d/%d = %.2f%%)\n" func hit total
+          Format.fprintf !fmt "dec $%s: (%d/%d = %.2f%%)\n" func hit total
             (percentage hit total);
           List.iter
             (fun i ->
@@ -201,7 +202,8 @@ module M : Instrumentation_api.Handler.S = struct
                 Hashtbl.find_opt State.clauses_hit (func, i)
                 |> Option.value ~default:0
               in
-              Format.fprintf !fmt "  %s  clause %d\n" (format_count count) i)
+              Format.fprintf !fmt "  %s  %s\n" (format_count count)
+                (Il.Print.string_of_clause_header i))
             idxs;
           Format.fprintf !fmt "\n")
         clauses_by_func)

@@ -51,12 +51,12 @@ rule is tried on every call, but stops only on the two pairs:
   Breakpoint 1, Eval_expr/pair (called at ../../../specs/miniml/spec.spectec:152:6-152:15)
       138    -- Eval_expr: e1 ==> v1
   (dbg) args
-    0: epair (ecst 40) (ecst 2)
+    0: Epair (Ecst 40) (Ecst 2)
   (dbg) c
   Breakpoint 1, Eval_expr/pair (called at ../../../specs/miniml/spec.spectec:154:6-154:15)
       138    -- Eval_expr: e1 ==> v1
   (dbg) args
-    0: epair (eapp (efun x (evar x)) (eapp (eop fst) (epair (ecst 40) (ecst 2)))) (eapp (efun x (evar x)) (eapp (eop snd) (epair (ecst 40) (ecst 2))))
+    0: Epair (Eapp (Efun x (Evar x)) (Eapp (Eop FST) (Epair (Ecst 40) (Ecst 2)))) (Eapp (Efun x (Evar x)) (Eapp (Eop SND) (Epair (Ecst 40) (Ecst 2))))
   (dbg) c
   42
 
@@ -69,7 +69,7 @@ A rule whose premises are all guards stops when it succeeds:
   (dbg) r
   Breakpoint 1, Eval_expr/cst (called at ../../../specs/miniml/spec.spectec:138:6-138:15)
   (dbg) args
-    0: ecst 40
+    0: Ecst 40
   (dbg) d 1
   (dbg) info b
   No breakpoints.
@@ -87,9 +87,9 @@ and next after the last premise leaves for the caller:
   Breakpoint 1, Eval_expr/let
       143    -- Eval_expr: e1 ==> v1
   (dbg) locals
-    e1 = efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))
-    e2 = eapp (eop add) (eapp (eapp (evar distr_pair) (efun x (evar x))) (epair (ecst 40) (ecst 2)))
-    expr = elet distr_pair (efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))) (eapp (eop add) (eapp (eapp (evar distr_pair) (efun x (evar x))) (epair (ecst 40) (ecst 2))))
+    e1 = Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))
+    e2 = Eapp (Eop ADD) (Eapp (Eapp (Evar distr_pair) (Efun x (Evar x))) (Epair (Ecst 40) (Ecst 2)))
+    expr = Elet distr_pair (Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))) (Eapp (Eop ADD) (Eapp (Eapp (Evar distr_pair) (Efun x (Evar x))) (Epair (Ecst 40) (Ecst 2))))
     x = distr_pair
   (dbg) show
   ../../../specs/miniml/spec.spectec:141:1-145:25
@@ -109,7 +109,7 @@ and next after the last premise leaves for the caller:
   Eval_expr/let, ../../../specs/miniml/spec.spectec:145
       145    -- Eval_expr: e ==> v2
   (dbg) p e
-    e = eapp (eop add) (eapp (eapp (efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))) (efun x (evar x))) (epair (ecst 40) (ecst 2)))
+    e = Eapp (Eop ADD) (Eapp (Eapp (Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))) (Efun x (Evar x))) (Epair (Ecst 40) (Ecst 2)))
   (dbg) p nope
   No local `nope`.
   (dbg) s
@@ -120,7 +120,7 @@ and next after the last premise leaves for the caller:
   #1  Eval_expr/let
   (dbg) f
   Eval_expr returned:
-    0: ecst 42
+    0: Ecst 42
   (dbg) show
   ../../../specs/miniml/spec.spectec:141:1-145:25
       139    -- Eval_expr: e2 ==> v2
@@ -151,10 +151,10 @@ and sets one in its file:
   (dbg) bt
   #0  Eval_expr/let
   (dbg) locals
-    e1 = efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))
-    e2 = eapp (eop add) (eapp (eapp (evar distr_pair) (efun x (evar x))) (epair (ecst 40) (ecst 2)))
-    expr = elet distr_pair (efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))) (eapp (eop add) (eapp (eapp (evar distr_pair) (efun x (evar x))) (epair (ecst 40) (ecst 2))))
-    v1 = efun f (efun p (epair (eapp (evar f) (eapp (eop fst) (evar p))) (eapp (evar f) (eapp (eop snd) (evar p)))))
+    e1 = Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))
+    e2 = Eapp (Eop ADD) (Eapp (Eapp (Evar distr_pair) (Efun x (Evar x))) (Epair (Ecst 40) (Ecst 2)))
+    expr = Elet distr_pair (Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))) (Eapp (Eop ADD) (Eapp (Eapp (Evar distr_pair) (Efun x (Evar x))) (Epair (Ecst 40) (Ecst 2))))
+    v1 = Efun f (Efun p (Epair (Eapp (Evar f) (Eapp (Eop FST) (Evar p))) (Eapp (Evar f) (Eapp (Eop SND) (Evar p)))))
     x = distr_pair
   (dbg) b 145
   Breakpoint 2 at ../../../specs/miniml/spec.spectec:145 in Eval_expr/let.
@@ -283,26 +283,26 @@ The pair rule in this copy of the spec evaluates both parts through one iterated
   Breakpoint 1, Eval_expr/pair (called at iterated.spectec:153:6-153:15)
       139    -- (Eval_expr: e ==> v)*
   (dbg) locals
-    e = ecst 40
+    e = Ecst 40
     e* = [
-           ecst 40,
-           ecst 2
+           Ecst 40,
+           Ecst 2
          ]
-    e1 = ecst 40
-    e2 = ecst 2
-    expr = epair (ecst 40) (ecst 2)
+    e1 = Ecst 40
+    e2 = Ecst 2
+    expr = Epair (Ecst 40) (Ecst 2)
   (dbg) c
   Breakpoint 1, Eval_expr/pair (called at iterated.spectec:153:6-153:15)
       139    -- (Eval_expr: e ==> v)*
   (dbg) locals
-    e = ecst 2
+    e = Ecst 2
     e* = [
-           ecst 40,
-           ecst 2
+           Ecst 40,
+           Ecst 2
          ]
-    e1 = ecst 40
-    e2 = ecst 2
-    expr = epair (ecst 40) (ecst 2)
+    e1 = Ecst 40
+    e2 = Ecst 2
+    expr = Epair (Ecst 40) (Ecst 2)
   (dbg) d 1
   (dbg) c
   42

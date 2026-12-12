@@ -549,9 +549,6 @@ let rec render_instr ?(level = 0) ?(unordered = false) (instr : instr) : string
                 (render_instrs ~level:(level + 1) arm_body)
           in
           String.concat "\n" (List.mapi render_arm cases))
-  | OtherwiseI inner ->
-      F.asprintf "%sOtherwise:\n%s" bullet
-        (render_instr ~level:(level + 1) inner)
   | TryI arms ->
       let arm_level = level + 1 in
       let body_level = level + 2 in

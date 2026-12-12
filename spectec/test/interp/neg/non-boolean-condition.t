@@ -20,5 +20,5 @@ An if-condition that is not a boolean fails the typechecker.
       |             └── ../../../specs/impty/base/spec.spectec:131:6-131:19:
       |                 application of rule Check_command/ite failed
       |                 └── ../../../specs/impty/base/spec.spectec:119:30-119:34:
-      |                     condition type matches `BOOL` was not met
+      |                     condition type matches BOOL was not met
   [1]

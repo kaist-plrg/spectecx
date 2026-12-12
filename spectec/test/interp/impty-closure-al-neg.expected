@@ -8,7 +8,7 @@ application of rule Check_prog/ failed
     └── application of rule Check_command/decl failed
         └── invocation of relation Check_expr failed
             └── application of rule Check_expr/add failed
-                └── condition type matches `INT` was not met
+                └── condition type matches INT was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/impty/base/_errors_assign_mismatch.imp
 Expected typechecker failure: ../../../../../spectec/testdata/interp/impty/base/_errors_assign_mismatch.imp
@@ -36,7 +36,7 @@ application of rule Check_prog/ failed
     └── application of rule Check_command/seq failed
         └── invocation of relation Check_command failed
             └── application of rule Check_command/ite failed
-                └── condition type matches `BOOL` was not met
+                └── condition type matches BOOL was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/impty/base/_errors_not_int.imp
 Expected typechecker failure: ../../../../../spectec/testdata/interp/impty/base/_errors_not_int.imp
@@ -46,7 +46,7 @@ application of rule Check_prog/ failed
     └── application of rule Check_command/decl failed
         └── invocation of relation Check_expr failed
             └── application of rule Check_expr/not failed
-                └── condition type matches `BOOL` was not met
+                └── condition type matches BOOL was not met
 
 >>> Running typechecker test on ../../../../../spectec/testdata/interp/impty/base/_errors_undeclared.imp
 Expected typechecker failure: ../../../../../spectec/testdata/interp/impty/base/_errors_undeclared.imp
@@ -78,7 +78,7 @@ application of rule Check_prog/ failed
             └── application of rule Check_command/decl failed
                 └── invocation of relation Check_expr failed
                     └── application of rule Check_expr/call failed
-                        └── condition type matches `% -> %` was not met
+                        └── condition type matches _ '->' _ was not met
 
 Typechecker (al) summary
   Ran:          8 / 8      (100.00%)

@@ -1,7 +1,7 @@
-open Il.Expression
 open Types
 open Annot
 open Common.Annotated
+open Common.Print
 
 (* Leaf types *)
 
@@ -14,8 +14,6 @@ let string_of_defid = Sl.Print.string_of_defid
 let string_of_atom = Sl.Print.string_of_atom
 let string_of_mixop = Sl.Print.string_of_mixop
 let string_of_iter = Sl.Print.string_of_iter
-let string_of_iterexp = Sl.Print.string_of_iterexp
-let string_of_iterexps = Sl.Print.string_of_iterexps
 let string_of_iterinstrs = Sl.Print.string_of_iterinstrs
 let string_of_var = Sl.Print.string_of_var
 let string_of_typ = Sl.Print.string_of_typ
@@ -35,311 +33,165 @@ let string_of_phantom = Sl.Print.string_of_phantom
 
 (* Expressions *)
 
-let rec string_of_exp exp =
-  match exp.it with
-  | BoolE b -> string_of_bool b
-  | NumE n -> string_of_num n
-  | TextE text -> "\"" ^ String.escaped text ^ "\""
-  | VarE varid -> string_of_varid varid
-  | UnE (unop, _, exp) -> string_of_unop unop ^ string_of_exp exp
-  | BinE (binop, _, exp_l, exp_r) ->
-      "(" ^ string_of_exp exp_l ^ " " ^ string_of_binop binop ^ " "
-      ^ string_of_exp exp_r ^ ")"
-  | CmpE (cmpop, _, exp_l, exp_r) ->
-      "(" ^ string_of_exp exp_l ^ " " ^ string_of_cmpop cmpop ^ " "
-      ^ string_of_exp exp_r ^ ")"
-  | UpCastE (typ, exp) ->
-      "(" ^ string_of_exp exp ^ " as " ^ string_of_typ typ ^ ")"
-  | DownCastE (typ, exp) ->
-      "(" ^ string_of_exp exp ^ " as " ^ string_of_typ typ ^ ")"
-  | SubE (exp, typ) ->
-      "(" ^ string_of_exp exp ^ " has type " ^ string_of_typ typ ^ ")"
-  | MatchE (exp, pattern) ->
-      "(" ^ string_of_exp exp ^ " matches pattern " ^ string_of_pattern pattern
-      ^ ")"
-  | TupleE exps -> "(" ^ string_of_exps ", " exps ^ ")"
-  | CaseE notexp -> string_of_notexp notexp
-  | StrE fields ->
-      "{ "
-      ^ String.concat ", "
-          (List.map
-             (fun (atom, exp) -> string_of_atom atom ^ " " ^ string_of_exp exp)
-             fields)
-      ^ " }"
-  | OptE None -> "?()"
-  | OptE (Some exp) -> "?(" ^ string_of_exp exp ^ ")"
-  | ListE exps -> "[" ^ string_of_exps ", " exps ^ "]"
-  | ConsE (exp_h, exp_t) -> string_of_exp exp_h ^ " :: " ^ string_of_exp exp_t
-  | CatE (exp_l, exp_r) -> string_of_exp exp_l ^ " ++ " ^ string_of_exp exp_r
-  | MemE (exp_e, exp_s) -> string_of_exp exp_e ^ " is in " ^ string_of_exp exp_s
-  | LenE exp -> "|" ^ string_of_exp exp ^ "|"
-  | DotE (exp_b, atom) -> string_of_exp exp_b ^ "." ^ string_of_atom atom
-  | IdxE (exp_b, exp_i) -> string_of_exp exp_b ^ "[" ^ string_of_exp exp_i ^ "]"
-  | SliceE (exp_b, exp_l, exp_h) ->
-      string_of_exp exp_b ^ "[" ^ string_of_exp exp_l ^ " : "
-      ^ string_of_exp exp_h ^ "]"
-  | UpdE (exp_b, path, exp_f) ->
-      string_of_exp exp_b ^ "[" ^ string_of_path path ^ " = "
-      ^ string_of_exp exp_f ^ "]"
-  | CallE (defid, targs, args) ->
-      string_of_defid defid ^ string_of_targs targs ^ string_of_args args
-  | IterE (exp, iterexp) ->
-      Format.asprintf "(%s)%s" (string_of_exp exp) (string_of_iterexp iterexp)
-
-and string_of_exps sep exps = String.concat sep (List.map string_of_exp exps)
-
-and string_of_notexp notexp =
-  Il.Mixfix.render ~pad_brackets:true ~string_of_atom
-    ~string_of_arg:string_of_exp notexp
+let string_of_exp = Il.Print.string_of_exp
+let string_of_nested_exp = Il.Print.string_of_nested_exp
+let string_of_exps = Il.Print.string_of_exps
+let string_of_notexp = Il.Print.string_of_notexp
+let string_of_iterexp = Il.Print.string_of_iterexp
+let string_of_iterexps = Il.Print.string_of_iterexps
 
 (* Paths *)
 
-and string_of_path path =
-  match path.it with
-  | RootP -> ""
-  | IdxP (path, exp) -> string_of_path path ^ "[" ^ string_of_exp exp ^ "]"
-  | SliceP (path, exp_l, exp_h) ->
-      string_of_path path ^ "[" ^ string_of_exp exp_l ^ " : "
-      ^ string_of_exp exp_h ^ "]"
-  | DotP ({ it = RootP; _ }, atom) -> string_of_atom atom
-  | DotP (path, atom) -> string_of_path path ^ "." ^ string_of_atom atom
+let string_of_path = Il.Print.string_of_path
 
 (* Arguments *)
 
-and string_of_arg arg =
-  match arg.it with
-  | ExpA exp -> string_of_exp exp
-  | DefA defid -> string_of_defid defid
-
-and string_of_args args =
-  match args with
-  | [] -> ""
-  | args -> "(" ^ String.concat ", " (List.map string_of_arg args) ^ ")"
+let string_of_arg = Il.Print.string_of_arg
+let string_of_args = Il.Print.string_of_args
 
 (* Parameters *)
 
-and string_of_param param =
+let string_of_param param =
   match param.it with
   | ExpP (_typ, exp) -> string_of_exp exp
   | DefP defid -> string_of_defid defid
 
-and string_of_params params =
+let string_of_params params =
   match params with
   | [] -> ""
   | params -> "(" ^ String.concat ", " (List.map string_of_param params) ^ ")"
 
 (* Case analysis *)
 
-and string_of_guard guard =
+let string_of_guard guard =
   match guard with
-  | BoolG b -> string_of_bool b
+  | BoolG true -> "%"
+  | BoolG false -> "~%"
   | CmpG (cmpop, _, exp) ->
-      "(% " ^ string_of_cmpop cmpop ^ " " ^ string_of_exp exp ^ ")"
-  | SubG typ -> "(% has type " ^ string_of_typ typ ^ ")"
-  | MatchG pattern -> "(% matches pattern " ^ string_of_pattern pattern ^ ")"
-  | MemG exp -> "(% is in " ^ string_of_exp exp ^ ")"
+      "% " ^ string_of_cmpop cmpop ^ " " ^ string_of_nested_exp exp
+  | SubG typ -> "% <: " ^ string_of_typ typ
+  | MatchG pattern -> "% matches " ^ string_of_pattern pattern
+  | MemG exp -> "% <- " ^ string_of_nested_exp exp
+  (* Binding guards have no if because plain guards have no keyword. The as?
+     spelling marks a cast whose type check can fail. *)
   | CheckLetSubG (typ, exp) ->
-      "(let " ^ string_of_exp exp ^ " = % has type " ^ string_of_typ typ ^ ")"
-  | CheckLetMatchG (pattern, exp) ->
-      "(let " ^ string_of_exp exp ^ " = % matches pattern "
-      ^ string_of_pattern pattern ^ ")"
-
-and string_of_case ?(level = 0) ?(index = 0) case =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent index in
-  let guard, block = case in
-  Format.asprintf "%sCase %s\n\n%s" order (string_of_guard guard)
-    (string_of_block ~level:(level + 1) block)
-
-and string_of_cases ?(level = 0) cases =
-  cases
-  |> List.mapi (fun idx case -> string_of_case ~level ~index:(idx + 1) case)
-  |> String.concat "\n\n"
+      "let " ^ string_of_exp exp ^ " = % as? " ^ string_of_typ typ ^ " in"
+  (* AL derives the match pattern from the binding's outer shape. *)
+  | CheckLetMatchG (_, exp) -> "let " ^ string_of_exp exp ^ " = % in"
 
 (* Instructions *)
 
-and string_of_instr ?(short = false) ?(level = 0) ?(index = 0) instr =
-  let indent = String.make (level * 2) ' ' in
-  let order = Format.asprintf "%s%d. " indent index in
+let string_of_relcall { relid; notexp } =
+  Il.Print.string_of_relcall_parts ~relid notexp
+
+let string_of_iterated = Sl.Print.string_of_iterated
+let string_of_else = Sl.Print.string_of_else
+
+let string_of_instr_header instr =
   match instr.node.it with
-  | RelI { call = { relid = id_rel; notexp }; iterinstrs } ->
-      let s_short =
-        Format.asprintf "(%s: %s)%s" (string_of_relid id_rel)
-          (string_of_notexp notexp)
-          (string_of_iterinstrs iterinstrs)
-      in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | RelAssertI { call = { relid; notexp }; expect; iterexps; block; phantom } ->
-      let s_short =
-        Format.asprintf "If (%s: %s %s)%s, then" (string_of_relid relid)
-          (string_of_notexp notexp)
-          (if expect then "holds" else "does not hold")
-          (string_of_iterexps iterexps)
-      in
-      if short then s_short
-      else
-        Format.asprintf "%s%s\n\n%s%s" order s_short
-          (string_of_block ~level:(level + 1) block)
-          (match phantom with
-          | Some phantom -> "\n\n" ^ order ^ "Else " ^ string_of_phantom phantom
-          | None -> "")
-  | IfI (exp_cond, iterexps, block, phantom_opt) ->
-      let s_short =
-        Format.asprintf "If (%s)%s, then" (string_of_exp exp_cond)
-          (string_of_iterexps iterexps)
-      in
-      if short then s_short
-      else
-        Format.asprintf "%s%s\n\n%s%s" order s_short
-          (string_of_block ~level:(level + 1) block)
-          (match phantom_opt with
-          | Some phantom -> "\n\n" ^ order ^ "Else " ^ string_of_phantom phantom
-          | None -> "")
-  | CaseI (exp, cases, phantom_opt) ->
-      let s_short = Format.asprintf "Case analysis on %s" (string_of_exp exp) in
-      if short then s_short
-      else
-        Format.asprintf "%s%s\n\n%s%s" order s_short
-          (string_of_cases ~level:(level + 1) cases)
-          (match phantom_opt with
-          | Some phantom -> "\n\n" ^ order ^ "Else " ^ string_of_phantom phantom
-          | None -> "")
-  | OtherwiseI instr_inner ->
-      if short then "Otherwise"
-      else
-        Format.asprintf "%sOtherwise\n\n%s" order
-          (string_of_instr ~level:(level + 1) ~index:1 instr_inner)
-  | TryI arms ->
-      let s_short = Format.asprintf "Try (%d arms)" (List.length arms) in
-      if short then s_short
-      else
-        let s_arms =
-          arms
-          |> List.mapi (fun idx arm ->
-                 Format.asprintf "%sArm %d:\n\n%s" indent (idx + 1)
-                   (string_of_block ~level:(level + 1) arm))
-          |> String.concat "\n\n"
-        in
-        Format.asprintf "%s%s\n\n%s" order s_short s_arms
+  | RelI { call; iterinstrs } ->
+      "rel "
+      ^ string_of_iterated (string_of_relcall call)
+          ~string_of_iterations:string_of_iterinstrs ~iterations:iterinstrs
+  | RelAssertI { call = { relid; notexp }; expect; iterexps; _ } ->
+      "relassert "
+      ^ string_of_iterated
+          (Il.Print.string_of_relcall_parts ~expect ~relid notexp)
+          ~string_of_iterations:string_of_iterexps ~iterations:iterexps
+  | IfI (exp_cond, iterexps, _, _) ->
+      "if " ^ Sl.Print.string_of_iterated_cond exp_cond ~iterexps
+  | CaseI (exp, _, _) -> "case " ^ string_of_exp exp
+  | TryI _ -> "try"
   | LetI (exp_l, exp_r, iterinstrs) ->
-      let s_short =
-        Format.asprintf "(Let %s be %s)%s" (string_of_exp exp_l)
-          (string_of_exp exp_r)
-          (string_of_iterinstrs iterinstrs)
-      in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | ResultI [] ->
-      let s_short = "The relation holds" in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | ResultI exps ->
-      let s_short = Format.asprintf "Result in %s" (string_of_exps ", " exps) in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | ReturnI exp ->
-      let s_short = Format.asprintf "Return %s" (string_of_exp exp) in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | DebugI exp ->
-      let s_short = Format.asprintf "Debug: %s" (string_of_exp exp) in
-      if short then s_short else Format.asprintf "%s%s" order s_short
+      "let "
+      ^ string_of_iterated
+          (string_of_exp exp_l ^ " = " ^ string_of_exp exp_r)
+          ~string_of_iterations:string_of_iterinstrs ~iterations:iterinstrs
+  | ResultI [] -> "holds"
+  | ResultI exps -> "output " ^ string_of_exps ", " exps
+  | ReturnI exp -> "return " ^ string_of_exp exp
+  | DebugI exp -> "debug " ^ string_of_exp exp
   | DestructI (fields, exp_source) ->
-      let field_str =
-        fields
-        |> List.map (fun (name_opt, exp_target) ->
-               let label = match name_opt with Some n -> n | None -> "_" in
-               label ^ " = " ^ string_of_exp exp_target)
-        |> String.concat ", "
+      let string_of_field (name_opt, exp_target) =
+        Option.value name_opt ~default:"_" ^ " = " ^ string_of_exp exp_target
       in
-      let s_short =
-        Format.asprintf "Destruct %s into { %s }" (string_of_exp exp_source)
-          field_str
-      in
-      if short then s_short else Format.asprintf "%s%s" order s_short
-  | CheckLetI { check = _; exp_l; exp_r; block } ->
-      let s_short =
-        Format.asprintf "Check let %s be %s" (string_of_exp exp_l)
-          (string_of_exp exp_r)
-      in
-      if short then s_short
-      else
-        Format.asprintf "%s%s\n\n%s" order s_short
-          (string_of_block ~level:(level + 1) block)
-  | OptionGetI (exp_target, exp_source, block) ->
-      let s_short =
-        Format.asprintf "Let %s = !%s" (string_of_exp exp_target)
-          (string_of_exp exp_source)
-      in
-      if short then s_short
-      else
-        Format.asprintf "%s%s\n\n%s" order s_short
-          (string_of_block ~level:(level + 1) block)
+      "destruct " ^ string_of_exp exp_source ^ " into { "
+      ^ String.concat ", " (List.map string_of_field fields)
+      ^ " }"
+  | CheckLetI { check = `Subtype typ; exp_l; exp_r; block = _ } ->
+      "if let " ^ string_of_exp exp_l ^ " = " ^ string_of_exp exp_r ^ " as? "
+      ^ string_of_typ typ
+  | CheckLetI { check = `Match _; exp_l; exp_r; block = _ } ->
+      "if let " ^ string_of_exp exp_l ^ " = " ^ string_of_exp exp_r
+  (* The printer uses the match form of CheckLetI for OptionGetI because the
+     interpreter runs both the same way. *)
+  | OptionGetI (exp_target, exp_source, _) ->
+      "if let ?(" ^ string_of_exp exp_target ^ ") = " ^ string_of_exp exp_source
 
-and string_of_block ?(level = 0) ?(index = 0) block =
-  block
-  |> List.mapi (fun idx instr ->
-         string_of_instr ~level ~index:(index + idx + 1) instr)
-  |> String.concat "\n\n"
+let rec lines_of_instr ~level instr =
+  let header = string_of_instr_header instr in
+  let line = indent level ^ header in
+  let lines_of_braced =
+    Sl.Print.lines_of_braced ~level ~lines_of_block ~header
+  in
+  match instr.node.it with
+  | RelAssertI { block; phantom; _ } | IfI (_, _, block, phantom) ->
+      lines_of_braced ~opening:" {"
+        ~closing:("}" ^ string_of_else phantom)
+        block
+  | CaseI (_, cases, phantom) ->
+      Sl.Print.lines_of_case_analysis ~level ~string_of_guard ~lines_of_block
+        ~header ~phantom cases
+  | TryI arms ->
+      let lines_of_arm arm = lines_of_block ~level:(level + 1) arm in
+      (line ^ " {")
+      :: List.concat
+           (List.mapi
+              (fun idx arm ->
+                if idx = 0 then lines_of_arm arm
+                else (indent level ^ "} or {") :: lines_of_arm arm)
+              arms)
+      @ [ indent level ^ "}" ]
+  | CheckLetI { block; _ } | OptionGetI (_, _, block) ->
+      lines_of_braced ~opening:" in {" ~closing:"}" block
+  | RelI _ | LetI _ | ResultI _ | ReturnI _ | DebugI _ | DestructI _ -> [ line ]
 
-and string_of_elseblock ?(level = 0) ?(index = 0) elseblock =
-  Format.asprintf "%s%d. Otherwise,\n\n%s"
-    (String.make (level * 2) ' ')
-    (index + 1)
-    (string_of_block ~level:(level + 1) elseblock)
+and lines_of_block ~level block = List.concat_map (lines_of_instr ~level) block
 
-and string_of_elseblock_opt ?(level = 0) ?(index = 0) elseblock_opt =
-  match elseblock_opt with
-  | None -> ""
-  | Some elseblock -> "\n\n" ^ string_of_elseblock ~level ~index elseblock
+let string_of_block ?(level = 0) block =
+  String.concat "\n" (lines_of_block ~level block)
 
 (* Relations *)
 
 let string_of_relinput (mixop, inputs) exps_input =
   let exps_input = List.combine inputs exps_input in
-  let _, rendered =
-    List.fold_left
-      (fun (arg_idx, acc) mixeme ->
-        match mixeme with
-        | Il.Mixfix.Atom atom -> (arg_idx, acc ^ string_of_atom atom)
-        | Il.Mixfix.Arg () ->
-            let s =
-              match List.assoc_opt arg_idx exps_input with
-              | Some exp_input -> string_of_exp exp_input
-              | None -> "%"
-            in
-            (arg_idx + 1, acc ^ s))
-      (0, "") mixop
-  in
-  rendered
-
-let string_of_defined_rel (relid, sig_, exps_match, block, elseblock_opt) =
-  string_of_relid relid ^ ": "
-  ^ string_of_relinput sig_ exps_match
-  ^ "\n\n" ^ string_of_block block
-  ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
-
-(* Functions *)
-
-let string_of_builtin_dec (defid, tparams, args) =
-  string_of_defid defid ^ string_of_tparams tparams ^ string_of_args args
-
-let string_of_defined_dec (defid, tparams, args, block, elseblock_opt) =
-  string_of_defid defid ^ string_of_tparams tparams ^ string_of_args args
-  ^ "\n\n" ^ string_of_block block
-  ^ string_of_elseblock_opt ~index:(List.length block) elseblock_opt
+  List.init (Il.Mixfix.arity mixop) (fun idx ->
+      match List.assoc_opt idx exps_input with
+      | Some exp_input -> string_of_nested_exp exp_input
+      | None -> "%")
+  |> Il.Mixfix.assemble ~pad_brackets:true ~string_of_atom mixop
 
 (* Definitions *)
 
-let string_of_def def =
+let string_of_def ?(locations = false) def =
+  Il.Print.string_of_location_line ~locations ~indent:"" def.node.at
+  ^
   match def.node.it with
-  | TypD (id, _, { it = Il.OpaqueT; _ }) ->
-      "opaque syntax " ^ string_of_typid id
   | TypD (id, tparams, deftyp) ->
-      "syntax " ^ string_of_typid id ^ string_of_tparams tparams ^ " = "
-      ^ string_of_deftyp deftyp
-  | RelD (id, sig_, exps, block, elseblock_opt) ->
-      "relation " ^ string_of_defined_rel (id, sig_, exps, block, elseblock_opt)
-  | BuiltinDecD (id, tparams, args, _) ->
-      "builtin def " ^ string_of_builtin_dec (id, tparams, args)
+      Il.Print.string_of_typ_def ~string_of_deftyp (id, tparams, deftyp)
+  | RelD (id, sig_, exps_input, block, elseblock_opt) ->
+      "relation " ^ string_of_relid id ^ ": "
+      ^ string_of_relinput sig_ exps_input
+      ^ Sl.Print.string_of_blocks ~lines_of_block block ~elseblock:elseblock_opt
+  | BuiltinDecD (id, tparams, args, typ) ->
+      "builtin dec " ^ string_of_defid id ^ string_of_tparams tparams
+      ^ string_of_args args ^ " : " ^ string_of_typ typ
   | DecD (id, tparams, args, block, elseblock_opt) ->
-      "def " ^ string_of_defined_dec (id, tparams, args, block, elseblock_opt)
+      "dec " ^ string_of_defid id ^ string_of_tparams tparams
+      ^ string_of_args args
+      ^ Sl.Print.string_of_blocks ~lines_of_block block ~elseblock:elseblock_opt
 
-let string_of_defs defs = String.concat "\n\n" (List.map string_of_def defs)
-let string_of_spec spec = string_of_defs spec
+let string_of_defs ?(locations = false) defs =
+  String.concat "\n\n" (List.map (string_of_def ~locations) defs)
+
+let string_of_spec ?(locations = false) spec = string_of_defs ~locations spec

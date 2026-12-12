@@ -45,6 +45,6 @@ Summary trace prints relation and function enter/exit only:
   [ 1]   ← Eval_prog [ok]
   [ 0] ← Run_prog [ok]
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]

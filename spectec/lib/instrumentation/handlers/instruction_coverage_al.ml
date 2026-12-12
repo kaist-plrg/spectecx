@@ -29,6 +29,7 @@ module State = struct
     Hashtbl.create 256
 
   let instrs_failed : (Location.t * string, int) Hashtbl.t = Hashtbl.create 256
+  let if_instrs : (Location.t * string, unit) Hashtbl.t = Hashtbl.create 256
 
   let instr_to_test : (Location.t * string, string list) Hashtbl.t =
     Hashtbl.create 256
@@ -44,6 +45,7 @@ module State = struct
     Hashtbl.clear instrs_attempted;
     Hashtbl.clear instrs_succeeded;
     Hashtbl.clear instrs_failed;
+    Hashtbl.clear if_instrs;
     Hashtbl.clear instr_to_test;
     current_test_case_id := None;
     total_instrs := 0;
@@ -89,6 +91,7 @@ module M : Instrumentation_api.Handler.S = struct
         State.total_instrs := !State.total_instrs + 1
     | IterI (inner, _) -> count_instr inner
     | IfI _ ->
+        Hashtbl.replace State.if_instrs (instr_key instr) ();
         State.total_instrs := !State.total_instrs + 1;
         State.total_fallible_instrs := !State.total_fallible_instrs + 1;
         State.total_if_instrs := !State.total_if_instrs + 1
@@ -150,8 +153,7 @@ module M : Instrumentation_api.Handler.S = struct
 
   (* --- Output: Summary mode (stats + uncovered only) --- *)
 
-  let is_if_instr_key ((_, content) : Location.t * string) : bool =
-    String.length content >= 3 && String.sub content 0 3 = "if "
+  let is_if_instr_key key = Hashtbl.mem State.if_instrs key
 
   let print_stats () =
     let succeeded = Hashtbl.length State.instrs_succeeded in
@@ -235,8 +237,8 @@ module M : Instrumentation_api.Handler.S = struct
                           (Hashtbl.mem State.instrs_succeeded (instr_key instr))
                       then
                         uncovered :=
-                          ( id.it,
-                            Format.sprintf "clause/%d" idx,
+                          ( "$" ^ id.it,
+                            string_of_int idx,
                             Print.string_of_instr instr )
                           :: !uncovered)
                     instrs)
@@ -278,10 +280,10 @@ module M : Instrumentation_api.Handler.S = struct
     in
     if is_fallible instr then
       let succ_fail = fmt_succ_fail instr in
-      Format.fprintf !fmt "%4d: %s %s-- %s\n" uid succ_fail indent content
+      Format.fprintf !fmt "%4d: %s %s%s\n" uid succ_fail indent content
     else
       let succ = get_instr_succeeded (instr_key instr) in
-      Format.fprintf !fmt "%4d: %s     %s-- %s\n" uid (format_count succ) indent
+      Format.fprintf !fmt "%4d: %s     %s%s\n" uid (format_count succ) indent
         content
 
   let print_instrs indent result_str instrs =
@@ -308,18 +310,20 @@ module M : Instrumentation_api.Handler.S = struct
                 let result_str =
                   Il.Print.string_of_notexp concl |> normalize_whitespace
                 in
-                Format.fprintf !fmt "      rule %s:\n" rule_id.it;
+                Format.fprintf !fmt "      %s:\n"
+                  (Il.Print.string_of_rule_header rule_id.it);
                 print_instrs "    " result_str instrs)
               rules
         | DecD { defid = id; clauses; _ } ->
-            Format.fprintf !fmt "\ndef $%s:\n" id.it;
+            Format.fprintf !fmt "\ndec $%s:\n" id.it;
             List.iteri
               (fun idx clause ->
                 let { body; instrs; _ } = clause.it in
                 let result_str =
                   Il.Print.string_of_exp body |> normalize_whitespace
                 in
-                Format.fprintf !fmt "      clause %d:\n" idx;
+                Format.fprintf !fmt "      %s:\n"
+                  (Il.Print.string_of_clause_header idx);
                 print_instrs "    " result_str instrs)
               clauses
         | _ -> ())

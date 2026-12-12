@@ -17,6 +17,13 @@ module Output = struct
     flag "--color"
       (optional_with_default Auto color_arg)
       ~doc:"WHEN colorize diagnostics (default: auto)"
+
+  let locations_flag : bool Core.Command.Param.t =
+    let open Core.Command.Param in
+    flag "--locations" no_arg
+      ~doc:
+        " print the source location of each definition, and of each rule and \
+         clause in IL and AL"
 end
 
 (** Spec source override — an explicit list of files or a directory (mutually

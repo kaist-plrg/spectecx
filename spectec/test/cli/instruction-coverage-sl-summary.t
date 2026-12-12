@@ -17,214 +17,214 @@ instruction and case that never succeeded, including nested entries.
   
   Never succeeded:
     lookup:
-      Case (% matches pattern [])
+      % matches []
     lookup:
-      Return ?()
+      return ?()
     lookup:
-      If ((pair<K, V>* matches pattern _ :: _)), then
+      if pair<K, V>* matches _ :: _
     lookup:
-      (Let (K_h -> V_h) :: (K_t -> V_t)* be pair<K, V>*)
+      let (K_h -> V_h) :: (K_t -> V_t)*{<- K_t*, V_t*} = pair<K, V>*
     lookup:
-      Return $lookup<K, V>((K_t -> V_t)*, K_query)
+      return $lookup<K, V>((K_t -> V_t)*{<- K_t*, V_t*}, K_query)
     Check_expr:
-      Case (% matches pattern `_BOOL %`)
+      % matches _BOOL _
     Check_expr:
-      (Let (b) be literal)
+      let _BOOL b = literal
     Check_expr:
-      Result in (bool)
+      output BOOL
     Check_expr:
-      Case (% matches pattern `! %`)
+      % matches '!' _
     Check_expr:
-      (Let (! e) be expr)
+      let '!' e = expr
     Check_expr:
-      (Check_expr: tenv |- e : type)
+      rel Check_expr: tenv |- e : type
     Check_expr:
-      If ((type matches pattern `BOOL`)), then
+      if type matches BOOL
     Check_expr:
-      Result in (bool)
+      output BOOL
     Check_expr:
-      Case (% matches pattern `% + %`)
+      % matches _ '+' _
     Check_expr:
-      (Let (e_l + e_r) be expr)
+      let e_l '+' e_r = expr
     Check_expr:
-      (Check_expr: tenv |- e_l : type)
+      rel Check_expr: tenv |- e_l : type
     Check_expr:
-      If ((type matches pattern `INT`)), then
+      if type matches INT
     Check_expr:
-      (Check_expr: tenv |- e_r : type')
+      rel Check_expr: tenv |- e_r : type'
     Check_expr:
-      If ((type' matches pattern `INT`)), then
+      if type' matches INT
     Check_expr:
-      Result in (int)
+      output INT
     Check_expr:
-      Case (% matches pattern `% && %`)
+      % matches _ '&&' _
     Check_expr:
-      (Let (e_l && e_r) be expr)
+      let e_l '&&' e_r = expr
     Check_expr:
-      (Check_expr: tenv |- e_l : type)
+      rel Check_expr: tenv |- e_l : type
     Check_expr:
-      If ((type matches pattern `BOOL`)), then
+      if type matches BOOL
     Check_expr:
-      (Check_expr: tenv |- e_r : type')
+      rel Check_expr: tenv |- e_r : type'
     Check_expr:
-      If ((type' matches pattern `BOOL`)), then
+      if type' matches BOOL
     Check_expr:
-      Result in (bool)
+      output BOOL
     Check_command:
-      Case (% matches pattern `SKIP`)
+      % matches SKIP
     Check_command:
-      Result in tenv
+      output tenv
     Check_command:
-      Case (% matches pattern `% = %`)
+      % matches _ '=' _
     Check_command:
-      (Let (x = e) be command)
+      let x '=' e = command
     Check_command:
-      (Check_expr: tenv |- e : t)
+      rel Check_expr: tenv |- e : t
     Check_command:
-      If (($lookup<id, type>(tenv, x) = ?(t))), then
+      if ($lookup<id, type>(tenv, x) = ?(t))
     Check_command:
-      Result in tenv
+      output tenv
     Check_command:
-      Case (% matches pattern `IF % THEN % ELSE % END`)
+      % matches IF _ THEN _ ELSE _ END
     Check_command:
-      (Let (if e then c_1 else c_2 end) be command)
+      let IF e THEN c_1 ELSE c_2 END = command
     Check_command:
-      (Check_expr: tenv |- e : type)
+      rel Check_expr: tenv |- e : type
     Check_command:
-      If ((type matches pattern `BOOL`)), then
+      if type matches BOOL
     Check_command:
-      (Check_command: tenv |- c_1 -| tenv_1)
+      rel Check_command: tenv |- c_1 -| tenv_1
     Check_command:
-      (Check_command: tenv |- c_2 -| tenv_2)
+      rel Check_command: tenv |- c_2 -| tenv_2
     Check_command:
-      Result in tenv
+      output tenv
     Check_command:
-      Case (% matches pattern `WHILE % DO % END`)
+      % matches WHILE _ DO _ END
     Check_command:
-      (Let (while e do c end) be command)
+      let WHILE e DO c END = command
     Check_command:
-      (Check_expr: tenv |- e : type)
+      rel Check_expr: tenv |- e : type
     Check_command:
-      If ((type matches pattern `BOOL`)), then
+      if type matches BOOL
     Check_command:
-      (Check_command: tenv |- c -| tenv_1)
+      rel Check_command: tenv |- c -| tenv_1
     Check_command:
-      Result in tenv
+      output tenv
     Eval_expr:
-      Case (% matches pattern `_BOOL %`)
+      % matches _BOOL _
     Eval_expr:
-      (Let (b) be literal)
+      let _BOOL b = literal
     Eval_expr:
-      Result in (b)
+      output _BOOL b
     Eval_expr:
-      Case (% matches pattern `! %`)
+      % matches '!' _
     Eval_expr:
-      (Let (! e) be expr)
+      let '!' e = expr
     Eval_expr:
-      (Eval_expr: env |- e ==> literal)
+      rel Eval_expr: env |- e ==> literal
     Eval_expr:
-      If ((literal matches pattern `_BOOL %`)), then
+      if literal matches _BOOL _
     Eval_expr:
-      (Let (b_e) be literal)
+      let _BOOL b_e = literal
     Eval_expr:
-      (Let b be ~b_e)
+      let b = ~b_e
     Eval_expr:
-      Result in (b)
+      output _BOOL b
     Eval_expr:
-      Case (% matches pattern `% + %`)
+      % matches _ '+' _
     Eval_expr:
-      (Let (e_l + e_r) be expr)
+      let e_l '+' e_r = expr
     Eval_expr:
-      (Eval_expr: env |- e_l ==> literal)
+      rel Eval_expr: env |- e_l ==> literal
     Eval_expr:
-      If ((literal matches pattern `_NUM %`)), then
+      if literal matches _NUM _
     Eval_expr:
-      (Let (i_l) be literal)
+      let _NUM i_l = literal
     Eval_expr:
-      (Eval_expr: env |- e_r ==> literal')
+      rel Eval_expr: env |- e_r ==> literal'
     Eval_expr:
-      If ((literal' matches pattern `_NUM %`)), then
+      if literal' matches _NUM _
     Eval_expr:
-      (Let (i_r) be literal')
+      let _NUM i_r = literal'
     Eval_expr:
-      (Let i be (i_l + i_r))
+      let i = (i_l + i_r)
     Eval_expr:
-      Result in (i)
+      output _NUM i
     Eval_expr:
-      Case (% matches pattern `% && %`)
+      % matches _ '&&' _
     Eval_expr:
-      (Let (e_l && e_r) be expr)
+      let e_l '&&' e_r = expr
     Eval_expr:
-      (Eval_expr: env |- e_l ==> literal)
+      rel Eval_expr: env |- e_l ==> literal
     Eval_expr:
-      If ((literal matches pattern `_BOOL %`)), then
+      if literal matches _BOOL _
     Eval_expr:
-      (Let (b_l) be literal)
+      let _BOOL b_l = literal
     Eval_expr:
-      (Eval_expr: env |- e_r ==> literal')
+      rel Eval_expr: env |- e_r ==> literal'
     Eval_expr:
-      If ((literal' matches pattern `_BOOL %`)), then
+      if literal' matches _BOOL _
     Eval_expr:
-      (Let (b_r) be literal')
+      let _BOOL b_r = literal'
     Eval_expr:
-      (Let b be (b_l /\ b_r))
+      let b = (b_l /\ b_r)
     Eval_expr:
-      Result in (b)
+      output _BOOL b
     Eval_command:
-      Case (% matches pattern `SKIP`)
+      % matches SKIP
     Eval_command:
-      Result in env
+      output env
     Eval_command:
-      Case (% matches pattern `% = %`)
+      % matches _ '=' _
     Eval_command:
-      (Let (x = e) be command)
+      let x '=' e = command
     Eval_command:
-      (Eval_expr: env |- e ==> v)
+      rel Eval_expr: env |- e ==> v
     Eval_command:
-      Result in (x -> v) :: env
+      output (x -> v) :: env
     Eval_command:
-      Case (% matches pattern `IF % THEN % ELSE % END`)
+      % matches IF _ THEN _ ELSE _ END
     Eval_command:
-      (Let (if e then c_1 else c_2 end) be command)
+      let IF e THEN c_1 ELSE c_2 END = command
     Eval_command:
-      (Eval_expr: env |- e ==> literal)
+      rel Eval_expr: env |- e ==> literal
     Eval_command:
-      Case analysis on literal
+      case literal
     Eval_command:
-      Case (% = (true))
+      % = (_BOOL true)
     Eval_command:
-      (Eval_command: env |- c_1 -| env_1)
+      rel Eval_command: env |- c_1 -| env_1
     Eval_command:
-      Result in env_1
+      output env_1
     Eval_command:
-      Case (% = (false))
+      % = (_BOOL false)
     Eval_command:
-      (Eval_command: env |- c_2 -| env_2)
+      rel Eval_command: env |- c_2 -| env_2
     Eval_command:
-      Result in env_2
+      output env_2
     Eval_command:
-      Case (% matches pattern `WHILE % DO % END`)
+      % matches WHILE _ DO _ END
     Eval_command:
-      (Let (while e do c end) be command)
+      let WHILE e DO c END = command
     Eval_command:
-      (Eval_expr: env |- e ==> literal)
+      rel Eval_expr: env |- e ==> literal
     Eval_command:
-      Case analysis on literal
+      case literal
     Eval_command:
-      Case (% = (false))
+      % = (_BOOL false)
     Eval_command:
-      Result in env
+      output env
     Eval_command:
-      Case (% = (true))
+      % = (_BOOL true)
     Eval_command:
-      (Eval_command: env |- c -| env_1)
+      rel Eval_command: env |- c -| env_1
     Eval_command:
-      (Eval_command: env_1 |- (while e do c end) -| env_2)
+      rel Eval_command: env_1 |- (WHILE e DO c END) -| env_2
     Eval_command:
-      Result in env_2
+      output env_2
   [
-    y -> true,
-    x -> 5
+    _ID y -> _BOOL true,
+    _ID x -> _NUM 5
   ]
 
 An SL batch reports instruction coverage across its inputs.
