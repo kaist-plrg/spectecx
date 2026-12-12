@@ -138,17 +138,20 @@ and eval_iter_instr (ctx : context) (instr : instr) ~(iterinstr : iterinstr)
 
 and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list attempt =
-  let Ctx.{ mode; body = rules } = Ctx.find_rel_exn ctx ~id in
+  Interp_runtime.Invocation.invoke_rel ctx ~id ~values:values_input
+    ~eval_body:eval_rel_body
+  |> nest id.at (F.asprintf "invocation of relation %s failed" id.it)
+
+and eval_rel_body ~(callee : context) ~(id : id) ~(values : value list)
+    (Ctx.{ mode; body = rules } : rel_body Ctx.rel) : value list attempt =
   (* Rule matching *)
-  let match_rule ctx rule values_input =
+  let match_rule rule =
     let { concl; instrs; _ } = rule.it in
     let exps_input, exps_output = Mode.partition mode (Mixfix.args concl) in
     checkf
-      (List.length exps_input = List.length values_input)
+      (List.length exps_input = List.length values)
       rule.at "arity mismatch in rule";
-    let ctx =
-      Expressions.assign_exps ctx ~exps:exps_input ~values:values_input
-    in
+    let ctx = Expressions.assign_exps callee ~exps:exps_input ~values in
     (ctx, instrs, exps_output)
   in
   let attempt_of_rule rule =
@@ -160,29 +163,9 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
       Ok values_output
     in
     let attempt_rule () : value list attempt =
-      (* Create a subtrace for the rule, and match it *)
-      let ctx_local = Ctx.for_call ctx in
-      let ctx_local, instrs, exps_output =
-        match_rule ctx_local rule values_input
-      in
-      Instrumentation.Dispatcher.with_enter_exit
-        ~enter:(fun () ->
-          Events.Rule_enter
-            {
-              id = id.it;
-              rule_id = id_rule.it;
-              at = id.at;
-              env = Ctx.local_values ctx_local;
-            })
-        ~exit:(fun outcome ->
-          Events.Rule_exit
-            {
-              id = id.it;
-              rule_id = id_rule.it;
-              at = id.at;
-              success = Interp_runtime.Invocation.is_success outcome;
-            })
-        ~f:(fun () ->
+      let ctx_local, instrs, exps_output = match_rule rule in
+      Interp_runtime.Invocation.with_rule_events ctx_local ~id
+        ~rule_id:id_rule.it ~f:(fun () ->
           (* Try evaluating the rule *)
           attempt_rule' ctx_local instrs exps_output
           |> nest id.at
@@ -190,59 +173,23 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     in
     attempt_rule
   in
-  (* Main invocation logic *)
-  let invoke_rel' () =
-    let attempt_rules () =
-      let rules_fallback, rules_ordinary =
-        List.partition is_fallback_rule rules
-      in
-      let attempt_ordinary () =
-        if Ctx.has_determinism_checks ctx then
-          let labelled rule = (rule, attempt_of_rule rule) in
-          match choice_unique (List.map labelled rules_ordinary) with
-          | Unique (_, result) -> Ok result
-          | Overlapping (rule_l, rule_r) ->
-              error id.at
-                (F.asprintf "relation %s applies through both %s and %s" id.it
-                   (describe_rule id rule_l) (describe_rule id rule_r))
-          | Unmatched failtraces -> Error failtraces
-        else choice (List.map attempt_of_rule rules_ordinary)
-      in
-      match attempt_ordinary () with
-      | Ok result -> Ok result
-      | Error failtraces ->
-          choice_fallback failtraces (List.map attempt_of_rule rules_fallback)
-    in
-    Ctx.memoize_rel ctx ~id ~values:values_input ~f:attempt_rules
+  let rules_fallback, rules_ordinary = List.partition is_fallback_rule rules in
+  let attempt_ordinary () =
+    if Ctx.has_determinism_checks callee then
+      let labelled rule = (rule, attempt_of_rule rule) in
+      match choice_unique (List.map labelled rules_ordinary) with
+      | Unique (_, result) -> Ok result
+      | Overlapping (rule_l, rule_r) ->
+          error id.at
+            (F.asprintf "relation %s applies through both %s and %s" id.it
+               (describe_rule id rule_l) (describe_rule id rule_r))
+      | Unmatched failtraces -> Error failtraces
+    else choice (List.map attempt_of_rule rules_ordinary)
   in
-  let invoke_and_report () =
-    let result, cached = invoke_rel' () in
-    (match result with
-    | Ok values_output ->
-        Interp_runtime.Emit_value.invoked ~callee:(Rel id.it)
-          ~inputs:values_input ~outputs:values_output ~cached
-    | Error _ -> ());
-    result
-  in
-  Instrumentation.Dispatcher.with_enter_exit
-    ~enter:(fun () ->
-      Events.Rel_enter { id = id.it; at = id.at; inputs = values_input })
-    ~exit:(fun outcome ->
-      let outs =
-        match outcome with
-        | Some (Ok values_output) -> List.map Option.some values_output
-        | Some (Error _) | None -> List.map (fun _ -> None) (Mode.outputs mode)
-      in
-      let conclusion = Mode.fill mode ~ins:values_input ~outs in
-      Events.Rel_exit
-        {
-          id = id.it;
-          at = id.at;
-          success = Interp_runtime.Invocation.is_success outcome;
-          conclusion;
-        })
-    ~f:invoke_and_report
-  |> nest id.at (F.asprintf "invocation of relation %s failed" id.it)
+  match attempt_ordinary () with
+  | Ok result -> Ok result
+  | Error failtraces ->
+      choice_fallback failtraces (List.map attempt_of_rule rules_fallback)
 
 (* Invoke a function *)
 

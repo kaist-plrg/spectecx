@@ -25,6 +25,16 @@ let with_clause_events ctx ~(id : Il.id) ~clause_idx ~f =
         { id = id.it; clause_idx; at = id.at; success = is_success outcome })
     ~f
 
+let with_rule_events ctx ~(id : Il.id) ~rule_id ~f =
+  Dispatcher.with_enter_exit
+    ~enter:(fun () ->
+      Event.Rule_enter
+        { id = id.it; rule_id; at = id.at; env = Context.local_values ctx })
+    ~exit:(fun outcome ->
+      Event.Rule_exit
+        { id = id.it; rule_id; at = id.at; success = is_success outcome })
+    ~f
+
 let has_function_arguments values =
   List.exists
     (fun (value : Value.t) ->
@@ -115,3 +125,29 @@ and callback ctx ~eval_body ~get_exn : Builtins.Callback.t =
   let ctx = Context.for_call ctx in
   Context.check_func_inputs_exn ctx ~id ~targs ~values;
   invoke_func ctx ~id ~targs ~values ~eval_body ~get_exn |> get_exn
+
+let invoke_rel ctx ~(id : Il.id) ~values ~eval_body =
+  let rel = Context.find_rel_exn ctx ~id in
+  let invoke () = eval_body ~callee:(Context.for_call ctx) ~id ~values rel in
+  let invoke_and_report () =
+    let result, cached = Context.memoize_rel ctx ~id ~values ~f:invoke in
+    (match result with
+    | Ok outputs ->
+        Emit_value.invoked ~callee:(Rel id.it) ~inputs:values ~outputs ~cached
+    | Error _ -> ());
+    result
+  in
+  Dispatcher.with_enter_exit
+    ~enter:(fun () ->
+      Event.Rel_enter { id = id.it; at = id.at; inputs = values })
+    ~exit:(fun outcome ->
+      let outs =
+        match outcome with
+        | Some (Ok outputs) -> List.map Option.some outputs
+        | Some (Error _) | None ->
+            List.map (fun () -> None) (Il.Mode.outputs rel.mode)
+      in
+      let conclusion = Il.Mode.fill rel.mode ~ins:values ~outs in
+      Event.Rel_exit
+        { id = id.it; at = id.at; success = is_success outcome; conclusion })
+    ~f:invoke_and_report
