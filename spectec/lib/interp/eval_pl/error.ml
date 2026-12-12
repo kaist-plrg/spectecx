@@ -13,19 +13,7 @@ let unwrap_builtin (result : 'a Builtins.result) : 'a =
   match result with
   | Ok res -> res
   | Error err ->
-      let at, msg =
-        match err with
-        | Builtins.Error.TypeError (at, expected, v) ->
-            ( at,
-              Printf.sprintf "Builtin type error: expected %s, got %s" expected
-                (Lang.Il.Value.to_string v) )
-        | Builtins.Error.RuntimeError (at, msg) ->
-            (at, Printf.sprintf "Builtin runtime error: %s" msg)
-        | Builtins.Error.ArityError (at, msg) ->
-            (at, Printf.sprintf "Builtin arity error: %s" msg)
-        | Builtins.Error.MissingImplError (at, msg) ->
-            (at, Printf.sprintf "Builtin missing implementation: %s" msg)
-      in
+      let at, msg = Builtins.Error.location_and_message err in
       error at msg
 
 (* Check *)
