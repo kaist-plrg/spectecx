@@ -375,19 +375,22 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
   (* Main dispatch *)
   let invoke_and_report () =
     let invoke_func' () =
-      match Ctx.find_func_opt ctx ~id with
-      | Some (Ctx.Func.Builtin (tparams, _, typ)) ->
-          checkf (Ctx.has_builtin ctx ~id) id.at
-            "builtin $%s is declared in the spec but not implemented" id.it;
-          invoke_func_builtin (tparams, typ)
-      | Some (Ctx.Func.Defined (tparams, _, clauses)) ->
-          invoke_func_def tparams clauses
-      | None ->
-          if Ctx.has_builtin ctx ~id then
+      let func =
+        match Ctx.find_func_opt ctx ~id with
+        | Some func -> func
+        | None when Ctx.has_builtin ctx ~id ->
             error id.at
               (F.asprintf "builtin $%s is invoked without a spec declaration"
                  id.it)
-          else fail id.at (F.asprintf "unknown function %s" id.it)
+        | None -> Ctx.find_func_exn ctx ~id
+      in
+      match func with
+      | Ctx.Func.Builtin (tparams, _, typ) ->
+          checkf (Ctx.has_builtin ctx ~id) id.at
+            "builtin $%s is declared in the spec but not implemented" id.it;
+          invoke_func_builtin (tparams, typ)
+      | Ctx.Func.Defined (tparams, _, clauses) ->
+          invoke_func_def tparams clauses
     in
     let has_function_arguments values =
       List.exists
@@ -423,11 +426,7 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
 and callback (ctx : Ctx.t) : Builtins.Callback.t =
  fun id targs values ->
   let ctx = Ctx.for_call ctx in
-  let signature =
-    match Ctx.find_func_opt ctx ~id with
-    | Some func -> Ctx.Func.signature func
-    | None -> error id.at ("unknown function " ^ id.it)
-  in
+  let signature = Ctx.find_func_exn ctx ~id |> Ctx.Func.signature in
   Ctx.check_inputs_exn ctx ~kind:`Function ~id ~signature ~targs ~values;
   invoke_func_values ctx id targs values |> unwrap_or_error
 
