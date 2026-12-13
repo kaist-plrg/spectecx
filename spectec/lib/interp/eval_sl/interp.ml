@@ -313,7 +313,7 @@ and invoke_func (ctx : context) (id : id) (targs : targ list) (args : arg list)
 and invoke_func_values (ctx : context) (id : id) (targs : targ list)
     (values_input : value list) : value =
   (* Builtin function invocation *)
-  let invoke_func_builtin signature =
+  let invoke_func_builtin ~tparams ~typ_result =
     let value_output =
       Ctx.call_builtin ctx ~callback:(callback ctx) ~id ~targs
         ~values:values_input
@@ -322,7 +322,7 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
     (match
        Builtins.check_result ~opaque_types:(Ctx.opaque_types ctx)
          ~find_syntax_opt:(fun id -> Ctx.find_syntax_opt ctx ~id)
-         ~signature ~targs value_output
+         ~tparams ~typ_result ~targs value_output
      with
     | Ok () -> ()
     | Error message -> error id.at ("builtin $" ^ id.it ^ " result: " ^ message));
@@ -392,7 +392,7 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
         | Ctx.Builtin ({ tparams; _ }, typ) ->
             checkf (Ctx.has_builtin ctx ~id) id.at
               "builtin $%s is declared in the spec but not implemented" id.it;
-            invoke_func_builtin (tparams, typ)
+            invoke_func_builtin ~tparams ~typ_result:typ
         | Ctx.Defined ({ tparams; _ }, (args_input, block, elseblock_opt)) ->
             invoke_func_def tparams args_input block elseblock_opt
       in
