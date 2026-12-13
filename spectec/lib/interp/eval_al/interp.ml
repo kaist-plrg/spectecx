@@ -196,7 +196,6 @@ and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
   in
   (* Main invocation logic *)
   let invoke_rel' () =
-    check_warnf (rules <> []) id.at "relation has no rules";
     let attempt_rules () =
       let rules_fallback, rules_ordinary =
         List.partition is_fallback_rule rules
@@ -382,7 +381,6 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
             "builtin $%s is declared in the spec but not implemented" id.it;
           invoke_func_builtin (tparams, typ)
       | Some (Ctx.Func.Defined (tparams, _, clauses)) ->
-          check_warnf (clauses <> []) id.at "function has no clauses";
           invoke_func_def tparams clauses
       | None ->
           if Ctx.has_builtin ctx ~id then

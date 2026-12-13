@@ -131,8 +131,15 @@ let check spec ?(target = (module Pure_target : Interp.Target.S))
   List.iter modes ~f:(fun mode ->
       Interp.with_target_state target (fun target_state ->
           let args = args () in
-          eval ~check_determinism target_state spec mode relation args
-          |> check_result ~name ~mode ~check_determinism expectation))
+          let result, diagnostics =
+            Spectec.with_warnings (fun () ->
+                eval ~check_determinism target_state spec mode relation args)
+          in
+          if not (Diagnostic.Bag.is_empty diagnostics) then
+            fail_check ~name ~mode ~check_determinism
+              ("evaluation emitted diagnostics:\n"
+              ^ render_diagnostics diagnostics);
+          check_result ~name ~mode ~check_determinism expectation result))
 
 let check_text_results spec ~relation cases =
   List.iter cases ~f:(fun (input, args, text) ->

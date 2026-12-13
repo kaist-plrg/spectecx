@@ -22,4 +22,9 @@ let run () =
   H.check spec ~modes:[ H.Sl; H.Pl ]
     ~name:"a function with no clauses is not matched" ~relation:"Calls_never"
     ~args:(fun () -> [ nat 0 ])
-    (H.fails_with "function was not matched")
+    (H.fails_with "function was not matched");
+  H.check spec ~modes:[ H.Al ]
+    ~name:"a function with no clauses fails without a warning"
+    ~relation:"Calls_never"
+    ~args:(fun () -> [ nat 0 ])
+    H.fails
