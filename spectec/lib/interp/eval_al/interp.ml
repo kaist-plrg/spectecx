@@ -8,6 +8,8 @@ open Attempt
 module Events = Instrumentation.Event
 module F = Format
 
+type context = (Ctx.Func.t, Ctx.Rel.t) Ctx.t
+
 (* Structuring also recognizes a trailing [OtherwiseI] as a fallback marker. *)
 
 let is_fallback_instrs (instrs : instr list) : bool =
@@ -31,8 +33,6 @@ let describe_rule (id_rel : id) (rule : rule) : string =
   else F.asprintf "rule %s/%s" id_rel.it id_rule.it
 
 module Expressions = Interp_runtime.Expression.Make (struct
-  include Ctx
-
   type annotation = unit
 
   let get_exn = Attempt.unwrap_or_error
@@ -53,7 +53,7 @@ and call_func_or_error ctx id targs args =
 
 (* Instruction evaluation *)
 
-and eval_instr (ctx : Ctx.t) (instr : instr) : Ctx.t attempt =
+and eval_instr (ctx : context) (instr : instr) : context attempt =
   let eval_rel_instr ctx id notexp =
     let reltyp, _ = Ctx.find_rel_exn ctx ~id in
     let exps_input, exps_output =
@@ -122,7 +122,7 @@ and eval_instr (ctx : Ctx.t) (instr : instr) : Ctx.t attempt =
           | Ok ctx_out -> (true, ctx_out) | Error _ -> (false, ctx))
         ~f:eval_by_kind
 
-and eval_instrs (ctx : Ctx.t) (instrs : instr list) : Ctx.t attempt =
+and eval_instrs (ctx : context) (instrs : instr list) : context attempt =
   List.fold_left
     (fun ctx instr ->
       let* ctx = ctx in
@@ -131,14 +131,14 @@ and eval_instrs (ctx : Ctx.t) (instrs : instr list) : Ctx.t attempt =
 
 (* Iterated instruction evaluation *)
 
-and eval_iter_instr (ctx : Ctx.t) (instr : instr) ~(iterinstr : iterinstr)
-    ~(at : Location.t) : Ctx.t attempt =
+and eval_iter_instr (ctx : context) (instr : instr) ~(iterinstr : iterinstr)
+    ~(at : Location.t) : context attempt =
   Ctx.eval_iterations ctx ~at ~iterinstrs:[ iterinstr ] ~f:(fun ctx_sub ->
       eval_instr ctx_sub instr)
 
 (* Invoke a relation *)
 
-and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
+and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list attempt =
   let reltyp, rules = Ctx.find_rel_exn ctx ~id in
   (* Rule matching *)
@@ -157,7 +157,7 @@ and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
   in
   let attempt_of_rule rule =
     let { ruleid = id_rule; _ } = rule.it in
-    let attempt_rule' (ctx_local : Ctx.t) (instrs : instr list)
+    let attempt_rule' (ctx_local : context) (instrs : instr list)
         (exps_output : exp list) : value list attempt =
       let* ctx_local = eval_instrs ctx_local instrs in
       let values_output = eval_exps ctx_local exps_output in
@@ -246,8 +246,8 @@ and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
 
 (* Invoke a function *)
 
-and invoke_func (ctx : Ctx.t) (id : id) (targs : targ list) (args : arg list) :
-    value attempt =
+and invoke_func (ctx : context) (id : id) (targs : targ list) (args : arg list)
+    : value attempt =
   let values_input = eval_args ctx args in
   let targs = Ctx.resolve_targs ctx ~targs in
   invoke_func_values ctx id targs values_input
@@ -257,7 +257,7 @@ and invoke_func (ctx : Ctx.t) (id : id) (targs : targ list) (args : arg list) :
           (Il.Print.string_of_targs targs)
           (Il.Print.string_of_args args))
 
-and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
+and invoke_func_values (ctx : context) (id : id) (targs : targ list)
     (values_input : value list) : value attempt =
   (* Clause matching *)
   let match_clause ctx_caller ctx_callee clause values_input =
@@ -290,7 +290,7 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
   (* User-defined function invocation *)
   let invoke_func_def tparams clauses =
     let attempt_of_clause idx_clause clause =
-      let eval_clause (ctx_local : Ctx.t) (instrs : instr list)
+      let eval_clause (ctx_local : context) (instrs : instr list)
           (exp_output : exp) : value attempt =
         let* ctx_local = eval_instrs ctx_local instrs in
         let value_output = eval_exp ctx_local exp_output in
@@ -423,7 +423,7 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
       Events.Func_exit { id = id.it; at = id.at; output })
     ~f:invoke_and_report
 
-and callback (ctx : Ctx.t) : Builtins.Callback.t =
+and callback (ctx : context) : Builtins.Callback.t =
  fun id targs values ->
   let ctx = Ctx.for_call ctx in
   let signature = Ctx.find_func_exn ctx ~id |> Ctx.Func.signature in
@@ -432,7 +432,8 @@ and callback (ctx : Ctx.t) : Builtins.Callback.t =
 
 (* Load definitions into the context *)
 
-let global_definition_of_def ~opaque_types (def : def) : Ctx.Global.definition =
+let global_definition_of_def ~opaque_types (def : def) :
+    (Ctx.Func.t, Ctx.Rel.t) Ctx.Global.definition =
   let input_types params =
     List.map
       (fun param ->
@@ -455,7 +456,7 @@ let global_definition_of_def ~opaque_types (def : def) : Ctx.Global.definition =
         (id, Ctx.Func.Defined (tparams, input_types params, clauses))
 
 let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
-    ~check_determinism : Ctx.t =
+    ~check_determinism : context =
   let definitions = List.map (global_definition_of_def ~opaque_types) spec in
   let global = Ctx.Global.of_definitions_exn definitions in
   Ctx.make global ~builtins ~cache ~opaque_types ~check_determinism

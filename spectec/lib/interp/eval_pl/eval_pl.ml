@@ -4,8 +4,10 @@ open Lang.Pl
 open Error
 module F = Format
 
-let invoke_relation (ctx : Ctx.t) (rid : id') (values : value list) : value list
-    =
+type context = Interp.context
+
+let invoke_relation (ctx : context) (rid : id') (values : value list) :
+    value list =
   let id = rid $ Location.Unknown in
   let mode, _, _ = Ctx.find_rel_exn ctx ~id in
   let typs =
@@ -23,10 +25,7 @@ type error = Location.t * string
 
 let catch (f : unit -> 'a) : ('a, error) result =
   try Ok (f ())
-  with InterpError (at, msg) | Interp_runtime.Context.Error (at, msg) ->
-    Error (at, msg)
-
-type context = Ctx.t
+  with InterpError (at, msg) | Ctx.Error (at, msg) -> Error (at, msg)
 
 let context_of_spec ?(check_determinism = false) (module T : Target.S)
     (spec : spec) : (context, error) result =

@@ -50,376 +50,366 @@ let get_exn = function
       in
       raise (Error (at, message))
 
-module Make (Func : sig
-  type t
-end) (Rel : sig
-  type t
-end) =
-struct
-  module Global = struct
-    type t = {
-      syntaxes : Syntax.t IdHashtbl.t;
-      functions : Func.t IdHashtbl.t;
-      relations : Rel.t IdHashtbl.t;
-    }
-
-    type definition =
-      | Syntax of TId.t * Syntax.t
-      | Function of FId.t * Func.t
-      | Relation of RId.t * Rel.t
-
-    let of_definitions_exn definitions =
-      let global =
-        {
-          syntaxes = IdHashtbl.create 16;
-          functions = IdHashtbl.create 16;
-          relations = IdHashtbl.create 16;
-        }
-      in
-      let add table id value kind =
-        if IdHashtbl.mem table id then error_dup id.at kind id.it;
-        IdHashtbl.add table id value
-      in
-      List.iter
-        (function
-          | Syntax (id, syntax) -> add global.syntaxes id syntax "type"
-          | Function (id, func) -> add global.functions id func "function"
-          | Relation (id, rel) -> add global.relations id rel "relation")
-        definitions;
-      global
-  end
-
-  type local = {
-    syntaxes : SEnv.t;
-    functions : Func.t FIdMap.t;
-    values : VEnv.t;
+module Global = struct
+  type ('func, 'rel) t = {
+    syntaxes : Syntax.t IdHashtbl.t;
+    functions : 'func IdHashtbl.t;
+    relations : 'rel IdHashtbl.t;
   }
 
-  type t = {
-    global : Global.t;
-    local : local;
-    builtins : Builtins.t;
-    opaque_types : Opaque_types.t;
-    cache : Cache.t;
-    check_determinism : bool;
-  }
+  type ('func, 'rel) definition =
+    | Syntax of TId.t * Syntax.t
+    | Function of FId.t * 'func
+    | Relation of RId.t * 'rel
 
-  let empty_local =
-    { syntaxes = SEnv.empty; functions = FIdMap.empty; values = VEnv.empty }
-
-  let make global ~builtins ~cache ~opaque_types ~check_determinism =
-    {
-      global;
-      local = empty_local;
-      builtins;
-      cache;
-      opaque_types;
-      check_determinism;
-    }
-
-  let local_values ctx = ctx.local.values
-  let find_value_opt ctx ~var = VEnv.find_opt var ctx.local.values
-
-  let find_value_exn ctx ~var =
-    match find_value_opt ctx ~var with
-    | Some value -> value
-    | None ->
-        let id, _ = var in
-        error_undef id.at "value" (Var.to_string var)
-
-  let find_syntax_opt ctx ~id =
-    match SEnv.find_opt id ctx.local.syntaxes with
-    | Some syntax -> Some syntax
-    | None -> IdHashtbl.find_opt ctx.global.syntaxes id
-
-  let find_syntax_exn ctx ~id =
-    match find_syntax_opt ctx ~id with
-    | Some syntax -> syntax
-    | None -> error_undef id.at "type" id.it
-
-  let find_func_opt ctx ~id =
-    match FIdMap.find_opt id ctx.local.functions with
-    | Some func -> Some func
-    | None -> IdHashtbl.find_opt ctx.global.functions id
-
-  let find_func_exn ctx ~id =
-    match find_func_opt ctx ~id with
-    | Some func -> func
-    | None -> error_undef id.at "function" id.it
-
-  let find_rel_opt ctx ~id = IdHashtbl.find_opt ctx.global.relations id
-
-  let find_rel_exn ctx ~id =
-    match find_rel_opt ctx ~id with
-    | Some rel -> rel
-    | None -> error_undef id.at "relation" id.it
-
-  let has_value ctx ~var = VEnv.mem var ctx.local.values
-
-  let bound_values ctx ~ids =
-    IdSet.elements ids
-    |> List.filter_map (fun id ->
-           find_value_opt ctx ~var:(id, [])
-           |> Option.map (fun value -> (id, value)))
-
-  let has_local_func ctx ~id = FIdMap.mem id ctx.local.functions
-
-  let replace_values ctx values =
-    if values == ctx.local.values then ctx
-    else { ctx with local = { ctx.local with values } }
-
-  let set_value ctx ~var ~value =
-    replace_values ctx (VEnv.add var value ctx.local.values)
-
-  let set_values ctx ~bindings =
-    let values =
-      List.fold_left
-        (fun values (var, value) -> VEnv.add var value values)
-        ctx.local.values bindings
+  let of_definitions_exn definitions =
+    let global =
+      {
+        syntaxes = IdHashtbl.create 16;
+        functions = IdHashtbl.create 16;
+        relations = IdHashtbl.create 16;
+      }
     in
-    replace_values ctx values
-
-  let add_value_exn ctx ~var ~value =
-    let id, _ = var in
-    if has_value ctx ~var then error_dup id.at "value" (Var.to_string var);
-    set_value ctx ~var ~value
-
-  let add_values_exn ctx ~bindings =
-    let values =
-      List.fold_left
-        (fun values (var, value) ->
-          let id, _ = var in
-          if VEnv.mem var values then
-            error_dup id.at "value" (Var.to_string var);
-          VEnv.add var value values)
-        ctx.local.values bindings
-    in
-    replace_values ctx values
-
-  let add_syntax_exn ctx ~id ~syntax =
-    if Option.is_some (find_syntax_opt ctx ~id) then
-      error_dup id.at "type" id.it;
-    let syntaxes = SEnv.add id syntax ctx.local.syntaxes in
-    { ctx with local = { ctx.local with syntaxes } }
-
-  let add_syntaxes_exn ctx ~bindings =
-    let syntaxes =
-      List.fold_left
-        (fun syntaxes (id, syntax) ->
-          if SEnv.mem id syntaxes || IdHashtbl.mem ctx.global.syntaxes id then
-            error_dup id.at "type" id.it;
-          SEnv.add id syntax syntaxes)
-        ctx.local.syntaxes bindings
-    in
-    { ctx with local = { ctx.local with syntaxes } }
-
-  let add_func_exn ctx ~id ~func =
-    if Option.is_some (find_func_opt ctx ~id) then
-      error_dup id.at "function" id.it;
-    let functions = FIdMap.add id func ctx.local.functions in
-    { ctx with local = { ctx.local with functions } }
-
-  let for_call ctx = { ctx with local = empty_local }
-  let without_values ctx = replace_values ctx VEnv.empty
-
-  let resolve_targs ctx ~targs =
-    match targs with
-    | [] -> []
-    | targs ->
-        let theta =
-          SEnv.fold
-            (fun tid (tparams, deftyp) theta ->
-              match (tparams, deftyp.it) with
-              | [], Il.PlainT typ -> TIdMap.add tid typ theta
-              | _ -> theta)
-            ctx.local.syntaxes TIdMap.empty
-        in
-        Envs.Il.Typ.subst_targs theta targs
-
-  let for_optional_iteration ctx ~vars =
-    let values =
-      List.map
-        (fun { Il.varid; iters; _ } ->
-          find_value_exn ctx ~var:(varid, iters @ [ Il.Opt ]) |> Value.get_opt)
-        vars
-    in
-    if List.for_all Option.is_some values then
-      let bindings =
-        List.map2
-          (fun { Il.varid; iters; _ } value ->
-            ((varid, iters), Option.get value))
-          vars values
-      in
-      Ok (Some (set_values ctx ~bindings))
-    else if List.for_all Option.is_none values then Ok None
-    else fail Location.Unknown "mismatch in optionality of iterated variables"
-
-  let for_list_iteration ctx ~vars =
-    let* values_batch =
-      List.map
-        (fun { Il.varid; iters; _ } ->
-          find_value_exn ctx ~var:(varid, iters @ [ Il.List ]) |> Value.get_list)
-        vars
-      |> transpose_values
-    in
-    let ctxs =
-      List.map
-        (fun values ->
-          let bindings =
-            List.map2
-              (fun { Il.varid; iters; _ } value -> ((varid, iters), value))
-              vars values
-          in
-          set_values ctx ~bindings)
-        values_batch
-    in
-    Ok ctxs
-
-  let expand_iteration_inputs ctx ~iter ~vars =
-    match iter with
-    | Il.Opt ->
-        let* ctx_opt = for_optional_iteration ctx ~vars in
-        Ok (Option.to_list ctx_opt)
-    | Il.List -> for_list_iteration ctx ~vars
-
-  let collect_iteration_value values ~iter ~result_typ =
-    match (iter, values) with
-    | Il.Opt, [] -> Value.Make.opt result_typ None
-    | Il.Opt, [ value ] -> Value.Make.opt result_typ (Some value)
-    | Il.Opt, _ ->
-        raise
-          (Error
-             (Location.Unknown, "an option iteration has more than one element"))
-    | Il.List, _ -> Value.Make.list result_typ values
-
-  let collect_iteration_bindings ctxs ~iter ~vars =
-    List.map
-      (fun { Il.varid; typ; iters } ->
-        let values =
-          List.map (fun ctx -> find_value_exn ctx ~var:(varid, iters)) ctxs
-        in
-        let iters = iters @ [ iter ] in
-        let typ = (Il.Typ.iterate typ iters).it in
-        ((varid, iters), collect_iteration_value values ~iter ~result_typ:typ))
-      vars
-
-  let emit_iteration ctx ~vars ~iter ~value =
-    if Instrumentation_dispatcher.Dispatcher.has_value_handlers () then
-      let ranged =
-        List.map
-          (fun { Il.varid; iters; _ } ->
-            find_value_exn ctx ~var:(varid, iters @ [ iter ]))
-          vars
-      in
-      let produced =
-        match value.it with
-        | Il.ListV values -> values
-        | Il.OptV value_opt -> Option.to_list value_opt
-        | _ -> []
-      in
-      ignore (Emit_value.combined value ~sources:(ranged @ produced))
-
-  let with_repetition_events ~at ~index ~count ~is_success ~f =
-    Instrumentation_dispatcher.Dispatcher.with_enter_exit
-      ~enter:(fun () -> Event.Repetition_enter { index; count; at })
-      ~exit:(fun outcome ->
-        let success = Option.fold ~none:false ~some:is_success outcome in
-        Event.Repetition_exit { index; count; at; success })
-      ~f
-
-  let with_instr_events ctx ~instr ~at ~ids ~success_and_ctx ~f =
-    Instrumentation_dispatcher.Dispatcher.with_enter_exit
-      ~enter:(fun () -> Event.Instr_enter { instr; at; env = local_values ctx })
-      ~exit:(fun outcome ->
-        let success, ctx_out =
-          match outcome with
-          | Some result -> success_and_ctx result
-          | None -> (false, ctx)
-        in
-        Event.Instr_exit
-          {
-            instr;
-            at;
-            success;
-            env = local_values ctx_out;
-            bindings = bound_values ctx_out ~ids:(Lazy.force ids);
-          })
-      ~f
-
-  let iteration_outputs ctx ~at ~iterinstr:Al.{ iter; vars_input; vars_output }
-      ~f =
-    let* ctxs = expand_iteration_inputs ctx ~iter ~vars:vars_input in
-    let count = List.length ctxs in
-    let rec outputs_from index ctxs_output_rev = function
-      | [] -> Ok (List.rev ctxs_output_rev)
-      | ctx :: ctxs ->
-          let* ctx_output =
-            with_repetition_events ~at ~index ~count ~is_success:Result.is_ok
-              ~f:(fun () -> f ctx)
-          in
-          outputs_from (index + 1) (ctx_output :: ctxs_output_rev) ctxs
-    in
-    let* ctxs_output = outputs_from 0 [] ctxs in
-    let bindings =
-      collect_iteration_bindings ctxs_output ~iter ~vars:vars_output
+    let add table id value kind =
+      if IdHashtbl.mem table id then error_dup id.at kind id.it;
+      IdHashtbl.add table id value
     in
     List.iter
-      (fun (_, value) -> emit_iteration ctx ~vars:vars_input ~iter ~value)
-      bindings;
-    Ok bindings
-
-  let eval_iterations ctx ~at ~iterinstrs ~f =
-    let iterate body iterinstr ctx =
-      let* bindings = iteration_outputs ctx ~at ~iterinstr ~f:body in
-      Ok (set_values ctx ~bindings)
-    in
-    List.fold_left iterate f iterinstrs ctx
-
-  let for_all_body_contexts ctx ~at ~iterexps ~f =
-    let holds_in_repetition = function Ok holds -> holds | Error _ -> false in
-    let iterate body (iter, vars) ctx =
-      let* ctxs = expand_iteration_inputs ctx ~iter ~vars in
-      let count = List.length ctxs in
-      let rec holds_from index = function
-        | [] -> Ok true
-        | ctx :: ctxs -> (
-            match
-              with_repetition_events ~at ~index ~count
-                ~is_success:holds_in_repetition ~f:(fun () -> body ctx)
-            with
-            | Ok true -> holds_from (index + 1) ctxs
-            | stopped -> stopped)
-      in
-      holds_from 0 ctxs
-    in
-    List.fold_left iterate (fun ctx -> Ok (f ctx)) iterexps ctx
-
-  let has_determinism_checks ctx = ctx.check_determinism
-  let opaque_types ctx = ctx.opaque_types
-  let has_builtin ctx ~id = ctx.builtins.is_builtin id
-
-  let call_builtin ctx ~callback ~id ~targs ~values =
-    ctx.builtins.invoke ~callback id targs values
-
-  let check_inputs_exn ctx ~kind ~id ~signature:(tparams, typs) ~targs ~values =
-    let result =
-      Result.bind (Envs.Il.Typ.make_theta ~tparams ~targs) (fun theta ->
-          let typs = Envs.Il.Typ.subst_typs theta typs in
-          Value_typecheck.check_values ~opaque_types:ctx.opaque_types
-            ~find_syntax_opt:(fun id -> find_syntax_opt ctx ~id)
-            ~typs values)
-    in
-    match result with
-    | Ok () -> ()
-    | Result.Error message ->
-        let kind =
-          match kind with `Relation -> "relation" | `Function -> "function"
-        in
-        raise (Error (id.at, kind ^ " " ^ id.it ^ " input: " ^ message))
-
-  let memoize_func ctx ~id ~values ~f =
-    Cache.with_func_cache ctx.cache (id.it, values) f
-
-  let memoize_rel ctx ~id ~values ~f =
-    Cache.with_rel_cache ctx.cache (id.it, values) f
+      (function
+        | Syntax (id, syntax) -> add global.syntaxes id syntax "type"
+        | Function (id, func) -> add global.functions id func "function"
+        | Relation (id, rel) -> add global.relations id rel "relation")
+      definitions;
+    global
 end
+
+type 'func local = {
+  syntaxes : SEnv.t;
+  functions : 'func FIdMap.t;
+  values : VEnv.t;
+}
+
+type ('func, 'rel) t = {
+  global : ('func, 'rel) Global.t;
+  local : 'func local;
+  builtins : Builtins.t;
+  opaque_types : Opaque_types.t;
+  cache : Cache.t;
+  check_determinism : bool;
+}
+
+let empty_local =
+  { syntaxes = SEnv.empty; functions = FIdMap.empty; values = VEnv.empty }
+
+let make global ~builtins ~cache ~opaque_types ~check_determinism =
+  {
+    global;
+    local = empty_local;
+    builtins;
+    cache;
+    opaque_types;
+    check_determinism;
+  }
+
+let local_values ctx = ctx.local.values
+let find_value_opt ctx ~var = VEnv.find_opt var ctx.local.values
+
+let find_value_exn ctx ~var =
+  match find_value_opt ctx ~var with
+  | Some value -> value
+  | None ->
+      let id, _ = var in
+      error_undef id.at "value" (Var.to_string var)
+
+let find_syntax_opt ctx ~id =
+  match SEnv.find_opt id ctx.local.syntaxes with
+  | Some syntax -> Some syntax
+  | None -> IdHashtbl.find_opt ctx.global.syntaxes id
+
+let find_syntax_exn ctx ~id =
+  match find_syntax_opt ctx ~id with
+  | Some syntax -> syntax
+  | None -> error_undef id.at "type" id.it
+
+let find_func_opt ctx ~id =
+  match FIdMap.find_opt id ctx.local.functions with
+  | Some func -> Some func
+  | None -> IdHashtbl.find_opt ctx.global.functions id
+
+let find_func_exn ctx ~id =
+  match find_func_opt ctx ~id with
+  | Some func -> func
+  | None -> error_undef id.at "function" id.it
+
+let find_rel_opt ctx ~id = IdHashtbl.find_opt ctx.global.relations id
+
+let find_rel_exn ctx ~id =
+  match find_rel_opt ctx ~id with
+  | Some rel -> rel
+  | None -> error_undef id.at "relation" id.it
+
+let has_value ctx ~var = VEnv.mem var ctx.local.values
+
+let bound_values ctx ~ids =
+  IdSet.elements ids
+  |> List.filter_map (fun id ->
+         find_value_opt ctx ~var:(id, [])
+         |> Option.map (fun value -> (id, value)))
+
+let has_local_func ctx ~id = FIdMap.mem id ctx.local.functions
+
+let replace_values ctx values =
+  if values == ctx.local.values then ctx
+  else { ctx with local = { ctx.local with values } }
+
+let set_value ctx ~var ~value =
+  replace_values ctx (VEnv.add var value ctx.local.values)
+
+let set_values ctx ~bindings =
+  let values =
+    List.fold_left
+      (fun values (var, value) -> VEnv.add var value values)
+      ctx.local.values bindings
+  in
+  replace_values ctx values
+
+let add_value_exn ctx ~var ~value =
+  let id, _ = var in
+  if has_value ctx ~var then error_dup id.at "value" (Var.to_string var);
+  set_value ctx ~var ~value
+
+let add_values_exn ctx ~bindings =
+  let values =
+    List.fold_left
+      (fun values (var, value) ->
+        let id, _ = var in
+        if VEnv.mem var values then error_dup id.at "value" (Var.to_string var);
+        VEnv.add var value values)
+      ctx.local.values bindings
+  in
+  replace_values ctx values
+
+let add_syntax_exn ctx ~id ~syntax =
+  if Option.is_some (find_syntax_opt ctx ~id) then error_dup id.at "type" id.it;
+  let syntaxes = SEnv.add id syntax ctx.local.syntaxes in
+  { ctx with local = { ctx.local with syntaxes } }
+
+let add_syntaxes_exn ctx ~bindings =
+  let syntaxes =
+    List.fold_left
+      (fun syntaxes (id, syntax) ->
+        if SEnv.mem id syntaxes || IdHashtbl.mem ctx.global.syntaxes id then
+          error_dup id.at "type" id.it;
+        SEnv.add id syntax syntaxes)
+      ctx.local.syntaxes bindings
+  in
+  { ctx with local = { ctx.local with syntaxes } }
+
+let add_func_exn ctx ~id ~func =
+  if Option.is_some (find_func_opt ctx ~id) then
+    error_dup id.at "function" id.it;
+  let functions = FIdMap.add id func ctx.local.functions in
+  { ctx with local = { ctx.local with functions } }
+
+let for_call ctx = { ctx with local = empty_local }
+let without_values ctx = replace_values ctx VEnv.empty
+
+let resolve_targs ctx ~targs =
+  match targs with
+  | [] -> []
+  | targs ->
+      let theta =
+        SEnv.fold
+          (fun tid (tparams, deftyp) theta ->
+            match (tparams, deftyp.it) with
+            | [], Il.PlainT typ -> TIdMap.add tid typ theta
+            | _ -> theta)
+          ctx.local.syntaxes TIdMap.empty
+      in
+      Envs.Il.Typ.subst_targs theta targs
+
+let for_optional_iteration ctx ~vars =
+  let values =
+    List.map
+      (fun { Il.varid; iters; _ } ->
+        find_value_exn ctx ~var:(varid, iters @ [ Il.Opt ]) |> Value.get_opt)
+      vars
+  in
+  if List.for_all Option.is_some values then
+    let bindings =
+      List.map2
+        (fun { Il.varid; iters; _ } value -> ((varid, iters), Option.get value))
+        vars values
+    in
+    Ok (Some (set_values ctx ~bindings))
+  else if List.for_all Option.is_none values then Ok None
+  else fail Location.Unknown "mismatch in optionality of iterated variables"
+
+let for_list_iteration ctx ~vars =
+  let* values_batch =
+    List.map
+      (fun { Il.varid; iters; _ } ->
+        find_value_exn ctx ~var:(varid, iters @ [ Il.List ]) |> Value.get_list)
+      vars
+    |> transpose_values
+  in
+  let ctxs =
+    List.map
+      (fun values ->
+        let bindings =
+          List.map2
+            (fun { Il.varid; iters; _ } value -> ((varid, iters), value))
+            vars values
+        in
+        set_values ctx ~bindings)
+      values_batch
+  in
+  Ok ctxs
+
+let expand_iteration_inputs ctx ~iter ~vars =
+  match iter with
+  | Il.Opt ->
+      let* ctx_opt = for_optional_iteration ctx ~vars in
+      Ok (Option.to_list ctx_opt)
+  | Il.List -> for_list_iteration ctx ~vars
+
+let collect_iteration_value values ~iter ~result_typ =
+  match (iter, values) with
+  | Il.Opt, [] -> Value.Make.opt result_typ None
+  | Il.Opt, [ value ] -> Value.Make.opt result_typ (Some value)
+  | Il.Opt, _ ->
+      raise
+        (Error
+           (Location.Unknown, "an option iteration has more than one element"))
+  | Il.List, _ -> Value.Make.list result_typ values
+
+let collect_iteration_bindings ctxs ~iter ~vars =
+  List.map
+    (fun { Il.varid; typ; iters } ->
+      let values =
+        List.map (fun ctx -> find_value_exn ctx ~var:(varid, iters)) ctxs
+      in
+      let iters = iters @ [ iter ] in
+      let typ = (Il.Typ.iterate typ iters).it in
+      ((varid, iters), collect_iteration_value values ~iter ~result_typ:typ))
+    vars
+
+let emit_iteration ctx ~vars ~iter ~value =
+  if Instrumentation_dispatcher.Dispatcher.has_value_handlers () then
+    let ranged =
+      List.map
+        (fun { Il.varid; iters; _ } ->
+          find_value_exn ctx ~var:(varid, iters @ [ iter ]))
+        vars
+    in
+    let produced =
+      match value.it with
+      | Il.ListV values -> values
+      | Il.OptV value_opt -> Option.to_list value_opt
+      | _ -> []
+    in
+    ignore (Emit_value.combined value ~sources:(ranged @ produced))
+
+let with_repetition_events ~at ~index ~count ~is_success ~f =
+  Instrumentation_dispatcher.Dispatcher.with_enter_exit
+    ~enter:(fun () -> Event.Repetition_enter { index; count; at })
+    ~exit:(fun outcome ->
+      let success = Option.fold ~none:false ~some:is_success outcome in
+      Event.Repetition_exit { index; count; at; success })
+    ~f
+
+let with_instr_events ctx ~instr ~at ~ids ~success_and_ctx ~f =
+  Instrumentation_dispatcher.Dispatcher.with_enter_exit
+    ~enter:(fun () -> Event.Instr_enter { instr; at; env = local_values ctx })
+    ~exit:(fun outcome ->
+      let success, ctx_out =
+        match outcome with
+        | Some result -> success_and_ctx result
+        | None -> (false, ctx)
+      in
+      Event.Instr_exit
+        {
+          instr;
+          at;
+          success;
+          env = local_values ctx_out;
+          bindings = bound_values ctx_out ~ids:(Lazy.force ids);
+        })
+    ~f
+
+let iteration_outputs ctx ~at ~iterinstr:Al.{ iter; vars_input; vars_output } ~f
+    =
+  let* ctxs = expand_iteration_inputs ctx ~iter ~vars:vars_input in
+  let count = List.length ctxs in
+  let rec outputs_from index ctxs_output_rev = function
+    | [] -> Ok (List.rev ctxs_output_rev)
+    | ctx :: ctxs ->
+        let* ctx_output =
+          with_repetition_events ~at ~index ~count ~is_success:Result.is_ok
+            ~f:(fun () -> f ctx)
+        in
+        outputs_from (index + 1) (ctx_output :: ctxs_output_rev) ctxs
+  in
+  let* ctxs_output = outputs_from 0 [] ctxs in
+  let bindings =
+    collect_iteration_bindings ctxs_output ~iter ~vars:vars_output
+  in
+  List.iter
+    (fun (_, value) -> emit_iteration ctx ~vars:vars_input ~iter ~value)
+    bindings;
+  Ok bindings
+
+let eval_iterations ctx ~at ~iterinstrs ~f =
+  let iterate body iterinstr ctx =
+    let* bindings = iteration_outputs ctx ~at ~iterinstr ~f:body in
+    Ok (set_values ctx ~bindings)
+  in
+  List.fold_left iterate f iterinstrs ctx
+
+let for_all_body_contexts ctx ~at ~iterexps ~f =
+  let holds_in_repetition = function Ok holds -> holds | Error _ -> false in
+  let iterate body (iter, vars) ctx =
+    let* ctxs = expand_iteration_inputs ctx ~iter ~vars in
+    let count = List.length ctxs in
+    let rec holds_from index = function
+      | [] -> Ok true
+      | ctx :: ctxs -> (
+          match
+            with_repetition_events ~at ~index ~count
+              ~is_success:holds_in_repetition ~f:(fun () -> body ctx)
+          with
+          | Ok true -> holds_from (index + 1) ctxs
+          | stopped -> stopped)
+    in
+    holds_from 0 ctxs
+  in
+  List.fold_left iterate (fun ctx -> Ok (f ctx)) iterexps ctx
+
+let has_determinism_checks ctx = ctx.check_determinism
+let opaque_types ctx = ctx.opaque_types
+let has_builtin ctx ~id = ctx.builtins.is_builtin id
+
+let call_builtin ctx ~callback ~id ~targs ~values =
+  ctx.builtins.invoke ~callback id targs values
+
+let check_inputs_exn ctx ~kind ~id ~signature:(tparams, typs) ~targs ~values =
+  let result =
+    Result.bind (Envs.Il.Typ.make_theta ~tparams ~targs) (fun theta ->
+        let typs = Envs.Il.Typ.subst_typs theta typs in
+        Value_typecheck.check_values ~opaque_types:ctx.opaque_types
+          ~find_syntax_opt:(fun id -> find_syntax_opt ctx ~id)
+          ~typs values)
+  in
+  match result with
+  | Ok () -> ()
+  | Result.Error message ->
+      let kind =
+        match kind with `Relation -> "relation" | `Function -> "function"
+      in
+      raise (Error (id.at, kind ^ " " ^ id.it ^ " input: " ^ message))
+
+let memoize_func ctx ~id ~values ~f =
+  Cache.with_func_cache ctx.cache (id.it, values) f
+
+let memoize_rel ctx ~id ~values ~f =
+  Cache.with_rel_cache ctx.cache (id.it, values) f

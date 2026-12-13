@@ -2,16 +2,7 @@ open Common.Annotated
 module Location = Common.Location
 module Il = Lang.Il
 module Value = Il.Value
-
-module Func = struct
-  type t = int
-end
-
-module Rel = struct
-  type t = string
-end
-
-module Ctx = Interp_runtime.Context.Make (Func) (Rel)
+module Ctx = Interp_runtime.Context
 
 let id name = name $ Location.Unknown
 let var name = (id name, [])

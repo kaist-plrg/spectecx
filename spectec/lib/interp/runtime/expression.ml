@@ -8,68 +8,31 @@ open Il
 open Envs.Make
 module Typ = Envs.Il.Typ
 
-module type Context = sig
-  type t
+module type Interpreter = sig
   type annotation
-
-  module Func : sig
-    type t
-  end
-
-  val find_value_exn : t -> var:Envs.Interp.Var.t -> Lang.Il.value
-  val opaque_types : t -> Opaque_types.t
-  val find_syntax_exn : t -> id:Common.Domain.TId.t -> Envs.Il.Syntax.t
-  val find_func_exn : t -> id:Common.Domain.FId.t -> Func.t
-  val add_func_exn : t -> id:Common.Domain.FId.t -> func:Func.t -> t
-  val set_value : t -> var:Envs.Interp.Var.t -> value:Lang.Il.value -> t
-  val set_values : t -> bindings:(Envs.Interp.Var.t * Lang.Il.value) list -> t
-  val without_values : t -> t
-
-  val expand_iteration_inputs :
-    t ->
-    iter:Lang.Il.iter ->
-    vars:Lang.Il.var list ->
-    t list Common.Attempt.attempt
-
-  val collect_iteration_value :
-    Lang.Il.value list ->
-    iter:Lang.Il.iter ->
-    result_typ:Lang.Il.typ' ->
-    Lang.Il.value
-
-  val collect_iteration_bindings :
-    t list ->
-    iter:Lang.Il.iter ->
-    vars:Lang.Il.var list ->
-    (Envs.Interp.Var.t * Lang.Il.value) list
-
-  val emit_iteration :
-    t ->
-    vars:Lang.Il.var list ->
-    iter:Lang.Il.iter ->
-    value:Lang.Il.value ->
-    unit
 
   val get_exn : 'a Common.Attempt.attempt -> 'a
   val error : Common.Location.t -> string -> 'a
 end
 
-module Make (Ctx : Context) = struct
-  type exp = Ctx.annotation Il.Expression.t
-  type path = Ctx.annotation Il.Expression.path
-  type arg = Ctx.annotation Il.Expression.arg
+module Make (I : Interpreter) = struct
+  type exp = I.annotation Il.Expression.t
+  type path = I.annotation Il.Expression.path
+  type arg = I.annotation Il.Expression.arg
 
-  let error = Ctx.error
+  let error = I.error
 
-  let set_iteration_bindings (ctx : Ctx.t) ~bindings ~(source : value) : Ctx.t =
+  let set_iteration_bindings (ctx : (_, _) Context.t) ~bindings
+      ~(source : value) : (_, _) Context.t =
     List.iter
       (fun (_, binding) -> ignore (Emit_value.derived binding ~source))
       bindings;
-    Ctx.set_values ctx ~bindings
+    Context.set_values ctx ~bindings
 
-  let rec assign_exp (ctx : Ctx.t) ~(exp : exp) ~(value : value) : Ctx.t =
+  let rec assign_exp (ctx : (_, _) Context.t) ~(exp : exp) ~(value : value) :
+      (_, _) Context.t =
     match (exp.it, value.it) with
-    | VarE id, _ -> Ctx.set_value ctx ~var:(id, []) ~value
+    | VarE id, _ -> Context.set_value ctx ~var:(id, []) ~value
     | TupleE exps, TupleV values | ListE exps, ListV values ->
         assign_exps ctx ~exps ~values
     | CaseE notexp, CaseV valuecase ->
@@ -88,20 +51,22 @@ module Make (Ctx : Context) = struct
         let ctx = assign_exp ctx ~exp:exp_h ~value:value_h in
         assign_exp ctx ~exp:exp_t ~value:value_t
     | IterE (_, (Opt, vars)), OptV None ->
-        let bindings = Ctx.collect_iteration_bindings [] ~iter:Opt ~vars in
+        let bindings = Context.collect_iteration_bindings [] ~iter:Opt ~vars in
         set_iteration_bindings ctx ~bindings ~source:value
     | IterE (exp, (Opt, vars)), OptV (Some value_inner) ->
         let ctx_inner = assign_exp ctx ~exp ~value:value_inner in
         let bindings =
-          Ctx.collect_iteration_bindings [ ctx_inner ] ~iter:Opt ~vars
+          Context.collect_iteration_bindings [ ctx_inner ] ~iter:Opt ~vars
         in
         set_iteration_bindings ctx ~bindings ~source:value
     | IterE (exp, (List, vars)), ListV values ->
-        let ctx_inner = Ctx.without_values ctx in
+        let ctx_inner = Context.without_values ctx in
         let ctxs =
           List.map (fun value -> assign_exp ctx_inner ~exp ~value) values
         in
-        let bindings = Ctx.collect_iteration_bindings ctxs ~iter:List ~vars in
+        let bindings =
+          Context.collect_iteration_bindings ctxs ~iter:List ~vars
+        in
         set_iteration_bindings ctx ~bindings ~source:value
     | _ ->
         let exp = Il.Expression.map_annotations (fun _ -> ()) exp in
@@ -110,8 +75,8 @@ module Make (Ctx : Context) = struct
              (Il.Print.string_of_exp exp)
              (Il.Print.string_of_value ~short:true value))
 
-  and assign_exps (ctx : Ctx.t) ~(exps : exp list) ~(values : value list) :
-      Ctx.t =
+  and assign_exps (ctx : (_, _) Context.t) ~(exps : exp list)
+      ~(values : value list) : (_, _) Context.t =
     if List.length exps <> List.length values then
       error
         (Location.cover (List.map at exps))
@@ -123,23 +88,23 @@ module Make (Ctx : Context) = struct
       (fun ctx exp value -> assign_exp ctx ~exp ~value)
       ctx exps values
 
-  let assign_arg (callee : Ctx.t) ~(caller : Ctx.t) ~(arg : arg)
-      ~(value : value) : Ctx.t =
+  let assign_arg (callee : (_, _) Context.t) ~(caller : (_, _) Context.t)
+      ~(arg : arg) ~(value : value) : (_, _) Context.t =
     match arg.it with
     | ExpA exp -> assign_exp callee ~exp ~value
     | DefA id -> (
         match value.it with
         | FuncV id_f ->
-            let func = Ctx.find_func_exn caller ~id:id_f in
-            Ctx.add_func_exn callee ~id ~func
+            let func = Context.find_func_exn caller ~id:id_f in
+            Context.add_func_exn callee ~id ~func
         | _ ->
             error id.at
               (Format.asprintf "cannot assign a value %s to a definition %s"
                  (Il.Print.string_of_value ~short:true value)
                  id.it))
 
-  let assign_args (callee : Ctx.t) ~(caller : Ctx.t) ~(args : arg list)
-      ~(values : value list) : Ctx.t =
+  let assign_args (callee : (_, _) Context.t) ~(caller : (_, _) Context.t)
+      ~(args : arg list) ~(values : value list) : (_, _) Context.t =
     if List.length args <> List.length values then
       error
         (Location.cover (List.map at args))
@@ -164,7 +129,8 @@ module Make (Ctx : Context) = struct
     | OptP `None, OptV None -> true
     | _ -> false
 
-  let rec upcast (value : value) ~to_typ:(typ : typ) ~(ctx : Ctx.t) : value =
+  let rec upcast (value : value) ~to_typ:(typ : typ) ~(ctx : (_, _) Context.t) :
+      value =
     match typ.it with
     | NumT `IntT -> (
         match value.it with
@@ -172,7 +138,7 @@ module Make (Ctx : Context) = struct
         | NumV (`Int _) -> value
         | _ -> assert false)
     | VarT { synid = tid; targs } -> (
-        let tparams, deftyp = Ctx.find_syntax_exn ctx ~id:tid in
+        let tparams, deftyp = Context.find_syntax_exn ctx ~id:tid in
         let theta = List.combine tparams targs |> TIdMap.of_list in
         match deftyp.it with
         | PlainT typ ->
@@ -209,7 +175,8 @@ module Make (Ctx : Context) = struct
         | _ -> assert false)
     | _ -> value
 
-  let rec downcast (value : value) ~to_typ:(typ : typ) ~(ctx : Ctx.t) : value =
+  let rec downcast (value : value) ~to_typ:(typ : typ) ~(ctx : (_, _) Context.t)
+      : value =
     match typ.it with
     | NumT `NatT -> (
         match value.it with
@@ -218,7 +185,7 @@ module Make (Ctx : Context) = struct
             Value.nat i |> Emit_value.derived ~source:value
         | _ -> assert false)
     | VarT { synid = tid; targs } -> (
-        let tparams, deftyp = Ctx.find_syntax_exn ctx ~id:tid in
+        let tparams, deftyp = Context.find_syntax_exn ctx ~id:tid in
         let theta = List.combine tparams targs |> TIdMap.of_list in
         match deftyp.it with
         | PlainT typ ->
@@ -257,7 +224,8 @@ module Make (Ctx : Context) = struct
         | _ -> assert false)
     | _ -> value
 
-  let rec matches_type (value : value) ~(typ : typ) ~(ctx : Ctx.t) : bool =
+  let rec matches_type (value : value) ~(typ : typ) ~(ctx : (_, _) Context.t) :
+      bool =
     match typ.it with
     | BoolT -> ( match value.it with BoolV _ -> true | _ -> false)
     | NumT `NatT -> (
@@ -268,11 +236,11 @@ module Make (Ctx : Context) = struct
     | NumT `IntT -> ( match value.it with NumV _ -> true | _ -> false)
     | TextT -> ( match value.it with TextV _ -> true | _ -> false)
     | VarT { synid = tid; targs } -> (
-        let tparams, deftyp = Ctx.find_syntax_exn ctx ~id:tid in
+        let tparams, deftyp = Context.find_syntax_exn ctx ~id:tid in
         let theta = List.combine tparams targs |> TIdMap.of_list in
         match (deftyp.it, value.it) with
         | OpaqueT, OpaqueV value ->
-            Opaque_types.has_type (Ctx.opaque_types ctx) ~name:tid.it ~value
+            Opaque_types.has_type (Context.opaque_types ctx) ~name:tid.it ~value
         | OpaqueT, _ -> false
         | PlainT typ, _ ->
             let typ = Typ.subst_typ theta typ in
@@ -304,8 +272,8 @@ module Make (Ctx : Context) = struct
         | _ -> false)
     | _ -> false
 
-  and matches_types (values : value list) ~(typs : typ list) ~(ctx : Ctx.t) :
-      bool =
+  and matches_types (values : value list) ~(typs : typ list)
+      ~(ctx : (_, _) Context.t) : bool =
     List.length typs = List.length values
     && List.for_all2 (fun typ value -> matches_type value ~typ ~ctx) typs values
 
@@ -366,13 +334,13 @@ module Make (Ctx : Context) = struct
              (Il.Print.string_of_value ~short:true value))
 
   let eval_exp exp ~ctx ~call_func =
-    let rec eval_exp (ctx : Ctx.t) (exp : exp) : value =
+    let rec eval_exp (ctx : (_, _) Context.t) (exp : exp) : value =
       let at, typ = (exp.at, exp.note.typ) in
       match exp.it with
       | BoolE b -> Value.Make.bool typ b
       | NumE n -> Value.Make.num typ n
       | TextE s -> Value.Make.text typ s
-      | VarE id -> Ctx.find_value_exn ctx ~var:(id, [])
+      | VarE id -> Context.find_value_exn ctx ~var:(id, [])
       | UnE (unop, _, exp) -> eval_un_exp typ ctx unop exp
       | BinE (binop, _, exp_l, exp_r) -> eval_bin_exp typ ctx binop exp_l exp_r
       | CmpE (cmpop, _, exp_l, exp_r) -> eval_cmp_exp typ ctx cmpop exp_l exp_r
@@ -418,10 +386,10 @@ module Make (Ctx : Context) = struct
       | UpdE (exp_b, path, exp_f) -> eval_upd_exp ctx exp_b path exp_f
       | CallE (id, targs, args) -> call_func ctx id targs args
       | IterE (exp, iterexp) -> eval_iter_exp typ ctx exp iterexp
-    and eval_exps (ctx : Ctx.t) (exps : exp list) : value list =
+    and eval_exps (ctx : (_, _) Context.t) (exps : exp list) : value list =
       List.map (eval_exp ctx) exps
-    and eval_un_exp (typ : typ') (ctx : Ctx.t) (unop : unop) (exp : exp) : value
-        =
+    and eval_un_exp (typ : typ') (ctx : (_, _) Context.t) (unop : unop)
+        (exp : exp) : value =
       let eval_un_bool typ unop value =
         match unop with
         | `NotOp -> (not (Value.get_bool value)) |> Value.Make.bool typ
@@ -436,8 +404,8 @@ module Make (Ctx : Context) = struct
       | #Bool.unop as unop -> eval_un_bool typ unop value
       | #Num.unop as unop -> eval_un_num typ unop value)
       |> Emit_value.derived ~source:value
-    and eval_bin_exp (typ : typ') (ctx : Ctx.t) (binop : binop) (exp_l : exp)
-        (exp_r : exp) : value =
+    and eval_bin_exp (typ : typ') (ctx : (_, _) Context.t) (binop : binop)
+        (exp_l : exp) (exp_r : exp) : value =
       let eval_bin_bool typ binop value_l value_r =
         let bool_l = Value.get_bool value_l in
         let bool_r = Value.get_bool value_r in
@@ -461,8 +429,8 @@ module Make (Ctx : Context) = struct
       | #Bool.binop as binop -> eval_bin_bool typ binop value_l value_r
       | #Num.binop as binop -> eval_bin_num typ binop value_l value_r)
       |> Emit_value.combined ~sources:[ value_l; value_r ]
-    and eval_cmp_exp (typ : typ') (ctx : Ctx.t) (cmpop : cmpop) (exp_l : exp)
-        (exp_r : exp) : value =
+    and eval_cmp_exp (typ : typ') (ctx : (_, _) Context.t) (cmpop : cmpop)
+        (exp_l : exp) (exp_r : exp) : value =
       let eval_cmp_bool typ cmpop value_l value_r =
         let eq = Value.eq value_l value_r in
         let bool_res = match cmpop with `EqOp -> eq | `NeOp -> not eq in
@@ -479,15 +447,15 @@ module Make (Ctx : Context) = struct
       | #Bool.cmpop as cmpop -> eval_cmp_bool typ cmpop value_l value_r
       | #Num.cmpop as cmpop -> eval_cmp_num typ cmpop value_l value_r)
       |> Emit_value.combined ~sources:[ value_l; value_r ]
-    and eval_cons_exp (typ : typ') (ctx : Ctx.t) (exp_h : exp) (exp_t : exp) :
-        value =
+    and eval_cons_exp (typ : typ') (ctx : (_, _) Context.t) (exp_h : exp)
+        (exp_t : exp) : value =
       let value_h = eval_exp ctx exp_h in
       let value_t = eval_exp ctx exp_t in
       let values_t = Value.get_list value_t in
       Value.Make.list typ (value_h :: values_t)
       |> Emit_value.combined ~sources:[ value_h; value_t ]
-    and eval_cat_exp (typ : typ') (ctx : Ctx.t) (at : Location.t) (exp_l : exp)
-        (exp_r : exp) : value =
+    and eval_cat_exp (typ : typ') (ctx : (_, _) Context.t) (at : Location.t)
+        (exp_l : exp) (exp_r : exp) : value =
       let value_l = eval_exp ctx exp_l in
       let value_r = eval_exp ctx exp_r in
       (match (value_l.it, value_r.it) with
@@ -496,15 +464,15 @@ module Make (Ctx : Context) = struct
           values_l @ values_r |> Value.Make.list typ
       | _ -> error at "concatenation expects either two texts or two lists")
       |> Emit_value.combined ~sources:[ value_l; value_r ]
-    and eval_mem_exp (typ : typ') (ctx : Ctx.t) (exp_e : exp) (exp_s : exp) :
-        value =
+    and eval_mem_exp (typ : typ') (ctx : (_, _) Context.t) (exp_e : exp)
+        (exp_s : exp) : value =
       let value_e = eval_exp ctx exp_e in
       let value_s = eval_exp ctx exp_s in
       let values_s = Value.get_list value_s in
       List.exists (Value.eq value_e) values_s
       |> Value.Make.bool typ
       |> Emit_value.combined ~sources:[ value_e; value_s ]
-    and eval_len_exp (typ : typ') (ctx : Ctx.t) (exp : exp) : value =
+    and eval_len_exp (typ : typ') (ctx : (_, _) Context.t) (exp : exp) : value =
       let value = eval_exp ctx exp in
       let len =
         match value.it with
@@ -517,18 +485,20 @@ module Make (Ctx : Context) = struct
                  (Il.Print.string_of_value ~short:true value))
       in
       Value.Make.nat typ len |> Emit_value.derived ~source:value
-    and eval_dot_exp (ctx : Ctx.t) (exp_b : exp) (atom : atom) : value =
+    and eval_dot_exp (ctx : (_, _) Context.t) (exp_b : exp) (atom : atom) :
+        value =
       let value_b = eval_exp ctx exp_b in
       let fields = Value.get_struct value_b in
       fields
       |> List.map (fun (atom, value) -> (atom.it, value))
       |> List.assoc atom.it
-    and eval_idx_exp (ctx : Ctx.t) (exp_b : exp) (exp_i : exp) : value =
+    and eval_idx_exp (ctx : (_, _) Context.t) (exp_b : exp) (exp_i : exp) :
+        value =
       let value_b = eval_exp ctx exp_b in
       let value_i = eval_exp ctx exp_i in
       index_value value_b ~index:value_i ~at:exp_b.at ~bounds_at:exp_i.at
-    and eval_slice_exp (typ : typ') (ctx : Ctx.t) (exp_b : exp) (exp_i : exp)
-        (exp_n : exp) : value =
+    and eval_slice_exp (typ : typ') (ctx : (_, _) Context.t) (exp_b : exp)
+        (exp_i : exp) (exp_n : exp) : value =
       let value_b = eval_exp ctx exp_b in
       let value_i = eval_exp ctx exp_i in
       let value_len = eval_exp ctx exp_n in
@@ -537,8 +507,8 @@ module Make (Ctx : Context) = struct
       in
       slice_value value_b ~start:value_i ~length:value_len ~list_typ:typ
         ~at:exp_b.at ~bounds_at
-    and eval_upd_exp (ctx : Ctx.t) (exp_b : exp) (path : path) (exp_f : exp) :
-        value =
+    and eval_upd_exp (ctx : (_, _) Context.t) (exp_b : exp) (path : path)
+        (exp_f : exp) : value =
       let rec eval_access_path ctx value_b path =
         match path.it with
         | RootP -> value_b
@@ -696,15 +666,17 @@ module Make (Ctx : Context) = struct
       let value_b = eval_exp ctx exp_b in
       let value_f = eval_exp ctx exp_f in
       eval_update_path ctx value_b path value_f
-    and eval_iter_exp (typ : typ') (ctx : Ctx.t) (exp : exp) (iterexp : iterexp)
-        : value =
+    and eval_iter_exp (typ : typ') (ctx : (_, _) Context.t) (exp : exp)
+        (iterexp : iterexp) : value =
       let iter, vars = iterexp in
       let ctxs_sub =
-        Ctx.expand_iteration_inputs ctx ~iter ~vars |> Ctx.get_exn
+        Context.expand_iteration_inputs ctx ~iter ~vars |> I.get_exn
       in
       let values = List.map (fun ctx_sub -> eval_exp ctx_sub exp) ctxs_sub in
-      let value = Ctx.collect_iteration_value values ~iter ~result_typ:typ in
-      Ctx.emit_iteration ctx ~vars ~iter ~value;
+      let value =
+        Context.collect_iteration_value values ~iter ~result_typ:typ
+      in
+      Context.emit_iteration ctx ~vars ~iter ~value;
       value
     in
     eval_exp ctx exp
