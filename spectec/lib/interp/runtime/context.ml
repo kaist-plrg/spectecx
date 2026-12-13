@@ -199,11 +199,6 @@ let add_values_exn ctx ~bindings =
   in
   replace_values ctx values
 
-let add_syntax_exn ctx ~id ~syntax =
-  if Option.is_some (find_syntax_opt ctx ~id) then error_dup id.at "type" id.it;
-  let syntaxes = SEnv.add id syntax ctx.local.syntaxes in
-  { ctx with local = { ctx.local with syntaxes } }
-
 let add_syntaxes_exn ctx ~bindings =
   let syntaxes =
     List.fold_left

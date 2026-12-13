@@ -7,15 +7,6 @@ exception BacktrackError of Common.Attempt.failtrace list
 
 let error (at : Location.t) (msg : string) = raise (InterpError (at, msg))
 
-(* Builtin errors *)
-
-let unwrap_builtin (result : 'a Builtins.result) : 'a =
-  match result with
-  | Ok res -> res
-  | Error err ->
-      let at, msg = Builtins.Error.location_and_message err in
-      error at msg
-
 (* Check *)
 
 (* On the success path [ifprintf] walks the format without building the

@@ -35,6 +35,10 @@ let success_and_ctx_of_opt ~(ctx : context) (ctx_opt : context option) :
     bool * context =
   match ctx_opt with Some ctx_out -> (true, ctx_out) | None -> (false, ctx)
 
+let unwrap_func_result : (value, Location.t * string) result -> value = function
+  | Ok value -> value
+  | Error (at, message) -> error at message
+
 let rec eval_exp ctx exp = Expressions.eval_exp exp ~ctx ~call_func:invoke_func
 and eval_exps ctx exps = Expressions.eval_exps exps ~ctx ~call_func:invoke_func
 and eval_args ctx args = Expressions.eval_args args ~ctx ~call_func:invoke_func
@@ -419,123 +423,33 @@ and invoke_func (ctx : context) (id : id) (targs : targ list) (args : arg list)
 
 and invoke_func_values (ctx : context) (id : id) (targs : targ list)
     (values_input : value list) : value =
-  (* Builtin function invocation *)
-  let invoke_func_builtin ~tparams ~typ_result =
-    let value_output =
-      Ctx.call_builtin ctx ~callback:(callback ctx) ~id ~targs
-        ~values:values_input
-      |> unwrap_builtin
-    in
-    (match
-       Builtins.check_result ~opaque_types:(Ctx.opaque_types ctx)
-         ~find_syntax_opt:(fun id -> Ctx.find_syntax_opt ctx ~id)
-         ~tparams ~typ_result ~targs value_output
-     with
-    | Ok () -> ()
-    | Error message -> error id.at ("builtin $" ^ id.it ^ " result: " ^ message));
-    value_output
-  in
-  (* User-defined function invocation *)
-  let invoke_func_def tparams args_input block elseblock_opt =
-    let ctx_local = Ctx.for_call ctx in
-    check
-      (List.length targs = List.length tparams)
-      id.at "arity mismatch in type arguments";
-    let ctx_local =
-      List.fold_left2
-        (fun ctx_local tparam targ ->
-          Ctx.add_syntax_exn ctx_local ~id:tparam
-            ~syntax:([], Il.PlainT targ $ targ.at))
-        ctx_local tparams targs
-    in
-    let ctx_local =
-      Expressions.assign_args ctx_local ~caller:ctx ~args:args_input
-        ~values:values_input
-    in
-    let attempt_clauses () =
-      let _, sign = eval_instrs ctx_local Cont block in
-      let _, sign =
-        match (sign, elseblock_opt) with
-        | Cont, Some elseblock -> eval_instrs ctx_local Cont elseblock
-        | _ -> (ctx_local, sign)
-      in
-      match sign with
-      | Ret value_output -> value_output
-      | _ -> error id.at "function was not matched"
-    in
-    Instrumentation.Dispatcher.with_enter_exit
-      ~enter:(fun () ->
-        Events.Clause_enter
-          {
-            id = id.it;
-            clause_idx = 0;
-            at = id.at;
-            env = Ctx.local_values ctx_local;
-          })
-      ~exit:(fun outcome ->
-        Events.Clause_exit
-          {
-            id = id.it;
-            clause_idx = 0;
-            at = id.at;
-            success = Option.is_some outcome;
-          })
-      ~f:attempt_clauses
-  in
-  (* Main dispatch *)
-  let invoke_func' () =
-    let invoke () =
-      let v =
-        let func =
-          match Ctx.find_func_opt ctx ~id with
-          | Some func -> func
-          | None when Ctx.has_builtin ctx ~id ->
-              error id.at
-                (F.asprintf "builtin $%s is invoked without a spec declaration"
-                   id.it)
-          | None -> Ctx.find_func_exn ctx ~id
-        in
-        match func with
-        | Ctx.Builtin ({ tparams; _ }, typ) ->
-            check (Ctx.has_builtin ctx ~id) id.at
-              (F.asprintf
-                 "builtin $%s is declared in the spec but not implemented" id.it);
-            invoke_func_builtin ~tparams ~typ_result:typ
-        | Ctx.Defined ({ tparams; _ }, (args_input, block, elseblock_opt)) ->
-            invoke_func_def tparams args_input block elseblock_opt
-      in
-      Ok v
-    in
-    let has_function_arguments values =
-      List.exists
-        (fun value ->
-          match value.it with Lang.Il.FuncV _ -> true | _ -> false)
-        values
-    in
-    let value_output_result, cached =
-      (* Cache keys omit type arguments and local function definitions. *)
-      if
-        targs <> [] || Ctx.has_local_func ctx ~id
-        || has_function_arguments values_input
-      then (invoke (), false)
-      else Ctx.memoize_func ctx ~id ~values:values_input ~f:invoke
-    in
-    let value_output = Result.get_ok value_output_result in
-    Interp_runtime.Emit_value.invoked ~callee:(Func id.it) ~inputs:values_input
-      ~outputs:[ value_output ] ~cached;
-    value_output
-  in
-  Instrumentation.Dispatcher.with_enter_exit
-    ~enter:(fun () ->
-      Events.Func_enter { id = id.it; at = id.at; inputs = values_input })
-    ~exit:(fun output -> Events.Func_exit { id = id.it; at = id.at; output })
-    ~f:invoke_func'
+  Interp_runtime.Invocation.invoke_func ctx ~id ~targs ~values:values_input
+    ~eval_body:eval_func_body ~get_exn:unwrap_func_result
+  |> unwrap_func_result
 
-and callback (ctx : context) : Builtins.Callback.t =
- fun id targs values ->
-  let ctx = Ctx.for_call ctx in
-  Ctx.check_func_inputs_exn ctx ~id ~targs ~values;
-  invoke_func_values ctx id targs values
+and eval_func_body ~(caller : context) ~(callee : context) ~(id : id)
+    ~(values : value list) ((args_input, block, elseblock_opt) : func_body) :
+    (value, Location.t * string) result =
+  let ctx_local =
+    Expressions.assign_args callee ~caller ~args:args_input ~values
+  in
+  let attempt_blocks () =
+    let _, sign = eval_instrs ctx_local Cont block in
+    let _, sign =
+      match (sign, elseblock_opt) with
+      | Cont, Some elseblock -> eval_instrs ctx_local Cont elseblock
+      | _ -> (ctx_local, sign)
+    in
+    match sign with
+    | Ret value_output -> Ok value_output
+    | _ -> Error (id.at, "function was not matched")
+  in
+  Interp_runtime.Invocation.with_clause_events ctx_local ~id ~clause_idx:0
+    ~f:attempt_blocks
+
+let callback (ctx : context) : Builtins.Callback.t =
+  Interp_runtime.Invocation.callback ctx ~eval_body:eval_func_body
+    ~get_exn:unwrap_func_result
 
 (* Load definitions into the context *)
 

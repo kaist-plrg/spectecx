@@ -72,7 +72,6 @@ val has_local_func : ('f, 'r) t -> id:FId.t -> bool
 val add_value_exn : ('f, 'r) t -> var:Var.t -> value:Value.t -> ('f, 'r) t
 
 val add_values_exn : ('f, 'r) t -> bindings:(Var.t * Value.t) list -> ('f, 'r) t
-val add_syntax_exn : ('f, 'r) t -> id:TId.t -> syntax:Syntax.t -> ('f, 'r) t
 
 val add_syntaxes_exn :
   ('f, 'r) t -> bindings:(TId.t * Syntax.t) list -> ('f, 'r) t

@@ -76,7 +76,7 @@ let () =
   in
   check_value ctx_rebound (var "x") (nat 2);
   let ctx_local =
-    Ctx.add_syntax_exn ctx_bound ~id:(id "U") ~syntax |> fun ctx ->
+    Ctx.add_syntaxes_exn ctx_bound ~bindings:[ (id "U", syntax) ] |> fun ctx ->
     Ctx.add_func_exn ctx ~id:(id "g") ~func:(func 23)
   in
   let ctx_empty_values = Ctx.without_values ctx_local in

@@ -26,9 +26,6 @@ let is_fallback_clause (clause : clause) : bool =
   let ({ instrs; _ } : clause') = clause.it in
   is_fallback_instrs instrs
 
-let succeeded (outcome : 'a attempt option) : bool =
-  match outcome with Some (Ok _) -> true | Some (Error _) | None -> false
-
 let describe_rule (id_rel : id) (rule : rule) : string =
   let ({ ruleid = id_rule; _ } : rule') = rule.it in
   if id_rule.it = "" then
@@ -183,7 +180,7 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
               id = id.it;
               rule_id = id_rule.it;
               at = id.at;
-              success = succeeded outcome;
+              success = Interp_runtime.Invocation.is_success outcome;
             })
         ~f:(fun () ->
           (* Try evaluating the rule *)
@@ -238,7 +235,12 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
       in
       let conclusion = Mode.fill mode ~ins:values_input ~outs in
       Events.Rel_exit
-        { id = id.it; at = id.at; success = succeeded outcome; conclusion })
+        {
+          id = id.it;
+          at = id.at;
+          success = Interp_runtime.Invocation.is_success outcome;
+          conclusion;
+        })
     ~f:invoke_and_report
   |> nest id.at (F.asprintf "invocation of relation %s failed" id.it)
 
@@ -257,174 +259,69 @@ and invoke_func (ctx : context) (id : id) (targs : targ list) (args : arg list)
 
 and invoke_func_values (ctx : context) (id : id) (targs : targ list)
     (values_input : value list) : value attempt =
+  Interp_runtime.Invocation.invoke_func ctx ~id ~targs ~values:values_input
+    ~eval_body:eval_func_body ~get_exn:unwrap_or_error
+
+and eval_func_body ~(caller : context) ~(callee : context) ~(id : id)
+    ~(values : value list) (clauses : func_body) : value attempt =
   (* Clause matching *)
-  let match_clause ctx_caller ctx_callee clause values_input =
+  let match_clause clause =
     let { args = args_input; body = exp_output; instrs } = clause.it in
     checkf
-      (List.length args_input = List.length values_input)
+      (List.length args_input = List.length values)
       clause.at "arity mismatch while matching clause";
-    let ctx =
-      Expressions.assign_args ctx_callee ~caller:ctx_caller ~args:args_input
-        ~values:values_input
-    in
+    let ctx = Expressions.assign_args callee ~caller ~args:args_input ~values in
     (ctx, args_input, instrs, exp_output)
   in
-  (* Builtin function invocation *)
-  let invoke_func_builtin ~tparams ~typ_result =
-    let value_output =
-      Ctx.call_builtin ctx ~callback:(callback ctx) ~id ~targs
-        ~values:values_input
-      |> unwrap_builtin
+  let attempt_of_clause idx_clause clause =
+    let eval_clause (ctx_local : context) (instrs : instr list)
+        (exp_output : exp) : value attempt =
+      let* ctx_local = eval_instrs ctx_local instrs in
+      let value_output = eval_exp ctx_local exp_output in
+      Ok value_output
     in
-    (match
-       Builtins.check_result ~opaque_types:(Ctx.opaque_types ctx)
-         ~find_syntax_opt:(fun id -> Ctx.find_syntax_opt ctx ~id)
-         ~tparams ~typ_result ~targs value_output
-     with
-    | Ok () -> ()
-    | Error message -> error id.at ("builtin $" ^ id.it ^ " result: " ^ message));
-    Ok value_output
+    let attempt_clause () : value attempt =
+      let ctx_local, args_input, instrs, exp_output = match_clause clause in
+      Interp_runtime.Invocation.with_clause_events ctx_local ~id
+        ~clause_idx:idx_clause ~f:(fun () ->
+          (* Try evaluating the clause *)
+          eval_clause ctx_local instrs exp_output
+          |> nest id.at
+               (F.asprintf "application of clause %s%s failed" id.it
+                  (Il.Print.string_of_args args_input)))
+    in
+    attempt_clause
   in
-  (* User-defined function invocation *)
-  let invoke_func_def tparams clauses =
-    let attempt_of_clause idx_clause clause =
-      let eval_clause (ctx_local : context) (instrs : instr list)
-          (exp_output : exp) : value attempt =
-        let* ctx_local = eval_instrs ctx_local instrs in
-        let value_output = eval_exp ctx_local exp_output in
-        Ok value_output
-      in
-      let attempt_clause () : value attempt =
-        (* Create a subtrace for the clause *)
-        let ctx_local = Ctx.for_call ctx in
-        (* Add type arguments to the context *)
-        checkf
-          (List.length targs = List.length tparams)
-          id.at "arity mismatch in type arguments";
-        let syntax_bindings =
-          List.map2
-            (fun tparam targ -> (tparam, ([], PlainT targ $ targ.at)))
-            tparams targs
-        in
-        let ctx_local =
-          Ctx.add_syntaxes_exn ctx_local ~bindings:syntax_bindings
-        in
-        (* Try to match the clause *)
-        let ctx_local, args_input, instrs, exp_output =
-          match_clause ctx ctx_local clause values_input
-        in
-        Instrumentation.Dispatcher.with_enter_exit
-          ~enter:(fun () ->
-            Events.Clause_enter
-              {
-                id = id.it;
-                clause_idx = idx_clause;
-                at = id.at;
-                env = Ctx.local_values ctx_local;
-              })
-          ~exit:(fun outcome ->
-            Events.Clause_exit
-              {
-                id = id.it;
-                clause_idx = idx_clause;
-                at = id.at;
-                success = succeeded outcome;
-              })
-          ~f:(fun () ->
-            (* Try evaluating the clause *)
-            eval_clause ctx_local instrs exp_output
-            |> nest id.at
-                 (F.asprintf "application of clause %s%s failed" id.it
-                    (Il.Print.string_of_args args_input)))
-      in
-      attempt_clause
-    in
-    let attempt_clauses () =
-      let clauses_fallback, clauses_ordinary =
-        List.mapi (fun idx_clause clause -> (idx_clause, clause)) clauses
-        |> List.partition (fun (_, clause) -> is_fallback_clause clause)
-      in
-      let attempt_of_indexed (idx_clause, clause) =
-        attempt_of_clause idx_clause clause
-      in
-      let attempt_ordinary () =
-        if Ctx.has_determinism_checks ctx then
-          let labelled (idx_clause, clause) =
-            (idx_clause, attempt_of_clause idx_clause clause)
-          in
-          match choice_unique (List.map labelled clauses_ordinary) with
-          | Unique (_, result) -> Ok result
-          | Overlapping (idx_clause_l, idx_clause_r) ->
-              error id.at
-                (F.asprintf
-                   "function %s applies through both clause %d and clause %d"
-                   id.it idx_clause_l idx_clause_r)
-          | Unmatched failtraces -> Error failtraces
-        else choice (List.map attempt_of_indexed clauses_ordinary)
-      in
-      match attempt_ordinary () with
-      | Ok result -> Ok result
-      | Error failtraces ->
-          choice_fallback failtraces
-            (List.map attempt_of_indexed clauses_fallback)
-    in
-    attempt_clauses ()
+  let clauses_fallback, clauses_ordinary =
+    List.mapi (fun idx_clause clause -> (idx_clause, clause)) clauses
+    |> List.partition (fun (_, clause) -> is_fallback_clause clause)
   in
-  (* Main dispatch *)
-  let invoke_and_report () =
-    let invoke_func' () =
-      let func =
-        match Ctx.find_func_opt ctx ~id with
-        | Some func -> func
-        | None when Ctx.has_builtin ctx ~id ->
-            error id.at
-              (F.asprintf "builtin $%s is invoked without a spec declaration"
-                 id.it)
-        | None -> Ctx.find_func_exn ctx ~id
-      in
-      match func with
-      | Ctx.Builtin ({ tparams; _ }, typ) ->
-          checkf (Ctx.has_builtin ctx ~id) id.at
-            "builtin $%s is declared in the spec but not implemented" id.it;
-          invoke_func_builtin ~tparams ~typ_result:typ
-      | Ctx.Defined ({ tparams; _ }, clauses) -> invoke_func_def tparams clauses
-    in
-    let has_function_arguments values =
-      List.exists
-        (fun value ->
-          match value.it with Lang.Il.FuncV _ -> true | _ -> false)
-        values
-    in
-    let result, cached =
-      (* Cache keys omit type arguments and local function definitions. *)
-      if
-        targs <> [] || Ctx.has_local_func ctx ~id
-        || has_function_arguments values_input
-      then (invoke_func' (), false)
-      else Ctx.memoize_func ctx ~id ~values:values_input ~f:invoke_func'
-    in
-    (match result with
-    | Ok value_output ->
-        Interp_runtime.Emit_value.invoked ~callee:(Func id.it)
-          ~inputs:values_input ~outputs:[ value_output ] ~cached
-    | Error _ -> ());
-    result
+  let attempt_of_indexed (idx_clause, clause) =
+    attempt_of_clause idx_clause clause
   in
-  Instrumentation.Dispatcher.with_enter_exit
-    ~enter:(fun () ->
-      Events.Func_enter { id = id.it; at = id.at; inputs = values_input })
-    ~exit:(fun outcome ->
-      let output =
-        match outcome with Some (Ok value) -> Some value | _ -> None
+  let attempt_ordinary () =
+    if Ctx.has_determinism_checks callee then
+      let labelled (idx_clause, clause) =
+        (idx_clause, attempt_of_clause idx_clause clause)
       in
-      Events.Func_exit { id = id.it; at = id.at; output })
-    ~f:invoke_and_report
+      match choice_unique (List.map labelled clauses_ordinary) with
+      | Unique (_, result) -> Ok result
+      | Overlapping (idx_clause_l, idx_clause_r) ->
+          error id.at
+            (F.asprintf
+               "function %s applies through both clause %d and clause %d" id.it
+               idx_clause_l idx_clause_r)
+      | Unmatched failtraces -> Error failtraces
+    else choice (List.map attempt_of_indexed clauses_ordinary)
+  in
+  match attempt_ordinary () with
+  | Ok result -> Ok result
+  | Error failtraces ->
+      choice_fallback failtraces (List.map attempt_of_indexed clauses_fallback)
 
-and callback (ctx : context) : Builtins.Callback.t =
- fun id targs values ->
-  let ctx = Ctx.for_call ctx in
-  Ctx.check_func_inputs_exn ctx ~id ~targs ~values;
-  invoke_func_values ctx id targs values |> unwrap_or_error
+let callback (ctx : context) : Builtins.Callback.t =
+  Interp_runtime.Invocation.callback ctx ~eval_body:eval_func_body
+    ~get_exn:unwrap_or_error
 
 (* Load definitions into the context *)
 
