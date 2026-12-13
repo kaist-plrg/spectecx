@@ -10,8 +10,9 @@ type expectation
 
 module Pure_target : Interp.Target.S
 
-(** Any diagnostic during compilation fails the test. *)
-val compile_file : string -> compiled_spec
+(** Any diagnostic during compilation fails the test, except a warning whose
+    message equals one of [allowed_warnings]. *)
+val compile_file : ?allowed_warnings:string list -> string -> compiled_spec
 
 (** [returns expected] requires evaluation to return values equal to those
     constructed by [expected]. *)

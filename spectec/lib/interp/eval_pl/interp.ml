@@ -378,9 +378,6 @@ and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
         match sign with Res values_output -> Some values_output | _ -> None)
   in
   let invoke_and_report () =
-    check
-      (block <> [] || Option.is_some elseblock_opt)
-      id.at "relation has no instructions";
     let invoke () =
       match attempt_rules () with
       | Some values_output -> Ok values_output
@@ -492,9 +489,6 @@ and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
                  "builtin $%s is declared in the spec but not implemented" id.it);
             invoke_func_builtin (tparams, typ)
         | Some (Ctx.Func.Defined (tparams, args_input, block, elseblock_opt)) ->
-            check
-              (block <> [] || Option.is_some elseblock_opt)
-              id.at "function has no instructions";
             invoke_func_def tparams args_input block elseblock_opt
         | None ->
             if Ctx.has_builtin ctx ~id then

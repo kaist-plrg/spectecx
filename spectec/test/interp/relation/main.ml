@@ -14,4 +14,5 @@ let () =
   Determinism.run ();
   Structuring.run ();
   Overlap.run ();
+  Empty_definitions.run ();
   Value_handlers.run ()
