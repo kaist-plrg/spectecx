@@ -7,8 +7,11 @@ open Error
 open Attempt
 module Events = Instrumentation.Event
 module F = Format
+module Ctx = Interp_runtime.Context
 
-type context = (Ctx.Func.t, Ctx.Rel.t) Ctx.t
+type func_body = clause list
+type rel_body = rule list
+type context = (func_body, rel_body) Ctx.t
 
 (* Structuring also recognizes a trailing [OtherwiseI] as a fallback marker. *)
 
@@ -55,10 +58,8 @@ and call_func_or_error ctx id targs args =
 
 and eval_instr (ctx : context) (instr : instr) : context attempt =
   let eval_rel_instr ctx id notexp =
-    let reltyp, _ = Ctx.find_rel_exn ctx ~id in
-    let exps_input, exps_output =
-      Mode.partition reltyp.it (Mixfix.args notexp)
-    in
+    let Ctx.{ mode; _ } = Ctx.find_rel_exn ctx ~id in
+    let exps_input, exps_output = Mode.partition mode (Mixfix.args notexp) in
     let values_input = eval_exps ctx exps_input in
     let* values_output = invoke_rel ctx id values_input in
     let ctx =
@@ -140,13 +141,11 @@ and eval_iter_instr (ctx : context) (instr : instr) ~(iterinstr : iterinstr)
 
 and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list attempt =
-  let reltyp, rules = Ctx.find_rel_exn ctx ~id in
+  let Ctx.{ mode; body = rules } = Ctx.find_rel_exn ctx ~id in
   (* Rule matching *)
-  let match_rule ctx reltyp rule values_input =
+  let match_rule ctx rule values_input =
     let { concl; instrs; _ } = rule.it in
-    let exps_input, exps_output =
-      Mode.partition reltyp.it (Mixfix.args concl)
-    in
+    let exps_input, exps_output = Mode.partition mode (Mixfix.args concl) in
     checkf
       (List.length exps_input = List.length values_input)
       rule.at "arity mismatch in rule";
@@ -167,7 +166,7 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
       (* Create a subtrace for the rule, and match it *)
       let ctx_local = Ctx.for_call ctx in
       let ctx_local, instrs, exps_output =
-        match_rule ctx_local reltyp rule values_input
+        match_rule ctx_local rule values_input
       in
       Instrumentation.Dispatcher.with_enter_exit
         ~enter:(fun () ->
@@ -235,10 +234,9 @@ and invoke_rel (ctx : context) (id : id) (values_input : value list) :
       let outs =
         match outcome with
         | Some (Ok values_output) -> List.map Option.some values_output
-        | Some (Error _) | None ->
-            List.map (fun _ -> None) (Mode.outputs reltyp.it)
+        | Some (Error _) | None -> List.map (fun _ -> None) (Mode.outputs mode)
       in
-      let conclusion = Mode.fill reltyp.it ~ins:values_input ~outs in
+      let conclusion = Mode.fill mode ~ins:values_input ~outs in
       Events.Rel_exit
         { id = id.it; at = id.at; success = succeeded outcome; conclusion })
     ~f:invoke_and_report
@@ -385,12 +383,11 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
         | None -> Ctx.find_func_exn ctx ~id
       in
       match func with
-      | Ctx.Func.Builtin (tparams, _, typ) ->
+      | Ctx.Builtin ({ tparams; _ }, typ) ->
           checkf (Ctx.has_builtin ctx ~id) id.at
             "builtin $%s is declared in the spec but not implemented" id.it;
           invoke_func_builtin (tparams, typ)
-      | Ctx.Func.Defined (tparams, _, clauses) ->
-          invoke_func_def tparams clauses
+      | Ctx.Defined ({ tparams; _ }, clauses) -> invoke_func_def tparams clauses
     in
     let has_function_arguments values =
       List.exists
@@ -426,14 +423,13 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
 and callback (ctx : context) : Builtins.Callback.t =
  fun id targs values ->
   let ctx = Ctx.for_call ctx in
-  let signature = Ctx.find_func_exn ctx ~id |> Ctx.Func.signature in
-  Ctx.check_inputs_exn ctx ~kind:`Function ~id ~signature ~targs ~values;
+  Ctx.check_func_inputs_exn ctx ~id ~targs ~values;
   invoke_func_values ctx id targs values |> unwrap_or_error
 
 (* Load definitions into the context *)
 
 let global_definition_of_def ~opaque_types (def : def) :
-    (Ctx.Func.t, Ctx.Rel.t) Ctx.Global.definition =
+    (func_body, rel_body) Ctx.Global.definition =
   let input_types params =
     List.map
       (fun param ->
@@ -447,13 +443,14 @@ let global_definition_of_def ~opaque_types (def : def) :
       | Error message -> error id.at message);
       Ctx.Global.Syntax (id, (tparams, deftyp))
   | RelD { relid = id; reltyp; rules } ->
-      Ctx.Global.Relation (id, (reltyp, rules))
+      let mode = Mode.with_inputs reltyp.it (Mode.inputs reltyp.it) in
+      Ctx.Global.Relation (id, { mode; body = rules })
   | BuiltinDecD { defid = id; tparams; params; typ; _ } ->
       Ctx.Global.Function
-        (id, Ctx.Func.Builtin (tparams, input_types params, typ))
+        (id, Ctx.Builtin ({ tparams; typs_input = input_types params }, typ))
   | DecD { defid = id; tparams; params; clauses; _ } ->
       Ctx.Global.Function
-        (id, Ctx.Func.Defined (tparams, input_types params, clauses))
+        (id, Ctx.Defined ({ tparams; typs_input = input_types params }, clauses))
 
 let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
     ~check_determinism : context =

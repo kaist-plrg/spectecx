@@ -9,20 +9,35 @@ exception Error of Common.Location.t * string
 *)
 val get_exn : 'a Common.Attempt.attempt -> 'a
 
+type signature = {
+  tparams : Lang.Il.tparam list;
+  typs_input : Lang.Il.typ list;
+}
+
+type 'body func =
+  | Builtin of signature * Lang.Il.typ
+  | Defined of signature * 'body
+
+type 'body rel = { mode : (Lang.Il.typ, unit) Lang.Il.Mode.t; body : 'body }
+
+val signature_of_args :
+  tparams:Lang.Il.tparam list -> 'ann Lang.Il.Expression.arg list -> signature
+
 (** Binding updates preserve the original context. Derived contexts share global
     definitions, builtins, and the mutable invocation cache. *)
-type ('func, 'rel) t
+type ('func_body, 'rel_body) t
 
 module Global : sig
-  type ('func, 'rel) t
+  type ('func_body, 'rel_body) t
 
-  type ('func, 'rel) definition =
+  type ('func_body, 'rel_body) definition =
     | Syntax of TId.t * Syntax.t
-    | Function of FId.t * 'func
-    | Relation of RId.t * 'rel
+    | Function of FId.t * 'func_body func
+    | Relation of RId.t * 'rel_body rel
 
   (** Reject duplicate identifiers within each definition category. *)
-  val of_definitions_exn : ('func, 'rel) definition list -> ('func, 'rel) t
+  val of_definitions_exn :
+    ('func_body, 'rel_body) definition list -> ('func_body, 'rel_body) t
 end
 
 val make :
@@ -44,10 +59,10 @@ val find_value_exn : ('f, 'r) t -> var:Var.t -> Value.t
 val find_syntax_opt : ('f, 'r) t -> id:TId.t -> Syntax.t option
 
 val find_syntax_exn : ('f, 'r) t -> id:TId.t -> Syntax.t
-val find_func_opt : ('f, 'r) t -> id:FId.t -> 'f option
-val find_func_exn : ('f, 'r) t -> id:FId.t -> 'f
-val find_rel_opt : ('f, 'r) t -> id:RId.t -> 'r option
-val find_rel_exn : ('f, 'r) t -> id:RId.t -> 'r
+val find_func_opt : ('f, 'r) t -> id:FId.t -> 'f func option
+val find_func_exn : ('f, 'r) t -> id:FId.t -> 'f func
+val find_rel_opt : ('f, 'r) t -> id:RId.t -> 'r rel option
+val find_rel_exn : ('f, 'r) t -> id:RId.t -> 'r rel
 val has_value : ('f, 'r) t -> var:Var.t -> bool
 val has_local_func : ('f, 'r) t -> id:FId.t -> bool
 
@@ -62,7 +77,7 @@ val add_syntax_exn : ('f, 'r) t -> id:TId.t -> syntax:Syntax.t -> ('f, 'r) t
 val add_syntaxes_exn :
   ('f, 'r) t -> bindings:(TId.t * Syntax.t) list -> ('f, 'r) t
 
-val add_func_exn : ('f, 'r) t -> id:FId.t -> func:'f -> ('f, 'r) t
+val add_func_exn : ('f, 'r) t -> id:FId.t -> func:'f func -> ('f, 'r) t
 
 (** Insert or replace a value binding. *)
 val set_value : ('f, 'r) t -> var:Var.t -> value:Value.t -> ('f, 'r) t
@@ -155,14 +170,15 @@ val call_builtin :
   values:Value.t list ->
   Value.t Builtins.result
 
-val check_inputs_exn :
+val check_func_inputs_exn :
   ('f, 'r) t ->
-  kind:[ `Relation | `Function ] ->
   id:Lang.Il.id ->
-  signature:Lang.Il.tparam list * Lang.Il.typ list ->
   targs:Lang.Il.targ list ->
   values:Value.t list ->
   unit
+
+val check_rel_inputs_exn :
+  ('f, 'r) t -> id:Lang.Il.id -> values:Value.t list -> unit
 
 (** Return [f ()] or a cached result for the same [id] and equal [values]. The
     second component is [true] for a cache hit. *)

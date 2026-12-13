@@ -4,16 +4,14 @@ module F = Format
 open Attempt
 open Common.Annotated
 module Location = Common.Location
+module Ctx = Interp_runtime.Context
 
 type context = Interp.context
 
 let invoke_relation (ctx : context) (rid : id') (values : value list) :
     value list =
   let id = rid $ Location.Unknown in
-  let reltyp, _ = Ctx.find_rel_exn ctx ~id in
-  Ctx.check_inputs_exn ctx ~kind:`Relation ~id
-    ~signature:([], Mode.inputs reltyp.it)
-    ~targs:[] ~values;
+  Ctx.check_rel_inputs_exn ctx ~id ~values;
   Interp.invoke_rel ctx id values |> unwrap_or_error
 
 type error = Plain of Location.t * string | Backtrack of failtrace list

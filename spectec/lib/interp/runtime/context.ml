@@ -50,17 +50,27 @@ let get_exn = function
       in
       raise (Error (at, message))
 
+type signature = { tparams : Il.tparam list; typs_input : Il.typ list }
+type 'body func = Builtin of signature * Il.typ | Defined of signature * 'body
+type 'body rel = { mode : (Il.typ, unit) Il.Mode.t; body : 'body }
+
+let func_signature = function
+  | Builtin (signature, _) | Defined (signature, _) -> signature
+
+let signature_of_args ~tparams args =
+  { tparams; typs_input = List.map Il.Expression.typ_of_arg args }
+
 module Global = struct
-  type ('func, 'rel) t = {
+  type ('func_body, 'rel_body) t = {
     syntaxes : Syntax.t IdHashtbl.t;
-    functions : 'func IdHashtbl.t;
-    relations : 'rel IdHashtbl.t;
+    functions : 'func_body func IdHashtbl.t;
+    relations : 'rel_body rel IdHashtbl.t;
   }
 
-  type ('func, 'rel) definition =
+  type ('func_body, 'rel_body) definition =
     | Syntax of TId.t * Syntax.t
-    | Function of FId.t * 'func
-    | Relation of RId.t * 'rel
+    | Function of FId.t * 'func_body func
+    | Relation of RId.t * 'rel_body rel
 
   let of_definitions_exn definitions =
     let global =
@@ -83,15 +93,15 @@ module Global = struct
     global
 end
 
-type 'func local = {
+type 'func_body local = {
   syntaxes : SEnv.t;
-  functions : 'func FIdMap.t;
+  functions : 'func_body func FIdMap.t;
   values : VEnv.t;
 }
 
-type ('func, 'rel) t = {
-  global : ('func, 'rel) Global.t;
-  local : 'func local;
+type ('func_body, 'rel_body) t = {
+  global : ('func_body, 'rel_body) Global.t;
+  local : 'func_body local;
   builtins : Builtins.t;
   opaque_types : Opaque_types.t;
   cache : Cache.t;
@@ -392,10 +402,11 @@ let has_builtin ctx ~id = ctx.builtins.is_builtin id
 let call_builtin ctx ~callback ~id ~targs ~values =
   ctx.builtins.invoke ~callback id targs values
 
-let check_inputs_exn ctx ~kind ~id ~signature:(tparams, typs) ~targs ~values =
+let check_inputs_exn ctx ~kind ~id ~signature:{ tparams; typs_input } ~targs
+    ~values =
   let result =
     Result.bind (Envs.Il.Typ.make_theta ~tparams ~targs) (fun theta ->
-        let typs = Envs.Il.Typ.subst_typs theta typs in
+        let typs = Envs.Il.Typ.subst_typs theta typs_input in
         Value_typecheck.check_values ~opaque_types:ctx.opaque_types
           ~find_syntax_opt:(fun id -> find_syntax_opt ctx ~id)
           ~typs values)
@@ -407,6 +418,17 @@ let check_inputs_exn ctx ~kind ~id ~signature:(tparams, typs) ~targs ~values =
         match kind with `Relation -> "relation" | `Function -> "function"
       in
       raise (Error (id.at, kind ^ " " ^ id.it ^ " input: " ^ message))
+
+let check_func_inputs_exn ctx ~(id : Il.id) ~targs ~values =
+  let func = find_func_exn ctx ~id in
+  check_inputs_exn ctx ~kind:`Function ~id ~signature:(func_signature func)
+    ~targs ~values
+
+let check_rel_inputs_exn ctx ~id ~values =
+  let rel = find_rel_exn ctx ~id in
+  check_inputs_exn ctx ~kind:`Relation ~id
+    ~signature:{ tparams = []; typs_input = Il.Mode.inputs rel.mode }
+    ~targs:[] ~values
 
 let memoize_func ctx ~id ~values ~f =
   Cache.with_func_cache ctx.cache (id.it, values) f

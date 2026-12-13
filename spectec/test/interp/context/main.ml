@@ -11,6 +11,8 @@ let typ_nat = Il.Typ.nat $ Location.Unknown
 let syntax = ([], Il.PlainT typ_nat $ Location.Unknown)
 let itervar name iters : Il.var = { varid = id name; typ = typ_nat; iters }
 let check name condition = if not condition then failwith name
+let func body = Ctx.Defined ({ tparams = []; typs_input = [] }, body)
+let rel body = Ctx.{ mode = []; body }
 
 let check_value ?(name = "unexpected value binding") ctx key expected =
   let actual = Ctx.find_value_exn ctx ~var:key in
@@ -42,20 +44,23 @@ let () =
   let definitions =
     Ctx.Global.
       [
-        Syntax (id "T", syntax); Function (id "f", 17); Relation (id "r", "body");
+        Syntax (id "T", syntax);
+        Function (id "f", func 17);
+        Relation (id "r", rel "body");
       ]
   in
   let global = Ctx.Global.of_definitions_exn definitions in
   let ctx = make global in
   check "global type" (Ctx.find_syntax_exn ctx ~id:(id "T") = syntax);
-  check "global function" (Ctx.find_func_exn ctx ~id:(id "f") = 17);
-  check "global relation" (Ctx.find_rel_exn ctx ~id:(id "r") = "body");
+  check "global function" (Ctx.find_func_exn ctx ~id:(id "f") = func 17);
+  check "global relation" (Ctx.find_rel_exn ctx ~id:(id "r") = rel "body");
   check "global function is not local"
     (not (Ctx.has_local_func ctx ~id:(id "f")));
   expect_error "function `f` was already defined" (fun () ->
-      Ctx.Global.of_definitions_exn (definitions @ [ Function (id "f", 18) ]));
+      Ctx.Global.of_definitions_exn
+        (definitions @ [ Function (id "f", func 18) ]));
   expect_error "function `f` was already defined" (fun () ->
-      Ctx.add_func_exn ctx ~id:(id "f") ~func:18);
+      Ctx.add_func_exn ctx ~id:(id "f") ~func:(func 18));
   let ctx_bound = Ctx.add_value_exn ctx ~var:(var "x") ~value:(nat 1) in
   check "insertion preserves parent" (not (Ctx.has_value ctx ~var:(var "x")));
   let ctx_rebound = Ctx.set_value ctx_bound ~var:(var "x") ~value:(nat 2) in
@@ -72,14 +77,14 @@ let () =
   check_value ctx_rebound (var "x") (nat 2);
   let ctx_local =
     Ctx.add_syntax_exn ctx_bound ~id:(id "U") ~syntax |> fun ctx ->
-    Ctx.add_func_exn ctx ~id:(id "g") ~func:23
+    Ctx.add_func_exn ctx ~id:(id "g") ~func:(func 23)
   in
   let ctx_empty_values = Ctx.without_values ctx_local in
   check "value scope" (not (Ctx.has_value ctx_empty_values ~var:(var "x")));
   check "value scope retains types"
     (Ctx.find_syntax_exn ctx_empty_values ~id:(id "U") = syntax);
   check "value scope retains functions"
-    (Ctx.find_func_exn ctx_empty_values ~id:(id "g") = 23);
+    (Ctx.find_func_exn ctx_empty_values ~id:(id "g") = func 23);
   let ctx_callee = Ctx.for_call ctx_local in
   check "call scope has no values"
     (not (Ctx.has_value ctx_callee ~var:(var "x")));
@@ -88,7 +93,7 @@ let () =
   check "call scope has no local functions"
     (Ctx.find_func_opt ctx_callee ~id:(id "g") = None);
   check "call scope retains globals"
-    (Ctx.find_func_exn ctx_callee ~id:(id "f") = 17);
+    (Ctx.find_func_exn ctx_callee ~id:(id "f") = func 17);
   check_value ctx_local (var "x") (nat 1);
   let vars = [ itervar "x" []; itervar "y" [] ] in
   let optional = Value.opt typ_nat in

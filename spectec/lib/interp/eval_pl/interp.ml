@@ -9,8 +9,11 @@ open Annot
 open Error
 module Events = Instrumentation.Event
 module F = Format
+module Ctx = Interp_runtime.Context
 
-type context = (Ctx.Func.t, Ctx.Rel.t) Ctx.t
+type func_body = arg list * block * elseblock option
+type rel_body = exp list * block * elseblock option
+type context = (func_body, rel_body) Ctx.t
 
 (* Option monad *)
 
@@ -321,7 +324,7 @@ and eval_rel_instr (ctx : context) (instr : instr) ~(id : id) ~(notexp : notexp)
     with_instr_events ctx instr
       ~success_and_ctx:(fun ctx_out -> (true, ctx_out))
       ~f:(fun () ->
-        let mode, _, _ = Ctx.find_rel_exn ctx ~id in
+        let Ctx.{ mode; _ } = Ctx.find_rel_exn ctx ~id in
         let exps_input, exps_output =
           Lang.Il.Mode.partition mode (Mixop.args notexp)
         in
@@ -344,8 +347,9 @@ and eval_rel_instr (ctx : context) (instr : instr) ~(id : id) ~(notexp : notexp)
 
 and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list option =
-  let mode, block, elseblock_opt = Ctx.find_rel_exn ctx ~id in
-  let exps_input = Lang.Il.Mode.inputs mode in
+  let Ctx.{ mode; body = exps_input, block, elseblock_opt } =
+    Ctx.find_rel_exn ctx ~id
+  in
   let attempt_rules () =
     let ctx_local = Ctx.for_call ctx in
     let ctx_local =
@@ -492,12 +496,12 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
           | None -> Ctx.find_func_exn ctx ~id
         in
         match func with
-        | Ctx.Func.Builtin (tparams, _, typ) ->
+        | Ctx.Builtin ({ tparams; _ }, typ) ->
             check (Ctx.has_builtin ctx ~id) id.at
               (F.asprintf
                  "builtin $%s is declared in the spec but not implemented" id.it);
             invoke_func_builtin (tparams, typ)
-        | Ctx.Func.Defined (tparams, args_input, block, elseblock_opt) ->
+        | Ctx.Defined ({ tparams; _ }, (args_input, block, elseblock_opt)) ->
             invoke_func_def tparams args_input block elseblock_opt
       in
       Ok v
@@ -530,8 +534,7 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
 and callback (ctx : context) : Builtins.Callback.t =
  fun id targs values ->
   let ctx = Ctx.for_call ctx in
-  let signature = Ctx.find_func_exn ctx ~id |> Ctx.Func.signature in
-  Ctx.check_inputs_exn ctx ~kind:`Function ~id ~signature ~targs ~values;
+  Ctx.check_func_inputs_exn ctx ~id ~targs ~values;
   invoke_func_values ctx id targs values
 
 (* Load definitions into the context *)
@@ -539,21 +542,21 @@ and callback (ctx : context) : Builtins.Callback.t =
 (* PL relations carry the mode as a mixop plus input-position indices and the
    input expressions only; rebuild the [In]/[Out]-tagged mode the interpreter
    context stores by tagging each mixop slot from those indices. *)
-let mode_of_relsig (mixop : mixop) (inputs : int list) (exps : exp list) :
-    (exp, unit) Lang.Il.Mode.t =
+let mode_of_relsig (mixop : mixop) (inputs : int list) (typs : Il.typ list) :
+    (Il.typ, unit) Il.Mode.t =
   let arity = Mixop.arity mixop in
-  let rec tag idx exps =
+  let rec tag idx typs =
     if idx >= arity then []
     else if List.mem idx inputs then
-      match exps with
-      | exp :: exps_rest -> Lang.Il.Mode.In exp :: tag (idx + 1) exps_rest
+      match typs with
+      | typ :: typs_rest -> Il.Mode.In typ :: tag (idx + 1) typs_rest
       | [] -> error Location.Unknown "relation input arity mismatch"
-    else Lang.Il.Mode.Out () :: tag (idx + 1) exps
+    else Il.Mode.Out () :: tag (idx + 1) typs
   in
-  Mixop.fill mixop (tag 0 exps)
+  Mixop.fill mixop (tag 0 typs)
 
 let global_definition_of_def ~opaque_types (def : def) :
-    (Ctx.Func.t, Ctx.Rel.t) Ctx.Global.definition =
+    (func_body, rel_body) Ctx.Global.definition =
   match def.node.it with
   | TypD (id, tparams, deftyp) ->
       (match Opaque_types.check_declaration opaque_types ~id ~deftyp with
@@ -561,14 +564,19 @@ let global_definition_of_def ~opaque_types (def : def) :
       | Error message -> error id.at message);
       Ctx.Global.Syntax (id, (tparams, deftyp))
   | RelD (id, (mixop, inputs), exps, block, elseblock_opt) ->
-      let mode = mode_of_relsig mixop inputs exps in
-      Ctx.Global.Relation (id, (mode, block, elseblock_opt))
+      let mode =
+        mode_of_relsig mixop inputs (List.map Il.Expression.typ_of_exp exps)
+      in
+      Ctx.Global.Relation (id, { mode; body = (exps, block, elseblock_opt) })
   | BuiltinDecD (id, tparams, args, typ) ->
-      let typs = List.map Il.Expression.typ_of_arg args in
-      Ctx.Global.Function (id, Ctx.Func.Builtin (tparams, typs, typ))
+      Ctx.Global.Function
+        (id, Ctx.Builtin (Ctx.signature_of_args ~tparams args, typ))
   | DecD (id, tparams, args_input, block, elseblock_opt) ->
       Ctx.Global.Function
-        (id, Ctx.Func.Defined (tparams, args_input, block, elseblock_opt))
+        ( id,
+          Ctx.Defined
+            ( Ctx.signature_of_args ~tparams args_input,
+              (args_input, block, elseblock_opt) ) )
 
 let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
     ~check_determinism : context =

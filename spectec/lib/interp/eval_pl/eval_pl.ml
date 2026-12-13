@@ -3,20 +3,14 @@ module Location = Common.Location
 open Lang.Pl
 open Error
 module F = Format
+module Ctx = Interp_runtime.Context
 
 type context = Interp.context
 
 let invoke_relation (ctx : context) (rid : id') (values : value list) :
     value list =
   let id = rid $ Location.Unknown in
-  let mode, _, _ = Ctx.find_rel_exn ctx ~id in
-  let typs =
-    List.map
-      (fun (exp : Lang.Pl.exp) -> exp.note.typ $ exp.at)
-      (Lang.Il.Mode.inputs mode)
-  in
-  Ctx.check_inputs_exn ctx ~kind:`Relation ~id ~signature:([], typs) ~targs:[]
-    ~values;
+  Ctx.check_rel_inputs_exn ctx ~id ~values;
   match Interp.invoke_rel ctx id values with
   | Some values -> values
   | None -> error Location.Unknown "relation was not matched"

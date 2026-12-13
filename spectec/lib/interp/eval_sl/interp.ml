@@ -8,8 +8,11 @@ open Lang.Sl
 open Error
 module Events = Instrumentation.Event
 module F = Format
+module Ctx = Interp_runtime.Context
 
-type context = (Ctx.Func.t, Ctx.Rel.t) Ctx.t
+type func_body = arg list * block * elseblock option
+type rel_body = exp list * block * elseblock option
+type context = (func_body, rel_body) Ctx.t
 
 (* Option monad *)
 
@@ -215,7 +218,7 @@ and eval_rel_instr (ctx : context) (instr : instr) ~(id : id) ~(notexp : notexp)
     with_instr_events ctx instr
       ~success_and_ctx:(fun ctx_out -> (true, ctx_out))
       ~f:(fun () ->
-        let mode, _, _ = Ctx.find_rel_exn ctx ~id in
+        let Ctx.{ mode; _ } = Ctx.find_rel_exn ctx ~id in
         let exps_input, exps_output =
           Lang.Il.Mode.partition mode (Mixop.args notexp)
         in
@@ -237,8 +240,9 @@ and eval_rel_instr (ctx : context) (instr : instr) ~(id : id) ~(notexp : notexp)
 
 and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list option =
-  let mode, block, elseblock_opt = Ctx.find_rel_exn ctx ~id in
-  let exps_input = Lang.Il.Mode.inputs mode in
+  let Ctx.{ mode; body = exps_input, block, elseblock_opt } =
+    Ctx.find_rel_exn ctx ~id
+  in
   let attempt_rules () =
     let ctx_local = Ctx.for_call ctx in
     let ctx_local =
@@ -385,11 +389,11 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
           | None -> Ctx.find_func_exn ctx ~id
         in
         match func with
-        | Ctx.Func.Builtin (tparams, _, typ) ->
+        | Ctx.Builtin ({ tparams; _ }, typ) ->
             checkf (Ctx.has_builtin ctx ~id) id.at
               "builtin $%s is declared in the spec but not implemented" id.it;
             invoke_func_builtin (tparams, typ)
-        | Ctx.Func.Defined (tparams, args_input, block, elseblock_opt) ->
+        | Ctx.Defined ({ tparams; _ }, (args_input, block, elseblock_opt)) ->
             invoke_func_def tparams args_input block elseblock_opt
       in
       Ok v
@@ -422,28 +426,37 @@ and invoke_func_values (ctx : context) (id : id) (targs : targ list)
 and callback (ctx : context) : Builtins.Callback.t =
  fun id targs values ->
   let ctx = Ctx.for_call ctx in
-  let signature = Ctx.find_func_exn ctx ~id |> Ctx.Func.signature in
-  Ctx.check_inputs_exn ctx ~kind:`Function ~id ~signature ~targs ~values;
+  Ctx.check_func_inputs_exn ctx ~id ~targs ~values;
   invoke_func_values ctx id targs values
 
 (* Load definitions into the context *)
 
 let global_definition_of_def ~opaque_types (def : def) :
-    (Ctx.Func.t, Ctx.Rel.t) Ctx.Global.definition =
+    (func_body, rel_body) Ctx.Global.definition =
   match def.it with
   | TypD (id, tparams, deftyp) ->
       (match Opaque_types.check_declaration opaque_types ~id ~deftyp with
       | Ok () -> ()
       | Error message -> error id.at message);
       Ctx.Global.Syntax (id, (tparams, deftyp))
-  | RelD (id, mode, block, elseblock_opt) ->
-      Ctx.Global.Relation (id, (mode, block, elseblock_opt))
+  | RelD (id, mode_input, block, elseblock_opt) ->
+      let exps_input = Il.Mode.inputs mode_input in
+      let mode =
+        Il.Mode.fill mode_input
+          ~ins:(List.map Il.Expression.typ_of_exp exps_input)
+          ~outs:(Il.Mode.outputs mode_input)
+      in
+      Ctx.Global.Relation
+        (id, { mode; body = (exps_input, block, elseblock_opt) })
   | BuiltinDecD (id, tparams, args, typ) ->
-      let typs = List.map Il.Expression.typ_of_arg args in
-      Ctx.Global.Function (id, Ctx.Func.Builtin (tparams, typs, typ))
+      Ctx.Global.Function
+        (id, Ctx.Builtin (Ctx.signature_of_args ~tparams args, typ))
   | DecD (id, tparams, args_input, block, elseblock_opt) ->
       Ctx.Global.Function
-        (id, Ctx.Func.Defined (tparams, args_input, block, elseblock_opt))
+        ( id,
+          Ctx.Defined
+            ( Ctx.signature_of_args ~tparams args_input,
+              (args_input, block, elseblock_opt) ) )
 
 let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
     ~check_determinism : context =
