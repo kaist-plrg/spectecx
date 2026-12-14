@@ -161,9 +161,7 @@ let accent s = Ansi.style !ansi [ Yellow ] s
 let alarm s = Ansi.style !ansi [ Bold; Red ] s
 
 let render_judgment c =
-  let string_of_atom a =
-    match Il.Print.string_of_atom a with "" -> "" | s -> dim s
-  in
+  let string_of_atom a = dim (Il.Print.string_of_atom a) in
   let string_of_out = function Some v -> render_value v | None -> dim "?" in
   Il.Mode.render ~pad_brackets:true ~string_of_atom ~string_of_in:render_value
     ~string_of_out c

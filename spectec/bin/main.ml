@@ -11,10 +11,11 @@ let elab_command =
   let open Core.Command.Let_syntax in
   let open Core.Command.Param in
   let%map filenames = anon (sequence ("spec files" %: string))
+  and locations = Cli.Cli_args.Output.locations_flag
   and color = Cli.Cli_args.Output.color_flag in
   fun () ->
     Cli.Error_handling.guard ~color ~on_ok:(fun spec_il ->
-        Format.printf "%s\n" (Lang.Il.Print.string_of_spec spec_il))
+        Format.printf "%s\n" (Lang.Il.Print.string_of_spec ~locations spec_il))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
     let* _, spec_il = elaborate spec in
@@ -26,10 +27,11 @@ let algo_command =
   let open Core.Command.Let_syntax in
   let open Core.Command.Param in
   let%map filenames = anon (sequence ("spec files" %: string))
+  and locations = Cli.Cli_args.Output.locations_flag
   and color = Cli.Cli_args.Output.color_flag in
   fun () ->
     Cli.Error_handling.guard ~color ~on_ok:(fun spec_al ->
-        Format.printf "%s\n" (Lang.Al.Print.string_of_spec spec_al))
+        Format.printf "%s\n" (Lang.Al.Print.string_of_spec ~locations spec_al))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
     let* _, _spec_il, spec_al = elaborate_and_algorithmize spec in
@@ -96,10 +98,11 @@ let structure_command =
   let open Core.Command.Let_syntax in
   let open Core.Command.Param in
   let%map filenames = anon (sequence ("spec files" %: string))
+  and locations = Cli.Cli_args.Output.locations_flag
   and color = Cli.Cli_args.Output.color_flag in
   fun () ->
     Cli.Error_handling.guard ~color ~on_ok:(fun spec_sl ->
-        Format.printf "%s\n" (Lang.Sl.Print.string_of_spec spec_sl))
+        Format.printf "%s\n" (Lang.Sl.Print.string_of_spec ~locations spec_sl))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
     let* _, _spec_il, spec_al = elaborate_and_algorithmize spec in
@@ -112,10 +115,11 @@ let annotate_command =
   let open Core.Command.Let_syntax in
   let open Core.Command.Param in
   let%map filenames = anon (sequence ("spec files" %: string))
+  and locations = Cli.Cli_args.Output.locations_flag
   and color = Cli.Cli_args.Output.color_flag in
   fun () ->
     Cli.Error_handling.guard ~color ~on_ok:(fun spec_pl ->
-        Format.printf "%s\n" (Pl.Print.string_of_spec spec_pl))
+        Format.printf "%s\n" (Pl.Print.string_of_spec ~locations spec_pl))
     @@ fun () ->
     let* spec = parse_spec_files filenames in
     let* _, spec_il, spec_al = elaborate_and_algorithmize spec in

@@ -32,5 +32,5 @@ A loop body reading a never-declared variable fails the typechecker.
       |                                     └── ../../../specs/impty/base/spec.spectec:85:6-85:16:
       |                                         application of rule Check_expr/id failed
       |                                         └── ../../../specs/impty/base/spec.spectec:76:38-76:39:
-      |                                             condition type?{type <- type?} matches (_) was not met
+      |                                             condition type? matches ?(_) was not met
   [1]

@@ -24,5 +24,5 @@ Calling a non-function value fails the typechecker.
       |                     └── ../../../specs/impty/closure/spec.spectec:119:6-119:16:
       |                         application of rule Check_expr/call failed
       |                         └── ../../../specs/impty/closure/spec.spectec:104:32-104:48:
-      |                             condition type matches `% -> %` was not met
+      |                             condition type matches _ '->' _ was not met
   [1]

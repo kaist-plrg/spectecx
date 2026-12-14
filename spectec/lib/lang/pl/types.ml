@@ -90,7 +90,6 @@ and instr' =
   | RelAssertI of { call : relcall; expect : bool; iterexps : iterexp list; block : instr list; phantom : phantom option }
   | IfI of exp * iterexp list * instr list * phantom option
   | CaseI of exp * case list * phantom option
-  | OtherwiseI of instr
   | TryI of block list
   | LetI of exp * exp * iterinstr list
   | ResultI of exp list

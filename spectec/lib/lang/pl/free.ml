@@ -30,7 +30,7 @@ let free_instr_without_block (instr : instr) : t =
   | CaseI (exp, cases, _) ->
       free_exp exp
       + unions (List.map (fun (guard, _) -> free_guard guard) cases)
-  | OtherwiseI _ | TryI _ -> empty
+  | TryI _ -> empty
   | LetI (exp_l, exp_r, iterinstrs) ->
       free_exp exp_l + free_exp exp_r + Sl.Free.free_iterinstrs iterinstrs
   | ResultI exps -> free_exps exps
