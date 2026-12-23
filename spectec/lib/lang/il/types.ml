@@ -158,9 +158,11 @@ module Expression = struct
     | ExpA of 'ann t                           (* exp *)
     | DefA of id                               (* `$`id *)
 
+  let typ_of_exp (exp : _ t) = exp.note.typ $ exp.at
+
   let typ_of_arg (arg : _ arg) =
     match arg.it with
-    | ExpA exp -> exp.note.typ $ exp.at
+    | ExpA exp -> typ_of_exp exp
     | DefA _ -> FuncT $ arg.at
 
   (** Replace annotations throughout an expression, including expressions in paths

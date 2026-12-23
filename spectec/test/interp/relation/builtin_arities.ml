@@ -27,6 +27,7 @@ module Target : Interp.Target.S = struct
       ( "reverse",
         B.Define.T1.a3 B.Arg.value B.Arg.value B.Arg.value
           (fun ~at:_ typ v1 v2 v3 -> Ok (V.list typ [ v3; v2; v1 ])) );
+      ("first", B.Define.T0.a1 B.Arg.nat (fun ~at:_ d -> Ok (V.nat d)));
     ]
 end
 
@@ -43,4 +44,10 @@ let run () =
     ~name:"three builtin arguments after a type argument arrive in order"
     ~relation:"Reverse"
     ~args:(fun () -> [ nat 1; nat 2; nat 3 ])
-    (H.returns (fun () -> [ nats [ 3; 2; 1 ] ]))
+    (H.returns (fun () -> [ nats [ 3; 2; 1 ] ]));
+  H.check spec
+    ~target:(module Target)
+    ~name:"a builtin given more arguments than it takes reports an arity error"
+    ~relation:"First"
+    ~args:(fun () -> [ nat 1; nat 2 ])
+    (H.fails_with "Builtin arity error: Expected 1 value arguments, got 2")

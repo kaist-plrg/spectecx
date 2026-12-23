@@ -8,24 +8,31 @@ open Lang.Sl
 open Error
 module Events = Instrumentation.Event
 module F = Format
+module Ctx = Interp_runtime.Context
+
+type func_body = arg list * block * elseblock option
+type rel_body = exp list * block * elseblock option
+type context = (func_body, rel_body) Ctx.t
 
 (* Option monad *)
 
 let ( let* ) = Option.bind
 
 module Expressions = Interp_runtime.Expression.Make (struct
-  include Ctx
-
   type annotation = unit
 
-  let get_exn = Interp_runtime.Context.get_exn
+  let get_exn = Ctx.get_exn
   let error = Error.error
 end)
 
-let with_instr_events (ctx : Ctx.t) (instr : instr) ~success_and_ctx ~f =
+let with_instr_events (ctx : context) (instr : instr) ~success_and_ctx ~f =
   Ctx.with_instr_events ctx ~instr:(Events.SlInstr instr) ~at:instr.at
     ~ids:(lazy (Free.free_instr_without_block instr))
     ~success_and_ctx ~f
+
+let unwrap_func_result : (value, Location.t * string) result -> value = function
+  | Ok value -> value
+  | Error (at, message) -> error at message
 
 let rec eval_exp ctx exp = Expressions.eval_exp exp ~ctx ~call_func:invoke_func
 and eval_exps ctx exps = Expressions.eval_exps exps ~ctx ~call_func:invoke_func
@@ -33,7 +40,7 @@ and eval_args ctx args = Expressions.eval_args args ~ctx ~call_func:invoke_func
 
 (* Instruction evaluation *)
 
-and eval_instr (ctx : Ctx.t) (instr : instr) : Sign.t =
+and eval_instr (ctx : context) (instr : instr) : Sign.t =
   (* Result instruction evaluation *)
   let eval_result_instr ctx exps =
     let values = eval_exps ctx exps in
@@ -78,7 +85,7 @@ and eval_instr (ctx : Ctx.t) (instr : instr) : Sign.t =
       eval_instr ctx instr_body
 
 (* Each SL instruction contains one alternative's continuation. *)
-and eval_instrs (ctx : Ctx.t) (instrs : instr list) : Sign.t =
+and eval_instrs (ctx : context) (instrs : instr list) : Sign.t =
   if Ctx.has_determinism_checks ctx then eval_instrs_unique ctx instrs
   else
     List.fold_left
@@ -86,7 +93,7 @@ and eval_instrs (ctx : Ctx.t) (instrs : instr list) : Sign.t =
         match sign with Sign.Cont -> eval_instr ctx instr | _ -> sign)
       Sign.Cont instrs
 
-and eval_instrs_unique (ctx : Ctx.t) (instrs : instr list) : Sign.t =
+and eval_instrs_unique (ctx : context) (instrs : instr list) : Sign.t =
   let applied =
     List.fold_left
       (fun applied instr ->
@@ -104,7 +111,7 @@ and eval_instrs_unique (ctx : Ctx.t) (instrs : instr list) : Sign.t =
 
 (* If instruction evaluation *)
 
-and eval_if_instr (ctx : Ctx.t) (instr : instr) ~(exp_cond : exp)
+and eval_if_instr (ctx : context) (instr : instr) ~(exp_cond : exp)
     ~(iterexps : iterexp list) ~(instrs_then : instr list) : Sign.t =
   let eval_cond ctx =
     with_instr_events ctx instr
@@ -113,13 +120,13 @@ and eval_if_instr (ctx : Ctx.t) (instr : instr) ~(exp_cond : exp)
   in
   let cond =
     Ctx.for_all_body_contexts ctx ~at:instr.at ~iterexps ~f:eval_cond
-    |> Interp_runtime.Context.get_exn
+    |> Ctx.get_exn
   in
   if cond then eval_instrs ctx instrs_then else Cont
 
 (* Relation-assertion instruction evaluation *)
 
-and eval_rel_assert_instr (ctx : Ctx.t) (instr : instr) ~(id : id)
+and eval_rel_assert_instr (ctx : context) (instr : instr) ~(id : id)
     ~(notexp : notexp) ~(expect : bool) ~(iterexps : iterexp list)
     ~(block : instr list) : Sign.t =
   let eval_cond ctx =
@@ -133,13 +140,13 @@ and eval_rel_assert_instr (ctx : Ctx.t) (instr : instr) ~(id : id)
   in
   let cond =
     Ctx.for_all_body_contexts ctx ~at:instr.at ~iterexps ~f:eval_cond
-    |> Interp_runtime.Context.get_exn
+    |> Ctx.get_exn
   in
   if cond then eval_instrs ctx block else Cont
 
 (* Case analysis instruction evaluation *)
 
-and eval_case_instr (ctx : Ctx.t) (instr : instr) ~(exp : exp)
+and eval_case_instr (ctx : context) (instr : instr) ~(exp : exp)
     ~(cases : case list) : Sign.t =
   let eval_cases ctx exp cases =
     cases
@@ -192,7 +199,7 @@ and eval_case_instr (ctx : Ctx.t) (instr : instr) ~(exp : exp)
 
 (* Let instruction evaluation *)
 
-and eval_let_instr (ctx : Ctx.t) (instr : instr) ~(exp_l : exp) ~(exp_r : exp)
+and eval_let_instr (ctx : context) (instr : instr) ~(exp_l : exp) ~(exp_r : exp)
     ~(iterinstrs : iterinstr list) ~(block : block) : Sign.t =
   let eval_let ctx =
     with_instr_events ctx instr
@@ -203,20 +210,19 @@ and eval_let_instr (ctx : Ctx.t) (instr : instr) ~(exp_l : exp) ~(exp_r : exp)
     |> Result.ok
   in
   let ctx =
-    Ctx.eval_iterations ctx ~at:instr.at ~iterinstrs ~f:eval_let
-    |> Interp_runtime.Context.get_exn
+    Ctx.eval_iterations ctx ~at:instr.at ~iterinstrs ~f:eval_let |> Ctx.get_exn
   in
   eval_instrs ctx block
 
 (* Relation instruction evaluation *)
 
-and eval_rel_instr (ctx : Ctx.t) (instr : instr) ~(id : id) ~(notexp : notexp)
+and eval_rel_instr (ctx : context) (instr : instr) ~(id : id) ~(notexp : notexp)
     ~(iterinstrs : iterinstr list) ~(block : block) : Sign.t =
   let eval_rel ctx =
     with_instr_events ctx instr
       ~success_and_ctx:(fun ctx_out -> (true, ctx_out))
       ~f:(fun () ->
-        let mode, _, _ = Ctx.find_rel_exn ctx ~id in
+        let Ctx.{ mode; _ } = Ctx.find_rel_exn ctx ~id in
         let exps_input, exps_output =
           Lang.Il.Mode.partition mode (Mixop.args notexp)
         in
@@ -230,231 +236,96 @@ and eval_rel_instr (ctx : Ctx.t) (instr : instr) ~(id : id) ~(notexp : notexp)
     |> Result.ok
   in
   let ctx =
-    Ctx.eval_iterations ctx ~at:instr.at ~iterinstrs ~f:eval_rel
-    |> Interp_runtime.Context.get_exn
+    Ctx.eval_iterations ctx ~at:instr.at ~iterinstrs ~f:eval_rel |> Ctx.get_exn
   in
   eval_instrs ctx block
 
 (* Invoke a relation *)
 
-and invoke_rel (ctx : Ctx.t) (id : id) (values_input : value list) :
+and invoke_rel (ctx : context) (id : id) (values_input : value list) :
     value list option =
-  let mode, block, elseblock_opt = Ctx.find_rel_exn ctx ~id in
-  let exps_input = Lang.Il.Mode.inputs mode in
-  let attempt_rules () =
-    let ctx_local = Ctx.for_call ctx in
-    let ctx_local =
-      Expressions.assign_exps ctx_local ~exps:exps_input ~values:values_input
-    in
-    Instrumentation.Dispatcher.with_enter_exit
-      ~enter:(fun () ->
-        Events.Rule_enter
-          {
-            id = id.it;
-            rule_id = "0";
-            at = id.at;
-            env = Ctx.local_values ctx_local;
-          })
-      ~exit:(fun outcome ->
-        Events.Rule_exit
-          {
-            id = id.it;
-            rule_id = "0";
-            at = id.at;
-            success = Option.is_some (Option.join outcome);
-          })
-      ~f:(fun () ->
-        let sign = eval_instrs ctx_local block in
-        let sign =
-          match (sign, elseblock_opt) with
-          | Cont, Some elseblock -> eval_instrs ctx_local elseblock
-          | _ -> sign
-        in
-        match sign with Res values_output -> Some values_output | _ -> None)
-  in
-  let invoke_and_report () =
-    checkf
-      (block <> [] || Option.is_some elseblock_opt)
-      id.at "relation has no instructions";
-    let invoke () =
-      match attempt_rules () with
-      | Some values_output -> Ok values_output
-      | None -> Error ()
-    in
-    match Ctx.memoize_rel ctx ~id ~values:values_input ~f:invoke with
-    | Ok values_output, cached ->
-        Interp_runtime.Emit_value.invoked ~callee:(Rel id.it)
-          ~inputs:values_input ~outputs:values_output ~cached;
-        Some values_output
-    | Error _, _ -> None
-  in
-  Instrumentation.Dispatcher.with_enter_exit
-    ~enter:(fun () ->
-      Events.Rel_enter { id = id.it; at = id.at; inputs = values_input })
-    ~exit:(fun outcome ->
-      let result = Option.join outcome in
-      let outs =
-        match result with
-        | Some values_output -> List.map Option.some values_output
-        | None -> List.map (fun _ -> None) (Lang.Il.Mode.outputs mode)
-      in
-      let conclusion = Lang.Il.Mode.fill mode ~ins:values_input ~outs in
-      Events.Rel_exit
-        { id = id.it; at = id.at; success = Option.is_some result; conclusion })
-    ~f:invoke_and_report
+  Interp_runtime.Invocation.invoke_rel ctx ~id ~values:values_input
+    ~eval_body:eval_rel_body
+  |> Result.to_option
 
-(* Invoke a function *)
-
-and invoke_func (ctx : Ctx.t) (id : id) (targs : targ list) (args : arg list) :
-    value =
-  let values_input = eval_args ctx args in
-  let targs = Ctx.resolve_targs ctx ~targs in
-  invoke_func_values ctx id targs values_input
-
-and invoke_func_values (ctx : Ctx.t) (id : id) (targs : targ list)
-    (values_input : value list) : value =
-  (* Builtin function invocation *)
-  let invoke_func_builtin signature =
-    let value_output =
-      Ctx.call_builtin ctx ~callback:(callback ctx) ~id ~targs
-        ~values:values_input
-      |> unwrap_builtin
-    in
-    (match
-       Builtins.check_result ~opaque_types:(Ctx.opaque_types ctx)
-         ~find_syntax_opt:(fun id -> Ctx.find_syntax_opt ctx ~id)
-         ~signature ~targs value_output
-     with
-    | Ok () -> ()
-    | Error message -> error id.at ("builtin $" ^ id.it ^ " result: " ^ message));
-    value_output
-  in
-  (* User-defined function invocation *)
-  let invoke_func_def tparams args_input block elseblock_opt =
-    let ctx_local = Ctx.for_call ctx in
-    checkf
-      (List.length targs = List.length tparams)
-      id.at "arity mismatch in type arguments";
-    let ctx_local =
-      List.fold_left2
-        (fun ctx_local tparam targ ->
-          Ctx.add_syntax_exn ctx_local ~id:tparam
-            ~syntax:([], Il.PlainT targ $ targ.at))
-        ctx_local tparams targs
-    in
-    let ctx_local =
-      Expressions.assign_args ctx_local ~caller:ctx ~args:args_input
-        ~values:values_input
-    in
-    let attempt_clauses () =
+and eval_rel_body ~(callee : context) ~(id : id) ~(values : value list)
+    (Ctx.{ body = exps_input, block, elseblock_opt; _ } : rel_body Ctx.rel) :
+    (value list, unit) result =
+  let ctx_local = Expressions.assign_exps callee ~exps:exps_input ~values in
+  Interp_runtime.Invocation.with_rule_events ctx_local ~id ~rule_id:"0"
+    ~f:(fun () ->
       let sign = eval_instrs ctx_local block in
       let sign =
         match (sign, elseblock_opt) with
         | Cont, Some elseblock -> eval_instrs ctx_local elseblock
         | _ -> sign
       in
-      match sign with
-      | Ret value_output -> value_output
-      | _ -> error id.at "function was not matched"
-    in
-    Instrumentation.Dispatcher.with_enter_exit
-      ~enter:(fun () ->
-        Events.Clause_enter
-          {
-            id = id.it;
-            clause_idx = 0;
-            at = id.at;
-            env = Ctx.local_values ctx_local;
-          })
-      ~exit:(fun outcome ->
-        Events.Clause_exit
-          {
-            id = id.it;
-            clause_idx = 0;
-            at = id.at;
-            success = Option.is_some outcome;
-          })
-      ~f:attempt_clauses
-  in
-  (* Main dispatch *)
-  let invoke_func' () =
-    let invoke () =
-      let v =
-        match Ctx.find_func_opt ctx ~id with
-        | Some (Ctx.Func.Builtin (tparams, _, typ)) ->
-            checkf (Ctx.has_builtin ctx ~id) id.at
-              "builtin $%s is declared in the spec but not implemented" id.it;
-            invoke_func_builtin (tparams, typ)
-        | Some (Ctx.Func.Defined (tparams, args_input, block, elseblock_opt)) ->
-            checkf
-              (block <> [] || Option.is_some elseblock_opt)
-              id.at "function has no instructions";
-            invoke_func_def tparams args_input block elseblock_opt
-        | None ->
-            if Ctx.has_builtin ctx ~id then
-              error id.at
-                (F.asprintf "builtin $%s is invoked without a spec declaration"
-                   id.it)
-            else error id.at (F.asprintf "unknown function %s" id.it)
-      in
-      Ok v
-    in
-    let has_function_arguments values =
-      List.exists
-        (fun value ->
-          match value.it with Lang.Il.FuncV _ -> true | _ -> false)
-        values
-    in
-    let value_output_result, cached =
-      (* Cache keys omit type arguments and local function definitions. *)
-      if
-        targs <> [] || Ctx.has_local_func ctx ~id
-        || has_function_arguments values_input
-      then (invoke (), false)
-      else Ctx.memoize_func ctx ~id ~values:values_input ~f:invoke
-    in
-    let value_output = Result.get_ok value_output_result in
-    Interp_runtime.Emit_value.invoked ~callee:(Func id.it) ~inputs:values_input
-      ~outputs:[ value_output ] ~cached;
-    value_output
-  in
-  Instrumentation.Dispatcher.with_enter_exit
-    ~enter:(fun () ->
-      Events.Func_enter { id = id.it; at = id.at; inputs = values_input })
-    ~exit:(fun output -> Events.Func_exit { id = id.it; at = id.at; output })
-    ~f:invoke_func'
+      match sign with Res values_output -> Ok values_output | _ -> Error ())
 
-and callback (ctx : Ctx.t) : Builtins.Callback.t =
- fun id targs values ->
-  let ctx = Ctx.for_call ctx in
-  let signature =
-    match Ctx.find_func_opt ctx ~id with
-    | Some func -> Ctx.Func.signature func
-    | None -> error id.at ("unknown function " ^ id.it)
+(* Invoke a function *)
+
+and invoke_func (ctx : context) (id : id) (targs : targ list) (args : arg list)
+    : value =
+  let values_input = eval_args ctx args in
+  let targs = Ctx.resolve_targs ctx ~targs in
+  invoke_func_values ctx id targs values_input
+
+and invoke_func_values (ctx : context) (id : id) (targs : targ list)
+    (values_input : value list) : value =
+  Interp_runtime.Invocation.invoke_func ctx ~id ~targs ~values:values_input
+    ~eval_body:eval_func_body ~get_exn:unwrap_func_result
+  |> unwrap_func_result
+
+and eval_func_body ~(caller : context) ~(callee : context) ~(id : id)
+    ~(values : value list) ((args_input, block, elseblock_opt) : func_body) :
+    (value, Location.t * string) result =
+  let ctx_local =
+    Expressions.assign_args callee ~caller ~args:args_input ~values
   in
-  Ctx.check_inputs_exn ctx ~kind:`Function ~id ~signature ~targs ~values;
-  invoke_func_values ctx id targs values
+  let attempt_blocks () =
+    let sign = eval_instrs ctx_local block in
+    let sign =
+      match (sign, elseblock_opt) with
+      | Cont, Some elseblock -> eval_instrs ctx_local elseblock
+      | _ -> sign
+    in
+    match sign with
+    | Ret value_output -> Ok value_output
+    | _ -> Error (id.at, "function was not matched")
+  in
+  Interp_runtime.Invocation.with_clause_events ctx_local ~id ~clause_idx:0
+    ~f:attempt_blocks
+
+let callback (ctx : context) : Builtins.Callback.t =
+  Interp_runtime.Invocation.callback ctx ~eval_body:eval_func_body
+    ~get_exn:unwrap_func_result
 
 (* Load definitions into the context *)
 
-let global_definition_of_def ~opaque_types (def : def) : Ctx.Global.definition =
+let global_definition_of_def (def : def) :
+    (func_body, rel_body) Ctx.Global.definition =
   match def.it with
-  | TypD (id, tparams, deftyp) ->
-      (match Opaque_types.check_declaration opaque_types ~id ~deftyp with
-      | Ok () -> ()
-      | Error message -> error id.at message);
-      Ctx.Global.Syntax (id, (tparams, deftyp))
-  | RelD (id, mode, block, elseblock_opt) ->
-      Ctx.Global.Relation (id, (mode, block, elseblock_opt))
+  | TypD (id, tparams, deftyp) -> Ctx.Global.Syntax (id, (tparams, deftyp))
+  | RelD (id, mode_input, block, elseblock_opt) ->
+      let exps_input = Il.Mode.inputs mode_input in
+      let mode =
+        Il.Mode.fill mode_input
+          ~ins:(List.map Il.Expression.typ_of_exp exps_input)
+          ~outs:(Il.Mode.outputs mode_input)
+      in
+      Ctx.Global.Relation
+        (id, { mode; body = (exps_input, block, elseblock_opt) })
   | BuiltinDecD (id, tparams, args, typ) ->
-      let typs = List.map Il.Expression.typ_of_arg args in
-      Ctx.Global.Function (id, Ctx.Func.Builtin (tparams, typs, typ))
+      Ctx.Global.Function
+        (id, Ctx.Builtin (Ctx.signature_of_args ~tparams args, typ))
   | DecD (id, tparams, args_input, block, elseblock_opt) ->
       Ctx.Global.Function
-        (id, Ctx.Func.Defined (tparams, args_input, block, elseblock_opt))
+        ( id,
+          Ctx.Defined
+            ( Ctx.signature_of_args ~tparams args_input,
+              (args_input, block, elseblock_opt) ) )
 
-let context_of_spec (spec : spec) ~builtins ~cache ~opaque_types
-    ~check_determinism : Ctx.t =
-  let definitions = List.map (global_definition_of_def ~opaque_types) spec in
-  let global = Ctx.Global.of_definitions_exn definitions in
-  Ctx.make global ~builtins ~cache ~opaque_types ~check_determinism
+let context_of_spec (spec : spec) ~target ~check_determinism : context =
+  Ctx.make_exn
+    (List.map global_definition_of_def spec)
+    ~target ~check_determinism

@@ -8,4 +8,5 @@
   spectec.instrumentation.api
   spectec.instrumentation.dispatcher
   builtins
-  opaque_types))
+  opaque_types
+  target))

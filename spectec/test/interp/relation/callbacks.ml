@@ -155,7 +155,7 @@ let run () =
     ~name:"callbacks reject caller-local function names"
     ~relation:"Local_callback"
     ~args:(fun () -> [ nat 0 ])
-    (H.fails_with "unknown function f");
+    (H.fails_with "function `f` is undefined");
   H.check spec
     ~target:(module Target)
     ~name:"callback uses first matching alternative" ~relation:"Callback_choice"
@@ -176,7 +176,7 @@ let run () =
         ~args:(fun () -> [ nat 0 ])
         (H.fails_with message))
     [
-      ("Fatal", "callback exploded");
+      ("Fatal", "Builtin runtime error: callback exploded");
       ("Bad_input", "function keep input");
       ("Bad_arity", "function keep input: arity mismatch");
       ("Bad_type_arity", "function keep input: arity mismatch in type arguments");

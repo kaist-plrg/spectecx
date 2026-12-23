@@ -33,7 +33,7 @@ let fail_diagnostics filename diagnostics =
     (render_diagnostics diagnostics)
     ()
 
-let compile_source ~filename contents =
+let compile_source ~allowed_warnings ~filename contents =
   let source : Spectec.spec_source = { filename; contents } in
   let result, diagnostics =
     Spectec.with_diagnostics (fun () ->
@@ -49,12 +49,22 @@ let compile_source ~filename contents =
         let spec_pl = spec_sl |> Spectec.annotate ~henv |> Spectec.shorten in
         Ok { spec_al; spec_sl; spec_pl; henv })
   in
+  let is_allowed (diagnostic : Diagnostic.t) =
+    match diagnostic.severity with
+    | Warning ->
+        List.mem allowed_warnings diagnostic.message ~equal:String.equal
+    | Error | Info | Hint -> false
+  in
+  let unexpected =
+    Diagnostic.Bag.to_list diagnostics
+    |> List.filter ~f:(fun diagnostic -> not (is_allowed diagnostic))
+  in
   match result with
-  | Ok spec when Diagnostic.Bag.is_empty diagnostics -> spec
+  | Ok spec when List.is_empty unexpected -> spec
   | Ok _ | Error _ -> fail_diagnostics filename diagnostics
 
-let compile_file filename =
-  compile_source ~filename (In_channel.read_all filename)
+let compile_file ?(allowed_warnings = []) filename =
+  compile_source ~allowed_warnings ~filename (In_channel.read_all filename)
 
 let returns expected = Returns expected
 let fails = Fails
@@ -121,8 +131,15 @@ let check spec ?(target = (module Pure_target : Interp.Target.S))
   List.iter modes ~f:(fun mode ->
       Interp.with_target_state target (fun target_state ->
           let args = args () in
-          eval ~check_determinism target_state spec mode relation args
-          |> check_result ~name ~mode ~check_determinism expectation))
+          let result, diagnostics =
+            Spectec.with_warnings (fun () ->
+                eval ~check_determinism target_state spec mode relation args)
+          in
+          if not (Diagnostic.Bag.is_empty diagnostics) then
+            fail_check ~name ~mode ~check_determinism
+              ("evaluation emitted diagnostics:\n"
+              ^ render_diagnostics diagnostics);
+          check_result ~name ~mode ~check_determinism expectation result))
 
 let check_text_results spec ~relation cases =
   List.iter cases ~f:(fun (input, args, text) ->

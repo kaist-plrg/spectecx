@@ -1,0 +1,19 @@
+var n : nat
+
+relation Never: |- nat
+  hint(input %0)
+
+relation Not_never: nat ==> text
+  hint(input %0)
+
+rule Not_never:
+  n ==> "holds"
+  -- Never:/ |- n
+
+dec $never(nat) : nat
+
+relation Calls_never: nat ==> nat
+  hint(input %0)
+
+rule Calls_never:
+  n ==> $never(n)

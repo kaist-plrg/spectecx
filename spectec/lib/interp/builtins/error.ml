@@ -20,12 +20,13 @@ let missing_impl (r : Location.t) (msg : string) : t = MissingImplError (r, msg)
 let location_and_message = function
   | TypeError (at, expected, got) ->
       ( at,
-        Printf.sprintf "Type error: expected %s, got %s" expected
+        Printf.sprintf "Builtin type error: expected %s, got %s" expected
           (Value.to_string got) )
-  | ArityError (at, msg) -> (at, Printf.sprintf "Arity error: %s" msg)
-  | RuntimeError (at, msg) -> (at, Printf.sprintf "Runtime error: %s" msg)
+  | ArityError (at, msg) -> (at, Printf.sprintf "Builtin arity error: %s" msg)
+  | RuntimeError (at, msg) ->
+      (at, Printf.sprintf "Builtin runtime error: %s" msg)
   | MissingImplError (at, msg) ->
-      (at, Printf.sprintf "Missing builtin implementation: %s" msg)
+      (at, Printf.sprintf "Builtin missing implementation: %s" msg)
 
 let to_diagnostic (err : t) : Diag.t =
   let at, message = location_and_message err in

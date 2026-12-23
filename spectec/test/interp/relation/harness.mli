@@ -10,8 +10,9 @@ type expectation
 
 module Pure_target : Interp.Target.S
 
-(** Any diagnostic during compilation fails the test. *)
-val compile_file : string -> compiled_spec
+(** Any diagnostic during compilation fails the test, except a warning whose
+    message equals one of [allowed_warnings]. *)
+val compile_file : ?allowed_warnings:string list -> string -> compiled_spec
 
 (** [returns expected] requires evaluation to return values equal to those
     constructed by [expected]. *)
@@ -24,13 +25,13 @@ val fails : expectation
     diagnostic contains [substring]. *)
 val fails_with : string -> expectation
 
-(** [check spec ~name ~relation ~args expectation] evaluates [relation] in every
-    mode in [modes], which contains all three modes by default. [check] creates
-    fresh target state for each mode and runs [args], evaluation, and any
-    expected-value callback within that state. [target] supplies builtins and
-    defaults to a target with no builtins. With [check_determinism=true], the
-    interpreter rejects multiple successful alternatives, even when their
-    outputs agree. [check_determinism] defaults to [false]. *)
+(** [check] evaluates [relation] in each selected mode, using all three modes by
+    default. For each mode, [check] creates fresh target state and runs [args],
+    evaluation and any expected-value callback within it. [target] supplies
+    builtins and defaults to a target with no builtins. [check_determinism]
+    defaults to [false]. When it is [true], the interpreter rejects multiple
+    successful alternatives even when their outputs agree. [check] fails the
+    test if evaluation emits a diagnostic. *)
 val check :
   compiled_spec ->
   ?target:(module Interp.Target.S) ->
